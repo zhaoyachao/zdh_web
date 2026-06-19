@@ -199,6 +199,10 @@ public class WechatController extends BaseController {
             checkAttrPermissionByProduct(zdhPermissionService, wechatInfo.getProduct_code(), getAttrEdit());
             checkAttrPermissionByProduct(zdhPermissionService, oldWechatInfo.getProduct_code(), getAttrEdit());
 
+            //检查wechat_channel 是否存在
+            if(checkWechatChannel(wechatInfo.getWechat_channel())){
+                return ReturnInfo.build(RETURN_CODE.FAIL.getCode(), "微信服务号已经存在", null);
+            }
 
             wechatInfo.setCreate_time(oldWechatInfo.getCreate_time());
             wechatInfo.setUpdate_time(new Timestamp(System.currentTimeMillis()));
@@ -233,12 +237,34 @@ public class WechatController extends BaseController {
 
             //checkAttrPermissionByProductAndDimGroup(zdhPermissionService, wechatInfo.getProduct_code(), wechatInfo.getDim_group(), getAttrAdd());
             checkAttrPermissionByProduct(zdhPermissionService, wechatInfo.getProduct_code(), getAttrAdd());
+
+            //检查wechat_channel 是否存在
+            if(checkWechatChannel(wechatInfo.getWechat_channel())){
+                return ReturnInfo.build(RETURN_CODE.FAIL.getCode(), "微信服务号已经存在", null);
+            }
+
             wechatMapper.insertSelective(wechatInfo);
             return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(), "新增成功", wechatInfo);
         } catch (Exception e) {
             LogUtil.error(this.getClass(), e);
             return ReturnInfo.build(RETURN_CODE.FAIL.getCode(), "新增失败", e);
         }
+    }
+
+
+    /***
+     * 检查服务号是否存在
+     */
+    private boolean checkWechatChannel(String wechat_channel) {
+        Example example = new Example(WechatInfo.class);
+        Example.Criteria criteria = example.createCriteria();
+        criteria.andEqualTo("wechat_channel", wechat_channel);
+        criteria.andEqualTo("is_delete", Const.NOT_DELETE);
+        int count = wechatMapper.selectCountByExample(example);
+        if (count > 0) {
+            return true;
+        }
+        return false;
     }
 
     /**
@@ -320,6 +346,27 @@ public class WechatController extends BaseController {
         } catch (Exception e) {
             LogUtil.error(this.getClass(), e);
             return ReturnInfo.build(RETURN_CODE.FAIL.getCode(), "授权链接生成失败", e.getMessage());
+        }
+    }
+
+    /**
+     * 生成服务号回调链接
+     * @param id 主键ID
+     * @return 回调链接
+     */
+    @SentinelResource(value = "wechat_gen_callback_url", blockHandler = "handleReturn")
+    @RequestMapping(value = "/wechat_gen_callback_url", method = RequestMethod.POST, produces = "application/json;charset=UTF-8")
+    @ResponseBody
+    public ReturnInfo<String> wechat_gen_callback_url(String id) {
+        try {
+            WechatInfo wechatInfo = wechatMapper.selectByPrimaryKey(id);
+            checkAttrPermissionByProduct(zdhPermissionService, wechatInfo.getProduct_code(), getAttrAdd());
+
+            String callbackUrl = pushxWechatAuthService.genCallbackUrl(wechatInfo.getWechat_channel());
+            return ReturnInfo.buildSuccess(callbackUrl);
+        } catch (Exception e) {
+            LogUtil.error(this.getClass(), e);
+            return ReturnInfo.build(RETURN_CODE.FAIL.getCode(), "回调链接生成失败", e.getMessage());
         }
     }
 

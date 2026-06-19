@@ -1,0 +1,2954 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>停车场配置</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+            background: #f5f7fa;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* 头部 */
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 8px 16px rgba(102, 126, 234, 0.3);
+        }
+
+        .header-left h1 {
+            font-size: 28px;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .header-left p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .header-right {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn {
+            padding: 10px 24px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: 600;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-primary {
+            background: white;
+            color: #667eea;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(255, 255, 255, 0.3);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+        }
+
+        .btn-success:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(56, 239, 125, 0.4);
+        }
+
+        /* 工具栏 */
+        .toolbar {
+            background: white;
+            padding: 15px 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            flex-wrap: wrap;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        }
+
+        .tool-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .tool-label {
+            font-size: 14px;
+            color: #666;
+            font-weight: 500;
+        }
+
+        select, input[type="text"], input[type="number"] {
+            padding: 8px 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 14px;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        select:focus, input:focus {
+            border-color: #667eea;
+        }
+
+        /* 编辑区域 */
+        .editor-container {
+            display: grid;
+            grid-template-columns: 1fr 350px;
+            gap: 20px;
+        }
+
+        /* 画布区域 */
+        .canvas-area {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            min-height: 700px;
+            position: relative;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            overflow: hidden;
+        }
+
+        .canvas-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .canvas-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .canvas-info {
+            font-size: 13px;
+            color: #999;
+        }
+
+        /* 绘图区域 */
+        .drawing-canvas {
+            position: relative;
+            width: 100%;
+            height: 650px;
+            min-height: 400px;
+            background:
+                linear-gradient(90deg, #f0f0f0 1px, transparent 1px),
+                linear-gradient(#f0f0f0 1px, transparent 1px);
+            background-size: 50px 50px;
+            border: 2px dashed #ddd;
+            border-radius: 8px;
+            overflow: hidden;
+            cursor: crosshair;
+        }
+
+        /* 画布尺寸显示 */
+        .canvas-size-display {
+            position: absolute;
+            bottom: 8px;
+            left: 8px;
+            background: rgba(255,255,255,0.9);
+            color: #666;
+            font-size: 11px;
+            padding: 3px 8px;
+            border-radius: 4px;
+            z-index: 50;
+            pointer-events: none;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        /* 画布拖拽调整手柄 */
+        .canvas-resize-handle {
+            position: absolute;
+            right: 0;
+            bottom: 0;
+            width: 24px;
+            height: 24px;
+            cursor: nwse-resize;
+            z-index: 50;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0.5;
+            transition: opacity 0.2s;
+        }
+
+        .canvas-resize-handle:hover {
+            opacity: 1;
+        }
+
+        .canvas-resize-handle::before,
+        .canvas-resize-handle::after {
+            content: '';
+            position: absolute;
+            background: #999;
+        }
+
+        .canvas-resize-handle::before {
+            width: 12px;
+            height: 2px;
+            transform: rotate(-45deg) translate(-3px, -3px);
+        }
+
+        .canvas-resize-handle::after {
+            width: 12px;
+            height: 2px;
+            transform: rotate(45deg) translate(-5px, -1px);
+        }
+
+        /* 楼栋标志 */
+        .building-label {
+            position: absolute;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: bold;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+            z-index: 50;
+            user-select: none;
+            pointer-events: none;
+        }
+
+        .building-label::before {
+            content: '🏢';
+            margin-right: 6px;
+        }
+
+        /* 停车位元素 */
+        .spot-element {
+            position: absolute;
+            width: 80px;
+            height: 120px;
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            border: 3px solid #fff;
+            border-radius: 8px;
+            cursor: move;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            font-weight: bold;
+            font-size: 14px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            transition: all 0.2s;
+            user-select: none;
+            z-index: 1;
+        }
+
+        .spot-element:hover {
+            transform: scale(1.05);
+            z-index: 100;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.25);
+        }
+
+        .spot-element.selected {
+            outline: 3px solid #667eea;
+            outline-offset: 2px;
+            z-index: 101;
+        }
+
+        /* 停车位状态样式 */
+        .spot-element.status-0 {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+        }
+        .spot-element.status-1 {
+            background: linear-gradient(135deg, #eb3349 0%, #f45c43 100%);
+        }
+        .spot-element.status-2 {
+            background: linear-gradient(135deg, #434343 0%, #000000 100%);
+            opacity: 0.7;
+        }
+        .spot-element.status-2::after {
+            content: '🔧';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) rotate(-15deg);
+            font-size: 28px;
+            opacity: 0.4;
+        }
+        .spot-element.status-3 {
+            background: linear-gradient(135deg, #f7971e 0%, #ffd200 100%);
+            color: #333;
+        }
+
+        /* 充电桩车位样式 */
+        .spot-element.spot-charging {
+            border: 2px solid #ff6b35;
+            box-shadow: 0 0 8px rgba(255, 107, 53, 0.4);
+        }
+
+        .charging-badge {
+            position: absolute;
+            top: -4px;
+            right: -4px;
+            width: 22px;
+            height: 22px;
+            background: #ff6b35;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            z-index: 5;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+            animation: pulse-charging 2s infinite;
+        }
+
+        @keyframes pulse-charging {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.15); }
+        }
+
+        .spot-code {
+            font-size: 16px;
+            font-weight: bold;
+            margin-bottom: 4px;
+        }
+
+        .spot-building {
+            font-size: 11px;
+            opacity: 0.9;
+        }
+
+        /* 删除按钮 */
+        .spot-delete {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            width: 24px;
+            height: 24px;
+            background: #eb3349;
+            color: white;
+            border: 2px solid white;
+            border-radius: 50%;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+            z-index: 200;
+        }
+
+        .spot-element:hover .spot-delete,
+        .spot-element.selected .spot-delete {
+            display: flex;
+        }
+
+        /* 右侧面板 */
+        .side-panel {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            height: fit-content;
+            position: sticky;
+            top: 20px;
+        }
+
+        .panel-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 14px;
+            color: #555;
+            font-weight: 500;
+            margin-bottom: 8px;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 10px 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        .form-control:focus {
+            border-color: #667eea;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 25px;
+            padding-top: 20px;
+            border-top: 2px solid #f0f0f0;
+        }
+
+        .btn-full {
+            flex: 1;
+            padding: 12px;
+        }
+
+        .btn-warning {
+            background: linear-gradient(135deg, #f7971e 0%, #ffd200 100%);
+            color: #333;
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #eb3349 0%, #f45c43 100%);
+            color: white;
+        }
+
+        .btn-info {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+        }
+
+        .btn-info:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(79, 172, 254, 0.4);
+        }
+
+        /* 提示信息 */
+        .tip-box {
+            background: #e8f4fd;
+            border-left: 4px solid #667eea;
+            padding: 12px 15px;
+            margin-top: 20px;
+            border-radius: 6px;
+            font-size: 13px;
+            color: #555;
+            line-height: 1.6;
+        }
+
+        .tip-title {
+            font-weight: 600;
+            color: #667eea;
+            margin-bottom: 5px;
+        }
+
+        /* 空状态 */
+        .empty-canvas {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            color: #999;
+        }
+
+        .empty-icon {
+            font-size: 64px;
+            margin-bottom: 15px;
+        }
+
+        .empty-text {
+            font-size: 16px;
+            margin-bottom: 10px;
+        }
+
+        .empty-hint {
+            font-size: 14px;
+            color: #bbb;
+        }
+
+        /* Toast提示 */
+        .toast {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-100px);
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+            padding: 12px 28px;
+            border-radius: 25px;
+            font-size: 15px;
+            font-weight: 600;
+            box-shadow: 0 6px 20px rgba(56, 239, 125, 0.4);
+            z-index: 9999;
+            opacity: 0;
+            transition: all 0.3s ease;
+            pointer-events: none;
+            white-space: nowrap;
+        }
+
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+
+        .toast.error {
+            background: linear-gradient(135deg, #eb3349 0%, #f45c43 100%);
+            box-shadow: 0 6px 20px rgba(235, 51, 73, 0.4);
+        }
+
+        /* 确认弹窗 */
+        .confirm-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 9999;
+            justify-content: center;
+            align-items: center;
+        }
+        .confirm-overlay.active {
+            display: flex;
+        }
+        .confirm-box {
+            background: #fff;
+            border-radius: 12px;
+            padding: 28px 32px;
+            min-width: 300px;
+            max-width: 400px;
+            text-align: center;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+            animation: confirmIn 0.25s ease;
+        }
+        @keyframes confirmIn {
+            from { transform: scale(0.9); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+        .confirm-box p {
+            font-size: 16px;
+            color: #333;
+            margin: 0 0 24px;
+            line-height: 1.5;
+        }
+        .confirm-btns {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+        }
+        .confirm-btns button {
+            padding: 8px 28px;
+            border-radius: 6px;
+            font-size: 14px;
+            cursor: pointer;
+            border: none;
+            transition: all 0.2s;
+        }
+        .confirm-btns .btn-ok {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: #fff;
+        }
+        .confirm-btns .btn-ok:hover {
+            opacity: 0.9;
+            transform: translateY(-1px);
+        }
+        .confirm-btns .btn-cancel {
+            background: #f0f0f0;
+            color: #666;
+        }
+        .confirm-btns .btn-cancel:hover {
+            background: #e0e0e0;
+        }
+
+        /* ========== 多组件类型样式 ========== */
+
+        /* 楼房组件 */
+        .component-building {
+            position: absolute;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: 3px solid rgba(255,255,255,0.8);
+            border-radius: 8px;
+            cursor: move;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            font-weight: bold;
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+            transition: all 0.2s;
+            user-select: none;
+            z-index: 1;
+            min-width: 100px;
+            min-height: 120px;
+        }
+
+        .component-building:hover {
+            transform: scale(1.03);
+            z-index: 100;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.5);
+        }
+
+        .building-icon { font-size: 32px; margin-bottom: 6px; }
+        .building-name { font-size: 14px; font-weight: bold; text-align: center; padding: 0 8px; }
+        .building-floors { font-size: 11px; opacity: 0.9; margin-top: 4px; }
+
+        /* 公园/绿化组件 */
+        .component-park {
+            position: absolute;
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            border: 3px dashed rgba(255,255,255,0.7);
+            border-radius: 50% 20% / 20% 50%;
+            cursor: move;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            font-weight: bold;
+            box-shadow: 0 4px 15px rgba(17, 153, 142, 0.3);
+            transition: all 0.2s;
+            user-select: none;
+            z-index: 1;
+        }
+
+        .component-park:hover {
+            transform: scale(1.05) rotate(-2deg);
+            z-index: 100;
+            box-shadow: 0 8px 25px rgba(17, 153, 142, 0.45);
+        }
+
+        .park-icon { font-size: 28px; margin-bottom: 4px; }
+        .park-name { font-size: 13px; text-align: center; padding: 0 6px; }
+
+        /* 道路组件 */
+        .component-road {
+            position: absolute;
+            background: linear-gradient(90deg, #606c88 0%, #3f4c6b 100%);
+            border: 2px solid rgba(255,255,255,0.3);
+            border-radius: 25px;
+            cursor: move;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: rgba(255,255,255,0.9);
+            font-weight: bold;
+            box-shadow: 0 4px 12px rgba(96, 108, 136, 0.35);
+            transition: all 0.2s;
+            user-select: none;
+            z-index: 0;
+        }
+
+        .component-road::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 10%;
+            right: 10%;
+            height: 2px;
+            background: repeating-linear-gradient(90deg, rgba(255,255,255,0.6) 0px, rgba(255,255,255,0.6) 15px, transparent 15px, transparent 25px);
+            pointer-events: none;
+        }
+
+        .component-road:hover { transform: scale(1.02); z-index: 99; }
+        .road-icon { font-size: 16px; margin-right: 6px; }
+        .road-name { font-size: 13px; }
+
+        /* 入口/出口组件 */
+        .component-entrance {
+            position: absolute;
+            background: linear-gradient(135deg, #f7971e 0%, #ffd200 100%);
+            border: 3px solid white;
+            border-radius: 12px;
+            cursor: move;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: #333;
+            font-weight: bold;
+            box-shadow: 0 4px 15px rgba(247, 151, 30, 0.4);
+            transition: all 0.2s;
+            user-select: none;
+            z-index: 2;
+        }
+
+        .component-entrance:hover {
+            transform: scale(1.08);
+            z-index: 100;
+            animation: pulse-entrance 1s ease-in-out infinite;
+        }
+
+        @keyframes pulse-entrance {
+            0%, 100% { box-shadow: 0 4px 15px rgba(247, 151, 30, 0.4); }
+            50% { box-shadow: 0 8px 30px rgba(247, 151, 30, 0.65); }
+        }
+
+        .entrance-icon { font-size: 26px; margin-bottom: 4px; }
+        .entrance-name { font-size: 13px; font-weight: bold; }
+        .entrance-type { font-size: 11px; opacity: 0.85; margin-top: 2px; }
+
+        /* 设施组件 */
+        .component-facility {
+            position: absolute;
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            border: 2px solid rgba(255,255,255,0.8);
+            border-radius: 10px;
+            cursor: move;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            font-weight: bold;
+            box-shadow: 0 4px 12px rgba(79, 172, 254, 0.35);
+            transition: all 0.2s;
+            user-select: none;
+            z-index: 1;
+        }
+
+        .component-facility:hover { transform: scale(1.06); z-index: 100; }
+        .facility-icon { font-size: 24px; margin-bottom: 4px; }
+        .facility-name { font-size: 12px; text-align: center; padding: 0 6px; }
+
+        /* 标签组件 */
+        .component-label {
+            position: absolute;
+            background: rgba(51, 51, 51, 0.95);
+            border: 2px solid rgba(255,255,255,0.2);
+            border-radius: 6px;
+            cursor: move;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            font-weight: bold;
+            padding: 8px 14px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.2);
+            transition: all 0.2s;
+            user-select: none;
+            z-index: 3;
+            max-width: 200px;
+        }
+
+        .component-label:hover { transform: scale(1.04); z-index: 100; }
+        .label-text { font-size: 14px; text-align: center; line-height: 1.4; }
+
+        /* 通用删除按钮 */
+        .component-delete {
+            position: absolute;
+            top: -10px;
+            right: -10px;
+            width: 26px;
+            height: 26px;
+            background: linear-gradient(135deg, #eb3349 0%, #f45c43 100%);
+            color: white;
+            border: 3px solid white;
+            border-radius: 50%;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+            z-index: 200;
+            box-shadow: 0 2px 8px rgba(235, 51, 73, 0.4);
+        }
+
+        .spot-element:hover .component-delete,
+        .component-building:hover .component-delete,
+        .component-park:hover .component-delete,
+        .component-road:hover .component-delete,
+        .component-entrance:hover .component-delete,
+        .component-facility:hover .component-delete,
+        .component-label:hover .component-delete,
+        .spot-element.selected .component-delete,
+        .component-building.selected .component-delete,
+        .component-park.selected .component-delete,
+        .component-entrance.selected .component-delete,
+        .component-facility.selected .component-delete,
+        .component-label.selected .component-delete {
+            display: flex;
+        }
+
+        /* 组件选中状态 */
+        .component-building.selected,
+        .component-park.selected,
+        .component-road.selected,
+        .component-entrance.selected,
+        .component-facility.selected,
+        .component-label.selected {
+            outline: 3px solid #ff6b6b;
+            outline-offset: 3px;
+            z-index: 101 !important;
+        }
+
+        /* 批量选中状态（Ctrl多选） */
+        [data-id].multi-selected {
+            outline: 2px dashed #4facfe !important;
+            outline-offset: 2px;
+            background-color: rgba(79, 172, 254, 0.08) !important;
+        }
+
+        /* 框选区域 */
+        .selection-box {
+            position: absolute;
+            border: 1px dashed #4facfe;
+            background: rgba(79, 172, 254, 0.15);
+            pointer-events: none;
+            z-index: 9998;
+        }
+
+        /* 批量操作提示 */
+        .batch-hint {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 12px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border-radius: 20px;
+            font-size: 12px;
+            margin-left: 10px;
+            animation: fadeIn 0.3s;
+        }
+
+        .batch-hint button {
+            background: rgba(255,255,255,0.25);
+            border: none;
+            color: white;
+            padding: 2px 10px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 11px;
+            margin-left: 4px;
+        }
+        .batch-hint button:hover { background: rgba(255,255,255,0.4); }
+
+        /* ========== 组件选择面板样式 ========== */
+        .component-picker-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 9999;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            animation: fadeIn 0.2s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(30px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .component-picker-panel {
+            background: white;
+            border-radius: 16px;
+            padding: 25px;
+            width: 90%;
+            max-width: 600px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            animation: slideUp 0.3s ease-out;
+        }
+
+        .picker-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .picker-title {
+            font-size: 20px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .picker-close {
+            background: #f5f5f5;
+            border: none;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+
+        .picker-close:hover {
+            background: #ff4444;
+            color: white;
+            transform: rotate(90deg);
+        }
+
+        .picker-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+            gap: 15px;
+        }
+
+        .picker-item {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border: 3px solid transparent;
+            border-radius: 12px;
+            padding: 20px 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .picker-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .picker-item:hover {
+            transform: translateY(-5px) scale(1.02);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+            border-color: #667eea;
+        }
+
+        .picker-item:hover::before {
+            opacity: 0.05;
+        }
+
+        .picker-item:active {
+            transform: translateY(-2px) scale(0.98);
+        }
+
+        .picker-icon {
+            font-size: 42px;
+            margin-bottom: 10px;
+            display: block;
+            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.1));
+        }
+
+        .picker-name {
+            font-size: 15px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 4px;
+        }
+
+        .picker-desc {
+            font-size: 12px;
+            color: #888;
+        }
+
+        /* 不同组件的hover颜色 */
+        .picker-item[data-type="parking_spot"]:hover {
+            background: linear-gradient(135deg, #d4edda 0%, #a8e6cf 100%);
+            border-color: #11998e;
+        }
+
+        .picker-item[data-type="building"]:hover {
+            background: linear-gradient(135deg, #e8eaf6 0%, #c5cae9 100%);
+            border-color: #667eea;
+        }
+
+        .picker-item[data-type="park"]:hover {
+            background: linear-gradient(135deg, #d4edda 0%, #b2dfdb 100%);
+            border-color: #11998e;
+        }
+
+        .picker-item[data-type="road"]:hover {
+            background: linear-gradient(135deg, #eceff1 0%, #cfd8dc 100%);
+            border-color: #606c88;
+        }
+
+        .picker-item[data-type="entrance"]:hover {
+            background: linear-gradient(135deg, #fff3e0 0%, #ffe0b2 100%);
+            border-color: #f7971e;
+        }
+
+        .picker-item[data-type="facility"]:hover {
+            background: linear-gradient(135deg, #e1f5fe 0%, #b3e5fc 100%);
+            border-color: #4facfe;
+        }
+
+        .picker-item[data-type="label"]:hover {
+            background: linear-gradient(135deg, #f5f5f5 0%, #e0e0e0 100%);
+            border-color: #666;
+        }
+
+        /* 移动端适配 */
+        @media (max-width: 1024px) {
+            .editor-container {
+                grid-template-columns: 1fr;
+            }
+
+            .side-panel {
+                position: static;
+            }
+
+            .drawing-canvas {
+                height: 500px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+
+            .header {
+                flex-direction: column;
+                gap: 15px;
+                text-align: center;
+            }
+
+            .header-right {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .toolbar {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .tool-group {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .spot-element {
+                width: 60px;
+                height: 90px;
+                font-size: 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <!-- 头部 -->
+    <div class="header">
+        <div class="header-left">
+            <h1>🎨 停车场配置中心</h1>
+            <p>拖拽添加车位 · 可视化布局 · 灵活管理</p>
+        </div>
+        <div class="header-right">
+            <a href="parking_index" class="btn btn-primary">← 返回首页</a>
+            <button class="btn btn-success" onclick="saveAllSpots()">💾 保存全部</button>
+        </div>
+    </div>
+
+    <!-- 工具栏 -->
+    <div class="toolbar">
+        <div class="tool-group">
+            <button class="btn btn-primary" onclick="showComponentPicker()" style="font-size: 15px; padding: 8px 20px;">
+                ➕ 添加组件
+            </button>
+        </div>
+
+        <div class="tool-group" id="building-group">
+            <span class="tool-label">楼栋名称：</span>
+            <input type="text" id="default-building" placeholder="例如：A栋、B栋" value="">
+        </div>
+
+        <div class="tool-group" id="floor-group">
+            <span class="tool-label">楼层：</span>
+            <select id="default-floor">
+                <option value="">请选择</option>
+                <option value="1F">1层 (1F)</option>
+                <option value="2F">2层 (2F)</option>
+                <option value="3F">3层 (3F)</option>
+                <option value="-1F">地下1层 (-1F)</option>
+                <option value="-2F">地下2层 (-2F)</option>
+            </select>
+        </div>
+
+        <div class="tool-group">
+            <span class="tool-label">关键字：</span>
+            <input type="text" id="search-keyword" placeholder="编号/名称" style="width: 150px;">
+        </div>
+
+        <div class="tool-group">
+            <button class="btn btn-primary" onclick="searchSpots()">🔍 查询</button>
+        </div>
+
+        <div class="tool-group">
+            <button class="btn btn-info" onclick="loadAllSpots()" title="加载全部">📋 全部</button>
+        </div>
+
+        <div class="tool-group">
+            <button class="btn btn-danger" onclick="clearCanvas()">🗑️ 清空</button>
+        </div>
+
+        <div class="tool-group">
+            <span id="query-result-count" style="color: #667eea; font-weight: bold; font-size: 14px; display: none;"></span>
+        </div>
+
+        <div class="tool-group">
+            <button class="btn btn-warning" onclick="toggleDebugPanel()" title="调试信息">🔧 调试</button>
+        </div>
+    </div>
+
+    <!-- 调试信息面板 -->
+    <div id="debug-panel" style="display: none; background: #1e1e1e; color: #00ff00; padding: 15px; margin-bottom: 20px; border-radius: 8px; font-family: 'Courier New', monospace; font-size: 12px; max-height: 300px; overflow-y: auto;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+            <strong>🔍 调试信息面板</strong>
+            <button onclick="document.getElementById('debug-panel').style.display='none'" style="background: #ff4444; color: white; border: none; padding: 4px 12px; border-radius: 4px; cursor: pointer;">关闭</button>
+        </div>
+        <div id="debug-content"></div>
+    </div>
+
+    <!-- 编辑区域 -->
+    <div class="editor-container">
+        <!-- 画布区域 -->
+        <div class="canvas-area">
+            <div class="canvas-header">
+                <div class="canvas-title">📍 场地布局编辑器</div>
+                <div class="canvas-info">
+                    <span id="canvas-spot-count">共 0 个组件</span> |
+                    点击选中 | 拖拽移动 | 双击删除
+                </div>
+            </div>
+
+            <div class="drawing-canvas" id="drawing-canvas"
+                 ondrop="handleDrop(event)"
+                 ondragover="handleDragOver(event)">
+                <div class="empty-canvas" id="empty-hint">
+                    <div class="empty-icon">🎨</div>
+                    <div class="empty-text">暂无组件</div>
+                    <div class="empty-hint">点击上方"添加组件"按钮开始创建</div>
+                </div>
+                <div class="canvas-size-display" id="canvas-size-display">650 × 650</div>
+                <div class="canvas-resize-handle" id="canvas-resize-handle" title="拖拽调整画布大小"></div>
+            </div>
+        </div>
+
+        <!-- 右侧面板 -->
+        <div class="side-panel">
+            <div class="panel-title">✏️ 组件属性编辑</div>
+
+            <div id="edit-form">
+                <div style="text-align: center; color: #999; padding: 40px 20px;">
+                    <div style="font-size: 48px; margin-bottom: 10px;">👆</div>
+                    <p>点击或创建一个组件<br>以编辑其属性</p>
+                </div>
+            </div>
+
+            <div class="tip-box">
+                <div class="tip-title">操作提示：</div>
+                • 点击"添加组件"选择类型<br>
+                • 拖拽组件调整位置<br>
+                • 点击组件的 × 按钮删除<br>
+                • 在右侧面板修改详细信息
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Toast提示 -->
+<div class="toast" id="toast"></div>
+
+<!-- 确认弹窗 -->
+<div class="confirm-overlay" id="confirm-overlay">
+    <div class="confirm-box">
+        <p id="confirm-msg"></p>
+        <div class="confirm-btns">
+            <button class="btn-cancel" id="confirm-cancel">取消</button>
+            <button class="btn-ok" id="confirm-ok">确定</button>
+        </div>
+    </div>
+</div>
+
+<script src="../js/jquery.min.js?v=2.1.4"></script>
+<script src="../js/zdh_common.js"></script>
+<script>
+    let spots = [];
+    let selectedSpotId = null;
+    let selectedSpotIds = [];  // 批量选中的组件ID列表
+    let spotCounter = 1;
+    let currentComponentType = 'parking_spot';  // 当前选择的组件类型
+    let toastTimer = null;
+
+    // Toast提示
+    function showToast(message, isError) {
+        const $toast = $('#toast');
+        if (toastTimer) clearTimeout(toastTimer);
+        $toast.text(message).toggleClass('error', !!isError).addClass('show');
+        toastTimer = setTimeout(() => {
+            $toast.removeClass('show');
+        }, 1000);
+    }
+
+    // 确认弹窗（返回 Promise）
+    function showConfirm(message) {
+        return new Promise(resolve => {
+            $('#confirm-msg').text(message);
+            $('#confirm-overlay').addClass('active');
+            const ok = () => { closeConfirm(); resolve(true); };
+            const cancel = () => { closeConfirm(); resolve(false); };
+            $('#confirm-ok').off('click').on('click', ok);
+            $('#confirm-cancel').off('click').on('click', cancel);
+        });
+    }
+    function closeConfirm() {
+        $('#confirm-overlay').removeClass('active');
+    }
+
+    // ========== 组件类型配置 ==========
+    const COMPONENT_CONFIG = {
+        parking_spot: {
+            name: '停车位',
+            icon: '🅿️',
+            defaultWidth: 40,
+            defaultHeight: 80,
+            cssClass: 'spot-element',
+            color: 'linear-gradient(135deg, #11998e 0%, #38ef7d 100%)'
+        },
+        building: {
+            name: '楼房',
+            icon: '🏢',
+            defaultWidth: 120,
+            defaultHeight: 140,
+            cssClass: 'component-building',
+            color: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)'
+        },
+        park: {
+            name: '公园/绿化',
+            icon: '🌳',
+            defaultWidth: 100,
+            defaultHeight: 90,
+            cssClass: 'component-park',
+            color: 'linear-gradient(135deg, #11998e 0%, #38ef7d 100%)'
+        },
+        road: {
+            name: '道路',
+            icon: '🛣️',
+            defaultWidth: 200,
+            defaultHeight: 50,
+            cssClass: 'component-road',
+            color: 'linear-gradient(90deg, #606c88 0%, #3f4c6b 100%)'
+        },
+        entrance: {
+            name: '入口/出口',
+            icon: '🚪',
+            defaultWidth: 90,
+            defaultHeight: 70,
+            cssClass: 'component-entrance',
+            color: 'linear-gradient(135deg, #f7971e 0%, #ffd200 100%)'
+        },
+        facility: {
+            name: '设施',
+            icon: '⚙️',
+            defaultWidth: 80,
+            defaultHeight: 80,
+            cssClass: 'component-facility',
+            color: 'linear-gradient(135deg, #4facfe 0%, #00f2fe 100%)'
+        },
+        label: {
+            name: '标签',
+            icon: '🏷️',
+            defaultWidth: 120,
+            defaultHeight: 40,
+            cssClass: 'component-label',
+            color: 'rgba(51, 51, 51, 0.95)'
+        }
+    };
+
+    // 页面加载
+    $(document).ready(function() {
+        loadExistingSpots();
+        initBoxSelection();  // 初始化框选功能
+    });
+
+    // 组件类型切换事件
+    // 初始化时设置默认组件类型
+    console.log(`当前默认组件类型: 停车位 (parking_spot)`);
+
+    // 将后端下划线字段转换为前端驼峰字段（支持component_type）
+    function convertToCamelCase(spotData) {
+        console.log('=== 原始后端数据 ===');
+        console.log('完整对象:', JSON.stringify(spotData));
+        console.log('position_x:', spotData.position_x, '类型:', typeof spotData.position_x);
+        console.log('position_y:', spotData.position_y, '类型:', typeof spotData.position_y);
+        console.log('width:', spotData.width, '类型:', typeof spotData.width);
+        console.log('height:', spotData.height, '类型:', typeof spotData.height);
+        console.log('spot_code:', spotData.spot_code);
+        console.log('component_type:', spotData.component_type);  // ⭐ 新增
+        console.log('所有字段键:', Object.keys(spotData));
+
+        // 兼容处理：支持驼峰和下划线两种格式
+        const converted = {
+            id: spotData.id || '',
+            componentType: spotData.component_type || spotData.componentType || 'parking_spot',  // ⭐ 组件类型
+            spotCode: spotData.spot_code || spotData.spotCode || '',
+            spotName: spotData.spot_name || spotData.spotName || '',
+            buildingName: spotData.building_name || spotData.buildingName || '',
+            floor: spotData.floor || '',
+            area: spotData.area || '',
+            positionX: parseInt(spotData.position_x) || parseInt(spotData.positionX) || 50,
+            positionY: parseInt(spotData.position_y) || parseInt(spotData.positionY) || 50,
+            width: parseInt(spotData.width) || 40,
+            height: parseInt(spotData.height) || 80,
+            status: spotData.status || '0',
+            spotType: spotData.spot_type || spotData.spotType || '',  // ⭐ 车位类型
+            remark: spotData.remark || ''
+        };
+
+        const config = COMPONENT_CONFIG[converted.componentType] || COMPONENT_CONFIG['parking_spot'];
+        console.log(`=== 转换后前端数据 (${config.name}) ===`);
+        console.log('完整对象:', JSON.stringify(converted));
+        console.log('positionX:', converted.positionX, 'positionY:', converted.positionY);
+        console.log('⭐ width:', converted.width, '⭐ height:', converted.height);
+
+        return converted;
+    }
+
+    // 加载已有停车位
+    function loadExistingSpots() {
+        showQueryStatus('正在加载...');
+
+        $.ajax({
+            url: server_context + '/parking_spot_list',
+            type: 'POST',
+            dataType: 'json',
+            success: function(response) {
+                if (response.code === '200' && response.result) {
+                    // result 现在是 Map 结构：{ list: [...], stats: {...} }
+                    const resultData = response.result;
+                    const dataList = resultData.list || [];
+
+                    console.log('=== 后端返回的原始数据 ===');
+                    console.log('数据类型:', typeof resultData);
+                    console.log('list数组长度:', dataList.length);
+                    if (dataList.length > 0) {
+                        console.log('第一个元素:', JSON.stringify(dataList[0]));
+                        console.log('第一个元素的component_type:', dataList[0].component_type);
+                    }
+
+                    // 转换字段格式：下划线 → 驼峰
+                    spots = dataList.map(spot => convertToCamelCase(spot));
+                    renderCanvas();
+                    showQueryStatus(`已加载 ${spots.length} 个车位`, 'success');
+
+                    // 更新调试信息（如果调试面板打开）
+                    if (document.getElementById('debug-panel').style.display !== 'none') {
+                        updateDebugInfo();
+                    }
+
+                    setTimeout(() => hideQueryStatus(), 3000);
+                }
+            },
+            error: function() {
+                console.error('加载失败');
+                showQueryStatus('加载失败', 'error');
+            }
+        });
+    }
+
+    // 渲染画布
+    function renderCanvas() {
+        const $canvas = $('#drawing-canvas');
+        const $hint = $('#empty-hint');
+
+        // 清除现有组件元素（保留空提示）
+        $canvas.find('.spot-element, .component-building, .component-park, .component-road, .component-entrance, .component-facility, .component-label, .building-label').remove();
+
+        // 更新车位计数
+        $('#canvas-spot-count').text(`共 ${spots.length} 个组件`);
+
+        if (spots.length === 0) {
+            $hint.show();
+            return;
+        }
+
+        $hint.hide();
+
+        // 按楼栋分组
+        const buildingGroups = {};
+        spots.forEach(spot => {
+            const building = spot.buildingName || '未分配';
+            if (!buildingGroups[building]) {
+                buildingGroups[building] = [];
+            }
+            buildingGroups[building].push(spot);
+        });
+
+        // 显示楼栋标签
+        Object.keys(buildingGroups).forEach(buildingName => {
+            const groupSpots = buildingGroups[buildingName];
+
+            // 计算该楼栋车位的平均位置
+            let avgX = 0, avgY = 0, minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+            groupSpots.forEach(spot => {
+                const x = spot.positionX || 50;
+                const y = spot.positionY || 50;
+                avgX += x;
+                avgY += y;
+                minX = Math.min(minX, x);
+                maxX = Math.max(maxX, x);
+                minY = Math.min(minY, y);
+                maxY = Math.max(maxY, y);
+            });
+            avgX = Math.round(avgX / groupSpots.length);
+            avgY = Math.round(avgY / groupSpots.length);
+
+            // 标签位置：在车位区域的上方居中
+            const labelX = Math.round((minX + maxX) / 2) - 50;
+            const labelY = Math.max(5, minY - 35);
+
+            // 创建楼栋标签
+            const $label = $(`
+                <div class="building-label"
+                     style="left: ${Math.max(10, labelX)}px; top: ${labelY}px;">
+                    🏢 ${buildingName} (${groupSpots.length}个)
+                </div>
+            `);
+
+            $canvas.append($label);
+        });
+
+        // 按位置排序后渲染（从上到下，从左到右）
+        const sortedSpots = [...spots].sort((a, b) => {
+            const y1 = a.positionY || 50;
+            const y2 = b.positionY || 50;
+            if (y1 !== y2) return y1 - y2;
+
+            const x1 = a.positionX || 50;
+            const x2 = b.positionX || 50;
+            return x1 - x2;
+        });
+
+        console.log('渲染车位列表（按位置排序）:', sortedSpots.map(s => ({
+            id: s.id,
+            spotCode: s.spotCode,
+            position: `(${s.positionX}, ${s.positionY})`,
+            size: `${s.width}×${s.height}`
+        })));
+
+        // 渲染所有车位
+        sortedSpots.forEach(spot => {
+            createSpotElement(spot);
+        });
+
+        // 自动调整画布大小以容纳所有组件
+        autoFitCanvasSize();
+    }
+
+    // 根据组件位置自动调整画布大小
+    function autoFitCanvasSize() {
+        if (spots.length === 0) return;
+
+        const $canvas = $('#drawing-canvas');
+        let maxX = 0, maxY = 0;
+
+        spots.forEach(spot => {
+            const x = spot.positionX || 50;
+            const y = spot.positionY || 50;
+            const w = spot.width || COMPONENT_CONFIG[spot.componentType || 'parking_spot'].defaultWidth;
+            const h = spot.height || COMPONENT_CONFIG[spot.componentType || 'parking_spot'].defaultHeight;
+            maxX = Math.max(maxX, x + w);
+            maxY = Math.max(maxY, y + h);
+        });
+
+        // 最大值+100作为画布尺寸，最小650px
+        const newWidth = Math.max(650, maxX + 100);
+        const newHeight = Math.max(650, maxY + 100);
+
+        $canvas.css('width', newWidth + 'px').css('height', newHeight + 'px');
+
+        // 更新尺寸显示
+        $('#canvas-size-display').text(Math.round(newWidth) + ' × ' + Math.round(newHeight));
+
+        console.log(`画布自动调整为: ${newWidth} × ${newHeight} (基于组件最大位置: ${maxX}, ${maxY})`);
+    }
+
+    // 创建组件DOM元素（支持多种类型）
+    function createSpotElement(spot) {
+        const $canvas = $('#drawing-canvas');
+        const type = spot.componentType || 'parking_spot';
+        const config = COMPONENT_CONFIG[type];
+
+        // 使用每个组件的独立宽高
+        const compWidth = spot.width || config.defaultWidth;
+        const compHeight = spot.height || config.defaultHeight;
+        const compX = spot.positionX || 50;
+        const compY = spot.positionY || 50;
+
+        console.log(`渲染${config.name} [${spot.spotCode || spot.spotName || spot.id}]: 位置(${compX}, ${compY}) 尺寸(${compWidth}×${compHeight})`);
+
+        let $element;
+
+        // 根据组件类型创建不同的DOM结构
+        if (type === 'parking_spot') {
+            // 停车位 - 根据状态和类型显示不同样式
+            const status = spot.status || '0';
+            const spotType = spot.spotType || '';
+            const statusClass = `status-${status}`;
+            const typeClass = spotType === 'charging' ? 'spot-charging' : '';
+            $element = $(`
+                <div class="spot-element ${selectedSpotId === spot.id ? 'selected' : ''} ${statusClass} ${typeClass}"
+                     data-id="${spot.id}"
+                     data-type="${type}"
+                     data-status="${status}"
+                     data-spot-type="${spotType}"
+                     style="left: ${compX}px; top: ${compY}px; width: ${compWidth}px; height: ${compHeight}px;">
+                    <div class="spot-spotCode">${spot.spotCode || ''}</div>
+                    <div class="spot-building">${spot.buildingName || ''}</div>
+                    ${spotType === 'charging' ? '<div class="charging-badge">🔌</div>' : ''}
+                    <div class="spot-size-hint" style="position: absolute; bottom: 2px; right: 2px; font-size: 9px; color: rgba(255,255,255,0.6);">${compWidth}×${compHeight}</div>
+                    <div class="component-delete" onclick="deleteComponent('${spot.id}', event)">×</div>
+                </div>
+            `);
+        } else if (type === 'building') {
+            // 楼房
+            $element = $(`
+                <div class="component-building ${selectedSpotId === spot.id ? 'selected' : ''}"
+                     data-id="${spot.id}"
+                     data-type="${type}"
+                     style="left: ${compX}px; top: ${compY}px; width: ${compWidth}px; height: ${compHeight}px;">
+                    <div class="building-icon">🏢</div>
+                    <div class="building-name">${spot.buildingName || spot.spotName || '未命名'}</div>
+                    <div class="building-floors">${spot.area || ''}</div>
+                    <div class="component-delete" onclick="deleteComponent('${spot.id}', event)">×</div>
+                </div>
+            `);
+        } else if (type === 'park') {
+            // 公园/绿化
+            $element = $(`
+                <div class="component-park ${selectedSpotId === spot.id ? 'selected' : ''}"
+                     data-id="${spot.id}"
+                     data-type="${type}"
+                     style="left: ${compX}px; top: ${compY}px; width: ${compWidth}px; height: ${compHeight}px;">
+                    <div class="park-icon">🌳</div>
+                    <div class="park-name">${spot.spotName || '绿化区'}</div>
+                    <div class="component-delete" onclick="deleteComponent('${spot.id}', event)">×</div>
+                </div>
+            `);
+        } else if (type === 'road') {
+            // 道路
+            $element = $(`
+                <div class="component-road ${selectedSpotId === spot.id ? 'selected' : ''}"
+                     data-id="${spot.id}"
+                     data-type="${type}"
+                     style="left: ${compX}px; top: ${compY}px; width: ${compWidth}px; height: ${compHeight}px;">
+                    <span class="road-icon">🛣️</span>
+                    <span class="road-name">${spot.spotName || '道路'}</span>
+                    <div class="component-delete" onclick="deleteComponent('${spot.id}', event)">×</div>
+                </div>
+            `);
+        } else if (type === 'entrance') {
+            // 入口/出口
+            $element = $(`
+                <div class="component-entrance ${selectedSpotId === spot.id ? 'selected' : ''}"
+                     data-id="${spot.id}"
+                     data-type="${type}"
+                     style="left: ${compX}px; top: ${compY}px; width: ${compWidth}px; height: ${compHeight}px;">
+                    <div class="entrance-icon">🚪</div>
+                    <div class="entrance-name">${spot.spotName || '入口'}</div>
+                    <div class="entrance-type">${spot.remark || ''}</div>
+                    <div class="component-delete" onclick="deleteComponent('${spot.id}', event)">×</div>
+                </div>
+            `);
+        } else if (type === 'facility') {
+            // 设施
+            $element = $(`
+                <div class="component-facility ${selectedSpotId === spot.id ? 'selected' : ''}"
+                     data-id="${spot.id}"
+                     data-type="${type}"
+                     style="left: ${compX}px; top: ${compY}px; width: ${compWidth}px; height: ${compHeight}px;">
+                    <div class="facility-icon">⚙️</div>
+                    <div class="facility-name">${spot.spotName || '设施'}</div>
+                    <div class="component-delete" onclick="deleteComponent('${spot.id}', event)">×</div>
+                </div>
+            `);
+        } else if (type === 'label') {
+            // 标签
+            $element = $(`
+                <div class="component-label ${selectedSpotId === spot.id ? 'selected' : ''}"
+                     data-id="${spot.id}"
+                     data-type="${type}"
+                     style="left: ${compX}px; top: ${compY}px; width: auto; min-width: ${compWidth}px; height: ${compHeight}px;">
+                    <div class="label-text">${spot.spotName || spot.remark || '标签文本'}</div>
+                    <div class="component-delete" onclick="deleteComponent('${spot.id}', event)">×</div>
+                </div>
+            `);
+        }
+
+        // 点击事件 - 统一使用selectComponent（拖拽后不触发）
+        $element.on('click', function(e) {
+            e.stopPropagation();
+            // 如果刚刚完成了拖拽操作，忽略此次 click 事件
+            if ($(this).attr('data-was-dragged') === 'true') {
+                $(this).removeAttr('data-was-dragged');
+                return;
+            }
+            // 如果当前是多选状态且点击的是已选中组件，不重置选择
+            const id = $(this).attr('data-id');
+            if (selectedSpotIds.length > 1 && selectedSpotIds.includes(id)) {
+                return;  // 保持多选状态
+            }
+            selectComponent(spot, spots.indexOf(spot));
+        });
+
+        // 拖拽功能（所有组件都支持）
+        makeDraggable($element[0], spot);
+
+        $canvas.append($element);
+    }
+
+    // 使元素可拖拽
+    function makeDraggable(element, spotData) {
+        let isDragging = false;
+        let hasMoved = false;  // 标记是否发生了实际移动
+        let startX, startY;
+        let initialPositions = {};  // 记录所有选中组件的初始位置
+
+        element.addEventListener('mousedown', startDrag);
+        element.addEventListener('touchstart', startDrag, { passive: false });
+
+        function startDrag(e) {
+            // 忽略删除按钮点击
+            if (e.target.classList.contains('component-delete') || e.target.classList.contains('spot-delete')) return;
+
+            // 重置移动标记
+            hasMoved = false;
+
+            // 检测是否多选（Ctrl/Cmd/Shift）
+            const isMultiSelect = e.ctrlKey || e.metaKey || e.shiftKey;
+            const isAlreadySelected = selectedSpotIds.includes(spotData.id);
+
+            // 选择逻辑优化：
+            // 1. 多选键按下：正常切换选择
+            // 2. 已选中组件（多选状态下）：不重置选择，保持多选以便整体拖拽
+            // 3. 未选中组件或单选状态：正常选择
+            if (isMultiSelect) {
+                selectComponent(spotData, null, true);
+            } else if (!isAlreadySelected || selectedSpotIds.length <= 1) {
+                // 未选中，或只有一个选中项时，执行正常选择
+                selectComponent(spotData, null, false);
+            }
+            // else: 已选中且是多选状态 -> 保持现状，直接拖拽
+
+            isDragging = true;
+
+            // 提升所有选中组件的层级
+            selectedSpotIds.forEach(id => {
+                const $el = $(`[data-id="${id}"]`);
+                $el.css('zIndex', 1000);
+                initialPositions[id] = {
+                    left: parseInt($el.css('left')) || 0,
+                    top: parseInt($el.css('top')) || 0
+                };
+            });
+
+            if (e.type === 'touchstart') {
+                startX = e.touches[0].clientX;
+                startY = e.touches[0].clientY;
+            } else {
+                startX = e.clientX;
+                startY = e.clientY;
+            }
+
+            document.addEventListener('mousemove', drag);
+            document.addEventListener('touchmove', drag, { passive: false });
+            document.addEventListener('mouseup', stopDrag);
+            document.addEventListener('touchend', stopDrag);
+        }
+
+        function drag(e) {
+            if (!isDragging) return;
+            e.preventDefault();
+
+            // 标记发生了实际移动
+            hasMoved = true;
+
+            let currentX, currentY;
+            if (e.type === 'touchmove') {
+                currentX = e.touches[0].clientX;
+                currentY = e.touches[0].clientY;
+            } else {
+                currentX = e.clientX;
+                currentY = e.clientY;
+            }
+
+            const deltaX = currentX - startX;
+            const deltaY = currentY - startY;
+            const canvasRect = $('#drawing-canvas')[0].getBoundingClientRect();
+
+            // 移动所有选中的组件
+            selectedSpotIds.forEach(id => {
+                const initPos = initialPositions[id];
+                if (!initPos) return;
+
+                const $el = $(`[data-id="${id}"]`);
+                let newX = Math.max(0, Math.min(initPos.left + deltaX, canvasRect.width - $el.outerWidth()));
+                let newY = Math.max(0, Math.min(initPos.top + deltaY, canvasRect.height - $el.outerHeight()));
+
+                $el.css('left', newX + 'px');
+                $el.css('top', newY + 'px');
+
+                // 更新数据
+                const spot = spots.find(s => s.id === id);
+                if (spot) {
+                    spot.positionX = Math.round(newX);
+                    spot.positionY = Math.round(newY);
+                }
+            });
+        }
+
+        function stopDrag() {
+            if (!isDragging) return;
+            isDragging = false;
+
+            // 标记所有选中的组件刚刚被拖拽过
+            if (hasMoved) {
+                selectedSpotIds.forEach(id => {
+                    $(`[data-id="${id}"]`).attr('data-was-dragged', 'true');
+                });
+            }
+
+            // 恢复所有选中组件的层级
+            selectedSpotIds.forEach(id => {
+                $(`[data-id="${id}"]`).css('zIndex', '');
+            });
+            initialPositions = {};
+
+            document.removeEventListener('mousemove', drag);
+            document.removeEventListener('touchmove', drag);
+            document.removeEventListener('mouseup', stopDrag);
+            document.removeEventListener('touchend', stopDrag);
+        }
+    }
+
+    // ========== 框选功能 ==========
+    let isBoxSelecting = false;
+    let boxStartX, boxStartY;
+    let selectionBoxEl = null;
+
+    function initBoxSelection() {
+        const $canvas = $('#drawing-canvas');
+
+        $canvas.on('mousedown.boxSel touchstart.boxSel', function(e) {
+            // 只有点击空白区域才触发框选
+            if ($(e.target).closest('[data-id]').length > 0) return;
+            if ($(e.target).closest('.resize-handle').length > 0) return;
+
+            isBoxSelecting = true;
+
+            const canvasOffset = $canvas.offset();
+            if (e.type === 'touchstart') {
+                boxStartX = e.touches[0].clientX - canvasOffset.left;
+                boxStartY = e.touches[0].clientY - canvasOffset.top;
+            } else {
+                boxStartX = e.clientX - canvasOffset.left;
+                boxStartY = e.clientY - canvasOffset.top;
+            }
+
+            // 创建框选矩形
+            selectionBoxEl = $('<div class="selection-box"></div>');
+            selectionBoxEl.css({ left: boxStartX + 'px', top: boxStartY + 'px', width: 0, height: 0 });
+            $canvas.append(selectionBoxEl);
+
+            $(document).on('mousemove.boxSel', doBoxSelect);
+            $(document).on('mouseup.boxSel', endBoxSelect);
+            $(document).on('touchmove.boxSel', doBoxSelect);
+            $(document).on('touchend.boxSel', endBoxSelect);
+        });
+
+        function doBoxSelect(e) {
+            if (!isBoxSelecting || !selectionBoxEl) return;
+
+            const canvasOffset = $canvas.offset();
+            let currentX, currentY;
+            if (e.type === 'touchmove') {
+                currentX = e.touches[0].clientX - canvasOffset.left;
+                currentY = e.touches[0].clientY - canvasOffset.top;
+            } else {
+                currentX = e.clientX - canvasOffset.left;
+                currentY = e.clientY - canvasOffset.top;
+            }
+
+            const left = Math.min(boxStartX, currentX);
+            const top = Math.min(boxStartY, currentY);
+            const width = Math.abs(currentX - boxStartX);
+            const height = Math.abs(currentY - boxStartY);
+
+            selectionBoxEl.css({ left: left + 'px', top: top + 'px', width: width + 'px', height: height + 'px' });
+        }
+
+        function endBoxSelect(e) {
+            if (!isBoxSelecting || !selectionBoxEl) return;
+            isBoxSelecting = false;
+
+            // 获取框选区域
+            const boxRect = selectionBoxEl[0].getBoundingClientRect();
+            const canvasRect = $canvas[0].getBoundingClientRect();
+
+            // 检查每个组件是否在框内
+            const newlySelected = [];
+            $('[data-id]', $canvas).each(function() {
+                const elRect = this.getBoundingClientRect();
+                // 组件中心点是否在框内
+                const centerX = elRect.left + elRect.width / 2;
+                const centerY = elRect.top + elRect.height / 2;
+
+                if (centerX >= boxRect.left && centerX <= boxRect.right &&
+                    centerY >= boxRect.top && centerY <= boxRect.bottom) {
+                    const id = $(this).attr('data-id');
+                    if (id && !selectedSpotIds.includes(id)) {
+                        newlySelected.push(id);
+                        $(this).addClass('multi-selected').removeClass('selected');
+                    }
+                }
+            });
+
+            // 如果有新选中的组件，更新状态
+            if (newlySelected.length > 0 || (boxRect.width > 5 && boxRect.height > 5)) {
+                // 清除旧的单选样式，保留多选
+                if (!e.ctrlKey && !e.metaKey && !e.shiftKey) {
+                    // 非Ctrl框选：替换选择
+                    $('[data-id]').removeClass('selected multi-selected');
+                    selectedSpotIds = [];
+                }
+                // 添加新选中的
+                newlySelected.forEach(id => {
+                    selectedSpotIds.push(id);
+                });
+
+                if (selectedSpotIds.length > 0) {
+                    selectedSpotId = selectedSpotIds[selectedSpotIds.length - 1];
+                    showBatchHint();
+                    if (selectedSpotIds.length > 1) {
+                        showBatchEditForm();
+                    } else {
+                        const spot = spots.find(s => s.id === selectedSpotIds[0]);
+                        if (spot) showEditForm(spot);
+                    }
+                }
+            }
+
+            // 移除框选元素
+            selectionBoxEl.remove();
+            selectionBoxEl = null;
+
+            $(document).off('.boxSel');
+        }
+    }
+
+    // 添加新组件（支持多种类型）
+    // 添加新组件（使用当前选择的类型）
+    function addNewComponent() {
+        const type = currentComponentType || 'parking_spot';  // 使用全局变量
+        const config = COMPONENT_CONFIG[type];
+        const building = $('#default-building').val();
+        const floor = $('#default-floor').val();
+
+        // 停车位和楼房必须填写楼栋名称
+        if ((type === 'parking_spot' || type === 'building') && !building) {
+            alert(`请先输入${config.name}的名称或楼栋`);
+            return;
+        }
+
+        // 生成唯一标识
+        let identifier = '';
+        if (type === 'parking_spot') {
+            identifier = 'P' + (spotCounter++);
+        } else if (type === 'building') {
+            identifier = building || 'B' + (spotCounter++);
+        } else {
+            identifier = config.name.substring(0, 1) + (spotCounter++);
+        }
+
+        const newComponent = {
+            id: '',
+            componentType: type,
+            spotCode: type === 'parking_spot' ? identifier : '',
+            spotName: type === 'parking_spot' ? '' : config.name,
+            buildingName: (type === 'parking_spot' || type === 'building') ? building : '',
+            floor: type === 'parking_spot' ? floor : '',
+            area: '',
+            positionX: 50 + Math.floor(Math.random() * 400),
+            positionY: 50 + Math.floor(Math.random() * 300),
+            width: config.defaultWidth,
+            height: config.defaultHeight,
+            status: '0',
+            remark: ''
+        };
+
+        console.log(`添加新${config.name}:`, newComponent);
+        spots.push(newComponent);
+        renderCanvas();
+        $('#empty-hint').hide();
+
+        // 自动选中新创建的组件
+        selectComponent(newComponent, spots.length - 1);
+    }
+
+    // 选中组件（支持 Ctrl 多选）
+    function selectComponent(spot, index, isMultiSelect) {
+        const allSelectors = '.spot-element, .component-building, .component-park, .component-road, .component-entrance, .component-facility, .component-label';
+
+        if (isMultiSelect) {
+            // Ctrl/Cmd 点击：切换多选
+            if (selectedSpotIds.includes(spot.id)) {
+                // 取消该组件的选中
+                selectedSpotIds = selectedSpotIds.filter(id => id !== spot.id);
+                $(`[data-id="${spot.id}"]`).removeClass('selected multi-selected');
+                if (selectedSpotId === spot.id && selectedSpotIds.length > 0) {
+                    selectedSpotId = selectedSpotIds[selectedSpotIds.length - 1];
+                } else if (selectedSpotIds.length === 0) {
+                    selectedSpotId = null;
+                    hideBatchHint();
+                }
+            } else {
+                // 添加到多选列表
+                selectedSpotIds.push(spot.id);
+                $(`[data-id="${spot.id}"]`).removeClass('selected').addClass('multi-selected');
+                selectedSpotId = spot.id;
+            }
+        } else {
+            // 普通点击：单选
+            $(allSelectors).removeClass('selected multi-selected');
+            selectedSpotIds = [spot.id];
+            selectedSpotId = spot.id;
+            $(`[data-id="${spot.id}"]`).addClass('selected').removeClass('multi-selected');
+            hideBatchHint();
+        }
+
+        showBatchHint();
+
+        // 显示编辑表单（根据组件类型）- 仅单选时显示
+        if (selectedSpotIds.length === 1) {
+            showEditForm(spot);
+        } else if (selectedSpotIds.length > 1) {
+            showBatchEditForm();
+        }
+    }
+
+    // 显示/隐藏批量操作提示
+    function showBatchHint() {
+        $('.batch-hint').remove();
+        if (selectedSpotIds.length > 1) {
+            const hintHtml = `<span class="batch-hint">
+                ✋ 已选 ${selectedSpotIds.length} 个组件（拖拽可整体移动）
+                <button onclick="clearSelection()">取消</button>
+            </span>`;
+            $('.toolbar-actions').append(hintHtml);
+        }
+    }
+
+    function hideBatchHint() {
+        $('.batch-hint').remove();
+    }
+
+    // 清除所有选择
+    function clearSelection() {
+        selectedSpotIds = [];
+        selectedSpotId = null;
+        $('[data-id]').removeClass('selected multi-selected');
+        hideBatchHint();
+        $('#edit-form').html('<div style="text-align:center; color:#999; padding:20px;">点击画布中的组件进行编辑<br><small>按住 Ctrl 键可多选</small></div>');
+    }
+
+    // 批量编辑表单
+    function showBatchEditForm() {
+        const count = selectedSpotIds.length;
+        let formHtml = `<div style="margin-bottom: 15px; padding: 10px; background: linear-gradient(135deg, #667eea, #764ba2); color: white; border-radius: 8px; text-align: center;">
+            <strong>✋ 批量操作 (${count} 个组件)</strong>
+        </div>
+        <div style="text-align: center; padding: 10px; color: #666;">
+            <p style="font-size: 14px;">已选中 ${count} 个组件</p>
+            <p style="font-size: 12px; color: #999;">拖拽任意一个组件可整体移动</p>
+        </div>
+        <div class="form-actions" style="display:flex; gap:8px;">
+            <button class="btn btn-danger btn-full" onclick="deleteSelectedComponents()" style="flex:1;">
+                🗑️ 删除全部 (${count})
+            </button>
+            <button class="btn btn-full" onclick="clearSelection()" style="flex:1; background:#999;">
+                取消选择
+            </button>
+        </div>`;
+        $('#edit-form').html(formHtml);
+    }
+
+    // 删除选中的多个组件
+    async function deleteSelectedComponents() {
+        const ok = await showConfirm(`确定要删除选中的 ${selectedSpotIds.length} 个组件吗？`);
+        if (!ok) return;
+
+        selectedSpotIds.forEach(id => {
+            const $el = $(`[data-id="${id}"]`);
+            $el.css('transform', 'scale(0)').css('opacity', '0');
+            setTimeout(() => $el.remove(), 200);
+
+            spots = spots.filter(s => s.id !== id);
+        });
+
+        clearSelection();
+        renderCanvas();
+    }
+
+    // 显示编辑表单（根据组件类型动态生成）
+    function showEditForm(spot) {
+        const type = spot.componentType || 'parking_spot';
+        const config = COMPONENT_CONFIG[type];
+
+        let formHtml = `<div style="margin-bottom: 15px; padding: 10px; background: ${config.color}; color: white; border-radius: 8px; text-align: center;">
+            <strong>${config.icon} ${config.name}属性编辑</strong>
+        </div>`;
+
+        // 根据组件类型显示不同字段
+        if (type === 'parking_spot') {
+            // 停车位专用字段
+            formHtml += `
+                <div class="form-group">
+                    <label class="form-label">车位编号 *</label>
+                    <input type="text" class="form-control" id="edit-spotCode"
+                           value="${spot.spotCode || ''}" onchange="updateSpotField('spotCode', this.value)">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">车位名称</label>
+                    <input type="text" class="form-control" id="edit-spotName"
+                           value="${spot.spotName || ''}" onchange="updateSpotField('spotName', this.value)">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">所属楼栋 *</label>
+                    <input type="text" class="form-control" id="edit-buildingName"
+                           value="${spot.buildingName || ''}" onchange="updateSpotField('buildingName', this.value)">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">楼层</label>
+                    <select class="form-control" id="edit-floor" onchange="updateSpotField('floor', this.value)">
+                        <option value="" ${!spot.floor ? 'selected' : ''}>请选择</option>
+                        <option value="1F" ${spot.floor === '1F' ? 'selected' : ''}>1层 (1F)</option>
+                        <option value="2F" ${spot.floor === '2F' ? 'selected' : ''}>2层 (2F)</option>
+                        <option value="3F" ${spot.floor === '3F' ? 'selected' : ''}>3层 (3F)</option>
+                        <option value="-1F" ${spot.floor === '-1F' ? 'selected' : ''}>地下1层 (-1F)</option>
+                        <option value="-2F" ${spot.floor === '-2F' ? 'selected' : ''}>地下2层 (-2F)</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">车位状态</label>
+                    <select class="form-control" id="edit-status" onchange="updateSpotField('status', this.value); updateSpotStatusStyle()">
+                        <option value="0" ${(spot.status === '0' || !spot.status) ? 'selected' : ''}>✅ 可用（空闲）</option>
+                        <option value="1" ${spot.status === '1' ? 'selected' : ''}>🔴 已占用</option>
+                        <option value="2" ${spot.status === '2' ? 'selected' : ''}>🔧 维护中</option>
+                        <option value="3" ${spot.status === '3' ? 'selected' : ''}>📋 已预订</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">车位类型</label>
+                    <select class="form-control" id="edit-spotType" onchange="updateSpotField('spotType', this.value); updateSpotTypeStyle()">
+                        <option value="" ${!spot.spotType ? 'selected' : ''}>⚡ 无充电桩（普通）</option>
+                        <option value="charging" ${spot.spotType === 'charging' ? 'selected' : ''}>🔌 有充电桩</option>
+                    </select>
+                </div>`;
+        } else if (type === 'building') {
+            // 楼房专用字段
+            formHtml += `
+                <div class="form-group">
+                    <label class="form-label">楼房名称 *</label>
+                    <input type="text" class="form-control" id="edit-buildingName"
+                           value="${spot.buildingName || ''}" onchange="updateSpotField('buildingName', this.value)"
+                           placeholder="例如：A栋、B栋、办公楼">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">楼层数/描述</label>
+                    <input type="text" class="form-control" id="edit-area"
+                           value="${spot.area || ''}" onchange="updateSpotField('area', this.value)"
+                           placeholder="例如：18层、6层高">
+                </div>`;
+        } else if (type === 'road') {
+            // 道路专用字段
+            formHtml += `
+                <div class="form-group">
+                    <label class="form-label">道路名称</label>
+                    <input type="text" class="form-control" id="edit-spotName"
+                           value="${spot.spotName || ''}" onchange="updateSpotField('spotName', this.value)"
+                           placeholder="例如：主干道、环形路">
+                </div>`;
+        } else if (type === 'entrance') {
+            // 入口/出口专用字段
+            formHtml += `
+                <div class="form-group">
+                    <label class="form-label">入口名称</label>
+                    <input type="text" class="form-control" id="edit-spotName"
+                           value="${spot.spotName || ''}" onchange="updateSpotField('spotName', this.value)"
+                           placeholder="例如：北门入口、地下车库入口">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">类型说明</label>
+                    <input type="text" class="form-control" id="edit-remark"
+                           value="${spot.remark || ''}" onchange="updateSpotField('remark', this.value)"
+                           placeholder="例如：行人入口、车辆出口">
+                </div>`;
+        } else if (type === 'facility') {
+            // 设施专用字段
+            formHtml += `
+                <div class="form-group">
+                    <label class="form-label">设施名称</label>
+                    <input type="text" class="form-control" id="edit-spotName"
+                           value="${spot.spotName || ''}" onchange="updateSpotField('spotName', this.value)"
+                           placeholder="例如：充电桩、消防栓">
+                </div>`;
+        } else if (type === 'park') {
+            // 公园/绿化专用字段
+            formHtml += `
+                <div class="form-group">
+                    <label class="form-label">区域名称</label>
+                    <input type="text" class="form-control" id="edit-spotName"
+                           value="${spot.spotName || ''}" onchange="updateSpotField('spotName', this.value)"
+                           placeholder="例如：中央花园、绿化带A">
+                </div>`;
+        } else if (type === 'label') {
+            // 标签专用字段
+            formHtml += `
+                <div class="form-group">
+                    <label class="form-label">标签文本 *</label>
+                    <textarea class="form-control" id="edit-remark" rows="2"
+                              onchange="updateSpotField('remark', this.value)"
+                              placeholder="输入要显示的标签内容">${spot.remark || spot.spotName || ''}</textarea>
+                </div>`;
+        }
+
+        // 通用字段 - 尺寸设置（除标签外都显示）
+        if (type !== 'label') {
+            formHtml += `
+                <div class="form-group">
+                    <label class="form-label">尺寸 (宽×高 px)</label>
+                    <div style="display: flex; gap: 8px; align-items: center;">
+                        <input type="number" class="form-control" id="edit-width"
+                               value="${spot.width || config.defaultWidth}"
+                               onchange="updateSpotSize('width', this.value)" min="30" max="500"
+                               style="flex: 1;">
+                        <button class="btn btn-warning" onclick="swapWidthHeight()" title="互换宽高"
+                                style="padding: 8px 12px; white-space: nowrap;">⇄</button>
+                        <input type="number" class="form-control" id="edit-height"
+                               value="${spot.height || config.defaultHeight}"
+                               onchange="updateSpotSize('height', this.value)" min="30" max="500"
+                               style="flex: 1;">
+                    </div>
+                    <small style="color: #999; margin-top: 4px; display: block;">
+                        宽度 × 高度（像素）- 点击 ⇄ 按钮可互换
+                    </small>
+                </div>`;
+        }
+
+        // 通用字段 - 区域位置（部分类型）
+        if (['parking_spot', 'building', 'park'].includes(type)) {
+            formHtml += `
+                <div class="form-group">
+                    <label class="form-label">位置描述</label>
+                    <input type="text" class="form-control" id="edit-area"
+                           value="${spot.area || ''}" onchange="updateSpotField('area', this.value)"
+                           placeholder="例如：靠近电梯口、东侧、中心区域">
+                </div>`;
+        }
+
+        // 操作按钮
+        const deleteText = type === 'parking_spot' ? '删除此车位' : `删除此${config.name}`;
+        formHtml += `
+            <div class="form-actions">
+                <button class="btn btn-success btn-full" onclick="saveCurrentComponent()">
+                    💾 保存
+                </button>
+                <button class="btn btn-danger btn-full" onclick="deleteComponent('${spot.id}')">
+                    🗑️ ${deleteText}
+                </button>
+            </div>`;
+
+        $('#edit-form').html(formHtml);
+    }
+
+    // 更新字段
+    function updateSpotField(field, value) {
+        const spot = spots.find(s => s.id === selectedSpotId);
+        if (spot) {
+            spot[field] = value;
+
+            // 如果是关键字段，更新显示
+            if (field === 'spotCode' || field === 'buildingName') {
+                const $element = $(`.spot-element[data-id="${selectedSpotId}"]`);
+                if ($element.length) {
+                    $element.find('.spot-spotCode').text(spot.spotCode || '');
+                    $element.find('.spot-building').text(spot.buildingName || '');
+                }
+            }
+        }
+    }
+
+    // 更新尺寸（支持所有组件类型）
+    function updateSpotSize(dimension, value) {
+        const spot = spots.find(s => s.id === selectedSpotId);
+        if (spot) {
+            spot[dimension] = parseInt(value);
+
+            // 通用选择器：匹配所有组件类型（不再仅限 .spot-element）
+            const $element = $(`[data-id="${selectedSpotId}"]`);
+            if ($element.length) {
+                $element.css(dimension, value + 'px');
+                console.log(`更新组件 ${selectedSpotId} 的${dimension === 'width' ? '宽度' : '高度'}: ${value}px`);
+            }
+        }
+    }
+
+    // 互换宽高（支持所有组件类型）
+    function swapWidthHeight() {
+        const spot = spots.find(s => s.id === selectedSpotId);
+        if (!spot) return;
+
+        const config = COMPONENT_CONFIG[spot.componentType || 'parking_spot'];
+        const tempWidth = spot.width || config.defaultWidth;
+        const tempHeight = spot.height || config.defaultHeight;
+
+        // 更新数据
+        spot.width = tempHeight;
+        spot.height = tempWidth;
+
+        // 更新输入框
+        $('#edit-width').val(tempHeight);
+        $('#edit-height').val(tempWidth);
+
+        // 通用选择器：更新所有组件类型的DOM元素
+        const $element = $(`[data-id="${selectedSpotId}"]`);
+        if ($element.length) {
+            $element.css('width', tempHeight + 'px');
+            $element.css('height', tempWidth + 'px');
+        }
+
+        console.log(`互换宽高: ${tempWidth}px × ${tempHeight}px → ${tempHeight}px × ${tempWidth}px`);
+    }
+
+    // 更新停车位状态样式
+    function updateSpotStatusStyle() {
+        const spot = spots.find(s => s.id === selectedSpotId);
+        if (!spot) return;
+
+        const status = spot.status || '0';
+        const $element = $(`.spot-element[data-id="${selectedSpotId}"]`);
+
+        if ($element.length) {
+            // 移除所有状态class
+            $element.removeClass('status-0 status-1 status-2 status-3');
+            // 添加新状态class
+            $element.addClass('status-' + status);
+            $element.attr('data-status', status);
+
+            console.log(`更新车位状态为: ${status}`);
+        }
+    }
+
+    // 更新车位类型样式
+    function updateSpotTypeStyle() {
+        const spot = spots.find(s => s.id === selectedSpotId);
+        if (!spot) return;
+
+        const spotType = spot.spotType || '';
+        const $element = $(`.spot-element[data-id="${selectedSpotId}"]`);
+
+        if ($element.length) {
+            if (spotType === 'charging') {
+                $element.addClass('spot-charging');
+                $element.attr('data-spot-type', 'charging');
+                // 添加充电桩标识
+                if (!$element.find('.charging-badge').length) {
+                    $element.append('<div class="charging-badge">🔌</div>');
+                }
+            } else {
+                $element.removeClass('spot-charging');
+                $element.attr('data-spot-type', '');
+                $element.find('.charging-badge').remove();
+            }
+
+            console.log(`更新车位类型为: ${spotType || '普通'}`);
+        }
+    }
+
+    // 查询停车位（按楼栋+楼层+关键字）
+    function searchSpots() {
+        const buildingName = $('#default-building').val().trim();
+        const floor = $('#default-floor').val();
+        const keyword = $('#search-keyword').val().trim();
+
+        // 显示加载状态
+        showQueryStatus('正在查询...');
+
+        $.ajax({
+            url: server_context + '/parking_spot_list',
+            type: 'POST',
+            data: {
+                buildingName: buildingName || '',  // 如果为空则查询全部楼栋
+                status: ''  // 查询所有状态
+            },
+            dataType: 'json',
+            success: function(response) {
+                if (response.code === '200' && response.result) {
+                    // result 现在是 Map 结构：{ list: [...], stats: {...} }
+                    const resultData = response.result;
+                    const dataList = resultData.list || [];
+
+                    // 转换字段格式：下划线 → 驼峰
+                    let filteredSpots = dataList.map(spot => convertToCamelCase(spot));
+
+                    // 客户端二次筛选
+                    if (floor) {
+                        filteredSpots = filteredSpots.filter(s => s.floor === floor);
+                    }
+                    if (keyword) {
+                        filteredSpots = filteredSpots.filter(s =>
+                            (s.spotCode && s.spotCode.toLowerCase().includes(keyword.toLowerCase())) ||
+                            (s.spotName && s.spotName.toLowerCase().includes(keyword.toLowerCase()))
+                        );
+                    }
+
+                    spots = filteredSpots;
+                    renderCanvas();
+
+                    // 显示查询结果统计
+                    const count = spots.length;
+
+                    if (count > 0) {
+                        // 统计各楼栋数量
+                        const buildingStats = {};
+                        spots.forEach(spot => {
+                            const bld = spot.buildingName || '未分配';
+                            buildingStats[bld] = (buildingStats[bld] || 0) + 1;
+                        });
+
+                        let statsText = `找到 ${count} 个车位`;
+                        Object.keys(buildingStats).forEach(bld => {
+                            statsText += ` | ${bld}: ${buildingStats[bld]}个`;
+                        });
+
+                        showQueryStatus(statsText, 'success');
+
+                        // 3秒后自动隐藏
+                        setTimeout(() => hideQueryStatus(), 3000);
+                    } else {
+                        showQueryStatus('未找到匹配的车位', 'empty');
+                    }
+                } else {
+                    showQueryStatus('查询失败', 'error');
+                }
+            },
+            error: function() {
+                showQueryStatus('网络错误，请重试', 'error');
+            }
+        });
+    }
+
+    // 加载全部停车位
+    function loadAllSpots() {
+        // 清空筛选条件
+        $('#default-building').val('');
+        $('#default-floor').val('');
+        $('#search-keyword').val('');
+
+        showQueryStatus('正在加载全部车位...');
+
+        $.ajax({
+            url: server_context + '/parking_spot_list',
+            type: 'POST',
+            dataType: 'json',
+            success: function(response) {
+                if (response.code === '200' && response.result) {
+                    // result 现在是 Map 结构：{ list: [...], stats: {...} }
+                    const resultData = response.result;
+                    const dataList = resultData.list || [];
+
+                    // 转换字段格式：下划线 → 驼峰
+                    spots = dataList.map(spot => convertToCamelCase(spot));
+                    renderCanvas();
+                    showQueryStatus(`已加载 ${spots.length} 个车位`, 'success');
+
+                    // 更新调试信息（如果调试面板打开）
+                    if (document.getElementById('debug-panel').style.display !== 'none') {
+                        updateDebugInfo();
+                    }
+
+                    setTimeout(() => hideQueryStatus(), 3000);
+                }
+            },
+            error: function() {
+                showQueryStatus('加载失败', 'error');
+            }
+        });
+    }
+
+    // 显示查询状态
+    function showQueryStatus(message, type = 'loading') {
+        const $status = $('#query-result-count');
+        $status.text(message).show();
+
+        // 根据类型设置颜色
+        switch(type) {
+            case 'success':
+                $status.css('color', '#11998e');  // 绿色
+                break;
+            case 'error':
+                $status.css('color', '#eb3349');  // 红色
+                break;
+            case 'empty':
+                $status.css('color', '#f7971e');  // 橙色
+                break;
+            default:
+                $status.css('color', '#667eea');  // 蓝色（加载中）
+        }
+    }
+
+    // 隐藏查询状态
+    function hideQueryStatus() {
+        $('#query-result-count').fadeOut(500);
+    }
+
+    // 保存当前组件（支持所有类型）
+    function saveCurrentComponent() {
+        const spot = spots.find(s => s.id === selectedSpotId);
+        if (!spot) return;
+
+        const type = spot.componentType || 'parking_spot';
+        const config = COMPONENT_CONFIG[type];
+
+        // 根据组件类型验证必填字段
+        if (type === 'parking_spot') {
+            if (!spot.spotCode) { alert('请输入车位编号'); return; }
+            if (!spot.buildingName) { alert('请输入所属楼栋'); return; }
+        } else if (type === 'building') {
+            if (!spot.buildingName) { alert('请输入楼房名称'); return; }
+        } else if (type === 'label') {
+            if (!spot.remark && !spot.spotName) { alert('请输入标签文本'); return; }
+        }
+
+        // 构建完整的保存数据（包含component_type）
+        const saveData = {
+            id: spot.id || '',
+            component_type: type,
+            spot_code: spot.spotCode || '',
+            spot_name: spot.spotName || '',
+            building_name: spot.buildingName || '',
+            floor: spot.floor || '',
+            area: spot.area || '',
+            position_x: parseInt(spot.positionX) || 50,
+            position_y: parseInt(spot.positionY) || 50,
+            width: parseInt(spot.width) || config.defaultWidth,
+            height: parseInt(spot.height) || config.defaultHeight,
+            status: spot.status || '0',
+            spot_type: spot.spotType || '',
+            remark: spot.remark || ''
+        };
+
+        console.log(`保存${config.name}数据:`, saveData);
+
+        $.ajax({
+            url: server_context + '/parking_spot_save',
+            type: 'POST',
+            data: saveData,
+            dataType: 'json',
+            success: function(response) {
+                if (response.code === '200') {
+                    showToast('保存成功');
+                    // 更新ID（如果是新建）
+                    if (!spot.id && response.result) {
+                        spot.id = response.result;
+                        $(`.spot-element[data-id=""]`).attr('data-id', spot.id);
+                    }
+                } else {
+                    showToast('保存失败：' + (response.msg || '未知错误'), true);
+                }
+            },
+            error: function(xhr, status, error) {
+                console.error('保存失败:', error);
+                showToast('网络错误，保存失败', true);
+            }
+        });
+    }
+
+    // 删除组件（统一处理所有类型）
+    async function deleteComponent(id, event) {
+        if (event) event.stopPropagation();
+
+        const spot = spots.find(s => s.id === id);
+        const type = spot ? (spot.componentType || 'parking_spot') : 'parking_spot';
+        const config = COMPONENT_CONFIG[type];
+        const typeName = type === 'parking_spot' ? '车位' : config.name;
+
+        const ok = await showConfirm(`确定要删除该${typeName}吗？`);
+        if (!ok) return;
+
+        const index = spots.findIndex(s => s.id === id);
+        if (index > -1) {
+            // 如果已保存到数据库（有服务端ID），调用删除接口
+            if (id) {
+                $.ajax({
+                    url: server_context + '/parking_spot_delete',
+                    type: 'POST',
+                    data: { id: id },
+                    dataType: 'json',
+                    success: function(response) {
+                        if (response.code === '200') {
+                            showToast('删除成功');
+                            spots.splice(index, 1);
+                            renderCanvas();
+                            clearSelection();
+                        } else {
+                            showToast('删除失败：' + (response.msg || '未知错误'), true);
+                        }
+                    },
+                    error: function(xhr, status, error) {
+                        console.error('删除失败:', error);
+                        showToast('网络错误，删除失败', true);
+                    }
+                });
+            } else {
+                // 新建的（无ID），直接从数组移除
+                spots.splice(index, 1);
+                renderCanvas();
+                clearSelection();
+            }
+        }
+    }
+
+    // 清除选中状态
+    function clearSelection() {
+        selectedSpotId = null;
+        $('.spot-element').removeClass('selected');
+
+        $('#edit-form').html(`
+            <div style="text-align: center; color: #999; padding: 40px 20px;">
+                <div style="font-size: 48px; margin-bottom: 10px;">👆</div>
+                <p>点击或创建一个车位<br>以编辑其属性</p>
+            </div>
+        `);
+    }
+
+    // 批量保存所有组件
+    async function saveAllSpots() {
+        if (spots.length === 0) {
+            showToast('没有可保存的组件', true);
+            return;
+        }
+
+        const ok = await showConfirm(`确定要保存全部 ${spots.length} 个组件吗？`);
+        if (!ok) return;
+
+        let savedCount = 0;
+        let failedCount = 0;
+
+        spots.forEach((spot, index) => {
+            const type = spot.componentType || 'parking_spot';
+            const config = COMPONENT_CONFIG[type];
+
+            setTimeout(() => {
+                // 构建完整的保存数据（包含component_type）
+                const saveData = {
+                    id: spot.id || '',
+                    component_type: type,
+                    spot_code: spot.spotCode || '',
+                    spot_name: spot.spotName || '',
+                    building_name: spot.buildingName || '',
+                    floor: spot.floor || '',
+                    area: spot.area || '',
+                    position_x: parseInt(spot.positionX) || 50,
+                    position_y: parseInt(spot.positionY) || 50,
+                    width: parseInt(spot.width) || config.defaultWidth,
+                    height: parseInt(spot.height) || config.defaultHeight,
+                    status: spot.status || '0',
+                    remark: spot.remark || ''
+                };
+
+                console.log(`保存${config.name}[${index}]数据:`, saveData);
+
+                $.ajax({
+                    url: server_context + '/parking_spot_save',
+                    type: 'POST',
+                    data: saveData,
+                    dataType: 'json',
+                    success: function(response) {
+                        if (response.code === '200') {
+                            savedCount++;
+                            // 更新ID（服务端生成的雪花算法ID）
+                            if (!spot.id && response.result) {
+                                spot.id = response.result;
+                            }
+                        } else {
+                            failedCount++;
+                            console.error(`车位[${index}]保存失败:`, response);
+                        }
+
+                        checkComplete();
+                    },
+                    error: function(xhr, status, error) {
+                        failedCount++;
+                        console.error(`车位[${index}]网络错误:`, error);
+                        checkComplete();
+                    }
+                });
+            }, index * 100); // 错开请求，避免并发问题
+        });
+
+        function checkComplete() {
+            if ((savedCount + failedCount) === spots.length) {
+                if (failedCount > 0) {
+                    showToast(`保存完成：成功${savedCount}个，失败${failedCount}个`, true);
+                    loadExistingSpots(); // 重新加载
+                } else {
+                    showToast(`全部保存成功（共${savedCount}个）`);
+                    renderCanvas();
+                }
+            }
+        }
+    }
+
+    // 清空画布
+    async function clearCanvas() {
+        if (spots.length === 0) return;
+
+        const ok1 = await showConfirm(`确定要清空所有 ${spots.length} 个车位吗？此操作不可恢复！`);
+        if (!ok1) return;
+
+        // 只删除已保存的（有服务端ID的）
+        const savedSpots = spots.filter(s => s.id);
+
+        if (savedSpots.length > 0) {
+            const ok2 = await showConfirm(`${savedSpots.length} 个车位将永久删除，确定继续？`);
+            if (!ok2) return;
+            savedSpots.forEach(spot => {
+                $.ajax({
+                    url: server_context + '/parking_spot_delete',
+                    type: 'POST',
+                    data: { id: spot.id },
+                    async: false
+                });
+            });
+        }
+
+        spots = [];
+        selectedSpotId = null;
+        spotCounter = 1;
+        renderCanvas();
+        clearSelection();
+    }
+
+    // 拖放处理
+    function handleDragOver(e) {
+        e.preventDefault();
+        e.dataTransfer.dropEffect = 'copy';
+    }
+
+    function handleDrop(e) {
+        e.preventDefault();
+        addNewSpot();
+    }
+
+    // 点击画布取消选中
+    $('#drawing-canvas').on('click', function(e) {
+        if (e.target === this || e.target.id === 'empty-hint') {
+            clearSelection();
+        }
+    });
+
+    // ========== 画布大小调整功能 ==========
+    (function initCanvasResize() {
+        const $canvas = $('#drawing-canvas');
+        const $handle = $('#canvas-resize-handle');
+        const $sizeDisplay = $('#canvas-size-display');
+        let isResizing = false;
+        let startX, startY, startWidth, startHeight;
+
+        // 更新尺寸显示
+        function updateSizeDisplay() {
+            const w = Math.round($canvas.width());
+            const h = Math.round($canvas.height());
+            $sizeDisplay.text(w + ' × ' + h);
+        }
+
+        // 初始化显示
+        updateSizeDisplay();
+
+        // 窗口resize时更新
+        $(window).on('resize', function() {
+            updateSizeDisplay();
+        });
+
+        // 鼠标按下开始调整
+        $handle.on('mousedown', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            isResizing = true;
+            startX = e.pageX;
+            startY = e.pageY;
+            startWidth = $canvas.width();
+            startHeight = $canvas.height();
+
+            $('body').css('cursor', 'nwse-resize').css('user-select', 'none');
+
+            $(document).on('mousemove.canvasResize', function(e) {
+                if (!isResizing) return;
+
+                const deltaX = e.pageX - startX;
+                const deltaY = e.pageY - startY;
+
+                let newWidth = startWidth + deltaX;
+                let newHeight = startHeight + deltaY;
+
+                // 限制最小尺寸
+                newWidth = Math.max(400, newWidth);
+                newHeight = Math.max(400, newHeight);
+
+                $canvas.css('width', newWidth + 'px').css('height', newHeight + 'px');
+                updateSizeDisplay();
+            });
+
+            $(document).on('mouseup.canvasResize mouseleave.canvasResize', function() {
+                if (!isResizing) return;
+                isResizing = false;
+
+                $('body').css('cursor', '').css('user-select', '');
+                $(document).off('mousemove.canvasResize mouseup.canvasResize mouseleave.canvasResize');
+            });
+        });
+
+        // 触摸屏支持
+        $handle.on('touchstart', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            const touch = e.originalEvent.touches[0];
+            isResizing = true;
+            startX = touch.pageX;
+            startY = touch.pageY;
+            startWidth = $canvas.width();
+            startHeight = $canvas.height();
+        });
+
+        $(document).on('touchmove.canvasResize', function(e) {
+            if (!isResizing) return;
+            const touch = e.originalEvent.touches[0];
+
+            const deltaX = touch.pageX - startX;
+            const deltaY = touch.pageY - startY;
+
+            let newWidth = startWidth + deltaX;
+            let newHeight = startHeight + deltaY;
+
+            newWidth = Math.max(400, newWidth);
+            newHeight = Math.max(400, newHeight);
+
+            $canvas.css('width', newWidth + 'px').css('height', newHeight + 'px');
+            updateSizeDisplay();
+        });
+
+        $(document).on('touchend.canvasResize', function() {
+            isResizing = false;
+        });
+    })();
+
+    // 绑定回车键触发查询
+    $('#search-keyword, #default-building').on('keypress', function(e) {
+        if (e.which === 13) {  // Enter键
+            searchSpots();
+        }
+    });
+
+    // 切换调试面板显示
+    function toggleDebugPanel() {
+        const panel = document.getElementById('debug-panel');
+        if (panel.style.display === 'none' || !panel.style.display) {
+            panel.style.display = 'block';
+            updateDebugInfo();
+        } else {
+            panel.style.display = 'none';
+        }
+    }
+
+    // 更新调试信息
+    function updateDebugInfo() {
+        const debugContent = document.getElementById('debug-content');
+        let html = '<div style="margin-bottom: 15px; padding: 10px; background: #2d2d2d; border-radius: 4px;">';
+        html += '<strong>📊 当前数据状态</strong><br>';
+        html += `• 车位总数: ${spots.length}<br>`;
+        html += `• 当前时间: ${new Date().toLocaleString()}<br>`;
+        html += '</div>';
+
+        if (spots.length > 0) {
+            html += '<div style="padding: 10px; background: #2d2d2d; border-radius: 4px;">';
+            html += '<strong>📍 车位详细信息（含独立宽高）</strong><br><br>';
+
+            spots.slice(0, 8).forEach((spot, index) => {
+                const widthColor = (spot.width && spot.width !== 80) ? '#00ff00' : '#ffff00';
+                const heightColor = (spot.height && spot.height !== 120) ? '#00ff00' : '#ffff00';
+
+                html += `<div style="margin-bottom: 12px; padding: 10px; background: #333; border-left: 3px solid ${widthColor === '#00ff00' || heightColor === '#00ff00' ? '#00ff00' : '#888'};">`;
+                html += `<strong>[${index + 1}] ${spot.spotCode || '未命名'} (ID: ${spot.id || '新建'})</strong><br>`;
+                html += `• 楼栋: <span style="color: #ffff00">${spot.buildingName || '未分配'}</span>`;
+                if (spot.floor) html += ` | 楼层: <span style="color: #87ceeb">${spot.floor}</span>`;
+                html += `<br>`;
+                html += `• 📍 位置: (<span style="color: #00ffff">${spot.positionX || 50}</span>, <span style="color: #00ffff">${spot.positionY || 50}</span>)<br>`;
+                html += `• 📐 尺寸: 宽度=<span style="color: ${widthColor}; font-weight: bold;">${spot.width || 80}</span>px × 高度=<span style="color: ${heightColor}; font-weight: bold;">${spot.height || 120}</span>px<br>`;
+                html += `• 状态: <span style="color: #${spot.status === '0' ? '00ff00' : spot.status === '1' ? 'ff4444' : 'ffaa00'}">${spot.status === '0' ? '空闲' : spot.status === '1' ? '占用' : spot.status === '2' ? '维护' : '预订'}</span><br>`;
+                html += '</div>';
+            });
+
+            if (spots.length > 8) {
+                html += `<br><em style="color: #888;">... 还有 ${spots.length - 8} 个车位（共 ${spots.length} 个）</em>`;
+            }
+
+            // 统计宽高分布
+            const uniqueSizes = [...new Set(spots.map(s => `${s.width || 80}×${s.height || 120}`))];
+            html += '<br><div style="padding: 10px; background: #252525; border-radius: 4px; margin-top: 10px;">';
+            html += '<strong>📏 尺寸分布统计：</strong><br>';
+            uniqueSizes.forEach(size => {
+                const count = spots.filter(s => `${s.width || 80}×${s.height || 120}` === size).length;
+                html += `• ${size}: ${count}个车位<br>`;
+            });
+            html += '</div>';
+
+            html += '</div>';
+        }
+
+        debugContent.innerHTML = html;
+    }
+
+    // ========== 组件选择面板功能 ==========
+    function showComponentPicker() {
+        const overlay = document.createElement('div');
+        overlay.className = 'component-picker-overlay';
+        overlay.id = 'component-picker';
+        overlay.innerHTML = `
+            <div class="component-picker-panel">
+                <div class="picker-header">
+                    <div class="picker-title">🎨 选择要添加的组件</div>
+                    <button class="picker-close" onclick="closeComponentPicker()">✕</button>
+                </div>
+                <div class="picker-grid">
+                    <div class="picker-item" data-type="parking_spot" onclick="selectComponentType('parking_spot')">
+                        <span class="picker-icon">🅿️</span>
+                        <div class="picker-name">停车位</div>
+                        <div class="picker-desc">标准停车位置</div>
+                    </div>
+                    <div class="picker-item" data-type="building" onclick="selectComponentType('building')">
+                        <span class="picker-icon">🏢</span>
+                        <div class="picker-name">楼房</div>
+                        <div class="picker-desc">建筑物标识</div>
+                    </div>
+                    <div class="picker-item" data-type="park" onclick="selectComponentType('park')">
+                        <span class="picker-icon">🌳</span>
+                        <div class="picker-name">公园/绿化</div>
+                        <div class="picker-desc">绿化区域</div>
+                    </div>
+                    <div class="picker-item" data-type="road" onclick="selectComponentType('road')">
+                        <span class="picker-icon">🛣️</span>
+                        <div class="picker-name">道路</div>
+                        <div class="picker-desc">车道/通道</div>
+                    </div>
+                    <div class="picker-item" data-type="entrance" onclick="selectComponentType('entrance')">
+                        <span class="picker-icon">🚪</span>
+                        <div class="picker-name">入口/出口</div>
+                        <div class="picker-desc">出入口标识</div>
+                    </div>
+                    <div class="picker-item" data-type="facility" onclick="selectComponentType('facility')">
+                        <span class="picker-icon">⚙️</span>
+                        <div class="picker-name">设施</div>
+                        <div class="picker-desc">公共设施</div>
+                    </div>
+                    <div class="picker-item" data-type="label" onclick="selectComponentType('label')">
+                        <span class="picker-icon">🏷️</span>
+                        <div class="picker-name">标签</div>
+                        <div class="picker-desc">文字标注</div>
+                    </div>
+                </div>
+            </div>
+        `;
+
+        // 点击遮罩层关闭
+        overlay.addEventListener('click', function(e) {
+            if (e.target === overlay) {
+                closeComponentPicker();
+            }
+        });
+
+        // ESC键关闭
+        document.addEventListener('keydown', function escHandler(e) {
+            if (e.key === 'Escape') {
+                closeComponentPicker();
+                document.removeEventListener('keydown', escHandler);
+            }
+        });
+
+        document.body.appendChild(overlay);
+    }
+
+    function closeComponentPicker() {
+        const picker = document.getElementById('component-picker');
+        if (picker) {
+            picker.style.animation = 'fadeIn 0.2s ease-out reverse';
+            setTimeout(() => picker.remove(), 200);
+        }
+    }
+
+    function selectComponentType(type) {
+        closeComponentPicker();
+
+        // 设置当前选择的组件类型
+        currentComponentType = type;
+
+        // 调用原有的添加函数
+        addNewComponent();
+    }
+</script>
+
+<!-- 组件选择面板（动态生成） -->
+</body>
+</html>

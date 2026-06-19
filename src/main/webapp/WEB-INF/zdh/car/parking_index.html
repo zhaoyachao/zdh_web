@@ -1,0 +1,1091 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="format-detection" content="telephone=no">
+    <title>智慧停车场</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 10px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* 头部 */
+        .header {
+            text-align: center;
+            color: white;
+            padding: 20px 0;
+            margin-bottom: 20px;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .header p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        /* 统计卡片 */
+        .stats-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .stat-number {
+            font-size: 36px;
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 14px;
+            color: #666;
+        }
+
+        /* 筛选栏 */
+        .filter-bar {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .filter-bar select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        .filter-bar select:focus {
+            border-color: #667eea;
+        }
+
+        /* 停车场可视化区域 */
+        .parking-area {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 12px;
+            padding: 20px;
+            min-height: 500px;
+            position: relative;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+            overflow-x: auto;
+        }
+
+        .parking-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .config-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .config-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        /* 停车位网格 */
+        .parking-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 0;
+            padding: 20px 0;
+            position: relative;
+            min-height: 400px;
+        }
+
+        /* 每个楼栋组内的停车位网格 */
+        .building-spots {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+            gap: 10px;
+        }
+
+        /* 单个停车位 */
+        .parking-spot {
+            aspect-ratio: 1.5 / 1;
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            font-size: 13px;
+            font-weight: 600;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            border: 2px solid transparent;
+        }
+
+        .parking-spot:hover {
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 6px 16px rgba(0,0,0,0.2);
+            z-index: 10;
+        }
+
+        /* 车位状态样式 */
+        .spot-free {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+        }
+
+        .spot-occupied {
+            background: linear-gradient(135deg, #eb3349 0%, #f45c43 100%);
+            color: white;
+        }
+
+        .spot-maintenance {
+            background: linear-gradient(135deg, #f7971e 0%, #ffd200 100%);
+            color: #333;
+        }
+
+        .spot-reserved {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        /* 车位信息 */
+        .spot-code {
+            font-size: 14px;
+            font-weight: bold;
+            margin-bottom: 2px;
+        }
+
+        .spot-info {
+            font-size: 11px;
+            opacity: 0.9;
+        }
+
+        /* 充电桩标识 */
+        .charging-badge {
+            position: absolute;
+            top: -4px;
+            right: -4px;
+            width: 20px;
+            height: 20px;
+            background: #ff6b35;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            z-index: 5;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+        }
+
+        .spot-building {
+            font-size: 10px;
+            opacity: 0.75;
+        }
+
+        /* 充电桩车位边框 */
+        .parking-spot.spot-charging {
+            border: 2px solid #ff6b35 !important;
+            box-shadow: 0 0 6px rgba(255, 107, 53, 0.3);
+        }
+
+        .spot-building {
+            font-size: 10px;
+            opacity: 0.75;
+            margin-top: 2px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* 楼栋分组 */
+        .building-group {
+            margin-bottom: 24px;
+        }
+
+        .building-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 10px 16px;
+            border-radius: 8px;
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 3px 10px rgba(102, 126, 234, 0.3);
+        }
+
+        .building-header .building-name {
+            font-size: 15px;
+            font-weight: bold;
+        }
+
+        .building-header .building-stat {
+            font-size: 12px;
+            opacity: 0.9;
+            background: rgba(255,255,255,0.2);
+            padding: 2px 8px;
+            border-radius: 10px;
+        }
+
+        /* 图例栏（独立显示） */
+        .legend-bar {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 12px;
+            padding: 12px 20px;
+            margin-bottom: 20px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 20px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .legend-bar .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 13px;
+            color: #555;
+        }
+
+        .legend-bar .legend-color {
+            width: 20px;
+            height: 20px;
+            border-radius: 4px;
+            flex-shrink: 0;
+        }
+
+        /* 图例（旧样式保留兼容） */
+        .legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-top: 20px;
+            padding-top: 15px;
+            border-top: 2px solid #eee;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            color: #666;
+        }
+
+        .legend-color {
+            width: 24px;
+            height: 24px;
+            border-radius: 6px;
+        }
+
+        /* 底部导航 */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: white;
+            display: flex;
+            justify-content: space-around;
+            padding: 12px 0;
+            box-shadow: 0 -4px 12px rgba(0,0,0,0.1);
+            z-index: 1000;
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            color: #999;
+            text-decoration: none;
+            font-size: 12px;
+            transition: all 0.3s;
+        }
+
+        .nav-item.active {
+            color: #667eea;
+        }
+
+        .nav-icon {
+            font-size: 24px;
+            margin-bottom: 4px;
+        }
+
+        /* 弹窗 */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.6);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 16px;
+            padding: 25px;
+            max-width: 400px;
+            width: 100%;
+            max-height: 80vh;
+            overflow-y: auto;
+            animation: slideUp 0.3s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translateY(50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-header {
+            font-size: 20px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .modal-body {
+            margin-bottom: 20px;
+        }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .info-label {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .info-value {
+            color: #333;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .modal-footer {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #eb3349 0%, #f45c43 100%);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: #f5f5f5;
+            color: #666;
+        }
+
+        /* Toast提示 */
+        .toast {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-100px);
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+            padding: 12px 28px;
+            border-radius: 25px;
+            font-size: 15px;
+            font-weight: 600;
+            box-shadow: 0 6px 20px rgba(56, 239, 125, 0.4);
+            z-index: 9999;
+            opacity: 0;
+            transition: all 0.3s ease;
+            pointer-events: none;
+            white-space: nowrap;
+        }
+
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+
+        .toast.error {
+            background: linear-gradient(135deg, #eb3349 0%, #f45c43 100%);
+            box-shadow: 0 6px 20px rgba(235, 51, 73, 0.4);
+        }
+
+        /* 加载动画 */
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+        }
+
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* 空状态 */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+        }
+
+        .empty-icon {
+            font-size: 64px;
+            margin-bottom: 15px;
+        }
+
+        /* 移动端适配 */
+        @media (max-width: 768px) {
+            body {
+                padding: 5px;
+                padding-bottom: 70px; /* 为底部导航留空间 */
+            }
+
+            .header h1 {
+                font-size: 24px;
+            }
+
+            .stats-container {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 10px;
+            }
+
+            .stat-number {
+                font-size: 28px;
+            }
+
+            .parking-grid {
+                padding: 10px 0;
+            }
+
+            .building-spots {
+                grid-template-columns: repeat(auto-fill, minmax(70px, 1fr));
+                gap: 8px;
+            }
+
+            .parking-spot {
+                font-size: 11px;
+            }
+
+            .spot-code {
+                font-size: 12px;
+            }
+
+            .bottom-nav {
+                padding: 10px 0;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <!-- 头部 -->
+    <div class="header">
+        <h1>🅿️ 智慧停车场</h1>
+        <p>实时车位查询 · 智能管理</p>
+    </div>
+
+    <!-- 统计卡片 -->
+    <div class="stats-container">
+        <div class="stat-card">
+            <div class="stat-number" id="total-spots">0</div>
+            <div class="stat-label">总车位</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number" id="free-spots" style="color: #38ef7d;">0</div>
+            <div class="stat-label">空闲</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number" id="occupied-spots" style="color: #f45c43;">0</div>
+            <div class="stat-label">占用</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number" id="maintenance-spots" style="color: #ffd200;">0</div>
+            <div class="stat-label">维护中</div>
+        </div>
+    </div>
+
+    <!-- 颜色说明 -->
+    <div class="legend-bar">
+        <div class="legend-item">
+            <div class="legend-color spot-free"></div>
+            <span>空闲</span>
+        </div>
+        <div class="legend-item">
+            <div class="legend-color spot-occupied"></div>
+            <span>占用</span>
+        </div>
+        <div class="legend-item">
+            <div class="legend-color spot-maintenance"></div>
+            <span>维护中</span>
+        </div>
+        <div class="legend-item">
+            <div class="legend-color spot-reserved"></div>
+            <span>已预订</span>
+        </div>
+        <div class="legend-item">
+            <div class="legend-color" style="background: #ff6b35; border: 2px solid #ff6b35;"></div>
+            <span>充电桩</span>
+        </div>
+    </div>
+
+    <!-- 筛选栏 -->
+    <div class="filter-bar" style="display:flex; gap:10px;">
+        <select id="building-filter" onchange="applyFilters()" style="flex:1;">
+            <option value="">全部楼栋</option>
+        </select>
+        <select id="spot-type-filter" onchange="filterSpotsByType()" style="flex:1; min-width:140px;">
+            <option value="">全部类型</option>
+            <option value="charging">🔌 有充电桩</option>
+            <option value="normal">⚡ 无充电桩</option>
+        </select>
+    </div>
+
+    <!-- 停车场可视化区域 -->
+    <div class="parking-area">
+        <div class="parking-title">
+            <span>📍 停车位分布图</span>
+            <a href="parking_config" class="config-btn">⚙️ 配置车位</a>
+        </div>
+
+        <div id="parking-grid" class="parking-grid">
+            <div class="loading">
+                <div class="spinner"></div>
+                <div>加载中...</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 底部导航 -->
+<div class="bottom-nav">
+    <a href="#" class="nav-item active" onclick="return false;">
+        <div class="nav-icon">🏠</div>
+        <span>首页</span>
+    </a>
+    <a id="nav-user" href="parking_user" class="nav-item">
+        <div class="nav-icon">👤</div>
+        <span>我的</span>
+    </a>
+</div>
+
+<!-- 详情弹窗 -->
+<div class="modal-overlay" id="spot-modal">
+    <div class="modal-content">
+        <div class="modal-header" id="modal-title">车位详情</div>
+        <div class="modal-body" id="modal-body">
+            <!-- 动态内容 -->
+        </div>
+        <div class="modal-footer" id="modal-footer">
+            <!-- 动态按钮 -->
+        </div>
+    </div>
+</div>
+
+<!-- Toast提示 -->
+<div class="toast" id="toast"></div>
+
+<script src="../js/jquery.min.js?v=2.1.4"></script>
+<script src="../js/zdh_common.js"></script>
+<script>
+    let parkingData = [];
+    let allParkingData = [];  // 全量数据（筛选前）
+    let currentSpot = null;
+    let toastTimer = null;
+    let currentUid = '';  // 当前用户ID（从URL参数获取）
+    let currentPhone = '';  // 当前手机号（从URL参数获取）
+
+    // 获取URL参数
+    function getUrlParam(name) {
+        const reg = new RegExp('(^|&)' + name + '=([^&]*)(&|$)');
+        const r = window.location.search.substr(1).match(reg);
+        return r ? decodeURIComponent(r[2]) : '';
+    }
+
+    // Toast提示
+    function showToast(message, isError) {
+        const $toast = $('#toast');
+        if (toastTimer) clearTimeout(toastTimer);
+
+        $toast.text(message).toggleClass('error', !!isError).addClass('show');
+
+        toastTimer = setTimeout(() => {
+            $toast.removeClass('show');
+        }, 1000);
+    }
+
+    // 页面加载时初始化
+    $(document).ready(function() {
+        currentUid = getUrlParam('uid');
+        currentPhone = getUrlParam('phone');
+        // 更新"我的"导航链接，带上参数
+        let navHref = 'parking_user';
+        const params = [];
+        if (currentUid) params.push('uid=' + encodeURIComponent(currentUid));
+        if (currentPhone) params.push('phone=' + encodeURIComponent(currentPhone));
+        if (params.length > 0) navHref += '?' + params.join('&');
+        $('#nav-user').attr('href', navHref);
+        loadParkingSpots();
+    });
+
+    // 加载停车位数据
+    function loadParkingSpots() {
+        const buildingName = $('#building-filter').val();
+
+        $.ajax({
+            url: server_context + '/parking_spot_list',
+            type: 'POST',
+            data: { buildingName: '' },  // 楼栋筛选在前端做
+            dataType: 'json',
+            success: function(response) {
+                if (response.code === '200') {
+                    // result 现在是 Map 结构，包含 list 和 stats
+                    const resultData = response.result || {};
+                    allParkingData = resultData.list || [];  // 保存全量数据
+
+                    // 应用筛选
+                    applyFilters();
+
+                    // 更新统计数据（基于全量）
+                    const stats = resultData.stats || {};
+                    $('#total-spots').text(stats.total || 0);
+                    $('#free-spots').text(stats.free || 0);
+                    $('#occupied-spots').text(stats.occupied || 0);
+                    $('#maintenance-spots').text(stats.maintenance || 0);
+
+                    // 更新楼栋筛选器（基于全量）
+                    updateBuildingFilter(allParkingData);
+                } else {
+                    showError('加载数据失败');
+                }
+            },
+            error: function() {
+                showError('网络错误，请重试');
+            }
+        });
+    }
+
+    // 应用所有筛选条件
+    function applyFilters() {
+        let filtered = [...allParkingData];
+
+        // 按楼栋筛选
+        const buildingName = $('#building-filter').val();
+        if (buildingName) {
+            filtered = filtered.filter(s => (s.building_name || s.buildingName) === buildingName);
+        }
+
+        // 按车位类型筛选
+        const spotTypeFilter = $('#spot-type-filter').val();
+        if (spotTypeFilter === 'charging') {
+            filtered = filtered.filter(s => (s.spot_type || s.spotType) === 'charging');
+        } else if (spotTypeFilter === 'normal') {
+            filtered = filtered.filter(s => !(s.spot_type || s.spotType) || (s.spot_type || s.spotType) !== 'charging');
+        }
+
+        parkingData = filtered;
+        renderParkingGrid(parkingData);
+    }
+
+    // 车位类型筛选变化时调用
+    function filterSpotsByType() {
+        applyFilters();
+    }
+
+    // 更新楼栋筛选器
+    function updateBuildingFilter(spots) {
+        // 兼容下划线命名和驼峰命名
+        const buildings = [...new Set(spots.map(s => s.building_name || s.buildingName).filter(b => b))];
+        const $select = $('#building-filter');
+        const currentValue = $select.val();
+
+        $select.html('<option value="">全部楼栋</option>');
+        buildings.forEach(building => {
+            $select.append(`<option value="${building}">${building}</option>`);
+        });
+
+        // 保持之前的选择
+        if (currentValue && buildings.includes(currentValue)) {
+            $select.val(currentValue);
+        }
+    }
+
+    // 渲染停车位网格（按楼栋分组展示）
+    function renderParkingGrid(spots) {
+        const $grid = $('#parking-grid');
+
+        if (spots.length === 0) {
+            $grid.html(`
+                <div class="empty-state" style="grid-column: 1 / -1;">
+                    <div class="empty-icon">🅿️</div>
+                    <div style="font-size: 16px; margin-bottom: 8px;">暂无停车位</div>
+                    <div style="font-size: 14px;">请先在配置页面添加停车位</div>
+                </div>
+            `);
+            return;
+        }
+
+        // 只显示停车位类型的组件
+        const parkingSpots = spots.filter(s => (s.component_type || s.componentType || 'parking_spot') === 'parking_spot');
+
+        // 按楼栋分组
+        const grouped = {};
+        parkingSpots.forEach(spot => {
+            const bName = spot.building_name || spot.buildingName || '未分配';
+            if (!grouped[bName]) grouped[bName] = [];
+            grouped[bName].push(spot);
+        });
+
+        let html = '';
+        Object.keys(grouped).sort().forEach(buildingName => {
+            const groupSpots = grouped[buildingName];
+            const freeCount = groupSpots.filter(s => s.status === '0').length;
+            const occupiedCount = groupSpots.filter(s => s.status === '1').length;
+
+            html += `<div class="building-group">`;
+            // 楼栋标题栏
+            html += `
+                <div class="building-header">
+                    <span class="building-name">${buildingName}</span>
+                    <span class="building-stat">${groupSpots.length}个车位 · 空闲${freeCount} · 占用${occupiedCount}</span>
+                </div>
+            <div class="building-spots">`;
+
+            // 该楼栋下的停车位
+            groupSpots.forEach(spot => {
+                const statusClass = getStatusClass(spot.status);
+                const spotCode = spot.spot_code || spot.spotCode || '';
+                const spotName = spot.spot_name || spot.spotName || '';
+                const floor = spot.floor || '';
+                const plateNumber = spot.plate_number || spot.plateNumber || '';
+                const spotType = spot.spot_type || spot.spotType || '';
+                const isCharging = spotType === 'charging';
+
+                html += `
+                    <div class="parking-spot ${statusClass} ${isCharging ? 'spot-charging' : ''}"
+                         onclick="showSpotDetail('${spot.id}')"
+                         data-id="${spot.id}"
+                         style="position:relative;">
+                        ${isCharging ? '<div class="charging-badge">🔌</div>' : ''}
+                        <div class="spot-code">${spotCode || spotName}</div>
+                        ${floor ? `<div class="spot-building">${floor}层</div>` : ''}
+                        ${plateNumber ? `<div class="spot-info">${plateNumber}</div>` : ''}
+                    </div>`;
+            });
+            html += `</div></div>`;
+        });
+
+        $grid.html(html);
+    }
+
+    // 获取状态CSS类名
+    function getStatusClass(status) {
+        switch(status) {
+            case '0': return 'spot-free';
+            case '1': return 'spot-occupied';
+            case '2': return 'spot-maintenance';
+            case '3': return 'spot-reserved';
+            default: return 'spot-free';
+        }
+    }
+
+    // 获取状态文本
+    function getStatusText(status) {
+        switch(status) {
+            case '0': return '空闲';
+            case '1': return '占用';
+            case '2': return '维护中';
+            case '3': return '已预订';
+            default: return '未知';
+        }
+    }
+
+    // 显示车位详情
+    function showSpotDetail(id) {
+        currentSpot = parkingData.find(s => s.id === id);
+        if (!currentSpot) return;
+
+        const modal = $('#spot-modal');
+        const title = $('#modal-title');
+        const body = $('#modal-body');
+        const footer = $('#modal-footer');
+
+        title.text(`车位 ${currentSpot.spot_code || currentSpot.spotCode || currentSpot.spot_name || currentSpot.spotName}`);
+
+        // 兼容下划线命名和驼峰命名
+        const spotCode = currentSpot.spot_code || currentSpot.spotCode || '';
+        const buildingName = currentSpot.building_name || currentSpot.buildingName || '';
+        const floor = currentSpot.floor || '';
+        const area = currentSpot.area || '';
+        const plateNumber = currentSpot.plate_number || currentSpot.plateNumber || '';
+        const ownerId = currentSpot.owner_id || currentSpot.ownerId || '';
+        const remark = currentSpot.remark || '';
+        const spotType = currentSpot.spot_type || currentSpot.spotType || '';
+        const isCharging = spotType === 'charging';
+
+        let infoHtml = `
+            <div class="info-row">
+                <span class="info-label">车位编号</span>
+                <span class="info-value">${spotCode || '-'}</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">所属楼栋</span>
+                <span class="info-value">${buildingName || '-'}</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">楼层</span>
+                <span class="info-value">${floor || '-'}</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">区域位置</span>
+                <span class="info-value">${area || '-'}</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">当前状态</span>
+                <span class="info-value" style="color: ${getStatusColor(currentSpot.status)};">
+                    ${getStatusText(currentSpot.status)}
+                </span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">充电桩</span>
+                <span class="info-value" style="color: ${isCharging ? '#ff6b35' : '#666'};">
+                    ${isCharging ? '🔌 有充电桩' : '⚡ 无充电桩'}
+                </span>
+            </div>
+        `;
+
+        if (currentSpot.status === '1' && (plateNumber || ownerId)) {
+            infoHtml += `
+                <div class="info-row">
+                    <span class="info-label">车牌号</span>
+                    <span class="info-value">${plateNumber || '-'}</span>
+                </div>
+            `;
+        }
+
+        if (remark) {
+            infoHtml += `
+                <div class="info-row">
+                    <span class="info-label">备注</span>
+                    <span class="info-value">${remark}</span>
+                </div>
+            `;
+        }
+
+        body.html(infoHtml);
+
+        // 根据状态显示不同按钮
+        let buttonsHtml = '<button class="btn btn-secondary" onclick="closeModal()">关闭</button>';
+
+        if (currentSpot.status === '0' || currentSpot.status === '3') {
+            buttonsHtml += `
+                <button class="btn btn-primary" onclick="occupySpot('${currentSpot.id}')">
+                    🚗 占用车位
+                </button>
+            `;
+        } else if (currentSpot.status === '1') {
+            buttonsHtml += `
+                <button class="btn btn-danger" onclick="releaseSpot('${currentSpot.id}')">
+                    🔄 释放车位
+                </button>
+            `;
+        }
+
+        footer.html(buttonsHtml);
+        modal.addClass('active');
+    }
+
+    // 获取状态颜色
+    function getStatusColor(status) {
+        switch(status) {
+            case '0': return '#38ef7d';
+            case '1': return '#f45c43';
+            case '2': return '#ffd200';
+            case '3': return '#764ba2';
+            default: return '#999';
+        }
+    }
+
+    // 关闭弹窗
+    function closeModal() {
+        $('#spot-modal').removeClass('active');
+        currentSpot = null;
+    }
+
+    // 占用车位
+    function occupySpot(id) {
+        $.ajax({
+            url: server_context + '/parking_spot_occupy',
+            type: 'POST',
+            data: {
+                id: id,
+                action: 'occupy',
+                uid: currentUid,
+                phone: currentPhone
+            },
+            dataType: 'json',
+            success: function(response) {
+                if (response.code === '200') {
+                    showToast('占用成功');
+                    closeModal();
+                    loadParkingSpots();
+                } else {
+                    showToast(response.msg || '操作失败', true);
+                }
+            },
+            error: function() {
+                showToast('网络错误，请重试', true);
+            }
+        });
+    }
+
+    // 释放车位
+    function releaseSpot(id) {
+        $.ajax({
+            url: server_context + '/parking_spot_occupy',
+            type: 'POST',
+            data: {
+                id: id,
+                action: 'release',
+                uid: currentUid,
+                phone: currentPhone
+            },
+            dataType: 'json',
+            success: function(response) {
+                if (response.code === '200') {
+                    showToast('释放成功');
+                    closeModal();
+                    loadParkingSpots();
+                } else {
+                    showToast(response.msg || '操作失败', true);
+                }
+            },
+            error: function() {
+                showToast('网络错误，请重试', true);
+            }
+        });
+    }
+
+    // 点击遮罩关闭弹窗
+    $('#spot-modal').click(function(e) {
+        if (e.target === this) {
+            closeModal();
+        }
+    });
+
+    // 显示错误信息
+    function showError(message) {
+        $('#parking-grid').html(`
+            <div class="empty-state" style="grid-column: 1 / -1;">
+                <div class="empty-icon">⚠️</div>
+                <div style="font-size: 16px; margin-bottom: 8px;">${message}</div>
+                <button class="btn btn-primary" onclick="loadParkingSpots()" style="margin-top: 15px;">
+                    重试
+                </button>
+            </div>
+        `);
+    }
+</script>
+</body>
+</html>

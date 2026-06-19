@@ -4623,3 +4623,9 @@
     KEY `idx_attribute_type` (`attribute_type`),
     KEY `idx_attribute_value` (`attribute_value`)
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='微信用户属性绑定表';
+
+
+## 5.7.3迁移5.7.4
+    INSERT INTO resource_tree_info
+    (id, parent, text, `level`, owner, icon, resource_desc, `order`, is_enable, create_time, update_time, url, resource_type, notice_title, event_code, product_code, qps)
+    VALUES(1517456414715416576, '1254096059366379520', '通道明细', '4', 'zyc', 'fa fa-coffee', '', '', '1', '2026-06-19 09:10:02', '2026-06-19 09:10:02', 'push_channel_detail', '5', '', '', 'zdh', '');

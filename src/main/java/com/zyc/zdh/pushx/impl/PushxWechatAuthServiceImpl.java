@@ -10,6 +10,7 @@ import org.springframework.stereotype.Service;
 public class PushxWechatAuthServiceImpl implements PushxWechatAuthService {
 
     private static final String FOLLOW_ADD = "/api/v1/pushx/wechatthird/authurl/get";
+
     @Override
     public WechatAuthGetResponse genAuthUrl(String wechat_channel) {
         try {
@@ -29,5 +30,14 @@ public class PushxWechatAuthServiceImpl implements PushxWechatAuthService {
             LogUtil.error(this.getClass(), "获取授权链接异常", e);
         }
         return null;
+    }
+
+    @Override
+    public String genCallbackUrl(String wechat_channel) {
+        String CALLBACK_BASE_URL = ConfigUtil.getValue(ConfigUtil.ZDH_PUSHX_BASE_URL);
+        if (CALLBACK_BASE_URL == null || CALLBACK_BASE_URL.isEmpty()) {
+            throw new RuntimeException("回调基础URL未配置,请在配置文件中设置 zdh.wechat.callback.base.url");
+        }
+        return CALLBACK_BASE_URL + "/api/v1/pushx/wechat/callback?wechatChannel=" + wechat_channel;
     }
 }

@@ -218,7 +218,7 @@ public class WechatUserAttributeController extends BaseController {
     @Transactional(propagation= Propagation.NESTED)
     public ReturnInfo<WechatUserAttribute> wechat_user_attribute_add(WechatUserAttribute wechatUserAttribute) {
         try {
-            wechatUserAttribute.setId(SnowflakeIdWorker.getInstance().nextId()+"");
+            //wechatUserAttribute.setId(SnowflakeIdWorker.getInstance().nextId()+"");
 
             wechatUserAttribute.setIs_delete(Const.NOT_DELETE);
             wechatUserAttribute.setCreate_time(new Timestamp(System.currentTimeMillis()));

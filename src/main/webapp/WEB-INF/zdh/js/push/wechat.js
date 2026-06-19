@@ -191,6 +191,66 @@
                   }
               });
           },
+          'click #callback_url': function (e, value, row, index) {
+              var loadIndex = parent.layer.load(1, {shade: [0.3, '#000']});
+
+              $.ajax({
+                  url : server_context+"/wechat_gen_callback_url",
+                  data : {"id": row.id},
+                  type : "post",
+                  dataType : "json",
+                  timeout: 15000,
+                  success : function(data) {
+                      parent.layer.close(loadIndex);
+                      if(data.code != '200'){
+                          console.error(data.msg);
+                          parent.layer.msg("生成回调链接失败: " + (data.msg || '未知错误'));
+                          return ;
+                      }
+
+                      var callbackUrl = data.result;
+
+                      parent.layer.open({
+                          type: 1,
+                          title: '服务号回调链接',
+                          area: ['520px', '280px'],
+                          shadeClose: true,
+                          content: '<div style="padding: 20px;">' +
+                              '<p style="margin-bottom: 10px; word-break: break-all; background: #f5f5f5; padding: 10px; border-radius: 4px;" id="callback_url_text">' + callbackUrl + '</p>' +
+                              '<button type="button" id="copy_callback_btn" style="width: 100%; margin-bottom: 15px;" class="btn btn-primary">复制链接</button>' +
+                              '<div style="font-size: 12px; color: #666; line-height: 1.8; border-top: 1px solid #eee; padding-top: 10px;">' +
+                              '<p><b>配置指引：</b></p>' +
+                              '<p>1. 登录 <a href="https://mp.weixin.qq.com/" target="_blank" style="color: #1E9FFF;">微信公众平台</a></p>' +
+                              '<p>2. 进入服务号 → 设置与开发 → 开发接口管理(此处根据微信说明配置)</p>' +
+                              '<p>3. 在「服务器配置」中将上方链接填入「服务器地址(URL)」</p>' +
+                              '<p>4. 在「服务器配置」Token 填「123456」</p>' +
+                              '<p>5. 在「EncodingAESKey」选择随机生成</p>' +
+                              '<p>6. 在「消息加密方式」选择明文模式</p>' +
+                              '</div>' +
+                              '</div>',
+                          success: function(layero, index){
+                              $('#copy_callback_btn', layero).on('click', function(){
+                                  var input = document.createElement('input');
+                                  input.value = callbackUrl;
+                                  document.body.appendChild(input);
+                                  input.select();
+                                  document.execCommand('copy');
+                                  document.body.removeChild(input);
+                                  parent.layer.msg('复制成功');
+                              });
+                          }
+                      });
+                  },
+                  error: function (data) {
+                      console.info("error: " + data.responseText);
+                      parent.layer.close(loadIndex);
+                      parent.layer.msg("请求失败，请重试");
+                  },
+                  complete: function() {
+                      parent.layer.close(loadIndex);
+                  }
+              });
+          },
 
       };
 
@@ -199,6 +259,7 @@
           var copy_class = "btn btn-outline btn-sm "+ get_edit_class(row);
           var del_class = "btn btn-outline btn-sm "+ get_del_class(row);
           var auth_class = "btn btn-outline btn-sm" + get_edit_class(row);
+          var callback_class = "btn btn-outline btn-sm" + get_edit_class(row);
           return [
               ' <div class="btn-group" id="exampleTableEventsToolbar" role="group">' +
               ' <button id="edit" name="edit" type="button" class="'+edit_class+'" title="更新"><i class="glyphicon glyphicon-edit" aria-hidden="true"></i>\n' +
@@ -206,6 +267,8 @@
               ' <button id="refresh" name="refresh" type="button" class="'+copy_class+'" title="刷新粉丝"><i class="glyphicon glyphicon-refresh" aria-hidden="true"></i>\n' +
               '                                    </button>',
               ' <button id="auth_url" name="auth_url" type="button" class="'+auth_class+'" title="生成授权链接"><i class="glyphicon glyphicon-link" aria-hidden="true"></i>\n' +
+              '                                    </button>',
+              ' <button id="callback_url" name="callback_url" type="button" class="'+callback_class+'" title="生成回调链接"><i class="glyphicon glyphicon-share-alt" aria-hidden="true"></i>\n' +
               '                                    </button>',
               ' <button id="del" name="del" type="button" class="'+del_class+'" title="删除">\n' +
               '                                        <i class="glyphicon glyphicon-trash" aria-hidden="true"></i>\n' +
@@ -337,7 +400,7 @@
             field: 'operate',
             title: '常用操作按钮事件',
             events: operateEvents,//给按钮注册事件
-            width:150,
+            width:200,
             formatter: operateFormatter //表格中增加按钮
         }]
     });

@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>ZDH 运营任务配置</title>
+    <meta name="keywords" content="ZDH 运营任务配置">
+    <meta name="description" content="ZDH 运营任务配置">
+
+    <link rel="shortcut icon" href="img/favicon.ico">
+    <link href="css/plugins/chosen/chosen.css" rel="stylesheet">
+    <link href="css/bootstrap.min.css?v=3.3.6" rel="stylesheet">
+    <link href="css/font-awesome.css?v=4.4.0" rel="stylesheet">
+    <link href="css/plugins/iCheck/custom.css" rel="stylesheet">
+    <link href="css/plugins/jsTree/style.min.css" rel="stylesheet">
+    <link href="css/animate.css" rel="stylesheet">
+    <link href="css/style.css?v=4.1.0" rel="stylesheet">
+    <link href="css/plugins/bootstrap-table/bootstrap-table.min.css" rel="stylesheet">
+    <script src="js/jquery.min.js?v=2.1.4"></script>
+</head>
+
+<body class="gray-bg">
+<div class="wrapper wrapper-content animated fadeInRight">
+
+    <div class="row">
+        <div class="col-sm-12">
+            <div class="ibox float-e-margins">
+                <div class="ibox-title">
+                    <h5>运营任务配置</h5>
+                    <div class="ibox-tools">
+                        <a class="collapse-link"><i class="fa fa-chevron-up"></i></a>
+                        <a class="dropdown-toggle" data-toggle="dropdown" href="#">
+                            <i class="fa fa-eye"></i>
+                        </a>
+                        <ul class="dropdown-menu dropdown-user">
+                            <li><a href="javascript:void(0);" onclick="getResourceDesc()">功能说明</a></li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="ibox-content">
+
+                    <form id="wechat_op_task_form" name="wechat_op_task_form" method="post"
+                          class="form-horizontal" action="">
+
+                        <!-- 任务名称 -->
+                        <div class="form-group">
+                            <label class="col-sm-2 control-label">任务名称<span style="color:red;">*</span></label>
+                            <div class="col-sm-10">
+                                <input id="task_name" name="task_name" type="text"
+                                       placeholder="请输入任务名称" class="form-control" aria-required="true">
+                            </div>
+                        </div>
+
+                        <!-- 产品Code -->
+                        <div class="form-group">
+                            <label class="col-sm-2 control-label">产品Code<span style="color:red;">*</span></label>
+                            <div class="col-sm-10">
+                                <select id="product_code" name="product_code"
+                                        class="form-control chosen-select" aria-required="true">
+                                </select>
+                                <span class="help-block m-b-none">请选择所属产品</span>
+                            </div>
+                        </div>
+
+                        <!-- 服务号 -->
+                        <div class="form-group">
+                            <label class="col-sm-2 control-label">服务号<span style="color:red;">*</span></label>
+                            <div class="col-sm-10">
+                                <input id="wechat_channel" name="wechat_channel" type="text"
+                                       placeholder="请输入服务号" class="form-control" aria-required="true">
+                            </div>
+                        </div>
+
+                        <!-- 信令筛选条件（动态键值对） -->
+                        <div class="form-group">
+                            <label class="col-sm-2 control-label">信令筛选条件</label>
+                            <div class="col-sm-10" id="user_attr_container">
+                                <!-- 动态行容器 -->
+                                <div id="user_attr_rows"></div>
+                                <button type="button" id="btn_add_attr_row"
+                                        class="btn btn-xs btn-success" style="margin-top:5px;">
+                                    <i class="fa fa-plus"></i> 添加信令条件
+                                </button>
+                                <span class="help-block m-b-none" style="display:block;margin-top:6px;">
+                                    选择信令枚举 → 匹配方式 → 填写具体筛选值，用于精准定位目标人群
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- 用户标签筛选条件（动态键值对） -->
+                        <div class="form-group">
+                            <label class="col-sm-2 control-label">用户标签筛选</label>
+                            <div class="col-sm-10" id="user_tag_container">
+                                <!-- 动态行容器 -->
+                                <div id="user_tag_rows"></div>
+                                <button type="button" id="btn_add_tag_row"
+                                        class="btn btn-xs btn-info" style="margin-top:5px;">
+                                    <i class="fa fa-plus"></i> 添加标签条件
+                                </button>
+                                <span class="help-block m-b-none" style="display:block;margin-top:6px;">
+                                    选择用户标签 → 匹配方式 → 填写具体筛选值，用于精准定位目标人群
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- 隐藏字段：存储JSON数据 -->
+                        <input type="hidden" id="user_attributes" name="user_attributes" value="">
+                        <input type="hidden" id="user_tags" name="user_tags" value="">
+
+                        <!-- 推送模板 -->
+                        <div class="form-group">
+                            <label class="col-sm-2 control-label">推送模板<span style="color:red;">*</span></label>
+                            <div class="col-sm-10">
+                                <select id="template_id" name="template_id"
+                                        class="form-control" aria-required="true">
+                                    <option value="">请选择推送模板</option>
+                                </select>
+                                <span class="help-block m-b-none">请选择消息推送模板</span>
+                            </div>
+                        </div>
+
+                        <!-- Cron表达式 -->
+                        <div class="form-group">
+                            <label class="col-sm-2 control-label">Cron表达式<span style="color:red;">*</span></label>
+                            <div class="col-sm-10">
+                                <input id="cron_expression" name="cron_expression" type="text"
+                                       placeholder="如: 0 30 9 * * ? (每天上午9:30执行)"
+                                       class="form-control" aria-required="true">
+                                <span class="help-block m-b-none">格式: 秒 分 时 日 月 周 [年]，示例：0 0 8 * * ? (每天8点)</span>
+                            </div>
+                        </div>
+
+                        <!-- Cron表达式生成器（内嵌） -->
+                        <div class="form-group">
+                            <label class="col-sm-2 control-label">Cron生成器</label>
+                            <div class="col-sm-10">
+                                <div id="cron_generator" style="border:1px solid #e7e7e7;border-radius:4px;padding:15px;background:#fafafa;">
+                                    <!-- Tab导航 -->
+                                    <ul class="nav nav-tabs" role="tablist" style="margin-bottom:12px;">
+                                        <li role="presentation" class="active"><a href="#cg_second" aria-controls="second" role="tab" data-toggle="tab">秒</a></li>
+                                        <li role="presentation"><a href="#cg_minute" aria-controls="minute" role="tab" data-toggle="tab">分钟</a></li>
+                                        <li role="presentation"><a href="#cg_hour" aria-controls="hour" role="tab" data-toggle="tab">小时</a></li>
+                                        <li role="presentation"><a href="#cg_day" aria-controls="day" role="tab" data-toggle="tab">日</a></li>
+                                        <li role="presentation"><a href="#cg_month" aria-controls="month" role="tab" data-toggle="tab">月</a></li>
+                                        <li role="presentation"><a href="#cg_week" aria-controls="week" role="tab" data-toggle="tab">周</a></li>
+                                        <li role="presentation"><a href="#cg_year" aria-controls="year" role="tab" data-toggle="tab">年</a></li>
+                                    </ul>
+                                    <!-- Tab内容 -->
+                                    <div class="tab-content">
+                                        <!-- 秒 -->
+                                        <div role="tabpanel" class="tab-pane active" id="cg_second">
+                                            <div class="radio"><label><input type="radio" name="secondType" value="All" checked>每秒</label></div>
+                                            <div class="radio"><label><input type="radio" name="secondType" value="Cyclic">周期从
+                                                <input type="number" maxlength="2" max="59" min="0" value="0" id="secondTypeCyclic_1" style="width:52px;height:25px;"> -
+                                                <input type="number" maxlength="2" max="59" min="1" value="1" id="secondTypeCyclic_2" style="width:52px;height:25px;">秒
+                                            </label></div>
+                                            <div class="radio"><label><input type="radio" name="secondType" value="Interval">从
+                                                <input type="number" maxlength="2" max="59" min="0" value="0" id="secondTypeInterval_1" style="width:52px;height:25px;">秒开始,每
+                                                <input type="number" maxlength="2" max="59" min="1" value="1" id="secondTypeInterval_2" style="width:52px;height:25px;">秒执行一次
+                                            </label></div>
+                                            <div class="radio"><label><input type="radio" name="secondType" value="Assigned">指定</label></div>
+                                            <div style="margin-left:20px;"><div id="secondTypeAssigned_1" class="zhiding"></div></div>
+                                        </div>
+                                        <!-- 分钟 -->
+                                        <div role="tabpanel" class="tab-pane" id="cg_minute">
+                                            <div class="radio"><label><input type="radio" name="minuteType" value="All" checked>每分钟</label></div>
+                                            <div class="radio"><label><input type="radio" name="minuteType" value="Cyclic">周期从
+                                                <input type="number" maxlength="2" max="59" min="0" value="0" id="minuteTypeCyclic_1" style="width:52px;height:25px;"> -
+                                                <input type="number" maxlength="2" max="59" min="1" value="1" id="minuteTypeCyclic_2" style="width:52px;height:25px;">分钟
+                                            </label></div>
+                                            <div class="radio"><label><input type="radio" name="minuteType" value="Interval">从
+                                                <input type="number" maxlength="2" max="59" min="0" value="0" id="minuteTypeInterval_1" style="width:52px;height:25px;">分钟开始,每
+                                                <input type="number" maxlength="2" max="59" min="1" value="1" id="minuteTypeInterval_2" style="width:52px;height:25px;">分钟执行一次
+                                            </label></div>
+                                            <div class="radio"><label><input type="radio" name="minuteType" value="Assigned">指定</label></div>
+                                            <div style="margin-left:20px;"><div id="minuteTypeAssigned_1" class="zhiding"></div></div>
+                                        </div>
+                                        <!-- 小时 -->
+                                        <div role="tabpanel" class="tab-pane" id="cg_hour">
+                                            <div class="radio"><label><input type="radio" name="hourType" value="All" checked>每小时</label></div>
+                                            <div class="radio"><label><input type="radio" name="hourType" value="Cyclic">周期从
+                                                <input type="number" maxlength="2" max="23" min="0" value="0" id="hourTypeCyclic_1" style="width:52px;height:25px;"> -
+                                                <input type="number" maxlength="2" max="23" min="1" value="1" id="hourTypeCyclic_2" style="width:52px;height:25px;">小时
+                                            </label></div>
+                                            <div class="radio"><label><input type="radio" name="hourType" value="Interval">从
+                                                <input type="number" maxlength="2" max="23" min="0" value="0" id="hourTypeInterval_1" style="width:52px;height:25px;">时开始,每
+                                                <input type="number" maxlength="2" max="23" min="1" value="1" id="hourTypeInterval_2" style="width:52px;height:25px;">小时执行一次
+                                            </label></div>
+                                            <div class="radio"><label><input type="radio" name="hourType" value="Assigned">指定</label></div>
+                                            <div style="margin-left:20px;"><div id="hourTypeAssigned_1" class="zhiding"></div></div>
+                                        </div>
+                                        <!-- 日 -->
+                                        <div role="tabpanel" class="tab-pane" id="cg_day">
+                                            <div class="radio"><label><input type="radio" name="dayType" value="All" checked>每日</label></div>
+                                            <div class="radio"><label><input type="radio" name="dayType" value="Cyclic">周期从
+                                                <input type="number" maxlength="2" max="31" min="1" value="1" id="dayTypeCyclic_1" style="width:52px;height:25px;"> -
+                                                <input type="number" maxlength="2" max="31" min="2" value="2" id="dayTypeCyclic_2" style="width:52px;height:25px;">日
+                                            </label></div>
+                                            <div class="radio"><label><input type="radio" name="dayType" value="Interval">从
+                                                <input type="number" maxlength="2" max="31" min="1" value="1" id="dayTypeInterval_1" style="width:52px;height:25px;">日开始,每
+                                                <input type="number" maxlength="2" max="31" min="1" value="1" id="dayTypeInterval_2" style="width:52px;height:25px;">日执行一次
+                                            </label></div>
+                                            <div class="radio"><label><input type="radio" name="dayType" value="Assigned">指定</label></div>
+                                            <div style="margin-left:20px;"><div id="dayTypeAssigned_1" class="zhiding"></div></div>
+                                            <div class="radio"><label><input type="radio" name="dayType" value="NotAssigned">不指定</label></div>
+                                            <div class="radio"><label><input type="radio" name="dayType" value="RecentDays">每月
+                                                <input type="number" id="dayTypeRecentDays_1" style="width:52px;height:25px;">号最近的那个工作日
+                                            </label></div>
+                                            <div class="radio"><label><input type="radio" name="dayType" value="LastDayOfMonth">本月最后一天</label></div>
+                                            <div class="radio"><label><input type="radio" name="dayType" value="LastDayOfMonthRecentDays">本月最后一个工作日</label></div>
+                                        </div>
+                                        <!-- 月 -->
+                                        <div role="tabpanel" class="tab-pane" id="cg_month">
+                                            <div class="radio"><label><input type="radio" name="monthType" value="All" checked>每月</label></div>
+                                            <div class="radio"><label><input type="radio" name="monthType" value="Cyclic">周期从
+                                                <input type="number" maxlength="2" max="12" min="1" value="1" id="monthTypeCyclic_1" style="width:52px;height:25px;"> -
+                                                <input type="number" maxlength="2" max="12" min="1" value="2" id="monthTypeCyclic_2" style="width:52px;height:25px;">月
+                                            </label></div>
+                                            <div class="radio"><label><input type="radio" name="monthType" value="Interval">从
+                                                <input type="number" maxlength="2" max="12" min="1" value="1" id="monthTypeInterval_1" style="width:52px;height:25px;">月开始,每
+                                                <input type="number" maxlength="2" max="12" min="1" value="1" id="monthTypeInterval_2" style="width:52px;height:25px;">月执行一次
+                                            </label></div>
+                                            <div class="radio"><label><input type="radio" name="monthType" value="Assigned">指定</label></div>
+                                            <div style="margin-left:20px;"><div id="monthTypeAssigned_1" class="zhiding"></div></div>
+                                            <div class="radio"><label><input type="radio" name="monthType" value="NotAssigned">不指定</label></div>
+                                        </div>
+                                        <!-- 周 -->
+                                        <div role="tabpanel" class="tab-pane" id="cg_week">
+                                            <div class="radio"><label><input type="radio" name="weekType" value="All" checked>每周</label></div>
+                                            <div class="radio"><label><input type="radio" name="weekType" value="Cyclic">周期从
+                                                <input type="number" maxlength="2" max="7" min="1" value="1" id="weekTypeCyclic_1" style="width:52px;height:25px;"> -
+                                                <input type="number" maxlength="2" max="7" min="1" value="1" id="weekTypeCyclic_2" style="width:52px;height:25px;">周
+                                            </label></div>
+                                            <div class="radio"><label><input type="radio" name="weekType" value="WeeksOfWeek">第
+                                                <input type="number" maxlength="2" max="7" min="1" value="1" id="weekTypeWeeksOfWeek_1" style="width:52px;height:25px;">周的星期
+                                                <input type="number" maxlength="2" max="7" min="1" value="1" id="weekTypeWeeksOfWeek_2" style="width:52px;height:25px;">
+                                            </label></div>
+                                            <div class="radio"><label><input type="radio" name="weekType" value="Assigned">指定</label></div>
+                                            <div style="margin-left:20px;"><div id="weekTypeAssigned_1" class="zhiding"></div></div>
+                                            <div class="radio"><label><input type="radio" name="weekType" value="NotAssigned">不指定</label></div>
+                                            <div class="radio"><label><input type="radio" name="weekType" value="LastWeekOfMonth">本月最后一个星期
+                                                <input type="number" id="weekTypeLastWeekOfMonth_1" value="1" style="width:52px;height:25px;">
+                                            </label></div>
+                                        </div>
+                                        <!-- 年 -->
+                                        <div role="tabpanel" class="tab-pane" id="cg_year">
+                                            <div class="radio"><label><input type="radio" name="yearType" value="All" checked>每年</label></div>
+                                            <div class="radio"><label><input type="radio" name="yearType" value="NotAssigned">不指定</label></div>
+                                            <div class="radio"><label><input type="radio" name="yearType" value="Cyclic">周期从
+                                                <input type="number" id="yearTypeCyclic_1" value="2015" style="width:70px;height:25px;"> -
+                                                <input type="number" id="yearTypeCyclic_2" value="2299" style="width:70px;height:25px;">年
+                                            </label></div>
+                                            <div class="radio"><label><input type="radio" name="yearType" value="Assigned">指定</label></div>
+                                            <div style="margin-left:20px;"><div id="yearTypeAssigned_1" class="zhiding"></div></div>
+                                        </div>
+                                    </div>
+                                    <!-- 结果区域 -->
+                                    <hr style="margin:12px 0;">
+                                    <div style="background:#fff;border:1px solid #ddd;border-radius:4px;padding:12px;">
+                                        <table style="width:100%;font-size:12px;">
+                                            <tr>
+                                                <td width="80">表达式字段:</td>
+                                                <td align="center" width="60">秒</td><td align="center" width="60">分钟</td>
+                                                <td align="center" width="60">小时</td><td align="center" width="50">日</td>
+                                                <td align="center" width="50">月</td><td align="center" width="50">星期</td>
+                                                <td align="center" width="50">年</td>
+                                            </tr>
+                                            <tr>
+                                                <td></td>
+                                                <td><input type="text" disabled name="v_secondType" class="form-control input-sm" value="*" readonly style="width:55px;"></td>
+                                                <td><input type="text" disabled name="v_minuteType" class="form-control input-sm" value="*" readonly style="width:55px;"></td>
+                                                <td><input type="text" disabled name="v_hourType" class="form-control input-sm" value="*" readonly style="width:55px;"></td>
+                                                <td><input type="text" disabled name="v_dayType" class="form-control input-sm" value="*" readonly style="width:45px;"></td>
+                                                <td><input type="text" disabled name="v_monthType" class="form-control input-sm" value="*" readonly style="width:45px;"></td>
+                                                <td><input type="text" disabled name="v_weekType" class="form-control input-sm" value="?" readonly style="width:45px;"></td>
+                                                <td><input type="text" disabled name="v_yearType" class="form-control input-sm" value="" readonly style="width:45px;"></td>
+                                            </tr>
+                                            <tr>
+                                                <td>Cron 表达式:</td>
+                                                <td colspan="6">
+                                                    <input type="text" id="result" style="width:100%;" class="form-control input-sm"
+                                                           onchange="syncCronToInput()" onkeyup="syncCronToInput()">
+                                                </td>
+                                                <td>
+                                                    <button type="button" class="btn btn-info btn-xs" onclick="analysisCron()">反解析到UI</button>
+                                                    <button type="button" class="btn btn-success btn-xs" onclick="applyCron()">应用到上方</button>
+                                                </td>
+                                            </tr>
+                                            <tr><td colspan="8" style="padding-top:6px;color:#666;font-size:11px;">最近10次运行时间:</td></tr>
+                                            <tr><td colspan="8" id="runTime" style="font-size:11px;color:#333;"></td></tr>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 下次执行时间（只读） -->
+                        <div class="form-group">
+                            <label class="col-sm-2 control-label">下次执行时间</label>
+                            <div class="col-sm-10">
+                                <input id="next_exec_time" name="next_exec_time" type="text" readonly
+                                       placeholder="根据Cron表达式自动计算" class="form-control">
+                            </div>
+                        </div>
+
+                        <!-- 任务状态 -->
+                        <div class="form-group">
+                            <label class="col-sm-2 control-label">任务状态</label>
+                            <div class="col-sm-10">
+                                <select id="status" name="status" class="form-control chosen-select">
+                                    <option value="0">待执行</option>
+                                    <option value="1">执行中</option>
+                                    <option value="2">已暂停</option>
+                                    <option value="3">已完成</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- 任务说明 -->
+                        <div class="form-group">
+                            <label class="col-sm-2 control-label">任务说明</label>
+                            <div class="col-sm-10">
+                                <textarea id="task_desc" name="task_desc" class="form-control"
+                                          rows="3" placeholder="请输入任务说明"></textarea>
+                            </div>
+                        </div>
+
+                        <!-- Owner -->
+                        <div class="form-group">
+                            <label class="col-sm-2 control-label">Owner</label>
+                            <div class="col-sm-10">
+                                <input id="owner" name="owner" type="text"
+                                       placeholder="负责人" class="form-control" readonly>
+                            </div>
+                        </div>
+
+                        <!-- 创建时间（只读） -->
+                        <div class="form-group">
+                            <label class="col-sm-2 control-label">创建时间</label>
+                            <div class="col-sm-10">
+                                <input id="create_time" name="create_time" type="text" readonly
+                                       placeholder="创建时间" class="form-control">
+                            </div>
+                        </div>
+
+                        <div class="hr-line-dashed"></div>
+
+                        <div class="form-group">
+                            <div class="text-center">
+                                <button id="save_etl_task" name="save_zdh" class="btn btn-primary"
+                                        onsubmit='return false' type="button">保存
+                                </button>
+                                <button id="update_etl_task" name="save_zdh" class="btn btn-primary"
+                                        onsubmit='return false' type="button">更新
+                                </button>
+                                <button id="reset" class="btn btn-white" type=reset>清空</button>
+                            </div>
+                        </div>
+
+                    </form>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="js/zdh_common.js"></script>
+<script src="js/jquery.min.js?v=2.1.4"></script>
+<script src="js/bootstrap.min.js?v=3.3.6"></script>
+<script src="js/plugins/layer/layer.min.js"></script>
+<script src="js/content.js?v=1.0.0"></script>
+<script src="js/plugins/chosen/chosen.jquery.js"></script>
+<script src="js/admin/dim_product_common.js"></script>
+<!-- Cron表达式生成器 -->
+<link href="cron/css/main.css?v=377" rel="stylesheet" type="text/css">
+<script type="text/javascript" src="cron/common/main.js"></script>
+<script type="text/javascript" src="cron/common/quartz-cron.js?v=499" charset="utf-8"></script>
+
+<!-- 动态行模板样式 -->
+<style>
+    .kv-row { display:flex; align-items:center; margin-bottom:8px; padding:8px 10px;
+              background:#f9f9f9; border:1px solid #e5e5e5; border-radius:4px; gap:6px; }
+    .kv-row select, .kv-row input { font-size:12px; }
+    .kv-row .kv-select { flex:0 0 160px; }
+    .kv-row .kv-op { flex:0 0 100px; }
+    .kv-row .kv-value { flex:1 1 auto; }
+    .kv-row .kv-remove { flex:0 0 30px; text-align:center; cursor:pointer; color:#999; }
+    .kv-row .kv-remove:hover { color:#e74c3c; }
+    /* Cron生成器样式 */
+    #cron_generator .zhiding .block{ width:50px; margin-right:10px; display:inline-block; }
+    #cron_generator input[type=number] { height:25px; width:52px; }
+    #cron_generator .radio { margin-bottom:3px; }
+</style>
+
+<script>
+    // ========== 全局变量 ==========
+    var attrOptions = [];   // 属性下拉选项缓存
+    var tagOptions = [];    // 标签下拉选项缓存
+    var attrRowIdx = 0;     // 属性行计数器
+    var tagRowIdx = 0;      // 标签行计数器
+
+    // 操作符选项（HTML片段）
+    var opHtml = '<option value="eq">等于(=)</option>'
+               + '<option value="neq">不等于(!=)</option>'
+               + '<option value="gt">大于(>)</option>'
+               + '<option value="lt">小于(<)</option>'
+               + '<option value="gte">大于等于(>=)</option>'
+               + '<option value="lte">小于等于(<=)</option>'
+               + '<option value="contains">包含</option>'
+               + '<option value="not_contains">不包含</option>'
+               + '<option value="starts_with">开头是</option>'
+               + '<option value="ends_with">结尾是</option>';
+
+    // 产品切换回调（由 dim_product_common.js 的 chosen change 触发）
+    function product_callback() {
+        var product_code = $('#product_code').val();
+        if (product_code) {
+            loadSignalEnumAndTagOptions(product_code);
+            $('#user_attr_rows').empty();
+            $('#user_tag_rows').empty();
+            attrRowIdx = 0; tagRowIdx = 0;
+        } else {
+            resetDynamicRows();
+        }
+    }
+
+    // ========== Cron生成器桥接函数 ==========
+    // 将生成器结果同步到上方输入框（实时）
+    function syncCronToInput() {
+        var val = $('#result').val();
+        if(val) { $('#cron_expression').val(val); }
+    }
+
+    // 将生成器结果应用到上方Cron表达式框
+    function applyCron() {
+        var val = $('#result').val();
+        if(!val) { layer.msg("请先生成Cron表达式！"); return; }
+        $('#cron_expression').val(val);
+        layer.msg("已应用到Cron表达式");
+    }
+
+    // 反解析：将上方输入框的cron表达式解析到UI
+    function analysisCron() {
+        var val = $('#cron_expression').val();
+        if(!val) { layer.msg("请先填写Cron表达式！"); return; }
+        $('#result').val(val);
+        // 调用quartz-cron.js的analysis逻辑
+        try {
+            var r = val.trim().replace(/，/g,',').replace(/\s+/g,' ').toLocaleUpperCase();
+            var WEEK_DESCRIBE=[{RegExp:new RegExp("MON","g"),WeekNum:1},{RegExp:new RegExp("TUE","g"),WeekNum:2},{RegExp:new RegExp("WED","g"),WeekNum:3},{RegExp:new RegExp("THU","g"),WeekNum:4},{RegExp:new RegExp("FRI","g"),WeekNum:5},{RegExp:new RegExp("SAT","g"),WeekNum:6},{RegExp:new RegExp("SUN","g"),WeekNum:7}];
+            WEEK_DESCRIBE.forEach(function(v){r=r.replace(v.RegExp,v.WeekNum);});
+            $('#result').val(r);
+            var vr=r.split(' ');
+            if(vr.length===6){vr.push('?');}
+            var TimeObject=[{radioName:"secondType",min:0,max:59},{radioName:"minuteType",min:0,max:59},{radioName:"hourType",min:0,max:23},{radioName:"dayType",min:1,max:31},{radioName:"monthType",min:1,max:12},{radioName:"weekType",min:1,max:7},{radioName:"yearType",min:2015,max:2100}];
+            vr.forEach(function(v,i){
+                var timeObject=TimeObject[i];
+                var radioName=timeObject.radioName;
+                for(var o in Type){var b=Type[o].set(radioName,v);if(b){break;}}
+            });
+            layer.msg("反解析成功");
+        } catch(e) {
+            layer.msg("反解析失败："+e.message);
+        }
+    }
+
+    // 绑定添加按钮事件
+    $('#btn_add_attr_row').click(function() {
+        var pc = $('#product_code').val();
+        if(!pc){ layer.msg("请先选择产品！"); return; }
+        if(!attrOptions || attrOptions.length === 0){
+            layer.msg("当前产品暂无信令枚举数据，请先在【信令枚举管理】中添加"); return;
+        }
+        addAttrRow();
+    });
+    $('#btn_add_tag_row').click(function() {
+        var pc = $('#product_code').val();
+        if(!pc){ layer.msg("请先选择产品！"); return; }
+        if(!tagOptions || tagOptions.length === 0){
+            layer.msg("当前产品暂无用户标签数据，请先在【用户标签管理】中添加"); return;
+        }
+        addTagRow();
+    });
+
+    function resetDynamicRows() {
+        $('#user_attr_rows').empty(); $('#user_tag_rows').empty();
+        attrRowIdx = 0; tagRowIdx = 0;
+    }
+
+    // 加载信令枚举（属性）和标签选项到内存
+    function loadSignalEnumAndTagOptions(product_code) {
+        var wc = $('#wechat_channel').val() || '';
+        // 加载信令枚举列表（通过产品+服务号筛选）
+        $.ajax({
+            url: server_context+"/wechat_signal_enum_list_by_page",
+            type: "post",
+            async: false,
+            data: { product_code: product_code, wechat_channel: wc, limit: 1000, offset: 0 },
+            dataType: "json",
+            success: function(data) {
+                if(data.code == "200" && data.result && data.result.rows) {
+                    attrOptions = data.result.rows;
+                } else {
+                    attrOptions = [];
+                }
+            },
+            error: function() { attrOptions = []; }
+        });
+        // 加载标签列表（从 wechat_tag_info 获取，数据量小）
+        $.ajax({
+            url: server_context+"/wechat_tag_list_by_page",
+            type: "post",
+            async: false,
+            data: { limit: 1000, offset: 0 },
+            dataType: "json",
+            success: function(data) {
+                if(data.code == "200" && data.result && data.result.rows) {
+                    tagOptions = data.result.rows;
+                } else {
+                    tagOptions = [];
+                }
+            },
+            error: function() { tagOptions = []; }
+        });
+        // 加载推送模板列表（通过产品筛选）
+        loadTemplateSelect(product_code);
+    }
+
+    // 加载推送模板下拉选项（从 push_template_list 接口）
+    var templateOptions = [];
+    function loadTemplateSelect(product_code) {
+        $.ajax({
+            url: server_context+"/push_template_list",
+            type: "post",
+            async: false,
+            data: { product_code: product_code || '' },
+            dataType: "json",
+            success: function(data) {
+                if(data.code == "200" && data.result) {
+                    templateOptions = data.result;
+                    var $sel = $('#template_id');
+                    $sel.empty().append('<option value="">请选择推送模板</option>');
+                    for(var i=0;i<templateOptions.length;i++){
+                        var t = templateOptions[i];
+                        var displayText = t.template_name || t.template_id || '';
+                        if(t.template_id && t.template_name){
+                            displayText = t.template_name + ' ('+t.template_id+')';
+                        }
+                        $sel.append('<option value="'+t.template_id+'">'+displayText+'</option>');
+                    }
+                } else {
+                    templateOptions = [];
+                    $('#template_id').empty().append('<option value="">请选择推送模板</option>');
+                }
+            },
+            error: function() {
+                templateOptions = [];
+                $('#template_id').empty().append('<option value="">请选择推送模板</option>');
+            }
+        });
+    }
+
+    // 构建信令枚举select的options HTML（展示signal_code + signal_name）
+    function buildAttrSelectHtml(selectedVal) {
+        var html = '<option value="">-- 选择信令 --</option>';
+        if(!attrOptions || attrOptions.length === 0){
+            html += '<option value="" disabled>（暂无信令枚举数据）</option>';
+            return html;
+        }
+        for(var i=0;i<attrOptions.length;i++){
+            var sel = (attrOptions[i].signal_code === selectedVal) ? ' selected' : '';
+            var displayText = attrOptions[i].signal_code || '';
+            if(attrOptions[i].signal_name){
+                displayText += ' ('+attrOptions[i].signal_name+')';
+            }
+            html += '<option value="'+attrOptions[i].signal_code+'"'+sel+'>'+displayText+'</option>';
+        }
+        return html;
+    }
+
+    // 构建标签select的options HTML
+    function buildTagSelectHtml(selectedVal) {
+        var html = '<option value="">-- 选择标签 --</option>';
+        if(!tagOptions || tagOptions.length === 0){
+            html += '<option value="" disabled>（暂无标签数据）</option>';
+            return html;
+        }
+        for(var i=0;i<tagOptions.length;i++){
+            var sel = (tagOptions[i].tid === selectedVal) ? ' selected' : '';
+            html += '<option value="'+(tagOptions[i].tid)+'"'
+                 + sel+'>'+(tagOptions[i].tname||tagOptions[i].tid)+'</option>';
+        }
+        return html;
+    }
+
+    // 添加一行信令条件（属性筛选）
+    function addAttrRow(signalCode, opVal, valText) {
+        signalCode = signalCode || '';
+        opVal = opVal || 'eq';
+        valText = valText || '';
+        var idx = attrRowIdx++;
+        var rowHtml = '<div class="kv-row" id="attr_row_'+idx+'">'
+            + '  <select class="form-control kv-select" id="attr_sel_'+idx+'">'
+            +     buildAttrSelectHtml(signalCode)
+            + '  </select>'
+            + '  <select class="form-control kv-op" id="attr_op_'+idx+'">'
+            +     opHtml.replace('value="'+opVal+'"', 'value="'+opVal+'" selected')
+            + '  </select>'
+            + '  <input type="text" class="form-control kv-value" id="attr_val_'+idx+'" placeholder="筛选值"'
+            +         ' value="'+escapeHtml(valText)+'">'
+            + '  <span class="kv-remove" onclick="removeRow(\'attr_row_'+idx+'\')" title="删除">'
+            +     '<i class="fa fa-times"></i></span>'
+            + '</div>';
+        $('#user_attr_rows').append(rowHtml);
+    }
+
+    // 添加一行标签条件（标签本身就是具体值，无需操作符和筛选值）
+    function addTagRow(tagId) {
+        tagId = tagId || '';
+        var idx = tagRowIdx++;
+        var rowHtml = '<div class="kv-row" id="tag_row_'+idx+'">'
+            + '  <select class="form-control kv-select" style="flex:1 1 auto;" id="tag_sel_'+idx+'">'
+            +     buildTagSelectHtml(tagId)
+            + '  </select>'
+            + '  <span class="kv-remove" onclick="removeRow(\'tag_row_'+idx+'\')" title="删除">'
+            +     '<i class="fa fa-times"></i></span>'
+            + '</div>';
+        $('#user_tag_rows').append(rowHtml);
+    }
+
+    function removeRow(rowId) { $('#'+rowId).remove(); }
+    function escapeHtml(text) { return String(text).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+    // 收集信令筛选行为JSON数组
+    function collectAttrRows() {
+        var rows = [];
+        $('#user_attr_rows .kv-row').each(function(){
+            var $row = $(this);
+            var sel = $row.find('.kv-select').val();
+            var op = $row.find('.kv-op').val();
+            var val = $row.find('.kv-value').val().trim();
+            if(sel && val) rows.push({signal_code: sel, op: op, value: val});
+        });
+        return JSON.stringify(rows);
+    }
+
+    // 收集标签行为JSON数组（标签本身即具体值）
+    function collectTagRows() {
+        var rows = [];
+        $('#user_tag_rows .kv-row').each(function(){
+            var sel = $(this).find('.kv-select').val();
+            if(sel) rows.push({tag_id: sel});
+        });
+        return JSON.stringify(rows);
+    }
+
+    // 从JSON回填信令筛选行
+    function restoreAttrRows(jsonStr) {
+        try {
+            var arr = JSON.parse(jsonStr || '[]');
+            for(var i=0;i<arr.length;i++) addAttrRow(arr[i].signal_code, arr[i].op, arr[i].value);
+        } catch(e) {}
+    }
+
+    // 从JSON回填标签行
+    function restoreTagRows(jsonStr) {
+        try {
+            var arr = JSON.parse(jsonStr || '[]');
+            for(var i=0;i<arr.length;i++) addTagRow(arr[i].tag_id);
+        } catch(e) {}
+    }
+
+
+    // ========== 编辑回填逻辑 ==========
+    (function (document, window, $) {
+        (function () {
+            var url = location.search;
+            var params = url.substr(1);
+            var pa = params.split("&");
+            var s = new Object();
+            for (var i = 0; i < pa.length; i++) {
+                s[pa[i].split("=")[0]] = unescape(pa[i].split("=")[1]);
+            }
+
+            if (s.id == -1) {
+                $('#update_etl_task').hide();
+                $('#save_etl_task').show();
+            } else {
+                if (s.is_copy == "true") {
+                    $('#update_etl_task').hide();
+                    $('#save_etl_task').show()
+                } else {
+                    $('#save_etl_task').hide();
+                    $('#update_etl_task').show();
+                }
+                if (s.only_read == "true") {
+                    $('#update_etl_task').hide();
+                    $('#save_etl_task').hide();
+                    $('#reset').hide();
+                }
+                buildParam();
+            }
+
+            function getMyDate(str) {
+                var oDate = new Date(str),
+                    oYear = oDate.getFullYear(),
+                    oMonth = oDate.getMonth() + 1,
+                    oDay = oDate.getDate(),
+                    oHour = oDate.getHours(),
+                    oMin = oDate.getMinutes(),
+                    oSen = oDate.getSeconds(),
+                    oTime = oYear + '-' + getzf(oMonth) + '-' + getzf(oDay) + " " + getzf(oHour) + ":" + getzf(oMin) + ":" + getzf(oSen);
+                return oTime;
+            };
+
+            function getzf(num) {
+                if (parseInt(num) < 10) { num = '0' + num; }
+                return num;
+            }
+
+            function buildParam() {
+                if (s.id != '-1') {
+                    $.ajax({
+                        url: server_context+"/wechat_op_task_detail",
+                        data: "id=" + s.id,
+                        type: "post",
+                        async: false,
+                        dataType: "json",
+                        success: function (data) {
+                            var r = data.result;
+
+                            // 回填产品（直接赋值，dim_product_common.js 已初始化下拉）
+                            $("#product_code").val(r.product_code);
+                            $("#product_code").trigger("chosen:updated");
+                            // 回填服务号
+                            $("#wechat_channel").val(r.wechat_channel);
+                            // 回填模板（先加载模板选项，再赋值）
+                            loadTemplateSelect(r.product_code);
+                            setTimeout(function(){
+                                $("#template_id").val(r.template_id);
+                            }, 200);
+
+                            // 加载信令枚举/标签选项后回填动态行
+                            loadSignalEnumAndTagOptions(r.product_code);
+                            setTimeout(function(){
+                                restoreAttrRows(r.user_attributes);
+                                restoreTagRows(r.user_tags);
+                            }, 300);
+
+                            $("#task_name").val(r.task_name);
+                            $("#cron_expression").val(r.cron_expression);
+                            // 编辑模式：自动反解析cron到生成器UI
+                            if(r.cron_expression){
+                                setTimeout(function(){ analysisCron(); }, 500);
+                            }
+
+                            if (r.next_exec_time) {
+                                $("#next_exec_time").val(getMyDate(r.next_exec_time));
+                            }
+
+                            $("#status").val(r.status || "0");
+                            $("#task_desc").val(r.task_desc);
+                            $("#owner").val(r.owner);
+                            if (r.create_time) {
+                                $("#create_time").val(getMyDate(r.create_time));
+                            }
+                        },
+                        error: function (data) {
+                            console.info("error: " + data.responseText);
+                        }
+                    });
+                }
+            }
+        })();
+    })(document, window, jQuery);
+
+    // ========== 保存 ==========
+    $('#save_etl_task').click(function () {
+        if ($('#task_name').val() == '') { layer.msg("任务名称不能为空！"); return; }
+        if ($('#product_code').val() == '') { layer.msg("产品Code不能为空！"); return; }
+        if ($('#wechat_channel').val() == '') { layer.msg("服务号不能为空！"); return; }
+        if ($('#template_id').val() == '') { layer.msg("推送模板不能为空！"); return; }
+        if ($('#cron_expression').val() == '') { layer.msg("Cron表达式不能为空！"); return; }
+
+        // 收集动态行数据到隐藏字段
+        $('input[name="user_attributes"]').val(collectAttrRows());
+        $('input[name="user_tags"]').val(collectTagRows());
+
+        var index1 = layer.load(1, { shade: [0.1,'#fff'] });
+        $.ajax({
+            type: 'POST',
+            url: server_context+"/wechat_op_task_add",
+            async: false,
+            data: $("#wechat_op_task_form").serialize(),
+            dataType: 'json',
+            beforeSend: function () { $("#save_etl_task").attr({disabled: "disabled"}); },
+            success: function (data) {
+                if(data.code != "200") { layer.msg(data.msg); return; }
+                var index = parent.layer.getFrameIndex(window.name);
+                parent.layer.close(index);
+            },
+            complete: function () { $("#save_etl_task").removeAttr('disabled'); layer.close(index1); },
+            error: function (data) { $("#save_etl_task").removeAttr('disabled'); console.info("error: " + data.responseText); }
+        });
+    });
+
+    // ========== 更新 ==========
+    $('#update_etl_task').click(function () {
+        var url = location.search;
+        var params = url.substr(1);
+        var pa = params.split("&");
+        var s = new Object();
+        for(var i = 0; i < pa.length; i ++){
+            s[pa[i].split("=")[0]] = unescape(pa[i].split("=")[1]);
+        }
+
+        if ($('#task_name').val() == '') { layer.msg("任务名称不能为空！"); return; }
+        if ($('#product_code').val() == '') { layer.msg("产品Code不能为空！"); return; }
+        if ($('#wechat_channel').val() == '') { layer.msg("服务号不能为空！"); return; }
+        if ($('#template_id').val() == '') { layer.msg("推送模板不能为空！"); return; }
+        if ($('#cron_expression').val() == '') { layer.msg("Cron表达式不能为空！"); return; }
+
+        $('input[name="user_attributes"]').val(collectAttrRows());
+        $('input[name="user_tags"]').val(collectTagRows());
+
+        $.ajax({
+            type: 'POST',
+            url: server_context+"/wechat_op_task_update",
+            dataType: 'json',
+            data: $("#wechat_op_task_form").serialize() + "&id=" + s.id,
+            beforeSend: function () { $("#update_etl_task").attr({disabled: "disabled"}); },
+            success: function (data) {
+                if(data.code != '200') { parent.layer.msg("更新失败"+data.msg); return; }
+                $("#update_etl_task").removeAttr('disabled');
+                var index = parent.layer.getFrameIndex(window.name);
+                parent.layer.close(index);
+            },
+            complete: function () { $("#update_etl_task").removeAttr('disabled'); },
+            error: function (data) { $("#update_etl_task").removeAttr('disabled'); layer.msg(data.responseText); }
+        });
+    })
+</script>
+
+</body>
+
+</html>
