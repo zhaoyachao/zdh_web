@@ -4625,7 +4625,81 @@
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='微信用户属性绑定表';
 
 
-## 5.7.3迁移5.7.4
+## 5.7.4迁移5.7.5
     INSERT INTO resource_tree_info
     (id, parent, text, `level`, owner, icon, resource_desc, `order`, is_enable, create_time, update_time, url, resource_type, notice_title, event_code, product_code, qps)
     VALUES(1517456414715416576, '1254096059366379520', '通道明细', '4', 'zyc', 'fa fa-coffee', '', '', '1', '2026-06-19 09:10:02', '2026-06-19 09:10:02', 'push_channel_detail', '5', '', '', 'zdh', '');
+
+    CREATE TABLE `wechat_signal_enum` (
+    `id` bigint(20) NOT NULL auto_increment COMMENT '主键ID',
+    `product_code` varchar(64) DEFAULT NULL COMMENT '产品Code',
+    `wechat_channel` varchar(64) DEFAULT NULL COMMENT '服务号',
+    `signal_code` varchar(128) NOT NULL COMMENT '信令Code',
+    `signal_name` varchar(256) NOT NULL COMMENT '信令名称',
+    `signal_desc` text DEFAULT NULL COMMENT '信令说明',
+    `owner` varchar(64) DEFAULT NULL COMMENT '负责人/Owner',
+    `is_delete` char(1) DEFAULT '0' COMMENT '删除标志:0-未删除,1-已删除',
+    `create_time` datetime DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `uk_signal_code_channel` (`signal_code`, `wechat_channel`)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='信令枚举管理表';
+    
+    INSERT INTO zdh.wechat_signal_enum
+    (id, product_code, wechat_channel, signal_code, signal_name, signal_desc, owner, is_delete, create_time, update_time)
+    VALUES(1, 'zdh', 'wechat_account_channel', 'carid', '车牌号', '具体说明使用方式 BND 车牌号 xxxx', 'zyc', '0', '2026-06-19 14:40:08', '2026-06-19 14:46:36');
+    INSERT INTO zdh.wechat_signal_enum
+    (id, product_code, wechat_channel, signal_code, signal_name, signal_desc, owner, is_delete, create_time, update_time)
+    VALUES(2, 'zdh', 'wechat_account_channel', 'phone', '手机号', '手机号信息支持BND, UND, GET操作', 'zyc', '0', '2026-06-19 19:11:03', '2026-06-19 19:11:53');
+    INSERT INTO zdh.wechat_signal_enum
+    (id, product_code, wechat_channel, signal_code, signal_name, signal_desc, owner, is_delete, create_time, update_time)
+    VALUES(3, 'zdh', 'wechat_account_channel', 'email', '邮箱', '邮箱信息支持BND, UND, GET操作', 'zyc', '0', '2026-06-19 19:11:45', '2026-06-19 23:47:57');
+    INSERT INTO zdh.wechat_signal_enum
+    (id, product_code, wechat_channel, signal_code, signal_name, signal_desc, owner, is_delete, create_time, update_time)
+    VALUES(4, 'zdh', 'wechat_account_channel', 'name', '姓名', '姓名信息支持BND, UND, GET操作', 'zyc', '0', '2026-06-19 19:12:36', '2026-06-19 19:12:36');
+    INSERT INTO zdh.wechat_signal_enum
+    (id, product_code, wechat_channel, signal_code, signal_name, signal_desc, owner, is_delete, create_time, update_time)
+    VALUES(5, 'zdh', 'wechat_account_channel', 'id_card', '身份证', '身份证信息支持BND, UND, GET操作', 'zyc', '0', '2026-06-19 19:12:54', '2026-06-19 19:12:54');
+    INSERT INTO zdh.wechat_signal_enum
+    (id, product_code, wechat_channel, signal_code, signal_name, signal_desc, owner, is_delete, create_time, update_time)
+    VALUES(6, 'zdh', 'wechat_account_channel', 'company', '公司', '公司信息支持BND, UND, GET操作', 'zyc', '0', '2026-06-19 19:13:12', '2026-06-19 19:13:12');
+
+    CREATE TABLE `wechat_op_task` (
+    `id` bigint(20) NOT NULL auto_increment COMMENT '主键ID',
+    `task_name` varchar(128) NOT NULL COMMENT '任务名称',
+    `product_code` varchar(64) DEFAULT NULL COMMENT '产品Code（权限控制）',
+    `wechat_channel` varchar(64) DEFAULT NULL COMMENT '服务号（权限控制）',
+    `user_attributes` text DEFAULT NULL COMMENT '用户属性ID列表，逗号分隔（多选）',
+    `user_tags` text DEFAULT NULL COMMENT '用户标签ID列表，逗号分隔（多选）',
+    `template_id` varchar(128) DEFAULT NULL COMMENT '推送模板ID',
+    `cron_expression` varchar(100) NOT NULL COMMENT 'Cron表达式',
+    `next_exec_time` datetime DEFAULT NULL COMMENT '下次执行时间（根据cron自动计算）',
+    `status` char(1) DEFAULT '0' COMMENT '状态:0-待执行,1-执行中,2-已暂停,3-已完成',
+    `owner` varchar(64) DEFAULT NULL COMMENT '负责人/Owner',
+    `task_desc` text DEFAULT NULL COMMENT '任务说明',
+    `is_delete` char(1) DEFAULT '0' COMMENT '删除标志:0-未删除,1-已删除',
+    `create_time` datetime DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+    PRIMARY KEY (`id`),
+    KEY `idx_status_nextexec` (`status`, `next_exec_time`) COMMENT '扫描索引'
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='运营任务管理表';
+
+    CREATE TABLE `wechat_op_task_exec_log` (
+    `id` bigint(20) NOT NULL AUTO_INCREMENT COMMENT '主键ID',
+    `task_id` bigint(20) NOT NULL COMMENT '运营任务ID',
+    `task_name` varchar(128) DEFAULT NULL COMMENT '任务名称（冗余）',
+    `product_code` varchar(64) DEFAULT NULL COMMENT '产品Code（权限控制）',
+    `wechat_channel` varchar(64) DEFAULT NULL COMMENT '服务号（权限控制）',
+    `user_attributes` text COMMENT '用户属性ID列表，逗号分隔（多选）',
+    `user_tags` text COMMENT '用户标签ID列表，逗号分隔（多选）',
+    `template_id` varchar(128) DEFAULT NULL COMMENT '推送模板ID',
+    `plan_exec_time` datetime DEFAULT NULL COMMENT '计划执行时间（来自任务的next_exec_time）',
+    `exec_time` datetime DEFAULT NULL COMMENT '实际扫描/触发时间',
+    `status` char(1) DEFAULT '0' COMMENT '执行状态:0-待执行,1-执行中,2-执行成功,3-执行失败',
+    `error_msg` text COMMENT '错误信息',
+    `create_time` datetime DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+    PRIMARY KEY (`id`),
+    KEY `idx_task_id` (`task_id`) COMMENT '任务ID索引',
+    KEY `idx_status_planexectime` (`status`, `plan_exec_time`) COMMENT '状态和计划执行时间索引'
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='微信运营任务执行记录表';

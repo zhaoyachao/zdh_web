@@ -34,9 +34,9 @@ public class PushxWechatAuthServiceImpl implements PushxWechatAuthService {
 
     @Override
     public String genCallbackUrl(String wechat_channel) {
-        String CALLBACK_BASE_URL = ConfigUtil.getValue(ConfigUtil.ZDH_PUSHX_BASE_URL);
+        String CALLBACK_BASE_URL = ConfigUtil.getValue(ConfigUtil.ZDH_PUSHX_WAIWANG_URL);
         if (CALLBACK_BASE_URL == null || CALLBACK_BASE_URL.isEmpty()) {
-            throw new RuntimeException("回调基础URL未配置,请在配置文件中设置 zdh.wechat.callback.base.url");
+            throw new RuntimeException("回调基础URL未配置,请在配置文件中设置 zdh.pushx.waiwang.url");
         }
         return CALLBACK_BASE_URL + "/api/v1/pushx/wechat/callback?wechatChannel=" + wechat_channel;
     }

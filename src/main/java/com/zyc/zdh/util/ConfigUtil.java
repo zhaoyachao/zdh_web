@@ -116,6 +116,8 @@ public class ConfigUtil {
     public static String ZDH_SPARK_QUEUE_PRE_KEY = "zdh.spark.queue_pre_key";
 
     public static String ZDH_PUSHX_BASE_URL = "zdh.pushx.base.url";
+    public static String ZDH_PUSHX_WAIWANG_URL = "zdh.pushx.waiwang.url";
+
     public static String ZDH_PUSHX_SERVICE_KEY = "zdh.pushx.service.key";
 
     public static String ZDH_RAG_URL = "zdh.rag.url";
