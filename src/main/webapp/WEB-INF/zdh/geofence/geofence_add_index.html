@@ -1,0 +1,1707 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>ZDH 地图围栏任务配置</title>
+    <meta name="keywords" content="ZDH 地图围栏任务配置">
+    <meta name="description" content="ZDH 地图围栏任务配置">
+
+    <link rel="shortcut icon" href="img/favicon.ico">
+    <link href="css/plugins/chosen/chosen.css" rel="stylesheet">
+    <link href="css/bootstrap.min.css?v=3.3.6" rel="stylesheet">
+    <link href="css/font-awesome.css?v=4.4.0" rel="stylesheet">
+    <link href="css/plugins/iCheck/custom.css" rel="stylesheet">
+    <link href="css/plugins/jsTree/style.min.css" rel="stylesheet">
+    <link href="css/animate.css" rel="stylesheet">
+    <link href="css/style.css?v=4.1.0" rel="stylesheet">
+    <link href="css/plugins/bootstrap-table/bootstrap-table.min.css" rel="stylesheet">
+    <script src="js/jquery.min.js?v=2.1.4"></script>
+    <!-- 高德地图JS API 2.0 -->
+    <script src="https://webapi.amap.com/maps?v=2.0&key=2b06a8290815104a0d35ee0a432c5975&plugin=AMap.Scale,AMap.ToolBar,AMap.PolygonEditor,AMap.CircleEditor,AMap.DistrictSearch,AMap.Geocoder,AMap.MouseTool"></script>
+</head>
+
+<body class="gray-bg">
+<div class="wrapper wrapper-content animated fadeInRight">
+
+    <div class="row">
+        <div class="col-sm-12">
+            <div class="ibox float-e-margins">
+                <div class="ibox-title">
+                    <h5>地图围栏配置</h5>
+                    <div class="ibox-tools">
+                        <a class="collapse-link">
+                            <i class="fa fa-chevron-up"></i>
+                        </a>
+                        <a class="dropdown-toggle" data-toggle="dropdown" href="buttons.html#">
+                            <i class="fa fa-eye"></i>
+                        </a>
+                        <ul class="dropdown-menu dropdown-user">
+                            <li><a href="javascript:void(0);" onclick="getResourceDesc()">功能说明</a></li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="ibox-content">
+
+                    <form id="geofence_form" name="geofence_form" method="post" class="form-horizontal"
+                          action="">
+
+                        <div class="form-group">
+                            <label class="col-sm-2 control-label">任务名称<span style="color:red;">*</span></label>
+                            <div class="col-sm-10">
+                                <input id="task_name" name="task_name" type="text"
+                                       placeholder="请输入围栏任务名称" class="form-control" aria-required="true">
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="col-sm-2 control-label">产品Code<span style="color:red;">*</span></label>
+                            <div class="col-sm-10">
+                                <select id="product_code" name="product_code" class="form-control chosen-select" aria-required="true">
+                                </select>
+                                <span class="help-block m-b-none">请选择所属产品（权限控制）</span>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="col-sm-2 control-label">围栏类型<span style="color:red;">*</span></label>
+                            <div class="col-sm-10">
+                                <select id="fence_type" name="fence_type" class="form-control chosen-select" onchange="onFenceTypeChange()" style="width:100%;">
+                                    <option value="">-- 请选择 --</option>
+                                    <option value="adcode">行政区划（省市县区乡镇）</option>
+                                    <option value="polygon">坐标多边形（自由绘制）</option>
+                                    <option value="circle">圆形围栏（中心点+半径）</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- 行政区划选择区域 -->
+                        <div id="adcode_area" class="form-group" style="display:none;">
+                            <label class="col-sm-2 control-label">行政区划</label>
+                            <div class="col-sm-10">
+                                <div class="row" style="margin-bottom:8px;">
+                                    <div class="col-sm-3">
+                                        <select id="province_select" class="form-control" onchange="loadDistrict('city')">
+                                            <option value="">-- 省/直辖市 --</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-sm-3">
+                                        <select id="city_select" class="form-control" onchange="loadDistrict('district')">
+                                            <option value="">-- 市 --</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-sm-3">
+                                        <select id="district_select" class="form-control" onchange="loadDistrict('township')">
+                                            <option value="">-- 区/县 --</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-sm-3">
+                                        <select id="township_select" class="form-control" onchange="onAdcodeSelect()">
+                                            <option value="">-- 乡镇/街道 --</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <p class="help-block m-b-none" style="margin-top:5px;">
+                                    <button type="button" class="btn btn-xs btn-success" onclick="addCurrentAdcodeToSelection()">
+                                        <i class="fa fa-plus"></i> 添加到已选区域
+                                    </button>
+                                    <button type="button" class="btn btn-xs btn-info" onclick="clearAdcodeSelection()">
+                                        <i class="fa fa-refresh"></i> 清空全部
+                                    </button>
+                                    <span style="margin-left:8px;font-size:12px;color:#999;">选择省份/市/区县/乡镇后点击"添加"可多选</span>
+                                </p>
+                                <div style="margin-top:10px;padding:10px;background:#f5f5f5;border-radius:4px;">
+                                    <div style="font-size:12px;color:#666;margin-bottom:5px;">已选区域列表：</div>
+                                    <div id="selected_adcodes_list" style="min-height:30px;"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 地图绘制区域 -->
+                        <div id="map_area" class="form-group" style="display:none;">
+                            <label class="col-sm-2 control-label">地图绘制</label>
+                            <div class="col-sm-10">
+                                <div id="geofence_map" style="width:100%; height:450px; border:1px solid #ddd; border-radius:6px;"></div>
+                                <p class="help-block m-b-none" style="margin-top:5px;color:#999;font-size:12px;">
+                                    <i class="fa fa-info-circle"></i> 坐标系说明：本地图使用<strong>GCJ-02</strong>坐标系（火星坐标），与高德地图、腾讯地图一致
+                                </p>
+                                <div style="margin-top:8px;" id="map_toolbar">
+                                    <button type="button" id="btn_draw_polygon" class="btn btn-primary btn-sm" onclick="startDrawPolygon()">
+                                        <i class="fa fa-draw-polygon"></i> 绘制多边形
+                                    </button>
+                                    <button type="button" id="btn_draw_circle" class="btn btn-warning btn-sm" onclick="startDrawCircle()">
+                                        <i class="fa fa-circle-o"></i> 绘制圆形
+                                    </button>
+                                    <button type="button" class="btn btn-danger btn-sm" onclick="removeLastOverlay()" title="删除最后一个围栏">
+                                        <i class="fa fa-undo"></i> 撤销
+                                    </button>
+                                    <button type="button" class="btn btn-danger btn-sm" onclick="clearMapOverlay()">
+                                        <i class="fa fa-trash"></i> 全部清除
+                                    </button>
+                                    <span id="draw_info" style="margin-left:12px;color:#666;font-size:12px;"></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 围栏半径输入（已隐藏，支持多围栏后每个围栏独立半径） -->
+                        <div id="radius_area" class="form-group" style="display:none;">
+                            <label class="col-sm-2 control-label">围栏半径(米)</label>
+                            <div class="col-sm-10">
+                                <input id="radius_input" name="radius" type="number" min="100" max="500000"
+                                       placeholder="请输入半径，范围100~500000米" class="form-control"
+                                       value="1000">
+                                <span class="help-block m-b-none">圆形围栏的覆盖半径，最小100米（支持多个围栏时，点击圆形可调整各自半径）</span>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="col-sm-2 control-label">状态</label>
+                            <div class="col-sm-10">
+                                <select id="status" name="status" class="form-control chosen-select" style="width:150px;">
+                                    <option value="0" selected>启用</option>
+                                    <option value="1">停用</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="col-sm-2 control-label">Owner</label>
+                            <div class="col-sm-10">
+                                <input id="owner" name="owner" type="text"
+                                       placeholder="Owner" class="form-control" readonly>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="col-sm-2 control-label">任务说明</label>
+                            <div class="col-sm-10">
+                                <textarea id="task_desc" name="task_desc" rows="3"
+                                          placeholder="请输入任务说明" class="form-control"></textarea>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="col-sm-2 control-label">消息模板</label>
+                            <div class="col-sm-10">
+                                <select id="template_id" name="template_id" class="form-control chosen-select" data-placeholder="请先选择产品Code">
+                                    <option value="">-- 请先选择产品Code --</option>
+                                </select>
+                                <span class="help-block m-b-none">选择围栏触发时要推送的消息模板（需先选择产品Code）</span>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="col-sm-2 control-label">模板自定义参数</label>
+                            <div class="col-sm-10">
+                                <textarea id="template_params" name="template_params" rows="3"
+                                          placeholder='JSON格式，如: {"param1":"value1","param2":"value2"}' class="form-control"></textarea>
+                                <span class="help-block m-b-none">模板自定义参数，JSON格式。选中模板后可自动填充模板默认参数</span>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="col-sm-2 control-label">创建时间</label>
+                            <div class="col-sm-10">
+                                <input id="create_time" name="create_time" type="text" readonly
+                                       placeholder="创建时间" class="form-control">
+                            </div>
+                        </div>
+
+                        <div class="hr-line-dashed"></div>
+
+                        <div class="form-group">
+                            <div class="text-center">
+                                <button id="save_etl_task" name="save_zdh" class="btn btn-primary"
+                                        onsubmit='return false' type="button">保存
+                                </button>
+                                <button id="update_etl_task" name="save_zdh" class="btn btn-primary"
+                                        onsubmit='return false' type="button">更新
+                                </button>
+                                <button id="reset" class="btn btn-white" type=reset>清空</button>
+                            </div>
+                        </div>
+
+
+                    </form>
+
+                </div>
+            </div>
+
+
+        </div>
+    </div>
+</div>
+
+
+<script src="js/zdh_common.js"></script>
+<!-- 全局js -->
+<script src="js/jquery.min.js?v=2.1.4"></script>
+<script src="js/bootstrap.min.js?v=3.3.6"></script>
+<script src="js/plugins/bootstrap-table/bootstrap-table.min.js"></script>
+<script src="js/plugins/bootstrap-table/locale/bootstrap-table-zh-CN.min.js"></script>
+<script src="js/content.js?v=1.0.0"></script>
+<script src="js/plugins/chosen/chosen.jquery.js"></script>
+<script src="js/plugins/layer/layer.min.js"></script>
+<script src="js/admin/dim_product_common.js"></script>
+<script src="js/geofence/admin_division_data.js"></script>
+
+<script>
+    // ========== 全局变量 ==========
+    var map = null;
+    var districtSearch = null;
+    var geocoder = null;
+    var overlays = [];                   // 所有绘制的图形数组（支持多个）
+    var polygonEditor = null;            // 当前多边形编辑器
+    var circleEditor = null;             // 当前圆形编辑器
+    var currentDrawTool = null;          // 当前正在使用的绘制工具
+    var selectedAdcodes = [];            // 已选的行政区划代码列表（支持多个）
+    var adcodePolygons = [];             // 已选行政区划高亮多边形
+    var previewPolygons = [];            // 下拉框预览高亮多边形（与已选分离，互不干扰）
+    var adcodeMarkers = [];              // 已选乡镇/街道标记点（无边界数据时用点表示）
+    var previewMarkers = [];             // 预览乡镇/街道标记点
+
+    // ========== 产品回调 ==========
+    function product_callback(product_code) {
+        // dim_product_common.js调用时未传参，从下拉框取值
+        if(!product_code){
+            product_code = $('#product_code').val();
+        }
+        // 加载完成后初始化地图（延迟确保DOM就绪）
+        if(!map && $('#geofence_map').length > 0){
+            ensureMapReady();
+        }
+        // 产品code变更后，按产品code加载消息模板列表
+        loadTemplateList('', product_code);
+    }
+
+    // ========== 围栏类型切换 ==========
+    function onFenceTypeChange() {
+        var type = $('#fence_type').val();
+        $('#adcode_area').hide();
+        $('#map_area').hide();
+        // radius_area 始终隐藏（支持多围栏后不再使用全局半径输入）
+
+        // 控制绘制按钮的显示/隐藏
+        $('#btn_draw_polygon').show();
+        $('#btn_draw_circle').show();
+
+        if(type === 'adcode'){
+            $('#adcode_area').show();
+            // 行政区划模式：隐藏地图（街道无边界数据无法反显，地图无实际作用）
+            $('#map_area').hide();
+            $('#btn_draw_polygon').hide();
+            $('#btn_draw_circle').hide();
+            // 省份使用静态数据，立即加载
+            loadDistrict('province');
+        } else if(type === 'polygon'){
+            $('#map_area').show();
+            $('#btn_draw_circle').hide();  // 多边形模式：隐藏圆形绘制按钮
+            ensureMapReady(function(){ map.resize(); });
+        } else if(type === 'circle'){
+            $('#map_area').show();
+            // radius_area 不再显示（多围栏模式）
+            $('#btn_draw_polygon').hide();  // 圆形模式：隐藏多边形绘制按钮
+            ensureMapReady(function(){ map.resize(); });
+        }
+    }
+
+    // ========== 高德地图初始化 ==========
+    var mapReadyCallbacks = []; // 地图就绪后的回调队列
+    function ensureMapReady(callback){
+        if(map && !map._removed){
+            try{ map.resize(); }catch(e){}
+            if(callback) callback();
+            return;
+        }
+        mapReadyCallbacks.push(callback);
+        if(mapReadyCallbacks.length <= 1){ // 首次调用才触发初始化
+            _doInitMap();
+        }
+    }
+    function _doInitMap(){
+        var $container = $('#geofence_map');
+        if($container.length === 0 || $container.width() === 0){
+            setTimeout(_doInitMap, 300);
+            return;
+        }
+        map = new AMap.Map('geofence_map', {
+            zoom: 11,
+            center: [116.397428, 39.90923],
+            resizeEnable: true,
+            viewMode: '2D'
+        });
+        map.addControl(new AMap.Scale());
+        map.addControl(new AMap.ToolBar({position:'RT'}));
+
+        districtSearch = new AMap.DistrictSearch({
+            level: 'city',
+            subdistrict: 1,
+            extensions: 'all'
+        });
+        geocoder = new AMap.Geocoder();
+
+        // 地图创建完成，执行所有等待的回调
+        map.on('complete', function(){
+            try{ map.resize(); }catch(e){}
+            while(mapReadyCallbacks.length > 0){
+                var cb = mapReadyCallbacks.shift();
+                if(cb) cb();
+            }
+        });
+        // 兜底：5秒后强制执行（防止complete事件未触发）
+        setTimeout(function(){
+            while(mapReadyCallbacks.length > 0){
+                var cb = mapReadyCallbacks.shift();
+                if(cb) cb();
+            }
+        }, 5000);
+    }
+
+    // ========== 行政区划加载 ==========
+    // 省、市、区县、乡镇/街道均使用静态数据（admin_division_data.js）
+
+    function loadDistrict(level) {
+        if(level === 'province'){
+            var $provSel = $('#province_select');
+            $provSel.empty().append('<option value="">-- 省/直辖市 --</option>');
+            for(var code in ADMIN_DIVISION_DATA){
+                if(code === '0') continue;
+                $provSel.append('<option value="'+code+'">'+ADMIN_DIVISION_DATA[code].name+'</option>');
+            }
+            onAdcodeSelect();
+            return;
+        }
+        if(level === 'city'){
+            var provCode = $('#province_select').val();
+            clearLowerSelects('city');
+            var $citySel = $('#city_select');
+            $citySel.empty().append('<option value="">-- 市 --</option>');
+            if(provCode && ADMIN_DIVISION_DATA[provCode]){
+                var cities = ADMIN_DIVISION_DATA[provCode].cities;
+                for(var cityCode in cities){
+                    $citySel.append('<option value="'+cityCode+'">'+cities[cityCode].name+'</option>');
+                }
+            }
+            onAdcodeSelect();
+            return;
+        }
+        if(level === 'district'){
+            var cityCode = $('#city_select').val();
+            clearLowerSelects('district');
+            var $distSel = $('#district_select');
+            $distSel.empty().append('<option value="">-- 区/县 --</option>');
+            if(!cityCode){
+                onAdcodeSelect();
+                return;
+            }
+            // 使用静态数据加载区县
+            if(ADMIN_DIVISION_DATA[$('#province_select').val()] &&
+               ADMIN_DIVISION_DATA[$('#province_select').val()].cities[cityCode]){
+                var districts = ADMIN_DIVISION_DATA[$('#province_select').val()].cities[cityCode].districts;
+                for(var distCode in districts){
+                    var dist = districts[distCode];
+                    var distName = (typeof dist === 'string') ? dist : dist.name;
+                    $distSel.append('<option value="'+distCode+'">'+distName+'</option>');
+                }
+            }
+            onAdcodeSelect();
+            return;
+        }
+        if(level === 'township'){
+            var distCode = $('#district_select').val();
+            clearLowerSelects('township');
+            var $townSel = $('#township_select');
+            $townSel.empty().append('<option value="">-- 乡镇/街道 --</option>');
+            if(!distCode){
+                onAdcodeSelect();
+                return;
+            }
+            // 使用静态数据加载乡镇/街道
+            var townships = getTownshipsByDistrict(distCode);
+            for(var townCode in townships){
+                $townSel.append('<option value="'+townCode+'">'+townships[townCode]+'</option>');
+            }
+            onAdcodeSelect();
+            return;
+        }
+    }
+
+    function clearLowerSelects(fromLevel){
+        var levels = ['city','district','township'];
+        var idx = levels.indexOf(fromLevel);
+        if(idx === -1) return;
+        for(var i=idx; i<levels.length; i++){
+            var l = levels[i];
+            var placeholders = {city:'-- 市 --', district:'-- 区/县 --', township:'-- 乡镇/街道 --'};
+            $('#'+l+'_select').empty().append('<option value="">'+placeholders[l]+'</option>');
+        }
+    }
+
+    // ========== 行政区划管理（支持多个区域） ==========
+
+    /** 获取当前下拉框选择的最小级别adcode和名称 */
+    function getCurrentAdcodeInfo() {
+        var adcode = '';
+        var name = '';
+        var level = '';
+
+        var township = $('#township_select').val();
+        var district = $('#district_select').val();
+        var city = $('#city_select').val();
+        var prov = $('#province_select').val();
+
+        if(township){
+            adcode = township;
+            name = $('#township_select option:selected').text();
+            level = 'township';
+        } else if(district){
+            adcode = district;
+            name = $('#district_select option:selected').text();
+            level = 'district';
+        } else if(city){
+            adcode = city;
+            name = $('#city_select option:selected').text();
+            level = 'city';
+        } else if(prov){
+            adcode = prov;
+            name = $('#province_select option:selected').text();
+            level = 'province';
+        }
+
+        return { adcode: adcode, name: name, level: level };
+    }
+
+    /** 根据adcode级别设置DistrictSearch的level并搜索 */
+    function searchAdcodeOnMap(adcode, callback) {
+        if(!districtSearch){
+            console.log('[搜索] districtSearch未就绪，等待地图初始化...');
+            ensureMapReady(function(){ searchAdcodeOnMap(adcode, callback); });
+            return;
+        }
+        adcode = String(adcode);
+        var level = getAdcodeLevel(adcode);
+        console.log('[搜索] adcode='+adcode+', level='+level);
+
+        // 乡镇/街道（9位编码）：高德DistrictSearch不支持9位编码，
+        // 优先用区县编码查询下级街道列表（稳定），再用街道名称搜索作为备用
+        if(level === 'township'){
+            var townName = getAdcodeName(adcode);
+            var distCode = adcode.substring(0,6);
+            console.log('[搜索] 乡镇搜索: distCode='+distCode+', townName='+townName+', adcode='+adcode);
+
+            if(!townName){
+                console.warn('[搜索] 乡镇名称为空，无法搜索');
+                callback(null);
+                return;
+            }
+
+            var called = false;
+            var safeCallback = function(d){
+                if(called) return;
+                called = true;
+                callback(d);
+            };
+
+            // 方案1（主）：用区县编码 + district级别 + subdistrict=1 获取下级街道列表
+            // 注意：subdistrict=1返回的子级列表中boundaries通常为空，
+            // 匹配到名称后需要用该街道的adcode再单独搜索一次获取完整边界
+            districtSearch.setLevel('district');
+            districtSearch.setSubdistrict(1);
+            districtSearch.setExtensions('all');
+            districtSearch.search(distCode, function(status, result){
+                if(called) return;
+                console.log('[搜索] district搜索回调: status='+status);
+                if(status === 'complete' && result.districtList && result.districtList[0]){
+                    var districts = result.districtList[0].districtList || [];
+                    console.log('[搜索] 区县下共返回 '+districts.length+' 个乡镇/街道');
+                    var matchedAdcode = null;
+                    for(var j=0; j<districts.length; j++){
+                        var dn = districts[j].name || '';
+                        var dbLen = (districts[j].boundaries && districts[j].boundaries.length) || 0;
+                        console.log('[搜索] 候选['+j+']: name='+dn+', adcode='+districts[j].adcode+', 边界数='+dbLen);
+                        if(dn === townName ||
+                           dn.indexOf(townName) !== -1 ||
+                           townName.indexOf(dn) !== -1){
+                            matchedAdcode = districts[j].adcode;
+                            console.log('[搜索] 名称匹配成功: '+dn+', adcode='+matchedAdcode+', 开始单独搜索边界');
+                            break;
+                        }
+                    }
+                    if(matchedAdcode){
+                        // 用匹配到的街道adcode单独搜索，获取完整边界数据
+                        districtSearch.setLevel('street');
+                        districtSearch.setSubdistrict(0);
+                        districtSearch.setExtensions('all');
+                        districtSearch.search(matchedAdcode, function(s2, r2){
+                            if(called) return;
+                            if(s2 === 'complete' && r2.districtList && r2.districtList[0]){
+                                var bLen = (r2.districtList[0].boundaries && r2.districtList[0].boundaries.length) || 0;
+                                console.log('[搜索] 街道边界搜索: '+r2.districtList[0].name+', 边界数='+bLen);
+                                if(bLen > 0){
+                                    safeCallback(r2.districtList[0]);
+                                } else {
+                                    console.warn('[搜索] 街道边界为空，降级到区县');
+                                    fallbackToDistrict();
+                                }
+                            } else {
+                                console.warn('[搜索] 街道边界搜索失败，降级到区县');
+                                fallbackToDistrict();
+                            }
+                        });
+                    } else {
+                        // 方案1未匹配到，尝试方案2
+                        console.warn('[搜索] district方案未匹配，尝试street方案...');
+                        tryStreetSearch();
+                    }
+                } else {
+                    console.warn('[搜索] district方案失败，尝试street方案...');
+                    tryStreetSearch();
+                }
+            });
+
+            // 方案2（备）：用街道名称 + street级别搜索
+            function tryStreetSearch(){
+                if(called) return;
+                districtSearch.setLevel('street');
+                districtSearch.setSubdistrict(0);
+                districtSearch.setExtensions('all');
+                districtSearch.search(townName, function(status2, result2){
+                    if(called) return;
+                    console.log('[搜索] street搜索回调: status='+status2);
+                    if(status2 === 'complete' && result2.districtList && result2.districtList.length > 0){
+                        var matched = null;
+                        for(var i=0; i<result2.districtList.length; i++){
+                            var d = result2.districtList[i];
+                            var bndLen = (d.boundaries && d.boundaries.length) || 0;
+                            console.log('[搜索] street候选['+i+']: name='+d.name+', adcode='+d.adcode+', 边界数='+bndLen);
+                            if(String(d.adcode).indexOf(distCode) === 0 || d.adcode === distCode){
+                                matched = d;
+                                break;
+                            }
+                        }
+                        if(!matched) matched = result2.districtList[0];
+                        if(matched && matched.boundaries && matched.boundaries.length > 0){
+                            console.log('[搜索] street匹配且有边界: '+matched.name);
+                            safeCallback(matched);
+                        } else {
+                            console.warn('[搜索] street匹配但无边界，降级到区县: '+distCode);
+                            fallbackToDistrict();
+                        }
+                    } else {
+                        console.warn('[搜索] street方案失败，降级到区县: '+distCode);
+                        fallbackToDistrict();
+                    }
+                });
+            }
+
+            // 方案3（降级）：街道边界无法获取时，用所属区县边界代替显示
+            function fallbackToDistrict(){
+                if(called) return;
+                console.log('[搜索] 降级到区县边界: '+distCode);
+                districtSearch.setLevel('district');
+                districtSearch.setSubdistrict(0);
+                districtSearch.setExtensions('all');
+                districtSearch.search(distCode, function(s3, r3){
+                    if(called) return;
+                    if(s3 === 'complete' && r3.districtList && r3.districtList[0]){
+                        var d = r3.districtList[0];
+                        var bLen = (d.boundaries && d.boundaries.length) || 0;
+                        console.log('[搜索] 区县降级成功: '+d.name+', 边界数='+bLen+' (街道'+townName+'将显示所属区县边界)');
+                        d.isFallback = true;  // 标记为降级显示
+                        safeCallback(d);
+                    } else {
+                        console.warn('[搜索] 区县降级也失败: '+adcode+'('+townName+')');
+                        safeCallback(null);
+                    }
+                });
+            }
+
+            // 超时兜底：8秒后若回调未触发，降级到区县
+            setTimeout(function(){
+                if(!called){
+                    console.warn('[搜索] 乡镇搜索超时，降级到区县: '+adcode+'('+townName+')');
+                    fallbackToDistrict();
+                }
+            }, 8000);
+            return;
+        }
+
+        // 省、市、区县：直接用6位编码搜索
+        var searchLevel = 'district';
+        if(level === 'province') searchLevel = 'province';
+        else if(level === 'city') searchLevel = 'city';
+        else if(level === 'district') searchLevel = 'district';
+        districtSearch.setLevel(searchLevel);
+        districtSearch.setSubdistrict(0);
+        districtSearch.setExtensions('all');
+        districtSearch.search(adcode, function(status, result){
+            if(status === 'complete' && result.districtList && result.districtList[0]){
+                var d = result.districtList[0];
+                console.log('[搜索] 成功: '+d.name+', 边界数='+((d.boundaries && d.boundaries.length) || 0));
+                callback(d);
+            } else {
+                console.warn('[搜索] 失败: adcode='+adcode+', status='+status);
+                callback(null);
+            }
+        });
+    }
+
+    function onAdcodeSelect() {
+        var info = getCurrentAdcodeInfo();
+        // 地图隐藏时跳过预览高亮（行政区划模式已隐藏地图）
+        if(!map || $('#map_area').is(':hidden')){
+            console.log('[预览] 地图未显示，跳过预览高亮');
+            return;
+        }
+        // 清除预览高亮（不影响已选区域的 adcodePolygons/adcodeMarkers）
+        clearMapOverlays(previewPolygons);
+        previewPolygons = [];
+        clearMapOverlays(previewMarkers);
+        previewMarkers = [];
+        if(!info.adcode){
+            return;
+        }
+
+        console.log('[预览] 选择区域:', info.name, info.adcode, info.level);
+        ensureMapReady(function(){
+            searchAdcodeOnMap(info.adcode, function(district){
+                if(district && district.boundaries && district.boundaries.length > 0){
+                    // 省/市/区县：用多边形高亮
+                    for(var j=0;j<district.boundaries.length;j++){
+                        var polygon = new AMap.Polygon({
+                            path: district.boundaries[j],
+                            fillColor: '#ff9900',
+                            fillOpacity: 0.15,
+                            strokeColor: '#ff9900',
+                            strokeWeight: 2,
+                            strokeOpacity: 0.9
+                        });
+                        map.add(polygon);
+                        previewPolygons.push(polygon);
+                    }
+                    if(previewPolygons.length > 0){
+                        map.setFitView(previewPolygons, false, [80,80,80,80]);
+                        console.log('[预览] 多边形高亮成功，共 '+previewPolygons.length+' 个');
+                    }
+                } else if(district && district.center){
+                    // 乡镇/街道无边界数据：用大圆点标记中心位置
+                    var center = district.center;
+                    var centerArr = String(center).split(',');
+                    var lng = parseFloat(centerArr[0]);
+                    var lat = parseFloat(centerArr[1]);
+                    if(!isNaN(lng) && !isNaN(lat)){
+                        var marker = new AMap.CircleMarker({
+                            center: [lng, lat],
+                            radius: 18,                    // 大圆点
+                            fillColor: '#ff9900',
+                            fillOpacity: 0.8,
+                            strokeColor: '#cc7700',
+                            strokeWeight: 3,
+                            strokeOpacity: 1,
+                            cursor: 'pointer',
+                            zIndex: 100
+                        });
+                        map.add(marker);
+                        previewMarkers.push(marker);
+                        map.setFitView(previewMarkers, false, [80,80,80,80]);
+                        // 添加文字标签
+                        var text = new AMap.Text({
+                            position: [lng, lat],
+                            text: info.name,
+                            anchor: 'bottom-center',
+                            offset: new AMap.Pixel(0, -22),
+                            style: 'background:#fff9e6;color:#cc7700;border:1px solid #ff9900;padding:2px 8px;border-radius:3px;font-size:12px;font-weight:bold;'
+                        });
+                        map.add(text);
+                        previewMarkers.push(text);
+                        console.log('[预览] 乡镇标记点成功: '+info.name+' ('+lng+','+lat+')');
+                    }
+                } else {
+                    console.warn('[预览] 未获取到边界或中心点, district=', district);
+                }
+            });
+        });
+    }
+
+    /** 将当前选择的区域添加到已选列表 */
+    function addCurrentAdcodeToSelection() {
+        var info = getCurrentAdcodeInfo();
+        if(!info.adcode){
+            layer.msg('请先在下拉框中选择一个区域！');
+            return;
+        }
+
+        // 检查是否已存在
+        for(var i=0; i<selectedAdcodes.length; i++){
+            if(selectedAdcodes[i].adcode === info.adcode){
+                layer.msg('该区域已在已选列表中！');
+                return;
+            }
+        }
+
+        // 添加到列表
+        selectedAdcodes.push(info);
+        renderSelectedAdcodesList();
+        highlightSelectedAdcodes();
+
+        // 清空下拉框和预览，方便继续选择
+        $('#province_select').val('');
+        clearLowerSelects('city');
+        clearMapOverlays(previewPolygons);
+        previewPolygons = [];
+        clearMapOverlays(previewMarkers);
+        previewMarkers = [];
+    }
+
+    /** 渲染已选区域列表 */
+    function renderSelectedAdcodesList() {
+        var $list = $('#selected_adcodes_list');
+        if(selectedAdcodes.length === 0){
+            $list.html('<span style="color:#999;font-size:12px;">暂无已选区域</span>');
+            return;
+        }
+
+        var html = '<div style="display:flex;flex-wrap:wrap;gap:8px;">';
+        for(var i=0; i<selectedAdcodes.length; i++){
+            var item = selectedAdcodes[i];
+            html += '<span class="label label-primary" style="font-size:12px;padding:5px 10px;">';
+            html += item.name + ' ';
+            html += '<i class="fa fa-times" style="cursor:pointer;margin-left:5px;" onclick="removeAdcodeFromSelection('+i+')"></i>';
+            html += '</span>';
+        }
+        html += '</div>';
+        $list.html(html);
+    }
+
+    /** 从已选列表中移除指定区域 */
+    function removeAdcodeFromSelection(index) {
+        selectedAdcodes.splice(index, 1);
+        renderSelectedAdcodesList();
+        highlightSelectedAdcodes();
+    }
+
+    function clearAdcodeSelection() {
+        $('#province_select').val('');
+        clearLowerSelects('city');
+        selectedAdcodes = [];
+        renderSelectedAdcodesList();
+        clearMapOverlays(adcodePolygons);
+        adcodePolygons = [];
+        clearMapOverlays(previewPolygons);
+        previewPolygons = [];
+        clearMapOverlays(adcodeMarkers);
+        adcodeMarkers = [];
+        clearMapOverlays(previewMarkers);
+        previewMarkers = [];
+    }
+
+    function highlightSelectedAdcodes() {
+        console.log('[已选高亮] 被调用, selectedAdcodes.length='+selectedAdcodes.length);
+        // 地图隐藏时跳过高亮（行政区划模式已隐藏地图）
+        if(!map || $('#map_area').is(':hidden')){
+            console.log('[已选高亮] 地图未显示，跳过高亮');
+            return;
+        }
+        clearMapOverlays(adcodePolygons);
+        adcodePolygons = [];
+        clearMapOverlays(adcodeMarkers);
+        adcodeMarkers = [];
+        if(selectedAdcodes.length === 0){
+            console.log('[已选高亮] selectedAdcodes为空，提前return');
+            return;
+        }
+
+        console.log('[已选高亮] 开始高亮 '+selectedAdcodes.length+' 个区域（串行）');
+        ensureMapReady(function(){
+            // 串行搜索：避免DistrictSearch单例并发冲突
+            var idx = 0;
+            var total = selectedAdcodes.length;
+            var allFitView = [];
+
+            function processNext(){
+                if(idx >= total){
+                    if(allFitView.length > 0){
+                        map.setFitView(allFitView, false, [80,80,80,80]);
+                    }
+                    console.log('[已选高亮] 完成，共渲染 '+adcodePolygons.length+' 个多边形 + '+adcodeMarkers.length+' 个标记点');
+                    return;
+                }
+                var item = selectedAdcodes[idx];
+                console.log('[已选高亮] 处理 #'+idx+': '+item.name+'('+item.adcode+')');
+                searchAdcodeOnMap(item.adcode, function(district){
+                    if(district && district.boundaries && district.boundaries.length > 0){
+                        // 省/市/区县：用多边形高亮
+                        for(var j=0;j<district.boundaries.length;j++){
+                            var polygon = new AMap.Polygon({
+                                path: district.boundaries[j],
+                                fillColor: '#3388ff',
+                                fillOpacity: 0.15,
+                                strokeColor: '#3388ff',
+                                strokeWeight: 2,
+                                strokeOpacity: 0.9
+                            });
+                            map.add(polygon);
+                            adcodePolygons.push(polygon);
+                            allFitView.push(polygon);
+                        }
+                        console.log('[已选高亮] '+item.name+'('+item.adcode+') 多边形边界数:'+district.boundaries.length);
+                    } else if(district && district.center){
+                        // 乡镇/街道无边界数据：用大圆点标记中心位置
+                        var center = district.center;
+                        var centerArr = String(center).split(',');
+                        var lng = parseFloat(centerArr[0]);
+                        var lat = parseFloat(centerArr[1]);
+                        if(!isNaN(lng) && !isNaN(lat)){
+                            var marker = new AMap.CircleMarker({
+                                center: [lng, lat],
+                                radius: 20,                    // 已选用更大圆点
+                                fillColor: '#3388ff',
+                                fillOpacity: 0.85,
+                                strokeColor: '#1a5fb4',
+                                strokeWeight: 3,
+                                strokeOpacity: 1,
+                                cursor: 'pointer',
+                                zIndex: 100
+                            });
+                            map.add(marker);
+                            adcodeMarkers.push(marker);
+                            allFitView.push(marker);
+                            // 添加文字标签
+                            var text = new AMap.Text({
+                                position: [lng, lat],
+                                text: item.name,
+                                anchor: 'bottom-center',
+                                offset: new AMap.Pixel(0, -24),
+                                style: 'background:#e6f0ff;color:#1a5fb4;border:1px solid #3388ff;padding:2px 8px;border-radius:3px;font-size:12px;font-weight:bold;'
+                            });
+                            map.add(text);
+                            adcodeMarkers.push(text);
+                            console.log('[已选高亮] '+item.name+' 标记点成功 ('+lng+','+lat+')');
+                        }
+                    } else {
+                        console.warn('[已选高亮] '+item.name+'('+item.adcode+') 未获取到边界或中心点');
+                    }
+                    idx++;
+                    // 串行：当前完成后再处理下一个
+                    processNext();
+                });
+            }
+            processNext();
+        });
+    }
+
+    // ========== 地图绘制工具（支持多个围栏） ==========
+
+    /** 关闭当前绘制工具 */
+    function closeDrawTool() {
+        if(currentDrawTool){
+            try{ currentDrawTool.close(true); }catch(e){}  // close(true) 关闭并清除正在绘制的图形
+            currentDrawTool = null;
+            map.setDefaultCursor('default');
+        }
+    }
+
+    /** 开始绘制多边形（可连续绘制多个） */
+    function startDrawPolygon() {
+        closeEditors();
+        closeDrawTool();  // 关闭之前的绘制工具
+        map.setDefaultCursor('crosshair');
+
+        currentDrawTool = new AMap.MouseTool(map);
+        currentDrawTool.on('draw', function(e){
+            // 绘制完成，但不关闭工具本身（允许继续绘制）
+            var overlay = e.obj;
+            overlay.setOptions({
+                fillColor: '#ff0000',
+                fillOpacity: 0.25,
+                strokeColor: '#ff0000',
+                strokeWeight: 2
+            });
+
+            overlays.push(overlay);  // 添加到围栏数组
+            map.add(overlay);
+
+            var path = overlay.getPath();
+            updateOverlayCount();
+
+            $('#draw_info').html('<i class="fa fa-check-circle text-success"></i> 已添加第 '+overlays.length+' 个多边形（'+path.length+'个顶点），<b>继续点击绘制</b>或拖拽调整');
+        });
+        currentDrawTool.polygon({
+            fillColor: '#ff0000',
+            fillOpacity: 0.15,
+            strokeColor: '#ff0000',
+            strokeWeight: 2
+        });
+    }
+
+    /** 开始绘制圆形（可连续绘制多个） */
+    function startDrawCircle() {
+        closeEditors();
+        closeDrawTool();  // 关闭之前的绘制工具
+        map.setDefaultCursor('crosshair');
+
+        currentDrawTool = new AMap.MouseTool(map);
+        currentDrawTool.on('draw', function(e){
+            // 绘制完成，但不关闭工具本身（允许继续绘制）
+            var overlay = e.obj;
+            overlay.setOptions({
+                fillColor: '#ffaa00',
+                fillOpacity: 0.2,
+                strokeColor: '#ffaa00',
+                strokeWeight: 2
+            });
+
+            overlays.push(overlay);  // 添加到围栏数组
+            map.add(overlay);
+
+            var r = Math.round(overlay.getRadius());
+            updateOverlayCount();
+
+            // 绑定圆形的编辑事件（点击时才进入编辑模式）
+            bindCircleEvents(overlay);
+
+            $('#draw_info').html('<i class="fa fa-check-circle text-success"></i> 已添加第 '+overlays.length+' 个圆形（半径'+r+'米），<b>继续点击绘制</b>或点击圆形调整');
+        });
+        currentDrawTool.circle({
+            fillColor: '#ffaa00',
+            fillOpacity: 0.15,
+            strokeColor: '#ffaa00',
+            strokeWeight: 2
+        });
+    }
+
+    /** 绑定圆形编辑事件 */
+    function bindCircleEvents(circleOverlay) {
+        circleOverlay.on('click', function(){
+            closeEditors();
+            circleEditor = new AMap.CircleEditor(map, circleOverlay);
+            circleEditor.open();
+
+            circleEditor.on('adjust', function(){
+                if(circleOverlay && circleOverlay.getRadius){
+                    updateOverlayCount();  // 更新计数显示
+                }
+            });
+
+            circleEditor.on('move', function(){
+                if(circleOverlay && circleOverlay.getCenter){
+                    var c = circleOverlay.getCenter();
+                    $('#center_point').val(c.lng + ',' + c.lat);
+                }
+            });
+        });
+    }
+
+    /** 更新围栏计数显示 */
+    function updateOverlayCount() {
+        var total = overlays.length;
+        var polygonCount = 0, circleCount = 0;
+        for(var i=0; i<total; i++){
+            if(overlays[i] instanceof AMap.Polygon) polygonCount++;
+            if(overlays[i] instanceof AMap.Circle) circleCount++;
+        }
+        var info = '共 ' + total + ' 个围栏';
+        if(polygonCount > 0) info += '（多边形:'+polygonCount+')';
+        if(circleCount > 0) info += '（圆形:'+circleCount+')';
+        $('#draw_info').html('<i class="fa fa-object-group text-info"></i> ' + info);
+    }
+
+    /** 清除所有绘制的围栏 */
+    function clearMapOverlay() {
+        closeEditors();
+        closeDrawTool();  // 关闭绘制工具
+        for(var i=0; i<overlays.length; i++){
+            map.remove(overlays[i]);
+        }
+        overlays = [];
+        updateOverlayCount();
+        $('#center_point').val('');
+        $('#draw_info').html('');
+    }
+
+    /** 删除最后一个围栏 */
+    function removeLastOverlay() {
+        if(overlays.length === 0) return;
+        closeEditors();
+        var last = overlays.pop();
+        map.remove(last);
+        updateOverlayCount();
+    }
+
+    /** 关闭所有编辑器 */
+    function closeEditors() {
+        if(polygonEditor){ try{ polygonEditor.close(); }catch(e){} polygonEditor = null; }
+        if(circleEditor){ try{ circleEditor.close(); }catch(e){} circleEditor = null; }
+    }
+
+    function clearMapOverlays(arr) {
+        if(!arr || !map) return;
+        for(var i=0;i<arr.length;i++){
+            try{ map.remove(arr[i]); }catch(e){}
+        }
+    }
+
+    // ========== 围栏数据收集（支持多个） ==========
+    function collectFenceData() {
+        var type = $('#fence_type').val();
+        var data = {};
+
+        if(type === 'adcode'){
+            if(selectedAdcodes.length === 0){
+                layer.msg("请至少选择一个行政区划区域！"); return null;
+            }
+            // 存储完整对象数组（含name/level），反显时无需再查API
+            data.adcodes = [];
+            for(var i=0; i<selectedAdcodes.length; i++){
+                var item = selectedAdcodes[i];
+                data.adcodes.push({
+                    adcode: item.adcode,
+                    name: item.name,
+                    level: item.level
+                });
+            }
+        } else if(type === 'polygon'){
+            if(overlays.length === 0){
+                layer.msg("请在地图上绘制至少一个多边形围栏！"); return null;
+            }
+            // 收集所有多边形
+            data.paths = [];
+            for(var k=0; k<overlays.length; k++){
+                if(overlays[k] instanceof AMap.Polygon){
+                    var path = overlays[k].getPath();
+                    var pathArr = [];
+                    for(var i=0;i<path.length;i++){
+                        pathArr.push([path[i].lng, path[i].lat]);
+                    }
+                    data.paths.push(pathArr);
+                }
+            }
+            if(data.paths.length === 0){
+                layer.msg("请绘制多边形围栏！"); return null;
+            }
+        } else if(type === 'circle'){
+            if(overlays.length === 0){
+                layer.msg("请在地图上绘制至少一个圆形围栏！"); return null;
+            }
+            // 收集所有圆形
+            data.circles = [];
+            for(var k=0; k<overlays.length; k++){
+                if(overlays[k] instanceof AMap.Circle){
+                    var c = overlays[k].getCenter();
+                    data.circles.push({
+                        center: [c.lng, c.lat],
+                        radius: Math.round(overlays[k].getRadius())
+                    });
+                }
+            }
+            if(data.circles.length === 0){
+                layer.msg("请绘制圆形围栏！"); return null;
+            }
+        } else {
+            layer.msg("请先选择围栏类型！"); return null;
+        }
+        console.log('收集的围栏数据:', JSON.stringify(data));
+        return JSON.stringify(data);
+    }
+
+
+    $(document).ready(function () {
+
+        // 解析URL参数
+        var url = location.search;
+        var params = url.substr(1);
+        var pa = params.split("&");
+        var s = {};
+        for(var i=0;i<pa.length;i++){
+            s[pa[i].split("=")[0]] = unescape(pa[i].split("=")[1]);
+        }
+
+        // 加载消息模板列表（需先选择产品code）——挂到window供product_callback调用
+        window.loadTemplateList = function(selectedId, productCode){
+            if(!productCode){
+                $('#template_id').empty().append('<option value="">-- 请先选择产品Code --</option>').trigger("chosen:updated");
+                return;
+            }
+            $.ajax({
+                url: server_context+"/push_template_list",
+                data: {context:"", product_code: productCode, dim_group:""},
+                type: "post",
+                dataType: "json",
+                success: function(data){
+                    var $sel = $('#template_id');
+                    $sel.empty().append('<option value="">-- 不使用模板 --</option>');
+                    if(data.code == "200" && data.result){
+                        for(var i=0; i<data.result.length; i++){
+                            var item = data.result[i];
+                            $sel.append('<option value="'+item.id+'">'+item.template_name+'（'+item.template_id+'）</option>');
+                        }
+                    }
+                    if(selectedId){
+                        $sel.val(selectedId).trigger("chosen:updated");
+                    } else {
+                        $sel.trigger("chosen:updated");
+                    }
+                },
+                error: function(data){
+                    console.error("加载消息模板列表失败: "+data.responseText);
+                }
+            });
+        };
+
+        if(s.id == -1){
+            $('#update_etl_task').hide();
+            $('#save_etl_task').show();
+        } else {
+            if(s.is_copy == "true"){
+                $('#update_etl_task').hide();
+                $('#save_etl_task').show();
+            } else {
+                $('#save_etl_task').hide();
+                $('#update_etl_task').show();
+            }
+            if(s.only_read == "true"){
+                $('#update_etl_task').hide();
+                $('#save_etl_task').hide();
+                $('#reset').hide();
+            }
+
+            // 页面加载时若已有产品code，加载模板列表
+            var currentProductCode = $('#product_code').val();
+            if(currentProductCode){
+                window.loadTemplateList('', currentProductCode);
+            }
+
+            buildParam(s.id);
+        }
+
+        // 模板选择变更时，加载模板详情填充默认参数
+        $('#template_id').change(function(){
+            var tplId = $(this).val();
+            if(!tplId){
+                $('#template_params').val('');
+                return;
+            }
+            $.ajax({
+                url: server_context+"/push_template_detail",
+                data: {id: tplId},
+                type: "post",
+                dataType: "json",
+                success: function(data){
+                    if(data.code == "200" && data.result){
+                        var config = data.result.configMap;
+                        var params = {};
+                        // 从各通道配置中提取参数
+                        if(config){
+                            for(var channel in config){
+                                if(config[channel] && config[channel].params){
+                                    try{
+                                        var p = typeof config[channel].params === 'string'
+                                            ? JSON.parse(config[channel].params) : config[channel].params;
+                                        if(p && typeof p === 'object'){
+                                            for(var k in p){ params[k] = p[k]; }
+                                        }
+                                    }catch(e){}
+                                }
+                            }
+                        }
+                        if(Object.keys(params).length > 0){
+                            $('#template_params').val(JSON.stringify(params, null, 2));
+                        }
+                    }
+                },
+                error: function(data){
+                    console.error("加载模板详情失败: "+data.responseText);
+                }
+            });
+        });
+
+        function getMyDate(str){
+            var oDate = new Date(str),
+                oYear = oDate.getFullYear(),
+                oMonth = oDate.getMonth()+1,
+                oDay = oDate.getDate(),
+                oHour = oDate.getHours(),
+                oMin = oDate.getMinutes(),
+                oSen = oDate.getSeconds(),
+                oTime = oYear+'-'+getzf(oMonth)+'-'+getzf(oDay)+" "+getzf(oHour)+":"+getzf(oMin)+":"+getzf(oSen);
+            return oTime;
+        }
+        function getzf(num){
+            if(parseInt(num)<10) num='0'+num;
+            return num;
+        }
+
+        function buildParam(id){
+            $.ajax({
+                url: server_context+"/geofence_detail",
+                data: "id="+id,
+                type: "post",
+                async: false,
+                dataType: "json",
+                success: function(data){
+                    $('#task_name').val(data.result.task_name);
+                    $("#product_code").val(data.result.product_code).trigger("chosen:updated");
+                    $('#fence_type').val(data.result.fence_type).trigger("chosen:updated");
+                    $('#status').val(data.result.status).trigger("chosen:updated");
+                    $('#owner').val(data.result.owner);
+                    $('#task_desc').val(data.result.task_desc);
+                    $('#template_params').val(data.result.template_params || '');
+                    $('#create_time').val(getMyDate(data.result.create_time));
+
+                    // 回填消息模板（需等模板列表加载完成后再选中）
+                    window.loadTemplateList(data.result.template_id, data.result.product_code);
+
+                    // 先切换围栏类型（显示对应的UI区域）
+                    var fenceType = data.result.fence_type;
+                    $('#adcode_area').hide();
+                    $('#map_area').hide();
+                    $('#radius_area').hide();
+
+                    // 控制绘制按钮的显示/隐藏
+                    $('#btn_draw_polygon').show();
+                    $('#btn_draw_circle').show();
+
+                    if(fenceType === 'adcode'){
+                        $('#adcode_area').show();
+                        // 行政区划模式：隐藏地图（街道无边界数据无法反显，地图无实际作用）
+                        $('#map_area').hide();
+                        $('#btn_draw_polygon').hide();
+                        $('#btn_draw_circle').hide();
+                        // 省份使用静态数据，立即加载
+                        loadDistrict('province');
+                        console.log('[buildParam] adcode类型, fence_data=', data.result.fence_data);
+                        // 直接回填行政区划数据（无需地图初始化）
+                        setTimeout(function(){
+                            console.log('[buildParam] 开始回填行政区划数据');
+                            restoreFenceData(fenceType, data.result.fence_data, data.result.center_point, data.result.radius);
+                        }, 150);
+                    } else if(fenceType === 'polygon'){
+                        $('#map_area').show();
+                        $('#btn_draw_circle').hide();  // 多边形模式：隐藏圆形绘制按钮
+                        // 稍微延迟确保容器可见后再初始化
+                        setTimeout(function(){
+                            initMapAndRestore(fenceType, data.result.fence_data, data.result.center_point, data.result.radius);
+                        }, 200);
+                    } else if(fenceType === 'circle'){
+                        $('#map_area').show();
+                        // radius_area 不再显示（多围栏模式）
+                        $('#btn_draw_polygon').hide();  // 圆形模式：隐藏多边形绘制按钮
+                        setTimeout(function(){
+                            initMapAndRestore(fenceType, data.result.fence_data, data.result.center_point, data.result.radius);
+                        }, 200);
+                    }
+                },
+                error: function(data){
+                    console.info("error: "+data.responseText);
+                }
+            });
+        }
+
+        /** 初始化地图并回填围栏数据 */
+        function initMapAndRestore(fenceType, fenceDataStr, centerPoint, radiusVal){
+            console.log('=== 开始初始化地图 ===');
+            console.log('fenceType:', fenceType);
+            console.log('fenceDataStr:', fenceDataStr);
+
+            // 如果地图已存在且未被销毁，直接使用
+            if(map && !map._removed){
+                console.log('地图已存在，直接使用');
+                try{ map.resize(); }catch(e){ console.error('resize失败:', e); }
+                // 再延迟一帧确保resize生效
+                setTimeout(function(){
+                    doRestore(fenceType, fenceDataStr, centerPoint, radiusVal);
+                }, 200);
+                return;
+            }
+
+            // 地图不存在，需要创建
+            var $container = $('#geofence_map');
+            console.log('容器宽度:', $container.width(), ', 高度:', $container.height());
+
+            if($container.length === 0 || $container.width() === 0){
+                // 容器还未就绪，继续等待
+                console.warn('容器未就绪，300ms后重试...');
+                setTimeout(function(){
+                    initMapAndRestore(fenceType, fenceDataStr, centerPoint, radiusVal);
+                }, 300);
+                return;
+            }
+
+            // 检查AMap是否可用
+            if(typeof AMap === 'undefined'){
+                console.error('高德地图API未加载！');
+                alert('地图API加载失败，请刷新页面重试');
+                return;
+            }
+
+            console.log('开始创建地图实例...');
+            try{
+                map = new AMap.Map('geofence_map', {
+                    zoom: 11,
+                    center: [116.397428, 39.90923],
+                    resizeEnable: true,
+                    viewMode: '2D'
+                });
+                map.addControl(new AMap.Scale());
+                map.addControl(new AMap.ToolBar({position:'RT'}));
+
+                districtSearch = new AMap.DistrictSearch({
+                    level: 'city',
+                    subdistrict: 1,
+                    extensions: 'all'
+                });
+                geocoder = new AMap.Geocoder();
+
+                console.log('地图实例创建成功');
+
+                // 监听地图完全加载完成事件
+                map.on('complete', function(){
+                    console.log('✓ 地图complete事件触发');
+                    try{ map.resize(); }catch(e){}
+                    // 延迟执行回填，确保地图渲染完毕
+                    setTimeout(function(){
+                        doRestore(fenceType, fenceDataStr, centerPoint, radiusVal);
+                    }, 300);
+                });
+
+                // 兜底机制：如果complete事件未触发，5秒后强制回填
+                setTimeout(function(){
+                    if(!map._restored){
+                        console.log('⚠ 兜底机制触发，强制回填围栏数据');
+                        map._restored = true;
+                        try{ map.resize(); }catch(e){}
+                        doRestore(fenceType, fenceDataStr, centerPoint, radiusVal);
+                    }
+                }, 5000);
+
+            } catch(e){
+                console.error('地图创建失败:', e);
+                alert('地图初始化失败: ' + e.message);
+            }
+        }
+
+        /** 执行实际的回填操作 */
+        function doRestore(fenceType, fenceDataStr, centerPoint, radiusVal){
+            console.log('=== 开始执行回填 ===');
+            restoreFenceData(fenceType, fenceDataStr, centerPoint, radiusVal);
+        }
+
+        /** 回填围栏数据（调用前需确保map已就绪） */
+        function restoreFenceData(type, fenceDataStr, centerPoint, radiusVal){
+            console.log('[restoreFenceData] 入口: type='+type+', fenceDataStr='+fenceDataStr);
+            if(!fenceDataStr){
+                console.warn('[restoreFenceData] fenceDataStr为空，直接return');
+                return;
+            }
+            // 标记已回填，防止兜底机制重复执行
+            if(map) map._restored = true;
+            try{ map.resize(); }catch(e){}
+
+            console.log('开始回填围栏数据, type=', type);
+            console.log('fenceDataStr:', fenceDataStr);
+
+            try{
+                var fd = JSON.parse(fenceDataStr);
+                // 容错：若后端返回的fence_data被二次转义（字符串套字符串），再解析一次
+                if(typeof fd === 'string'){
+                    console.log('[restoreFenceData] 检测到双重编码，二次解析');
+                    fd = JSON.parse(fd);
+                }
+                console.log('解析后的数据:', JSON.stringify(fd));
+
+                if(type === 'adcode' && fd.adcodes){
+                    // 回填行政区划 - 支持多个区域
+                    console.log('✓ 回填行政区划（支持多个区域）');
+                    console.log('  - adcodes:', fd.adcodes);
+
+                    // 清空现有数据
+                    selectedAdcodes = [];
+
+                    var total = fd.adcodes.length;
+                    if(total === 0){
+                        renderSelectedAdcodesList();
+                        return;
+                    }
+
+                    console.log('[回填] 共 '+total+' 个区域需要处理（串行）');
+                    var fillIdx = 0;
+
+                    function fillNext(){
+                        if(fillIdx >= total){
+                            renderSelectedAdcodesList();
+                            highlightSelectedAdcodes();
+                            console.log('✓ 行政区划回填完成，共 '+selectedAdcodes.length+' 个区域');
+                            return;
+                        }
+                        var raw = fd.adcodes[fillIdx];
+                        var idx = fillIdx;
+                        // 兼容新旧格式：新格式为对象 {adcode,name,level}，旧格式为字符串 "140100"
+                        var adcodeStr, savedName, savedLevel;
+                        if(typeof raw === 'object' && raw !== null){
+                            adcodeStr = String(raw.adcode);
+                            savedName = raw.name || '';
+                            savedLevel = raw.level || '';
+                        } else {
+                            adcodeStr = String(raw);
+                        }
+
+                        // 优先用存储的名称和级别，未存储则查静态数据
+                        var name = savedName || getAdcodeName(adcodeStr);
+                        var level = savedLevel || getAdcodeLevel(adcodeStr);
+                        console.log('[回填] #'+idx+' adcode='+adcodeStr+', level='+level+', name='+name+', 来源='+(savedName?'存储':'静态'));
+
+                        if(name){
+                            selectedAdcodes.push({
+                                adcode: adcodeStr,
+                                name: name,
+                                level: level
+                            });
+                            console.log('[回填] #'+idx+' 添加成功');
+                            fillIdx++;
+                            fillNext();
+                        } else {
+                            // 静态数据未命中，通过高德API查询名称
+                            console.log('[回填] #'+idx+' 静态未命中，走API查询');
+                            searchAdcodeOnMap(adcodeStr, function(district){
+                                if(district){
+                                    selectedAdcodes.push({
+                                        adcode: adcodeStr,
+                                        name: district.name,
+                                        level: level
+                                    });
+                                    console.log('[回填] #'+idx+' API添加成功: '+district.name);
+                                } else {
+                                    console.warn('[回填] #'+idx+' API未找到名称，使用adcode作为名称');
+                                    selectedAdcodes.push({
+                                        adcode: adcodeStr,
+                                        name: adcodeStr,
+                                        level: level
+                                    });
+                                }
+                                fillIdx++;
+                                fillNext();
+                            });
+                        }
+                    }
+                    fillNext();
+                    return;
+                } else if(type === 'polygon' && fd.paths && fd.paths.length > 0){
+                    // 回填多边形（支持多个）
+                    console.log('✓ 回填多边形围栏（支持多个）');
+                    console.log('  - 原始paths:', JSON.stringify(fd.paths));
+
+                    // 清空现有围栏
+                    overlays = [];
+
+                    // 兼容新旧数据格式
+                    var pathsToDraw = [];
+                    if(fd.paths[0] && Array.isArray(fd.paths[0][0])){
+                        // 新格式：每个元素是一个多边形路径数组
+                        pathsToDraw = fd.paths;
+                        console.log('  - 检测到新格式（多边形数组）');
+                    } else {
+                        // 旧格式：fd.paths 本身就是一个多边形路径
+                        pathsToDraw = [fd.paths];
+                        console.log('  - 检测到旧格式（单多边形），兼容处理');
+                    }
+
+                    for(var p=0; p<pathsToDraw.length; p++){
+                        var rawPath = pathsToDraw[p];
+                        var pathArr = [];
+                        for(var i=0; i<rawPath.length; i++){
+                            pathArr.push([parseFloat(rawPath[i][0]), parseFloat(rawPath[i][1])]);
+                        }
+
+                        var polygon = new AMap.Polygon({
+                            path: pathArr,
+                            fillColor: '#ff0000',
+                            fillOpacity: 0.25,
+                            strokeColor: '#ff0000',
+                            strokeWeight: 2,
+                            zIndex: 100
+                        });
+                        map.add(polygon);
+                        overlays.push(polygon);
+
+                        // 绑定点击编辑事件
+                        (function(poly, idx){
+                            poly.on('click', function(){
+                                closeEditors();
+                                polygonEditor = new AMap.PolygonEditor(map, poly);
+                                polygonEditor.open();
+                            });
+                        })(polygon, p);
+                    }
+
+                    map.setFitView(overlays, false, [80,80,80,80]);
+                    updateOverlayCount();
+                    console.log('✓ 多边形回填完成，共 '+overlays.length+' 个');
+
+                } else if((type === 'circle') && (fd.center || (fd.circles && fd.circles.length > 0))){
+                    // 回填圆形（支持多个）
+                    console.log('✓ 回填圆形围栏（支持多个）');
+
+                    // 清空现有围栏
+                    overlays = [];
+
+                    var circlesToDraw = [];
+                    if(fd.circles && fd.circles.length > 0){
+                        // 新格式：多个圆形
+                        circlesToDraw = fd.circles;
+                        console.log('  - 检测到新格式（圆形数组）');
+                    } else if(fd.center){
+                        // 旧格式：单个圆形
+                        circlesToDraw = [{
+                            center: fd.center,
+                            radius: fd.radius || (radiusVal ? parseFloat(radiusVal) : 1000)
+                        }];
+                        console.log('  - 检测到旧格式（单圆形），兼容处理');
+                    }
+
+                    for(var c=0; c<circlesToDraw.length; c++){
+                        var circleData = circlesToDraw[c];
+                        var centerLng = parseFloat(circleData.center[0]);
+                        var centerLat = parseFloat(circleData.center[1]);
+                        var circleRadius = parseFloat(circleData.radius);
+
+                        if(isNaN(centerLng) || isNaN(centerLat) || isNaN(circleRadius)){
+                            console.warn('  - 第'+(c+1)+'个圆形数据无效，跳过');
+                            continue;
+                        }
+
+                        var circle = new AMap.Circle({
+                            center: [centerLng, centerLat],
+                            radius: circleRadius,
+                            fillColor: '#ffaa00',
+                            fillOpacity: 0.2,
+                            strokeColor: '#ffaa00',
+                            strokeWeight: 2,
+                            zIndex: 100
+                        });
+
+                        map.add(circle);
+                        overlays.push(circle);
+
+                        // 绑定点击编辑事件
+                        bindCircleEvents(circle);
+                    }
+
+                    if(overlays.length > 0){
+                        map.setFitView(overlays, false, [80,80,80,80]);
+                    }
+
+                    updateOverlayCount();
+                    console.log('✓ 圆形回填完成，共 '+overlays.length+' 个');
+
+                } else {
+                    console.warn('未匹配到围栏类型或数据为空, type=', type, ', fd=', fd);
+                }
+            } catch(e){
+                console.error("回填围栏数据失败:", e);
+                console.error("原始数据:", fenceDataStr);
+            }
+        }
+
+        // 隐藏字段用于存储坐标
+        $('<input type="hidden" id="center_point" name="center_point">').appendTo('#geofence_form');
+        $('<input type="hidden" id="fence_data" name="fence_data">').appendTo('#geofence_form');
+
+
+        // ========== 保存 ==========
+        $('#save_etl_task').click(function(){
+            if(validateForm()){
+                var fenceData = collectFenceData();
+                if(!fenceData) return;
+
+                // collectFenceData已返回JSON字符串，无需再次stringify
+                $('#fence_data').val(fenceData);
+
+                var index1 = layer.load(1, {shade:[0.1,'#fff']});
+                $.ajax({
+                    type: 'POST',
+                    url: server_context+"/geofence_add",
+                    async: false,
+                    data: $("#geofence_form").serialize(),
+                    dataType: 'json',
+                    beforeSend: function(){ $("#save_etl_task").attr({disabled:"disabled"}); },
+                    success: function(data){
+                        if(data.code != "200"){ layer.msg(data.msg); return; }
+                        var index = parent.layer.getFrameIndex(window.name);
+                        parent.layer.close(index);
+                    },
+                    complete: function(){
+                        $("#save_etl_task").removeAttr('disabled');
+                        layer.close(index1);
+                    },
+                    error: function(data){
+                        $("#save_etl_task").removeAttr('disabled');
+                        console.info("error: "+data.responseText);
+                    }
+                });
+            }
+        });
+
+        // ========== 更新 ==========
+        $('#update_etl_task').click(function(){
+            var url = location.search;
+            var params = url.substr(1);
+            var pa = params.split("&");
+            var s2 = {};
+            for(var i=0;i<pa.length;i++){
+                s2[pa[i].split("=")[0]] = unescape(pa[i].split("=")[1]);
+            }
+
+            if(validateForm()){
+                var fenceData = collectFenceData();
+                if(!fenceData) return;
+
+                // collectFenceData已返回JSON字符串，无需再次stringify
+                $('#fence_data').val(fenceData);
+
+                $.ajax({
+                    type: 'POST',
+                    url: server_context+"/geofence_update",
+                    dataType: 'json',
+                    data: $("#geofence_form").serialize()+'&id='+s2.id,
+                    beforeSend: function(){ $("#update_etl_task").attr({disabled:"disabled"}); },
+                    success: function(data){
+                        if(data.code != '200'){
+                            parent.layer.msg("更新失败"+data.msg); return;
+                        }
+                        $("#update_etl_task").removeAttr('disabled');
+                        var index = parent.layer.getFrameIndex(window.name);
+                        parent.layer.close(index);
+                    },
+                    complete: function(){ $("#update_etl_task").removeAttr('disabled'); },
+                    error: function(data){
+                        $("#update_etl_task").removeAttr('disabled');
+                        layer.msg(data.responseText);
+                    }
+                });
+            }
+        });
+
+        // ========== 表单校验 ==========
+        function validateForm(){
+            if($('#task_name').val().trim() == ''){
+                layer.msg("任务名称不能为空！"); return false;
+            }
+            if($('#product_code').val() == ''){
+                layer.msg("产品Code不能为空！"); return false;
+            }
+            if($('#fence_type').val() == ''){
+                layer.msg("请选择围栏类型！"); return false;
+            }
+            return true;
+        }
+
+    });
+
+</script>
+
+</body>
+
+</html>

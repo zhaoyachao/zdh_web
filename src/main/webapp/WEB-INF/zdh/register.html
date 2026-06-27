@@ -158,6 +158,45 @@
             box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
         }
 
+        .quick-btn {
+            height: 48px;
+            line-height: 48px;
+            font-size: 16px;
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            border: none;
+            border-radius: 8px;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 12px;
+        }
+
+        .quick-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(17, 153, 142, 0.3);
+        }
+
+        .quick-divider {
+            text-align: center;
+            color: #999;
+            font-size: 12px;
+            margin: 15px 0 5px 0;
+            position: relative;
+        }
+
+        .quick-divider::before,
+        .quick-divider::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            width: 35%;
+            height: 1px;
+            background: #e8e8e8;
+        }
+
+        .quick-divider::before { left: 0; }
+        .quick-divider::after { right: 0; }
+
         .login-links {
             text-align: center;
             margin-top: 20px;
@@ -264,6 +303,12 @@
 
             <div class="layui-form-item">
                 <button class="layui-btn login-btn layui-btn-fluid" lay-submit lay-filter="register" onclick="register();return false;">注 册</button>
+            </div>
+
+            <div class="quick-divider">或</div>
+
+            <div class="layui-form-item">
+                <button class="layui-btn quick-btn layui-btn-fluid" onclick="quickRegister();return false;">快速注册（仅需邮箱）</button>
             </div>
 
             <div class="login-links">
@@ -415,6 +460,49 @@
 
 
 
+    }
+
+    /**
+     * 快速注册：仅需邮箱，自动生成产品、账号、密码并发送邮件
+     */
+    function quickRegister(){
+        var email = $('#email').val().trim();
+        if(email == ''){
+            layer.msg("邮箱不能为空");
+            return ;
+        }
+        var myreg = /^([a-zA-Z0-9]+[_|\_|\.]?)*[a-zA-Z0-9]+@([a-zA-Z0-9]+[_|\_|\.]?)*[a-zA-Z0-9]+\.[a-zA-Z]{2,3}$/;
+        if(!myreg.test(email)){
+            layer.msg('请输入有效的邮箱!');
+            return false;
+        }
+
+        var index = layer.load(2, {shade: [0.3, '#000']});
+        $.ajax({
+            type: 'POST',
+            url: server_context+"/api/create_account",
+            dataType: 'json',
+            async: true,
+            data: { email: email },
+            success: function (data) {
+                layer.close(index);
+                if(data.code != "200"){
+                    layer.msg(data.msg);
+                }else{
+                    layer.msg("注册成功，账号信息已发送至邮箱，请查收", {icon: 1, time: 4000}, function(){
+                        window.location = 'login.html';
+                    });
+                }
+            },
+            complete: function () {
+                layer.close(index);
+            },
+            error: function (data) {
+                layer.close(index);
+                layer.msg("请求失败，请重试");
+                console.info("error: " + data.responseText);
+            }
+        });
     }
 </script>
 </body>
