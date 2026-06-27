@@ -4703,3 +4703,5 @@
     KEY `idx_task_id` (`task_id`) COMMENT '任务ID索引',
     KEY `idx_status_planexectime` (`status`, `plan_exec_time`) COMMENT '状态和计划执行时间索引'
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='微信运营任务执行记录表';
+
+    ALTER TABLE permission_user_info MODIFY COLUMN user_group varchar(64) default '' COMMENT '用户所在组';

@@ -1872,7 +1872,7 @@ CREATE TABLE `permission_user_info` (
   `phone` varchar(11) DEFAULT NULL COMMENT '手机号',
   `is_use_phone` varchar(10) DEFAULT NULL COMMENT '是否开启手机告警',
   `enable` varchar(8) DEFAULT 'false' COMMENT '是否启用true/false',
-  `user_group` varchar(8) DEFAULT '' COMMENT '用户所在组',
+  `user_group` varchar(64) DEFAULT '' COMMENT '用户所在组',
   `product_code` varchar(128) NOT NULL DEFAULT '' COMMENT '所属产品',
   `roles` text COMMENT '角色列表',
   `signature` varchar(64) DEFAULT NULL COMMENT '签名',
