@@ -86,6 +86,12 @@ public class PushTemplateInfo extends BaseProductAndDimGroupAuthInfo{
 
     @Transient
     private Map<String,Object> configMap;
+
+    /**
+     * 草稿状态(非数据库字段),0:有草稿,2:审批中,3:审批失败,null:无草稿
+     */
+    @Transient
+    private String _draft_status;
     /**
      * @return id
      */
@@ -351,5 +357,13 @@ public class PushTemplateInfo extends BaseProductAndDimGroupAuthInfo{
             return new LinkedHashMap<String, Object>();
         }
         return JsonUtil.toJavaMap(config);
+    }
+
+    public String get_draft_status() {
+        return _draft_status;
+    }
+
+    public void set_draft_status(String _draft_status) {
+        this._draft_status = _draft_status;
     }
 }

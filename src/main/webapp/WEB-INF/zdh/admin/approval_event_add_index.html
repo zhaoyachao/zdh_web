@@ -140,6 +140,44 @@
 
     <script>
 
+        function init_code(product_code){
+            $.ajax({
+                type: 'POST',
+                url: server_context+"/approval_config_list",
+                async:false,
+                dataType: 'json',
+                data: {"product_code": product_code},
+                //成功返回
+                success: function (data) {
+                    if(data.code != "200"){
+                        layer.msg(data.msg);
+                        return ;
+                    }
+                    var str = '<option value=\"\" hassubinfo=\"true\">空</option>';
+                    for (var i = 0; i < data.result.length; i++) {
+                        str += '<option value=\"' + data.result[i].code + '\" hassubinfo=\"true\">' + data.result[i].code_name + '</option>';
+                    }
+                    $('#code').html(str);
+                    $("#code").trigger("chosen:updated");
+                    $('#code').chosen();
+                },
+                //处理完成
+                complete: function () {
+                },
+                //报错
+                error: function (data) {
+                }
+            });
+        }
+        function product_callback() {
+            var product_code = $('#product_code').val();
+            if (product_code) {
+                init_code(product_code);
+            } else {
+
+            }
+        }
+
         (function(document, window, $) {
 
 
@@ -168,37 +206,6 @@
             }
 
             $('#code').chosen();
-
-            function init_code(product_code){
-                $.ajax({
-                    type: 'POST',
-                    url: server_context+"/approval_config_list",
-                    async:false,
-                    dataType: 'json',
-                    data: {"product_code": product_code},
-                    //成功返回
-                    success: function (data) {
-                        if(data.code != "200"){
-                            layer.msg(data.msg);
-                            return ;
-                        }
-                        var str = '<option value=\"\" hassubinfo=\"true\">空</option>';
-                        for (var i = 0; i < data.result.length; i++) {
-                            str += '<option value=\"' + data.result[i].code + '\" hassubinfo=\"true\">' + data.result[i].code_name + '</option>';
-                        }
-                        $('#code').html(str);
-                        $("#code").trigger("chosen:updated");
-                        $('#code').chosen();
-                    },
-                    //处理完成
-                    complete: function () {
-                    },
-                    //报错
-                    error: function (data) {
-                    }
-                });
-            }
-
 
             if(s.id != '-1'){
                 $.ajax({

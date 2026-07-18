@@ -219,6 +219,43 @@
               }, function(){
 
               });
+          },
+          'click #view_draft': function (e, value, row, index) {
+              $.ajax({
+                  url: server_context+"/push_template_draft_detail",
+                  data: {source_id: row.id},
+                  type: "post",
+                  dataType: "json",
+                  success: function(data){
+                      if(data.code != '200' || !data.result){
+                          layer.msg("未找到草稿信息");
+                          return;
+                      }
+                      var draft = data.result;
+                      var statusMap = {'0':'编辑中','2':'审批中','3':'审批失败'};
+                      var statusText = statusMap[draft.status] || '未知';
+                      var html = '<div style="padding:15px;">';
+                      html += '<table class="table table-bordered">';
+                      html += '<tr><th style="width:120px;">草稿状态</th><td><span class="label '+(draft.status=='2'?'label-warning':draft.status=='3'?'label-danger':'label-info')+'">'+statusText+'</span></td></tr>';
+                      html += '<tr><th>模板名称</th><td>'+(draft.template_name||'')+'</td></tr>';
+                      html += '<tr><th>模板ID</th><td>'+(draft.template_id||'')+'</td></tr>';
+                      html += '<tr><th>推送服务</th><td>'+(draft.push_server||'')+'</td></tr>';
+                      html += '<tr><th>更新说明</th><td>'+(draft.update_context||'')+'</td></tr>';
+                      html += '<tr><th>草稿保存时间</th><td>'+(draft.update_time||'')+'</td></tr>';
+                      html += '<tr><th>推送配置</th><td><pre style="max-height:300px;overflow:auto;">'+(draft.config?JSON.stringify(JSON.parse(draft.config),null,2):'')+'</pre></td></tr>';
+                      html += '</table></div>';
+                      layer.open({
+                          type: 1,
+                          title: '草稿详情 - '+draft.template_name,
+                          area: ['600px', '500px'],
+                          shadeClose: true,
+                          content: html
+                      });
+                  },
+                  error: function(data){
+                      layer.msg("查询草稿失败");
+                  }
+              });
           }
       };
 
@@ -226,6 +263,11 @@
           var edit_class = "btn btn-outline btn-sm "+ get_edit_class(row);
           var copy_class = "btn btn-outline btn-sm "+ get_edit_class(row);
           var del_class = "btn btn-outline btn-sm "+ get_del_class(row);
+          // 有草稿时显示查看草稿按钮
+          var draft_btn = '';
+          if(row._draft_status == '0' || row._draft_status == '2' || row._draft_status == '3'){
+              draft_btn = ' <button id="view_draft" name="view_draft" type="button" class="btn btn-outline btn-sm btn-info" title="查看草稿"><i class="glyphicon glyphicon-file" aria-hidden="true"></i>\n</button>';
+          }
           return [
               ' <div class="btn-group" id="exampleTableEventsToolbar" role="group">' +
               ' <button id="edit" name="edit" type="button" class="'+edit_class+'" title="更新"><i class="glyphicon glyphicon-edit" aria-hidden="true"></i>\n' +
@@ -236,8 +278,8 @@
               '                                        <i class="glyphicon glyphicon-trash" aria-hidden="true"></i>\n' +
               '                                    </button>',
               ' <button id="push_template_add_version" name="push_template_add_version" type="button" class="'+edit_class+'" title="发布新版本"><i class="glyphicon glyphicon-refresh" aria-hidden="true"></i>\n' +
-              '                                    </button>'
-               +
+              '                                    </button>',
+              draft_btn +
               '</div>'
 
           ].join('');
@@ -391,32 +433,40 @@
             formatter: function (value, row, index) {
                 var context = "未启用";
                 var class_str = "btn-danger btn-xs";
-                if (value == "create") {
+                if (value == "0") {
                     context = "未启用";
                     class_str = "btn-danger  btn-xs"
                 }
-                if (value == "finish") {
-                    context = "已完成";
+                if (value == "1") {
+                    context = "启用";
                     class_str = "btn-primary  btn-xs"
                 }
-                if (value == "running") {
-                    context = "运行中";
+                if (value == "2") {
+                    context = "审批中";
                     class_str = "btn-primary  btn-xs"
                 }
-                if (value == "remove") {
-                    context = "未启用";
+                if (value == "3") {
+                    context = "审批失败";
                     class_str = "btn-danger  btn-xs"
                 }
-                if (value == "pause") {
-                    context = "暂停中";
+                if (value == "4") {
+                    context = "禁用";
                     class_str = "btn-warning btn-xs"
-
+                }
+                // 草稿审批状态
+                var draft_html = '';
+                if(row._draft_status == '0'){
+                    draft_html = ' <button type="button" class="btn btn-info btn-xs">有草稿</button>';
+                }else if(row._draft_status == '2'){
+                    draft_html = ' <button type="button" class="btn btn-warning btn-xs">审批中</button>';
+                }else if(row._draft_status == '3'){
+                    draft_html = ' <button type="button" class="btn btn-danger btn-xs">审批失败</button>';
                 }
                 return [
                     '<div style="text-align:center" >'+
                     '<div class="btn-group">'+
                     '<button type="button" class="btn '+class_str+'">'+context+'</button>'+
-                    '<button type="button" id="strategy_group_instance" class="btn btn-warning btn-xs">执行记录</button>'+
+                    draft_html+
                     '</div>'+
                     '</div>'
                 ].join('');

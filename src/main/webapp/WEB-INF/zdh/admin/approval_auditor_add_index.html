@@ -424,7 +424,7 @@
                         type: 'POST',
                         url: server_context+"/approval_auditor_update",
                         dataType: 'json',
-                        data: $("#signupForm").serialize()+"&id="+s.id+"&product_code="+$("#product_code").val()+"&code="+ $("#code").val(),
+                        data: $("#signupForm").serialize()+"&id="+s.id,
                         //发送数据前
                         beforeSend: function () {
                             // 禁用按钮防止重复提交
@@ -480,7 +480,7 @@
                         type: 'POST',
                         url: server_context+"/approval_auditor_add",
                         dataType: 'json',
-                        data: $("#signupForm").serialize()+"&product_code="+$("#product_code").val()+"&code="+ $("#code").val(),
+                        data: $("#signupForm").serialize(),
                         //发送数据前
                         beforeSend: function () {
                             // 禁用按钮防止重复提交

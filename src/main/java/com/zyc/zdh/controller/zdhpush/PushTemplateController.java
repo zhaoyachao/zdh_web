@@ -4,7 +4,9 @@ package com.zyc.zdh.controller.zdhpush;
 import com.alibaba.csp.sentinel.annotation.SentinelResource;
 import com.zyc.notscan.ExampleBuilder;
 import com.zyc.zdh.controller.BaseController;
+import com.zyc.zdh.controller.ZdhProcessFlowController;
 import com.zyc.zdh.dao.PushChannelPoolMapper;
+import com.zyc.zdh.dao.PushTemplateDraftMapper;
 import com.zyc.zdh.dao.PushTemplateMapper;
 import com.zyc.zdh.entity.*;
 import com.zyc.zdh.pushx.PushxWechatTemplateService;
@@ -39,11 +41,15 @@ public class PushTemplateController extends BaseController {
     @Autowired
     private PushTemplateMapper pushTemplateMapper;
     @Autowired
+    private PushTemplateDraftMapper pushTemplateDraftMapper;
+    @Autowired
     private ZdhPermissionService zdhPermissionService;
     @Autowired
     private PushChannelPoolMapper pushChannelPoolMapper;
     @Autowired
     private PushxWechatTemplateService pushxWechatTemplateService;
+    @Autowired
+    private ZdhProcessFlowController zdhProcessFlowController;
 
     /**
      * push模板配置列表首页
@@ -70,6 +76,7 @@ public class PushTemplateController extends BaseController {
             Example example=new Example(PushTemplateInfo.class);
             Example.Criteria criteria=example.createCriteria();
             criteria.andEqualTo("is_delete", Const.NOT_DELETE);
+            criteria.andNotEqualTo("status", Const.TEMPLATE_STATUS_UNENABLE);
             dynamicPermissionByProductAndGroup(zdhPermissionService, criteria);
 
             if(!StringUtils.isEmpty(product_code)){
@@ -87,6 +94,8 @@ public class PushTemplateController extends BaseController {
 
             List<PushTemplateInfo> pushTemplateInfos = pushTemplateMapper.selectByExample(example);
             dynamicAuth(zdhPermissionService, pushTemplateInfos);
+
+            // 填充草稿审批状态
 
             return ReturnInfo.buildSuccess(pushTemplateInfos);
         }catch(Exception e){
@@ -136,6 +145,9 @@ public class PushTemplateController extends BaseController {
 
             List<PushTemplateInfo> pushTemplateInfos = pushTemplateMapper.selectByExampleAndRowBounds(example, rowBounds);
             dynamicAuth(zdhPermissionService, pushTemplateInfos);
+
+            // 填充草稿审批状态
+            fillDraftStatus(pushTemplateInfos);
 
             PageResult<List<PushTemplateInfo>> pageResult=new PageResult<>();
             pageResult.setTotal(total);
@@ -273,6 +285,199 @@ public class PushTemplateController extends BaseController {
     }
 
     /**
+     * 查询模板的草稿信息
+     * @param source_id 正式表记录id
+     * @return
+     */
+    @SentinelResource(value = "push_template_draft_detail", blockHandler = "handleReturn")
+    @RequestMapping(value = "/push_template_draft_detail", method = RequestMethod.POST, produces = "application/json;charset=UTF-8")
+    @ResponseBody
+    public ReturnInfo<PushTemplateDraftInfo> push_template_draft_detail(String source_id) {
+        try {
+            PushTemplateDraftInfo draft = findActiveDraft(source_id);
+            return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(), "查询成功", draft);
+        } catch (Exception e) {
+            LogUtil.error(this.getClass(), e);
+            return ReturnInfo.build(RETURN_CODE.FAIL.getCode(), "查询草稿失败", e);
+        }
+    }
+
+    /**
+     * 保存模板草稿（编辑已生效模板时，保存到草稿表）
+     * @param draftInfo 草稿信息
+     * @return
+     */
+    @SentinelResource(value = "push_template_draft_save", blockHandler = "handleReturn")
+    @RequestMapping(value = "/push_template_draft_save", method = RequestMethod.POST, produces = "application/json;charset=UTF-8")
+    @ResponseBody
+    @Transactional(propagation = Propagation.NESTED)
+    public ReturnInfo<PushTemplateDraftInfo> push_template_draft_save(PushTemplateDraftInfo draftInfo) {
+        try {
+            PushTemplateInfo sourceInfo = pushTemplateMapper.selectByPrimaryKey(draftInfo.getSource_id());
+            checkAttrPermissionByProductAndDimGroup(zdhPermissionService, sourceInfo.getProduct_code(), sourceInfo.getDim_group(), getAttrEdit());
+
+            // 查找是否已有同source_id的活跃草稿
+            PushTemplateDraftInfo existDraft = findActiveDraft(draftInfo.getSource_id());
+
+            if (existDraft != null) {
+                // 审批中不允许覆盖
+                if ("2".equals(existDraft.getStatus())) {
+                    return ReturnInfo.build(RETURN_CODE.FAIL.getCode(), "当前草稿正在审批中，不可修改", null);
+                }
+                // 更新已有草稿（编辑中或审批失败的均可覆盖）
+                draftInfo.setId(existDraft.getId());
+                draftInfo.setCreate_time(existDraft.getCreate_time());
+                draftInfo.setUpdate_time(new Timestamp(System.currentTimeMillis()));
+                draftInfo.setIs_delete(Const.NOT_DELETE);
+                draftInfo.setStatus("0"); // 编辑中
+                pushTemplateDraftMapper.updateByPrimaryKeySelective(draftInfo);
+            } else {
+                // 新建草稿
+                draftInfo.setOwner(getOwner());
+                draftInfo.setIs_delete(Const.NOT_DELETE);
+                draftInfo.setStatus("0"); // 编辑中
+                draftInfo.setCreate_time(new Timestamp(System.currentTimeMillis()));
+                draftInfo.setUpdate_time(new Timestamp(System.currentTimeMillis()));
+                pushTemplateDraftMapper.insertSelective(draftInfo);
+            }
+            return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(), "草稿保存成功", draftInfo);
+        } catch (Exception e) {
+            LogUtil.error(this.getClass(), e);
+            TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
+            return ReturnInfo.build(RETURN_CODE.FAIL.getCode(), "草稿保存失败", e);
+        }
+    }
+
+    /**
+     * 提交模板审批（将草稿状态改为审批中，创建审批流）
+     * @param source_id 正式表记录id
+     * @return
+     */
+    @SentinelResource(value = "push_template_submit_approve", blockHandler = "handleReturn")
+    @RequestMapping(value = "/push_template_submit_approve", method = RequestMethod.POST, produces = "application/json;charset=UTF-8")
+    @ResponseBody
+    @Transactional(propagation = Propagation.NESTED)
+    public ReturnInfo<PushTemplateDraftInfo> push_template_submit_approve(String source_id) {
+        try {
+            PushTemplateInfo sourceInfo = pushTemplateMapper.selectByPrimaryKey(source_id);
+            checkAttrPermissionByProductAndDimGroup(zdhPermissionService, sourceInfo.getProduct_code(), sourceInfo.getDim_group(), getAttrEdit());
+
+            PushTemplateDraftInfo draft = findActiveDraft(source_id);
+            if (draft == null) {
+                return ReturnInfo.build(RETURN_CODE.FAIL.getCode(), "未找到草稿，请先保存草稿", null);
+            }
+
+            if (!"0".equals(draft.getStatus()) && !"3".equals(draft.getStatus())) {
+                return ReturnInfo.build(RETURN_CODE.FAIL.getCode(), "当前草稿状态不允许提交审批", null);
+            }
+
+            zdhProcessFlowController.createProcess(sourceInfo.getProduct_code(), EventCode.PUSH_TEMPLATE_APPROVE.getCode(), "消息模版审批-"+sourceInfo.getTemplate_id(), draft.getId());
+            // 更新草稿状态为审批中
+            draft.setStatus("2");
+            draft.setUpdate_time(new Timestamp(System.currentTimeMillis()));
+            pushTemplateDraftMapper.updateByPrimaryKeySelective(draft);
+
+            return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(), "提交审批成功", draft);
+        } catch (Exception e) {
+            LogUtil.error(this.getClass(), e);
+            TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
+            return ReturnInfo.build(RETURN_CODE.FAIL.getCode(), "提交审批失败", e);
+        }
+    }
+
+    /**
+     * 查找某个模板的活跃草稿（每个模板同一时间只保留一条活跃草稿）
+     * 活跃草稿：status=0(编辑中), 2(审批中), 3(审批失败)，且未删除
+     * 按更新时间倒序取最新一条
+     * @param source_id 正式表记录id
+     * @return 活跃草稿，没有则返回null
+     */
+    private PushTemplateDraftInfo findActiveDraft(String source_id) {
+        Example example = new Example(PushTemplateDraftInfo.class);
+        Example.Criteria criteria = example.createCriteria();
+        criteria.andEqualTo("source_id", source_id);
+        criteria.andEqualTo("is_delete", Const.NOT_DELETE);
+        // 只查活跃状态：0=编辑中, 2=审批中, 3=审批失败
+        Example.Criteria statusCriteria = example.createCriteria();
+        statusCriteria.andEqualTo("source_id", source_id);
+        statusCriteria.andEqualTo("is_delete", Const.NOT_DELETE);
+        statusCriteria.andIn("status", java.util.Arrays.asList("0", "2", "3"));
+        example.or(statusCriteria);
+        example.setOrderByClause("update_time desc");
+        List<PushTemplateDraftInfo> drafts = pushTemplateDraftMapper.selectByExample(example);
+        return (drafts != null && !drafts.isEmpty()) ? drafts.get(0) : null;
+    }
+
+    /**
+     * 模板审批回调接口（由审批流调用）
+     * 审批通过：草稿内容覆盖到正式表，旧版禁用
+     * 审批拒绝：草稿标记为审批失败
+     * @param pfi 审批流程信息
+     */
+    public void push_template_approve_callback(ProcessFlowInfo pfi) {
+        try {
+            String eventId = pfi.getEvent_id();
+            PushTemplateDraftInfo draft = pushTemplateDraftMapper.selectByPrimaryKey(eventId);
+            if (draft == null) {
+                LogUtil.error(this.getClass(), new Exception("审批回调: 未找到草稿, event_id=" + eventId));
+                return;
+            }
+            PushTemplateInfo sourceInfo = pushTemplateMapper.selectByPrimaryKey(draft.getSource_id());
+            if (Const.STATUS_SUCCESS.equalsIgnoreCase(pfi.getStatus())) {
+                // 审批通过：将草稿内容覆盖到正式表
+                if (sourceInfo != null) {
+                    sourceInfo.setTemplate_name(draft.getTemplate_name());
+                    sourceInfo.setPush_msg_type(draft.getPush_msg_type());
+                    sourceInfo.setPush_server(draft.getPush_server());
+                    sourceInfo.setConfig(draft.getConfig());
+                    sourceInfo.setUpdate_context(draft.getUpdate_context());
+                    sourceInfo.setUpdate_time(new Timestamp(System.currentTimeMillis()));
+                    sourceInfo.setStatus(Const.TEMPLATE_STATUS_SUCCESS);
+                    pushTemplateMapper.updateByPrimaryKeySelective(sourceInfo);
+                }
+                // 删除草稿
+                draft.setIs_delete("1");
+                draft.setUpdate_time(new Timestamp(System.currentTimeMillis()));
+                pushTemplateDraftMapper.updateByPrimaryKeySelective(draft);
+                LogUtil.info(this.getClass(), "模板审批通过, 草稿已生效: source_id=" + draft.getSource_id());
+            } else {
+                // 审批拒绝：草稿标记为审批失败
+                if(!sourceInfo.getStatus().equals(Const.TEMPLATE_STATUS_SUCCESS)){
+                    sourceInfo.setStatus(Const.TEMPLATE_STATUS_FAIL);
+                    sourceInfo.setUpdate_time(new Timestamp(System.currentTimeMillis()));
+                    pushTemplateMapper.updateByPrimaryKeySelective(sourceInfo);
+                }
+                draft.setStatus(Const.TEMPLATE_STATUS_FAIL);
+                draft.setUpdate_time(new Timestamp(System.currentTimeMillis()));
+                pushTemplateDraftMapper.updateByPrimaryKeySelective(draft);
+                LogUtil.info(this.getClass(), "模板审批拒绝: draft_id=" + draft.getId());
+            }
+        } catch (Exception e) {
+            LogUtil.error(this.getClass(), e);
+        }
+    }
+
+    /**
+     * 填充模板列表中的草稿审批状态
+     * @param pushTemplateInfos 模板列表
+     */
+    private void fillDraftStatus(List<PushTemplateInfo> pushTemplateInfos) {
+        if (pushTemplateInfos == null || pushTemplateInfos.isEmpty()) {
+            return;
+        }
+        for (PushTemplateInfo info : pushTemplateInfos) {
+            try {
+                PushTemplateDraftInfo draft = findActiveDraft(info.getId());
+                if (draft != null) {
+                    info.set_draft_status(draft.getStatus());
+                }
+            } catch (Exception e) {
+                // 查询草稿失败不影响列表展示
+            }
+        }
+    }
+
+    /**
      * push模板配置新增版本
      * @param id
      * @return
@@ -288,6 +493,8 @@ public class PushTemplateController extends BaseController {
             checkAttrPermissionByProductAndDimGroup(zdhPermissionService, pushTemplateInfo.getProduct_code(), pushTemplateInfo.getDim_group(), getAttrAdd());
 
             pushTemplateInfo.setId(null);
+            pushTemplateInfo.setTemplate_id(pushTemplateInfo.getTemplate_id()+"_新版本");
+            pushTemplateInfo.setStatus(Const.TEMPLATE_STATUS_INIT);
             pushTemplateInfo.setIs_delete(Const.NOT_DELETE);
             pushTemplateInfo.setCreate_time(new Timestamp(System.currentTimeMillis()));
             pushTemplateInfo.setUpdate_time(new Timestamp(System.currentTimeMillis()));

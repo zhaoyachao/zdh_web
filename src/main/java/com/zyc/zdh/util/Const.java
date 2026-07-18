@@ -89,6 +89,12 @@ public class Const {
     public static String APPLY_STATUS_SUCCESS="1";//申请状态,申请成功
     public static String APPLY_STATUS_FAIL="2";//申请状态,申请失败
 
+    public static String TEMPLATE_STATUS_INIT="0";//模版状态,未处理
+    public static String TEMPLATE_STATUS_SUCCESS="1";//模版状态,启用
+    public static String TEMPLATE_STATUS_RUNNING="2";//模版状态,审批中
+    public static String TEMPLATE_STATUS_FAIL="3";//模版状态,审批失败
+    public static String TEMPLATE_STATUS_UNENABLE="4";//模版状态,禁用
+
     public static String LINE_SEPARATOR=System.getProperty("line.separator");
 
     public static String ZDH_CHECK_IMPLS="zdh_check_impls";//zdh 调度检查实现类

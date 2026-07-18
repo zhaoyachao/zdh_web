@@ -20,8 +20,13 @@
     <link href="css/style.css?v=4.1.0" rel="stylesheet">
     <link href="css/plugins/bootstrap-table/bootstrap-table.min.css" rel="stylesheet">
     <script src="js/jquery.min.js?v=2.1.4"></script>
-    <!-- 高德地图JS API 2.0 -->
-    <script src="https://webapi.amap.com/maps?v=2.0&key=2b06a8290815104a0d35ee0a432c5975&plugin=AMap.Scale,AMap.ToolBar,AMap.PolygonEditor,AMap.CircleEditor,AMap.DistrictSearch,AMap.Geocoder,AMap.MouseTool"></script>
+    <!-- 高德地图JS API 2.0 - 安全密钥配置（必须在加载API前配置） -->
+    <script>
+        window._AMapSecurityConfig = {
+            securityJsCode: 'a8063050e4938be7c676e345e544677f'
+        };
+    </script>
+    <script src="https://webapi.amap.com/maps?v=2.0&key=2b06a8290815104a0d35ee0a432c5975&plugin=AMap.Scale,AMap.ToolBar,AMap.PolygonEditor,AMap.CircleEditor,AMap.DistrictSearch,AMap.Geocoder,AMap.MouseTool,AMap.AutoComplete,AMap.PlaceSearch"></script>
 </head>
 
 <body class="gray-bg">
@@ -124,7 +129,19 @@
                         <div id="map_area" class="form-group" style="display:none;">
                             <label class="col-sm-2 control-label">地图绘制</label>
                             <div class="col-sm-10">
-                                <div id="geofence_map" style="width:100%; height:450px; border:1px solid #ddd; border-radius:6px;"></div>
+                                <div id="geofence_map" style="position:relative; width:100%; height:450px; border:1px solid #ddd; border-radius:6px;">
+                                    <!-- 地图搜索框（覆盖在地图左上角） -->
+                                    <div id="map_search_box" style="position:absolute; top:10px; left:10px; z-index:1000; background:#fff; padding:6px; border-radius:4px; box-shadow:0 2px 6px rgba(0,0,0,0.3); display:flex; align-items:center;">
+                                        <input id="map_search_input" type="text" placeholder="输入位置名称搜索"
+                                               style="width:240px; height:30px; padding:0 8px; border:1px solid #ddd; border-radius:3px; outline:none; font-size:12px;" />
+                                        <button id="map_search_btn" type="button"
+                                                style="height:30px; margin-left:4px; padding:0 12px; background:#3388ff; color:#fff; border:none; border-radius:3px; cursor:pointer; font-size:12px;">
+                                            <i class="fa fa-search"></i> 搜索
+                                        </button>
+                                        <div id="map_search_results"
+                                             style="display:none; position:absolute; top:40px; left:0; width:300px; max-height:300px; overflow-y:auto; background:#fff; border:1px solid #ddd; border-radius:3px; box-shadow:0 2px 6px rgba(0,0,0,0.2);"></div>
+                                    </div>
+                                </div>
                                 <p class="help-block m-b-none" style="margin-top:5px;color:#999;font-size:12px;">
                                     <i class="fa fa-info-circle"></i> 坐标系说明：本地图使用<strong>GCJ-02</strong>坐标系（火星坐标），与高德地图、腾讯地图一致
                                 </p>
@@ -134,6 +151,9 @@
                                     </button>
                                     <button type="button" id="btn_draw_circle" class="btn btn-warning btn-sm" onclick="startDrawCircle()">
                                         <i class="fa fa-circle-o"></i> 绘制圆形
+                                    </button>
+                                    <button type="button" id="btn_get_point" class="btn btn-success btn-sm" onclick="toggleGetPoint()">
+                                        <i class="fa fa-crosshairs"></i> 获取点位
                                     </button>
                                     <button type="button" class="btn btn-danger btn-sm" onclick="removeLastOverlay()" title="删除最后一个围栏">
                                         <i class="fa fa-undo"></i> 撤销
@@ -262,6 +282,10 @@
     var previewPolygons = [];            // 下拉框预览高亮多边形（与已选分离，互不干扰）
     var adcodeMarkers = [];              // 已选乡镇/街道标记点（无边界数据时用点表示）
     var previewMarkers = [];             // 预览乡镇/街道标记点
+    var autoComplete = null;             // 地图搜索-输入建议
+    var placeSearch = null;              // 地图搜索-POI搜索
+    var searchMarkers = [];             // 搜索结果标记点
+    var searchDebounceTimer = null;      // 搜索防抖定时器
 
     // ========== 产品回调 ==========
     function product_callback(product_code) {
@@ -358,6 +382,441 @@
                 if(cb) cb();
             }
         }, 5000);
+
+        // 初始化地图搜索功能
+        initMapSearch();
+    }
+
+    // ========== 地图搜索功能 ==========
+    function initMapSearch(){
+        if(autoComplete) return;  // 已初始化则跳过
+        try{
+            autoComplete = new AMap.AutoComplete({ city: '全国' });
+            placeSearch = new AMap.PlaceSearch({ city: '全国', pageSize: 10, pageIndex: 1, extensions: 'all' });
+        }catch(e){
+            console.error('[地图搜索] 初始化失败:', e);
+            return;
+        }
+
+        var $input = $('#map_search_input');
+        var $btn = $('#map_search_btn');
+        var $results = $('#map_search_results');
+
+        // 输入时显示建议下拉
+        $input.on('input', function(){
+            var keyword = $(this).val().trim();
+            if(searchDebounceTimer){ clearTimeout(searchDebounceTimer); }
+            if(!keyword){
+                $results.hide().empty();
+                return;
+            }
+            searchDebounceTimer = setTimeout(function(){
+                autoComplete.search(keyword, function(status, result){
+                    console.log('[地图搜索] input回调 status='+status+', info='+(result && result.info));
+                    if(status === 'complete' && result.tips && result.tips.length > 0){
+                        renderSearchTips(result.tips);
+                    } else {
+                        $results.hide().empty();
+                    }
+                });
+            }, 300);
+        });
+
+        // 回车搜索：定位到第一个有效结果
+        $input.on('keydown', function(e){
+            if(e.keyCode === 13){
+                e.preventDefault();
+                var keyword = $(this).val().trim();
+                if(keyword){
+                    searchAndLocate(keyword);
+                }
+            }
+        });
+
+        // 搜索按钮
+        $btn.on('click', function(){
+            var keyword = $input.val().trim();
+            if(keyword){
+                searchAndLocate(keyword);
+            }
+        });
+
+        // 点击其他位置关闭下拉
+        $(document).on('click.mapSearch', function(e){
+            if(!$(e.target).closest('#map_search_box').length){
+                $results.hide();
+            }
+        });
+
+        function renderSearchTips(tips){
+            var html = '';
+            var validCount = 0;
+            for(var i=0; i<tips.length; i++){
+                var tip = tips[i];
+                validCount++;
+                var name = tip.name || '';
+                var district = tip.district || '';
+                var type = tip.location ? 'poi' : 'district';
+                var lng = tip.location ? tip.location.lng : '';
+                var lat = tip.location ? tip.location.lat : '';
+                html += '<div class="map-search-item" data-type="'+type+'" data-lng="'+lng+'" data-lat="'+lat+'" data-name="'+escapeHtml(name)+'"'
+                      + ' style="padding:8px 12px; cursor:pointer; border-bottom:1px solid #eee; font-size:12px;">';
+                html += '<div style="color:#333; font-weight:bold;">'+escapeHtml(name)+'</div>';
+                if(district){
+                    html += '<div style="color:#999; font-size:11px; margin-top:2px;">'+escapeHtml(district)+'</div>';
+                }
+                html += '</div>';
+            }
+            if(validCount === 0){
+                $results.hide().empty();
+                return;
+            }
+            $results.html(html).show();
+            $results.find('.map-search-item').on('mouseenter', function(){
+                $(this).css('background', '#f0f6ff');
+            }).on('mouseleave', function(){
+                $(this).css('background', '#fff');
+            }).on('click', function(){
+                var type = $(this).data('type');
+                var lng = parseFloat($(this).data('lng'));
+                var lat = parseFloat($(this).data('lat'));
+                var name = String($(this).data('name') || '');
+                if(type === 'poi' && !isNaN(lng) && !isNaN(lat)){
+                    locateTo(lng, lat, name);
+                } else {
+                    searchDistrictAndLocate(name);
+                }
+                $results.hide();
+                $input.val(name);
+            });
+        }
+
+        function searchAndLocate(keyword){
+            searchDistrictAndLocate(keyword);
+        }
+
+        function searchDistrictAndLocate(keyword){
+            var levels = ['province', 'city', 'district'];
+            var currentLevel = 0;
+
+            function tryNextLevel(){
+                if(currentLevel >= levels.length){
+                    searchStreetAndLocate(keyword);
+                    return;
+                }
+                var level = levels[currentLevel];
+                districtSearch.setLevel(level);
+                districtSearch.setSubdistrict(0);
+                districtSearch.setExtensions('all');
+                districtSearch.search(keyword, function(status, result){
+                    if(status === 'complete' && result.districtList && result.districtList.length > 0){
+                        var district = result.districtList[0];
+                        var districtName = district.name || keyword;
+                        if(district.boundaries && district.boundaries.length > 0){
+                            clearSearchMarkers();
+                            for(var j=0; j<district.boundaries.length; j++){
+                                var polygon = new AMap.Polygon({
+                                    path: district.boundaries[j],
+                                    fillColor: '#3388ff',
+                                    fillOpacity: 0.1,
+                                    strokeColor: '#3388ff',
+                                    strokeWeight: 2,
+                                    strokeOpacity: 0.8
+                                });
+                                map.add(polygon);
+                                searchMarkers.push(polygon);
+                            }
+                            map.setFitView(searchMarkers, false, [60,60,60,60]);
+                            console.log('[地图搜索] 行政区划搜索成功: '+districtName+', level='+level+', 边界数='+district.boundaries.length);
+                        } else if(district.center){
+                            var center = district.center;
+                            var centerArr = String(center).split(',');
+                            var lng = parseFloat(centerArr[0]);
+                            var lat = parseFloat(centerArr[1]);
+                            if(!isNaN(lng) && !isNaN(lat)){
+                                clearSearchMarkers();
+                                var marker = new AMap.Marker({
+                                    position: [lng, lat],
+                                    title: districtName || '',
+                                    label: {
+                                        content: districtName || '',
+                                        direction: 'top',
+                                        offset: new AMap.Pixel(0, -4)
+                                    }
+                                });
+                                map.add(marker);
+                                searchMarkers.push(marker);
+                                map.setZoomAndCenter(12, [lng, lat]);
+                                console.log('[地图搜索] 行政区划搜索成功(无边界): '+districtName+', level='+level);
+                            } else {
+                                currentLevel++;
+                                tryNextLevel();
+                            }
+                        } else {
+                            currentLevel++;
+                            tryNextLevel();
+                        }
+                    } else {
+                        currentLevel++;
+                        tryNextLevel();
+                    }
+                });
+            }
+
+            if(!districtSearch){
+                districtSearch = new AMap.DistrictSearch({
+                    level: 'district',
+                    subdistrict: 0,
+                    extensions: 'all'
+                });
+            }
+            tryNextLevel();
+        }
+
+        function searchStreetAndLocate(keyword){
+            districtSearch.setLevel('street');
+            districtSearch.setSubdistrict(0);
+            districtSearch.setExtensions('all');
+            districtSearch.search(keyword, function(status, result){
+                if(status === 'complete' && result.districtList && result.districtList.length > 0){
+                    var street = result.districtList[0];
+                    var streetName = street.name || keyword;
+                    if(street.boundaries && street.boundaries.length > 0){
+                        clearSearchMarkers();
+                        for(var j=0; j<street.boundaries.length; j++){
+                            var polygon = new AMap.Polygon({
+                                path: street.boundaries[j],
+                                fillColor: '#3388ff',
+                                fillOpacity: 0.1,
+                                strokeColor: '#3388ff',
+                                strokeWeight: 2,
+                                strokeOpacity: 0.8
+                            });
+                            map.add(polygon);
+                            searchMarkers.push(polygon);
+                        }
+                        map.setFitView(searchMarkers, false, [60,60,60,60]);
+                        console.log('[地图搜索] 街道搜索成功: '+streetName+', 边界数='+street.boundaries.length);
+                    } else {
+                        var adcode = street.adcode;
+                        var districtCode = String(adcode).substring(0, 6);
+                        if(districtCode && districtCode.length === 6){
+                            fallbackToDistrict(districtCode, streetName, street.center);
+                        } else if(street.center){
+                            var center = street.center;
+                            var centerArr = String(center).split(',');
+                            var lng = parseFloat(centerArr[0]);
+                            var lat = parseFloat(centerArr[1]);
+                            if(!isNaN(lng) && !isNaN(lat)){
+                                clearSearchMarkers();
+                                var marker = new AMap.Marker({
+                                    position: [lng, lat],
+                                    title: streetName || '',
+                                    label: {
+                                        content: streetName || '',
+                                        direction: 'top',
+                                        offset: new AMap.Pixel(0, -4)
+                                    }
+                                });
+                                map.add(marker);
+                                searchMarkers.push(marker);
+                                map.setZoomAndCenter(13, [lng, lat]);
+                                console.log('[地图搜索] 街道搜索成功(无边界): '+streetName);
+                            } else {
+                                searchPoiAndLocate(keyword);
+                            }
+                        } else {
+                            searchPoiAndLocate(keyword);
+                        }
+                    }
+                } else {
+                    searchPoiAndLocate(keyword);
+                }
+            });
+        }
+
+        function fallbackToDistrict(districtCode, streetName, streetCenter){
+            districtSearch.setLevel('district');
+            districtSearch.setSubdistrict(0);
+            districtSearch.setExtensions('all');
+            districtSearch.search(districtCode, function(status, result){
+                if(status === 'complete' && result.districtList && result.districtList[0]){
+                    var district = result.districtList[0];
+                    var districtName = district.name || '';
+                    clearSearchMarkers();
+                    if(district.boundaries && district.boundaries.length > 0){
+                        for(var j=0; j<district.boundaries.length; j++){
+                            var polygon = new AMap.Polygon({
+                                path: district.boundaries[j],
+                                fillColor: '#ffffff',
+                                fillOpacity: 0.6,
+                                strokeColor: '#3388ff',
+                                strokeWeight: 2,
+                                strokeOpacity: 0.8
+                            });
+                            map.add(polygon);
+                            searchMarkers.push(polygon);
+                        }
+                        map.setFitView(searchMarkers, false, [60,60,60,60]);
+                        console.log('[地图搜索] 街道降级到区县: '+streetName+' → '+districtName+', 边界数='+district.boundaries.length);
+                    }
+                    if(streetCenter){
+                        var centerArr = String(streetCenter).split(',');
+                        var lng = parseFloat(centerArr[0]);
+                        var lat = parseFloat(centerArr[1]);
+                        if(!isNaN(lng) && !isNaN(lat)){
+                            var marker = new AMap.Marker({
+                                position: [lng, lat],
+                                title: streetName || '',
+                                label: {
+                                    content: streetName || '',
+                                    direction: 'top',
+                                    offset: new AMap.Pixel(0, -4)
+                                }
+                            });
+                            map.add(marker);
+                            searchMarkers.push(marker);
+                        }
+                    }
+                } else {
+                    if(streetCenter){
+                        var centerArr = String(streetCenter).split(',');
+                        var lng = parseFloat(centerArr[0]);
+                        var lat = parseFloat(centerArr[1]);
+                        if(!isNaN(lng) && !isNaN(lat)){
+                            clearSearchMarkers();
+                            var marker = new AMap.Marker({
+                                position: [lng, lat],
+                                title: streetName || '',
+                                label: {
+                                    content: streetName || '',
+                                    direction: 'top',
+                                    offset: new AMap.Pixel(0, -4)
+                                }
+                            });
+                            map.add(marker);
+                            searchMarkers.push(marker);
+                            map.setZoomAndCenter(13, [lng, lat]);
+                        }
+                    }
+                }
+            });
+        }
+
+        function searchPoiAndLocate(keyword){
+            autoComplete.search(keyword, function(status, result){
+                if(status === 'complete' && result.tips && result.tips.length > 0){
+                    for(var i=0; i<result.tips.length; i++){
+                        if(result.tips[i].location){
+                            var tip = result.tips[i];
+                            locateTo(tip.location.lng, tip.location.lat, tip.name || keyword);
+                            $results.hide();
+                            $input.val(tip.name || keyword);
+                            return;
+                        }
+                    }
+                    layer.msg('未找到该位置');
+                } else {
+                    layer.msg('未找到该位置');
+                }
+            });
+        }
+
+        function locateTo(lng, lat, name){
+            if(!map) return;
+            clearSearchMarkers();
+            var marker = new AMap.Marker({
+                position: [lng, lat],
+                title: name || '',
+                label: {
+                    content: name || '',
+                    direction: 'top',
+                    offset: new AMap.Pixel(0, -4)
+                }
+            });
+            map.add(marker);
+            searchMarkers.push(marker);
+            map.setZoomAndCenter(13, [lng, lat]);
+            console.log('[地图搜索] 定位到: '+(name||'')+' ('+lng+','+lat+')');
+
+            if(!geocoder){
+                geocoder = new AMap.Geocoder();
+            }
+            geocoder.getAddress([lng, lat], function(status, result){
+                if(status === 'complete' && result.regeocode && result.regeocode.addressComponent){
+                    var adcode = result.regeocode.addressComponent.adcode;
+                    var districtName = result.regeocode.addressComponent.district ||
+                                      result.regeocode.addressComponent.city ||
+                                      result.regeocode.addressComponent.province;
+                    console.log('[地图搜索] 逆地理编码: adcode='+adcode+', district='+districtName);
+                    drawSearchBoundary(adcode, districtName);
+                } else {
+                    console.warn('[地图搜索] 逆地理编码失败:', status);
+                }
+            });
+        }
+
+        function drawSearchBoundary(adcode, districtName){
+            if(!districtSearch){
+                districtSearch = new AMap.DistrictSearch({
+                    level: 'city',
+                    subdistrict: 0,
+                    extensions: 'all'
+                });
+            }
+            districtSearch.search(adcode, function(status, result){
+                if(status === 'complete' && result.districtList && result.districtList[0]){
+                    var district = result.districtList[0];
+                    if(district.boundaries && district.boundaries.length > 0){
+                        for(var j=0; j<district.boundaries.length; j++){
+                            var polygon = new AMap.Polygon({
+                                path: district.boundaries[j],
+                                fillColor: '#ffffff',
+                                fillOpacity: 0.6,
+                                strokeColor: '#3388ff',
+                                strokeWeight: 2,
+                                strokeOpacity: 0.8
+                            });
+                            map.add(polygon);
+                            searchMarkers.push(polygon);
+                        }
+                        var allBounds = [];
+                        for(var k=0; k<searchMarkers.length; k++){
+                            if(searchMarkers[k].getBounds){
+                                allBounds.push(searchMarkers[k]);
+                            }
+                        }
+                        if(allBounds.length > 0){
+                            map.setFitView(allBounds, false, [60,60,60,60]);
+                        }
+                        console.log('[地图搜索] 绘制区域边界成功: '+districtName+', 边界数='+district.boundaries.length);
+                    } else {
+                        console.warn('[地图搜索] 区域无边界数据: '+districtName);
+                    }
+                } else {
+                    console.warn('[地图搜索] 查询区域边界失败:', status);
+                }
+            });
+        }
+
+        function escapeHtml(str){
+            if(!str) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+    }
+
+    /** 清除搜索结果标记 */
+    function clearSearchMarkers(){
+        if(!map || !searchMarkers.length) return;
+        for(var i=0; i<searchMarkers.length; i++){
+            try{ map.remove(searchMarkers[i]); }catch(e){}
+        }
+        searchMarkers = [];
     }
 
     // ========== 行政区划加载 ==========
@@ -922,8 +1381,6 @@
             });
 
             overlays.push(overlay);  // 添加到围栏数组
-            map.add(overlay);
-
             var path = overlay.getPath();
             updateOverlayCount();
 
@@ -947,6 +1404,14 @@
         currentDrawTool.on('draw', function(e){
             // 绘制完成，但不关闭工具本身（允许继续绘制）
             var overlay = e.obj;
+            var r = Math.round(overlay.getRadius());
+
+            if(r <= 0){
+                map.remove(overlay);
+                $('#draw_info').html('<i class="fa fa-exclamation-circle text-danger"></i> 圆形半径必须大于0，该围栏无效');
+                return;
+            }
+
             overlay.setOptions({
                 fillColor: '#ffaa00',
                 fillOpacity: 0.2,
@@ -955,12 +1420,8 @@
             });
 
             overlays.push(overlay);  // 添加到围栏数组
-            map.add(overlay);
-
-            var r = Math.round(overlay.getRadius());
             updateOverlayCount();
 
-            // 绑定圆形的编辑事件（点击时才进入编辑模式）
             bindCircleEvents(overlay);
 
             $('#draw_info').html('<i class="fa fa-check-circle text-success"></i> 已添加第 '+overlays.length+' 个圆形（半径'+r+'米），<b>继续点击绘制</b>或点击圆形调整');
@@ -1018,8 +1479,79 @@
         }
         overlays = [];
         updateOverlayCount();
+        // 一并清除搜索结果标记
+        clearSearchMarkers();
+        $('#map_search_results').hide().empty();
+        $('#map_search_input').val('');
         $('#center_point').val('');
         $('#draw_info').html('');
+        stopGetPoint();
+    }
+
+    var isGetPointMode = false;
+    var getPointMarkers = [];
+
+    function toggleGetPoint(){
+        isGetPointMode = !isGetPointMode;
+        var btn = $('#btn_get_point');
+        if(isGetPointMode){
+            btn.addClass('active').css('background-color', '#5cb85c');
+            $('#draw_info').html('<span style="color:#5cb85c;">点击地图任意位置获取点位坐标</span>');
+            map.on('click', onMapClickForPoint);
+        } else {
+            btn.removeClass('active').css('background-color', '');
+            $('#draw_info').html('');
+            map.off('click', onMapClickForPoint);
+        }
+    }
+
+    function stopGetPoint(){
+        isGetPointMode = false;
+        $('#btn_get_point').removeClass('active').css('background-color', '');
+        $('#draw_info').html('');
+        map.off('click', onMapClickForPoint);
+        clearGetPointMarkers();
+    }
+
+    function onMapClickForPoint(e){
+        if(!isGetPointMode || !e.lnglat) return;
+        var lng = e.lnglat.getLng();
+        var lat = e.lnglat.getLat();
+        var lngStr = lng.toFixed(6);
+        var latStr = lat.toFixed(6);
+
+        var marker = new AMap.Marker({
+            position: [lng, lat],
+            icon: new AMap.Icon({
+                size: new AMap.Size(20, 20),
+                image: 'https://webapi.amap.com/theme/v1.3/markers/n/mark_b.png',
+                imageSize: new AMap.Size(20, 20)
+            }),
+            label: {
+                content: lngStr+','+latStr,
+                direction: 'bottom',
+                offset: new AMap.Pixel(0, 8),
+                style: {
+                    fontSize: '11px',
+                    color: '#333',
+                    backgroundColor: '#fff',
+                    border: '1px solid #ddd',
+                    borderRadius: '3px',
+                    padding: '2px 6px'
+                }
+            }
+        });
+        map.add(marker);
+        getPointMarkers.push(marker);
+
+        $('#draw_info').html('<span style="color:#5cb85c;">已获取点位：</span>'+lngStr+' , '+latStr+' <span style="color:#999;font-size:11px;">(点击地图继续添加)</span>');
+    }
+
+    function clearGetPointMarkers(){
+        for(var i=0; i<getPointMarkers.length; i++){
+            try{ map.remove(getPointMarkers[i]); }catch(e){}
+        }
+        getPointMarkers = [];
     }
 
     /** 删除最后一个围栏 */
@@ -1136,7 +1668,7 @@
                     if(data.code == "200" && data.result){
                         for(var i=0; i<data.result.length; i++){
                             var item = data.result[i];
-                            $sel.append('<option value="'+item.id+'">'+item.template_name+'（'+item.template_id+'）</option>');
+                            $sel.append('<option value="'+item.template_id+'">'+item.template_name+'（'+item.template_id+'）</option>');
                         }
                     }
                     if(selectedId){

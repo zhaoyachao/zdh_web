@@ -3,6 +3,7 @@ package com.zyc.zdh.controller;
 import com.alibaba.csp.sentinel.annotation.SentinelResource;
 import com.alibaba.fastjson.JSON;
 import com.google.common.collect.Sets;
+import com.zyc.zdh.controller.zdhpush.PushTemplateController;
 import com.zyc.zdh.dao.*;
 import com.zyc.zdh.entity.*;
 import com.zyc.zdh.job.EmailJob;
@@ -49,6 +50,8 @@ public class ZdhProcessFlowController extends BaseController {
     private ProductTagMapper productTagMapper;
     @Autowired
     private ZdhPermissionService zdhPermissionService;
+    @Autowired
+    private PushTemplateController pushTemplateController;
 
     /**
      * 流程审批页面
@@ -206,6 +209,10 @@ public class ZdhProcessFlowController extends BaseController {
                 permission_apply_event(pai);
             }
             permissionApplyMapper.updateByPrimaryKeySelective(pai);
+        }
+        if (pfi.getEvent_code().equalsIgnoreCase(EventCode.PUSH_TEMPLATE_APPROVE.getCode())) {
+            //消息模板审批回调（成功/失败均由push_template_approve_callback处理）
+            pushTemplateController.push_template_approve_callback(pfi);
         }
 
         //此处增加回调机制(只有回调才能做到,万能审批流,调用方可以不关心审批流程,但是必须提供一个审批完成/失败后的回调接口(http))

@@ -1060,6 +1060,12 @@
                                 <button id="update_dispatch_task" name="save_zdh" class="btn btn-primary" οnsubmit='return false'
                                         type="button">更新
                                 </button>
+                                <button id="save_draft_dispatch_task" name="save_draft_zdh" class="btn btn-info" οnsubmit='return false'
+                                        type="button" style="display:none;">保存草稿
+                                </button>
+                                <button id="submit_approve_dispatch_task" name="submit_approve_zdh" class="btn btn-warning" οnsubmit='return false'
+                                        type="button" style="display:none;">提交审批
+                                </button>
                                 <button id="save_log_dispatch_task" name="save_log_zdh" class="btn btn-warning" οnsubmit='return false'
                                         type="button">保存版本
                                 </button>
@@ -1208,13 +1214,21 @@
             if(s.id==-1){
                 $('#update_dispatch_task').hide();
                 $('#save_dispatch_task').show();
+                $('#save_draft_dispatch_task').hide();
+                $('#submit_approve_dispatch_task').hide();
             }else{
                 if(s.is_copy == "true"){
                     $('#update_dispatch_task').hide();
                     $('#save_dispatch_task').show();
+                    $('#save_draft_dispatch_task').hide();
+                    $('#submit_approve_dispatch_task').hide();
                 }else{
                     $('#save_dispatch_task').hide();
-                    $('#update_dispatch_task').show();
+                    $('#update_dispatch_task').hide();
+                    $('#save_draft_dispatch_task').show();
+                    $('#submit_approve_dispatch_task').show();
+                    // 加载草稿信息
+                    loadDraft(s.id);
                 }
 
             }
@@ -2329,6 +2343,135 @@
             }
         });
 
+    });
+
+    // 加载草稿信息（编辑已生效模板时）
+    function loadDraft(sourceId){
+        $.ajax({
+            type: 'POST',
+            url: server_context+"/push_template_draft_detail",
+            data: {source_id: sourceId},
+            dataType: 'json',
+            success: function(data){
+                if(data.code == '200' && data.result){
+                    var draft = data.result;
+                    if(draft.status == '2'){
+                        // 审批中：禁用保存草稿和提交审批按钮
+                        $('#save_draft_dispatch_task').attr({disabled: "disabled"});
+                        $('#submit_approve_dispatch_task').attr({disabled: "disabled"});
+                        layer.msg('当前模板有变更正在审批中，审批完成前不可修改');
+                    }else if(draft.status == '3'){
+                        // 审批失败：允许重新编辑提交
+                        layer.msg('上次审批未通过，可修改后重新提交');
+                    }
+                }
+            },
+            error: function(data){
+                console.info("loadDraft error: " + data.responseText);
+            }
+        });
+    }
+
+    // 保存草稿
+    $('#save_draft_dispatch_task').click(function(){
+        var url = location.search;
+        var params = url.substr(1);
+        var pa = params.split("&");
+        var s = new Object();
+        for(var i = 0; i < pa.length; i++){
+            s[pa[i].split("=")[0]] = unescape(pa[i].split("=")[1]);
+        }
+
+        var config = buildConfig();
+        var push_server = buildPushServer();
+        $('#config').val(JSON.stringify(config));
+        $('#push_server').val(push_server);
+
+        $.ajax({
+            type: 'POST',
+            url: server_context+"/push_template_draft_save",
+            dataType: 'json',
+            data: $("#dispatch_task_add_form").serialize()+'&source_id='+s.id,
+            beforeSend: function(){
+                $("#save_draft_dispatch_task").attr({disabled: "disabled"});
+            },
+            success: function(data){
+                if(data.code != '200'){
+                    layer.msg("草稿保存失败: "+data.msg);
+                    return;
+                }
+                layer.msg("草稿保存成功");
+                $("#save_draft_dispatch_task").removeAttr('disabled');
+            },
+            complete: function(){
+                $("#save_draft_dispatch_task").removeAttr('disabled');
+            },
+            error: function(data){
+                $("#save_draft_dispatch_task").removeAttr('disabled');
+                layer.msg(data.responseText);
+                console.info("error: " + data.responseText);
+            }
+        });
+    });
+
+    // 提交审批
+    $('#submit_approve_dispatch_task').click(function(){
+        var url = location.search;
+        var params = url.substr(1);
+        var pa = params.split("&");
+        var s = new Object();
+        for(var i = 0; i < pa.length; i++){
+            s[pa[i].split("=")[0]] = unescape(pa[i].split("=")[1]);
+        }
+
+        // 先保存草稿再提交审批
+        var config = buildConfig();
+        var push_server = buildPushServer();
+        $('#config').val(JSON.stringify(config));
+        $('#push_server').val(push_server);
+
+        $.ajax({
+            type: 'POST',
+            url: server_context+"/push_template_draft_save",
+            dataType: 'json',
+            data: $("#dispatch_task_add_form").serialize()+'&source_id='+s.id,
+            success: function(data){
+                if(data.code != '200'){
+                    layer.msg("草稿保存失败: "+data.msg);
+                    return;
+                }
+                // 草稿保存成功后提交审批
+                $.ajax({
+                    type: 'POST',
+                    url: server_context+"/push_template_submit_approve",
+                    data: {source_id: s.id},
+                    dataType: 'json',
+                    beforeSend: function(){
+                        $("#submit_approve_dispatch_task").attr({disabled: "disabled"});
+                    },
+                    success: function(data2){
+                        if(data2.code != '200'){
+                            layer.msg("提交审批失败: "+data2.msg);
+                            return;
+                        }
+                        layer.msg("提交审批成功，等待审批");
+                        $("#submit_approve_dispatch_task").removeAttr('disabled');
+                        var index = parent.layer.getFrameIndex(window.name);
+                        parent.layer.close(index);
+                    },
+                    complete: function(){
+                        $("#submit_approve_dispatch_task").removeAttr('disabled');
+                    },
+                    error: function(data2){
+                        $("#submit_approve_dispatch_task").removeAttr('disabled');
+                        layer.msg(data2.responseText);
+                    }
+                });
+            },
+            error: function(data){
+                layer.msg("草稿保存失败: "+data.responseText);
+            }
+        });
     });
 
 </script>
