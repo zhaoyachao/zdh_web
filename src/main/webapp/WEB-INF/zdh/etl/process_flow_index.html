@@ -143,71 +143,150 @@
             window.operateEvents = {
                 'click #approve': function (e, value, row, index) {
 
-                    if(row.status != 0 ){
+                    if(row.status != 0 && row.status != 4){
                         layer.msg("流程以结束");
                         return ;
                     }
 
-                    layer.confirm('审批数据', {
-                        btn: ['通过','取消','打回'], //按钮
-                        btn3: function(index, layero){
-                            //打回
-                            $.ajax({
-                                url: server_context+"/process_flow_status",
-                                data: "id=" + row.id+"&status=2",
-                                type: "post",
-                                async:false,
-                                dataType: "json",
-                                success: function (data) {
-                                    console.info(data.msg);
-                                    layer.msg(data.msg)
-                                },
-                                complete: function(){
-                                    $('#exampleTableEvents').bootstrapTable('refresh', {
-                                        url: server_context+"/process_flow_list?"+$("#data_apply_form").serialize(),
-                                        contentType: "application/json;charset=utf-8",
-                                        dataType: "json"
-                                    });
-                                },
-                                error: function (data) {
-                                    console.info("error: " + data.msg);
-                                }
+                    // 实时查询该流程节点的按钮配置
+                    $.ajax({
+                        url: server_context+"/process_flow_action_buttons",
+                        data: "id=" + row.id,
+                        type: "post",
+                        async:false,
+                        dataType: "json",
+                        success: function (data) {
+                            var actionButtons = ['approve','reject'];
+                            var customEventCode = '';
 
-                            });
-                        }
-                    }, function(index){
-                        //通过
-                        $.ajax({
-                            url: server_context+"/process_flow_status",
-                            data: "id=" + row.id+"&status=1",
-                            type: "post",
-                            async:false,
-                            dataType: "json",
-                            success: function (data) {
-                                console.info(data.msg);
-                                layer.msg(data.msg)
-                            },
-                            complete: function(){
-                                $('#exampleTableEvents').bootstrapTable('refresh', {
-                                    url: server_context+"/process_flow_list?"+$("#data_apply_form").serialize(),
-                                    contentType: "application/json;charset=utf-8",
-                                    dataType: "json"
-                                });
-                            },
-                            error: function (data) {
-                                console.info("error: " + data.msg);
+                            if(data.code == '200' && data.result){
+                                if(data.result.action_buttons){
+                                    actionButtons = data.result.action_buttons.split(',');
+                                }
+                                if(data.result.custom_event_code){
+                                    customEventCode = data.result.custom_event_code;
+                                }
                             }
 
-                        });
-                    }, function(){
+                            var hasApprove = false, hasReject = false, hasCustom = false;
+                            for(var i = 0; i < actionButtons.length; i++){
+                                var a = actionButtons[i].trim();
+                                if(a === 'approve') hasApprove = true;
+                                if(a === 'reject') hasReject = true;
+                                if(a === 'custom') hasCustom = true;
+                            }
 
+                            var btnHtml = '';
+                            if(hasApprove){
+                                btnHtml += '<button class="btn btn-primary btn-sm" data-action="approve">通过</button> ';
+                            }
+                            if(hasReject){
+                                btnHtml += '<button class="btn btn-danger btn-sm" data-action="reject">打回</button> ';
+                            }
+                            if(hasCustom){
+                                var customLabel = customEventCode || '自定义事件';
+                                btnHtml += '<button class="btn btn-info btn-sm" data-action="custom">' + customLabel + '</button> ';
+                            }
+                            btnHtml += '<button class="btn btn-default btn-sm" data-action="cancel">取消</button>';
+
+                            var content = '<div style="padding:20px; text-align:center;">' +
+                                '<p style="font-size:16px; margin-bottom:20px;">审批数据</p>' +
+                                '<div style="margin-top:15px;">' + btnHtml + '</div>' +
+                                '</div>';
+
+                            var dialogIndex = layer.open({
+                                type: 1,
+                                title: '审批操作',
+                                area: ['350px', '200px'],
+                                shadeClose: true,
+                                content: content
+                            });
+
+                            $('[data-action="approve"]').on('click', function(){
+                                $.ajax({
+                                    url: server_context+"/process_flow_status",
+                                    data: "id=" + row.id+"&status=1",
+                                    type: "post",
+                                    async:false,
+                                    dataType: "json",
+                                    success: function (data) {
+                                        layer.msg(data.msg);
+                                    },
+                                    complete: function(){
+                                        layer.close(dialogIndex);
+                                        $('#exampleTableEvents').bootstrapTable('refresh', {
+                                            url: server_context+"/process_flow_list?"+$("#data_apply_form").serialize(),
+                                            contentType: "application/json;charset=utf-8",
+                                            dataType: "json"
+                                        });
+                                    },
+                                    error: function (data) {
+                                        console.info("error: " + data.msg);
+                                    }
+                                });
+                            });
+
+                            $('[data-action="reject"]').on('click', function(){
+                                $.ajax({
+                                    url: server_context+"/process_flow_status",
+                                    data: "id=" + row.id+"&status=2",
+                                    type: "post",
+                                    async:false,
+                                    dataType: "json",
+                                    success: function (data) {
+                                        layer.msg(data.msg);
+                                    },
+                                    complete: function(){
+                                        layer.close(dialogIndex);
+                                        $('#exampleTableEvents').bootstrapTable('refresh', {
+                                            url: server_context+"/process_flow_list?"+$("#data_apply_form").serialize(),
+                                            contentType: "application/json;charset=utf-8",
+                                            dataType: "json"
+                                        });
+                                    },
+                                    error: function (data) {
+                                        console.info("error: " + data.msg);
+                                    }
+                                });
+                            });
+
+                            $('[data-action="custom"]').on('click', function(){
+                                $.ajax({
+                                    url: server_context+"/process_flow_status",
+                                    data: "id=" + row.id+"&status=4&action=custom&action_code="+encodeURIComponent(customEventCode),
+                                    type: "post",
+                                    async:false,
+                                    dataType: "json",
+                                    success: function (data) {
+                                        layer.msg(data.msg);
+                                    },
+                                    complete: function(){
+                                        layer.close(dialogIndex);
+                                        $('#exampleTableEvents').bootstrapTable('refresh', {
+                                            url: server_context+"/process_flow_list?"+$("#data_apply_form").serialize(),
+                                            contentType: "application/json;charset=utf-8",
+                                            dataType: "json"
+                                        });
+                                    },
+                                    error: function (data) {
+                                        console.info("error: " + data.msg);
+                                    }
+                                });
+                            });
+
+                            $('[data-action="cancel"]').on('click', function(){
+                                layer.close(dialogIndex);
+                            });
+                        },
+                        error: function (data) {
+                            layer.msg("查询按钮配置失败");
+                        }
                     });
-
 
                 },
                 'click #agent': function (e, value, row, index) {
 
-                    if(row.status != 0 ){
+                    if(row.status != 0 && row.status != 4){
                         layer.msg("流程以结束");
                         return ;
                     }
@@ -298,6 +377,9 @@
                             }else if(value==3){
                                 class_str = "btn-danger  btn-xs";
                                 context= "撤销申请"
+                            }else if(value==4){
+                                class_str = "btn-warning btn-xs";
+                                context= "人工再次确认中"
                             }
 
                             return [

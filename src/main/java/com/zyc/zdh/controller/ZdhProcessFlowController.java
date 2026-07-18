@@ -9,10 +9,7 @@ import com.zyc.zdh.entity.*;
 import com.zyc.zdh.job.EmailJob;
 import com.zyc.zdh.job.SnowflakeIdWorker;
 import com.zyc.zdh.service.ZdhPermissionService;
-import com.zyc.zdh.util.ConfigUtil;
-import com.zyc.zdh.util.Const;
-import com.zyc.zdh.util.HttpUtil;
-import com.zyc.zdh.util.LogUtil;
+import com.zyc.zdh.util.*;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
@@ -123,6 +120,31 @@ public class ZdhProcessFlowController extends BaseController {
     }
 
     /**
+     * 查询流程节点的操作按钮配置（点击审批时实时查询）
+     * @param id 流程id
+     * @return
+     */
+    @SentinelResource(value = "process_flow_action_buttons", blockHandler = "handleReturn")
+    @RequestMapping(value = "/process_flow_action_buttons", method = RequestMethod.POST, produces = "application/json;charset=UTF-8")
+    @ResponseBody
+    public ReturnInfo<ApprovalAuditorInfo> process_flow_action_buttons(String id) {
+        try {
+            ProcessFlowInfo pfi = processFlowMapper.selectByPrimaryKey(id);
+            if (pfi == null || StringUtils.isEmpty(pfi.getConfig_code()) || StringUtils.isEmpty(pfi.getLevel())) {
+                return ReturnInfo.build(RETURN_CODE.FAIL.getCode(), "未找到流程配置", null);
+            }
+            ApprovalAuditorInfo auditor = null;
+            if(!StringUtils.isEmpty(pfi.getApproval_auditor_id())){
+                 auditor = approvalAuditorMapper.selectByPrimaryKey(pfi.getApproval_auditor_id());
+            }
+            return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(), "查询成功", auditor);
+        } catch (Exception e) {
+            LogUtil.error(this.getClass(), e);
+            return ReturnInfo.build(RETURN_CODE.FAIL.getCode(), "查询按钮配置失败", e);
+        }
+    }
+
+    /**
      * 审批
      * @param pfi
      * @return
@@ -130,8 +152,16 @@ public class ZdhProcessFlowController extends BaseController {
     @SentinelResource(value = "process_flow_status", blockHandler = "handleReturn")
     @RequestMapping(value = "/process_flow_status", method = RequestMethod.POST, produces = "application/json;charset=UTF-8")
     @ResponseBody
-    public ReturnInfo<ProcessFlowInfo> process_flow_status(ProcessFlowInfo pfi) {
+    public ReturnInfo<ProcessFlowInfo> process_flow_status(ProcessFlowInfo pfi, String action, String action_code) {
         ProcessFlowInfo pfi_old = processFlowMapper.selectByPrimaryKey(pfi.getId());
+
+        if(!StringUtils.isEmpty(action) && action.equals("custom")){
+            //如果触发自定义事件,则单独处理事件, 同时更新状态为, 等待人工再次处理
+            actionHandler(pfi_old, action, action_code);
+            processFlowMapper.updateStatus(pfi.getId(), Const.STATUS_DOUBLE_CHECK);
+            return null;
+        }
+
         processFlowMapper.updateStatus(pfi.getId(), pfi.getStatus());
         pfi_old = processFlowMapper.selectByPrimaryKey(pfi.getId());
         if (pfi.getStatus().equalsIgnoreCase(Const.STATUS_SUCCESS)) {
@@ -171,6 +201,11 @@ public class ZdhProcessFlowController extends BaseController {
         }
 
         return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(), "审批", pfi);
+    }
+
+    public void actionHandler(ProcessFlowInfo pfi, String action, String action_code){
+        LogUtil.info(this.getClass(), "审批流自定义事件触发(仅打印日志,暂未实现具体逻辑), action: {}, action_code: {}, 审批流: {}",action, action_code, JsonUtil.formatJsonString(pfi));
+
     }
 
     /**
@@ -347,6 +382,11 @@ public class ZdhProcessFlowController extends BaseController {
             //获取事件对应的审批流code
             List<ApprovalAuditorInfo> approvalAuditorInfos = approvalAuditorMapper.selectByEvent(event_code, group, product_code);
 
+            if(approvalAuditorInfos == null || approvalAuditorInfos.size() == 0){
+                LogUtil.error(this.getClass(),"无法获取事件审批流,事件code:{},组:{},产品code:{}", event_code, group, product_code);
+                throw new Exception("无法获取事件审批流,事件code: "+event_code);
+            }
+
             List<ProcessFlowInfo> pfis = new ArrayList<>();
             //生成唯一标识,用于串联审批节点
             String uid = SnowflakeIdWorker.getInstance().nextId() + "";
@@ -363,6 +403,7 @@ public class ZdhProcessFlowController extends BaseController {
                 Set<String> sb = new TreeSet<>();
                 for (ApprovalAuditorInfo aai : approvalAuditorInfos) {
                     if (aai.getLevel().equalsIgnoreCase(i + "")) {
+                        pfi.setApproval_auditor_id(aai.getId());
                         pfi.setConfig_code(aai.getCode());
                         //根据规则获取审批人账号,审批人账号
                         List<String> auditorAccounts = getAuditorByRule(getUser().getUserName(), product_code, aai);
@@ -473,6 +514,7 @@ public class ZdhProcessFlowController extends BaseController {
             Set<String> sb = new TreeSet<>();
             for (ApprovalAuditorInfo aai : approvalAuditorInfos) {
                 if (aai.getLevel().equalsIgnoreCase(i + "")) {
+                    pfi.setApproval_auditor_id(aai.getId());
                     pfi.setConfig_code(aai.getCode());
                     //根据规则获取审批人账号,审批人账号
                     List<String> auditorAccounts = getAuditorByRule(getUser().getUserName(), product_code, aai);
@@ -544,10 +586,12 @@ public class ZdhProcessFlowController extends BaseController {
         String uid = SnowflakeIdWorker.getInstance().nextId() + "";
         String pre_id = "";
         String auditors = "";
+
         //遍历层级生成上下游关系
         for (int i = 1; i < 2; i++) {
             ProcessFlowInfo pfi = new ProcessFlowInfo();
             String id = SnowflakeIdWorker.getInstance().nextId() + "";
+            pfi.setApproval_auditor_id("");//指定用户审批,不需要节点提前配置,使用默认审批和打回
             pfi.setId(id);
             pfi.setOwner(user_account);
             pfi.setFlow_id(uid);

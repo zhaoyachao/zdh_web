@@ -61,7 +61,7 @@ public class ProcessFlowInfo {
     private Timestamp create_time;
 
     /**
-     * 状态,0:未审批,1:审批完成,2:不通过,3:撤销
+     * 状态,0:未审批,1:审批完成,2:不通过,3:撤销,4:等待人工确认中
      */
     private String status;
 
@@ -86,6 +86,10 @@ public class ProcessFlowInfo {
      */
     private String product_code;
 
+    /**
+     * 审批中节点信息主键ID
+     */
+    private String approval_auditor_id;
 
     @Transient
     private String by_person_name;
@@ -240,5 +244,13 @@ public class ProcessFlowInfo {
 
     public void setProduct_code(String product_code) {
         this.product_code = product_code;
+    }
+
+    public String getApproval_auditor_id() {
+        return approval_auditor_id;
+    }
+
+    public void setApproval_auditor_id(String approval_auditor_id) {
+        this.approval_auditor_id = approval_auditor_id;
     }
 }

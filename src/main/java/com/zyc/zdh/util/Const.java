@@ -47,11 +47,12 @@ public class Const {
     public static String STATUS_COMMON_FAIL="4";
 
 
-    //流程状态,0:未审批,1:审批完成,2:不通过,3:撤销
+    //流程状态,0:未审批,1:审批完成,2:不通过,3:撤销,4:人工再次确认
     public static String STATUS_INIT="0";
     public static String STATUS_SUCCESS="1";
     public static String STATUS_FAIL="2";
     public static String STATUS_RECALL="3";
+    public static String STATUS_DOUBLE_CHECK="4";
 
     public static String PROCESS_OTHER_STATUS_INIT="0";//未处理
     public static String PROCESS_OTHER_STATUS_SUCCESS="1";//处理成功

@@ -4629,6 +4629,9 @@
     INSERT INTO resource_tree_info
     (id, parent, text, `level`, owner, icon, resource_desc, `order`, is_enable, create_time, update_time, url, resource_type, notice_title, event_code, product_code, qps)
     VALUES(1517456414715416576, '1254096059366379520', '通道明细', '4', 'zyc', 'fa fa-coffee', '', '', '1', '2026-06-19 09:10:02', '2026-06-19 09:10:02', 'push_channel_detail', '5', '', '', 'zdh', '');
+    INSERT INTO resource_tree_info
+    (id, parent, `text`, `level`, owner, icon, resource_desc, `order`, is_enable, create_time, update_time, url, resource_type, notice_title, event_code, product_code, qps)
+    VALUES(1528131082761801728, '839059609225269248', '我的审批-获取审批按钮配置', '4', 'zyc', 'fa fa-coffee', '', '5', '1', '2026-07-18 20:07:21', '2026-07-18 20:07:21', 'process_flow_action_buttons', '5', '', '', 'zdh', '');
 
     CREATE TABLE `wechat_signal_enum` (
     `id` bigint(20) NOT NULL auto_increment COMMENT '主键ID',
@@ -4705,3 +4708,37 @@
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='微信运营任务执行记录表';
 
     ALTER TABLE permission_user_info MODIFY COLUMN user_group varchar(64) default '' COMMENT '用户所在组';
+    CREATE TABLE push_template_draft_info (
+    id bigint NOT NULL AUTO_INCREMENT,
+    source_id varchar(64) DEFAULT NULL COMMENT '关联正式表记录id',
+    template_name varchar(200) DEFAULT NULL COMMENT '模板名称',
+    template_id varchar(200) DEFAULT NULL COMMENT '模板ID',
+    push_msg_type varchar(64) DEFAULT NULL COMMENT '消息类型',
+    push_server varchar(200) DEFAULT NULL COMMENT '推送服务',
+    status varchar(32) DEFAULT '0' COMMENT '草稿状态,0:编辑,2:审批中,3:审批失败',
+    owner varchar(64) DEFAULT NULL COMMENT '拥有者',
+    create_time timestamp NULL DEFAULT NULL,
+    update_time timestamp NULL DEFAULT NULL,
+    update_context varchar(500) DEFAULT NULL COMMENT '更新说明',
+    is_delete varchar(8) DEFAULT '0' COMMENT '是否删除',
+    product_code varchar(64) DEFAULT NULL,
+    dim_group varchar(64) DEFAULT NULL,
+    config text DEFAULT NULL COMMENT '推送配置,json结构',
+    flow_id varchar(64) DEFAULT NULL COMMENT '审批流id',
+    PRIMARY KEY (id)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='推送模板草稿表';
+
+    INSERT INTO approval_config_info
+    (code, code_name, `type`, create_time, employee_id, product_code)
+    VALUES('template_code', '模版审批', 1, '2026-07-18 16:28:03', 'zyc', 'zdh');
+
+    INSERT INTO approval_event_info
+    (code, event_code, event_context, create_time, update_time, skip_account, call_back, product_code)
+    VALUES('template_code', 'push_template_approve', '消息模板审批', '2026-07-12 15:04:11', '2026-07-12 15:04:11', '', '', 'zdh');
+    
+    
+    alter table process_flow_info add column approval_auditor_id varchar(128) DEFAULT '' COMMENT '关联approval_auditor_info主键ID';
+    
+    ALTER TABLE approval_auditor_info
+    ADD COLUMN action_buttons varchar(200) DEFAULT 'approve,reject' COMMENT '操作按钮配置,逗号分隔(approve,reject,custom)',
+    ADD COLUMN custom_event_code varchar(200) DEFAULT NULL COMMENT '自定义事件标识';

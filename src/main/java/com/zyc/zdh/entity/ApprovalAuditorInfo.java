@@ -44,6 +44,16 @@ public class ApprovalAuditorInfo {
 
     private String auditor_rule;
 
+    /**
+     * 操作按钮配置,逗号分隔(approve,reject,custom)
+     */
+    private String action_buttons;
+
+    /**
+     * 自定义事件标识
+     */
+    private String custom_event_code;
+
     @Transient
     private String code_name;
 
@@ -165,5 +175,21 @@ public class ApprovalAuditorInfo {
 
     public void setAuditor_rule(String auditor_rule) {
         this.auditor_rule = auditor_rule;
+    }
+
+    public String getAction_buttons() {
+        return action_buttons;
+    }
+
+    public void setAction_buttons(String action_buttons) {
+        this.action_buttons = action_buttons;
+    }
+
+    public String getCustom_event_code() {
+        return custom_event_code;
+    }
+
+    public void setCustom_event_code(String custom_event_code) {
+        this.custom_event_code = custom_event_code;
     }
 }

@@ -150,6 +150,35 @@
                             </div>
 
                             <div class="form-group">
+                                <label class="col-sm-3 control-label">操作按钮配置</label>
+                                <div class="col-sm-8">
+                                    <div id="action_buttons_config" style="border:1px solid #e5e6e7; border-radius:4px; padding:15px; background:#fafafa;">
+                                        <div class="checkbox" style="margin-top:0;">
+                                            <label style="margin-right:20px;">
+                                                <input type="checkbox" id="action_approve"  value="approve" checked>
+                                                <span class="label label-primary">审批通过</span>
+                                            </label>
+                                            <label style="margin-right:20px;">
+                                                <input type="checkbox" id="action_reject"  value="reject" checked>
+                                                <span class="label label-danger">打回</span>
+                                            </label>
+                                            <label>
+                                                <input type="checkbox" id="action_custom" value="custom">
+                                                <span class="label label-info">自定义事件</span>
+                                            </label>
+                                        </div>
+                                        <div id="custom_event_config" style="display:none; margin-top:10px;">
+                                            <div class="input-group">
+                                                <span class="input-group-addon">事件标识</span>
+                                                <input id="custom_event_code" name="custom_event_code" class="form-control" type="text" placeholder="请输入自定义事件字符串标识">
+                                            </div>
+                                            <span class="help-block m-b-none" style="color:#999; font-size:12px;">选择自定义事件时，必须填写事件标识，用于触发特定业务逻辑</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
                                 <div class="col-sm-8 col-sm-offset-3">
                                     <button class="btn btn-primary" type="button" id="btn_up" οnsubmit='return false'>保存</button>
                                 </div>
@@ -205,6 +234,16 @@
             $('#type').chosen();
             $('#level').chosen();
             $('#auditor_rule').chosen();
+
+            // 操作按钮配置 - 自定义事件联动
+            $('#action_custom').on('change', function(){
+                if($(this).is(':checked')){
+                    $('#custom_event_config').slideDown(200);
+                }else{
+                    $('#custom_event_config').slideUp(200);
+                    $('#custom_event_code').val('');
+                }
+            });
 
             $('#code').chosen();
             //$('#level').chosen();
@@ -308,7 +347,7 @@
                         }
                         var str = '<option value=\"\" hassubinfo=\"true\">空</option>';
                         for (var i = 0; i < data.result.length; i++) {
-                            str += '<option value=\"' + data.result[i].id + '\" hassubinfo=\"true\">' + data.result[i].name + '</option>'
+                            str += '<option value=\"' + data.result[i].group_code + '\" hassubinfo=\"true\">' + data.result[i].name + '</option>'
                         }
                         $('#auditor_group').html(str);
                         $("#auditor_group").trigger("chosen:updated");
@@ -398,6 +437,21 @@
                             $("#type").trigger("chosen:updated");
                             $('#type').chosen();
 
+                            // 回显操作按钮配置
+                            if(data.result.action_buttons){
+                                var actionArr = data.result.action_buttons.split(',');
+                                $('#action_approve').prop('checked', actionArr.indexOf('approve') >= 0);
+                                $('#action_reject').prop('checked', actionArr.indexOf('reject') >= 0);
+                                var hasCustom = actionArr.indexOf('custom') >= 0;
+                                $('#action_custom').prop('checked', hasCustom);
+                                if(hasCustom){
+                                    $('#custom_event_config').show();
+                                }
+                            }
+                            if(data.result.custom_event_code){
+                                $('#custom_event_code').val(data.result.custom_event_code);
+                            }
+
 
 
                             layer.msg('查询成功');
@@ -420,11 +474,24 @@
                 });
 
                 $('#btn_up').click(function () {
+                    // 构建操作按钮配置
+                    var actionButtons = [];
+                    if($('#action_approve').is(':checked')) actionButtons.push('approve');
+                    if($('#action_reject').is(':checked')) actionButtons.push('reject');
+                    if($('#action_custom').is(':checked')){
+                        actionButtons.push('custom');
+                        if(!$('#custom_event_code').val()){
+                            layer.msg("选择自定义事件时，必须填写事件标识");
+                            return;
+                        }
+                    }
+                    var actionButtonsStr = actionButtons.join(',');
+
                     $.ajax({
                         type: 'POST',
                         url: server_context+"/approval_auditor_update",
                         dataType: 'json',
-                        data: $("#signupForm").serialize()+"&id="+s.id,
+                        data: $("#signupForm").serialize()+"&id="+s.id+"&action_buttons="+actionButtonsStr,
                         //发送数据前
                         beforeSend: function () {
                             // 禁用按钮防止重复提交
@@ -476,11 +543,24 @@
                         return ;
                     }
 
+                    // 构建操作按钮配置
+                    var actionButtons = [];
+                    if($('#action_approve').is(':checked')) actionButtons.push('approve');
+                    if($('#action_reject').is(':checked')) actionButtons.push('reject');
+                    if($('#action_custom').is(':checked')){
+                        actionButtons.push('custom');
+                        if(!$('#custom_event_code').val()){
+                            layer.msg("选择自定义事件时，必须填写事件标识");
+                            return;
+                        }
+                    }
+                    var actionButtonsStr = actionButtons.join(',');
+
                     $.ajax({
                         type: 'POST',
                         url: server_context+"/approval_auditor_add",
                         dataType: 'json',
-                        data: $("#signupForm").serialize(),
+                        data: $("#signupForm").serialize()+"&action_buttons="+actionButtonsStr,
                         //发送数据前
                         beforeSend: function () {
                             // 禁用按钮防止重复提交
