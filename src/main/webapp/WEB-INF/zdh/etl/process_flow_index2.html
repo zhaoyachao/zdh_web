@@ -67,7 +67,7 @@
                             <div class="col-sm-12">
 
                                 <table id="exampleTableEvents" name="exampleTableEvents" data-height="250"
-                                       data-mobile-responsive="false">
+                                       data-mobile-responsive="false" data-content-type="application/x-www-form-urlencoded" data-query-params="queryParams">
 
                                 </table>
                                 <!-- End Example Events -->
@@ -164,7 +164,7 @@
                             },
                             complete: function(){
                                 $('#exampleTableEvents').bootstrapTable('refresh', {
-                                    url: server_context+"/process_flow_list2?"+$("#data_apply_form").serialize(),
+                                    url: server_context+"/process_flow_list2_by_page?"+$("#data_apply_form").serialize(),
                                     contentType: "application/json;charset=utf-8",
                                     dataType: "json"
                                 });
@@ -213,17 +213,26 @@
             //初始化 bootstrap table
             $('#exampleTableEvents').bootstrapTable({
                 method: 'POST',
-                url: server_context+"/process_flow_list2",
+                url: "",
                 search: true,
                 clickEdit: true,
                 pagination: true,
                 showRefresh: false,
                 showToggle: true,
                 showColumns: false,
+                sidePagination: "server",
+                pageNumber: 1,
+                pageSize: 10,
                 useRowAttrFunc: true,
                 iconSize: 'outline',
-                responseHandler:function (res) {
-                    return res.result
+                queryParams: function (params) {
+                    loadIndex = layer.load(1);
+                    return { limit: params.limit, offset: params.offset };
+                },
+                responseHandler: res => {
+                    layer.close(loadIndex);
+                    layer.msg(res.msg);
+                    return { "total": res.result.total, "rows": res.result.rows };
                 },
                 //toolbar: '#exampleTableEventsToolbar',
                 icons: {
@@ -315,11 +324,17 @@
 
             $('#search').click(function () {
                 $('#exampleTableEvents').bootstrapTable('refresh', {
-                    url: server_context+"/process_flow_list2?"+$("#data_apply_form").serialize(),
+                    url: server_context+"/process_flow_list2_by_page?"+$("#data_apply_form").serialize(),
                     contentType: "application/json;charset=utf-8",
-                    dataType: "json"
+                    dataType: "json",
+                    queryParams: function (params) {
+                        loadIndex = layer.load(1);
+                        return { limit: params.limit, offset: params.offset };
+                    },
                 });
-            })
+            });
+
+            $('#search').click();
 
         })();
 

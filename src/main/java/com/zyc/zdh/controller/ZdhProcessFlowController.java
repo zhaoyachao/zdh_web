@@ -96,6 +96,32 @@ public class ZdhProcessFlowController extends BaseController {
     }
 
     /**
+     * 审批列表
+     * @param context 关键字
+     * @return
+     */
+    @SentinelResource(value = "process_flow_list_by_page", blockHandler = "handleReturn")
+    @RequestMapping(value = "/process_flow_list_by_page", method = RequestMethod.POST, produces = "application/json;charset=UTF-8")
+    @ResponseBody
+    public ReturnInfo<PageResult<List<ProcessFlowInfo>>> process_flow_list_by_page(String context, int limit, int offset) {
+        try{
+            List<String> product_codes = getPermissionByProduct(zdhPermissionService);
+            if(!StringUtils.isEmpty(context)){
+                context = getLikeCondition(context);
+            }
+            List<ProcessFlowInfo> pfis = processFlowMapper.selectByAuditorId(Const.SHOW, getUser().getUserName(), context);
+
+            PageResult<List<ProcessFlowInfo>> pageResult = ListPageUtil.pageWithInfo(pfis, offset, limit);
+
+            return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(), "获取流程列表", pageResult);
+        }catch (Exception e){
+            LogUtil.error(this.getClass(), e);
+            return ReturnInfo.build(RETURN_CODE.FAIL.getCode(), "获取流程列表", e);
+        }
+
+    }
+
+    /**
      * 我的发起流程列表
      * 根据流程表process_flow_info 按用户+flow_id去重
      * @param context 关键字
@@ -117,6 +143,29 @@ public class ZdhProcessFlowController extends BaseController {
             return ReturnInfo.build(RETURN_CODE.FAIL.getCode(), "获取流程列表", e);
         }
 
+    }
+
+    /**
+     * 审批列表
+     * @param context 关键字
+     * @return
+     */
+    @SentinelResource(value = "process_flow_list2_by_page", blockHandler = "handleReturn")
+    @RequestMapping(value = "/process_flow_list2_by_page", method = RequestMethod.POST, produces = "application/json;charset=UTF-8")
+    @ResponseBody
+    public ReturnInfo<PageResult<List<ProcessFlowInfo>>> process_flow_list2_by_page(String context, int limit, int offset) {
+        try{
+            //String product_code = ev.getProperty("zdh.product", "zdh");
+            if(!StringUtils.isEmpty(context)){
+                context = getLikeCondition(context);
+            }
+            List<ProcessFlowInfo> pfis = processFlowMapper.selectByOwner(getUser().getUserName(), context);
+            PageResult<List<ProcessFlowInfo>> pageResult = ListPageUtil.pageWithInfo(pfis, offset, limit);
+            return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(), "获取流程列表", pageResult);
+        }catch (Exception e){
+            LogUtil.error(this.getClass(), e);
+            return ReturnInfo.build(RETURN_CODE.FAIL.getCode(), "获取流程列表", e);
+        }
     }
 
     /**

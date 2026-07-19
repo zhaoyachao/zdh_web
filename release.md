@@ -4631,7 +4631,62 @@
     VALUES(1517456414715416576, '1254096059366379520', '通道明细', '4', 'zyc', 'fa fa-coffee', '', '', '1', '2026-06-19 09:10:02', '2026-06-19 09:10:02', 'push_channel_detail', '5', '', '', 'zdh', '');
     INSERT INTO resource_tree_info
     (id, parent, `text`, `level`, owner, icon, resource_desc, `order`, is_enable, create_time, update_time, url, resource_type, notice_title, event_code, product_code, qps)
+    VALUES(1520472850132112212, '1520472850132112069', '信令管理', '4', 'zyc', 'fa fa-coffee', '', '', '1', '2026-06-27 16:56:16', '2026-06-27 16:56:16', 'wechat_signal_enum_index', '2', '', '', 'wxcdjcfk', '');
+    INSERT INTO resource_tree_info
+    (id, parent, `text`, `level`, owner, icon, resource_desc, `order`, is_enable, create_time, update_time, url, resource_type, notice_title, event_code, product_code, qps)
+    VALUES(1520472850132112213, '1520472850132112212', '信令管理-列表', '5', 'zyc', 'fa fa-coffee', '', '1', '1', '2026-06-27 16:56:16', '2026-06-27 16:56:16', 'wechat_signal_enum_list', '5', '', '', 'wxcdjcfk', '');
+    INSERT INTO resource_tree_info
+    (id, parent, `text`, `level`, owner, icon, resource_desc, `order`, is_enable, create_time, update_time, url, resource_type, notice_title, event_code, product_code, qps)
+    VALUES(1520472850132112214, '1520472850132112212', '信令管理-分页列表', '5', 'zyc', 'fa fa-coffee', '', '2', '1', '2026-06-27 16:56:16', '2026-06-27 16:56:16', 'wechat_signal_enum_list_by_page', '5', '', '', 'wxcdjcfk', '');
+    INSERT INTO resource_tree_info
+    (id, parent, `text`, `level`, owner, icon, resource_desc, `order`, is_enable, create_time, update_time, url, resource_type, notice_title, event_code, product_code, qps)
+    VALUES(1520472850132112215, '1520472850132112212', '信令管理-新增页面', '5', 'zyc', 'fa fa-coffee', '', '3', '1', '2026-06-27 16:56:16', '2026-06-27 16:56:16', 'wechat_signal_enum_add_index', '3', '', '', 'wxcdjcfk', '');
+    INSERT INTO resource_tree_info
+    (id, parent, `text`, `level`, owner, icon, resource_desc, `order`, is_enable, create_time, update_time, url, resource_type, notice_title, event_code, product_code, qps)
+    VALUES(1520472850132112216, '1520472850132112212', '信令管理-明细', '5', 'zyc', 'fa fa-coffee', '', '4', '1', '2026-06-27 16:56:16', '2026-06-27 16:56:16', 'wechat_signal_enum_detail', '5', '', '', 'wxcdjcfk', '');
+    INSERT INTO resource_tree_info
+    (id, parent, `text`, `level`, owner, icon, resource_desc, `order`, is_enable, create_time, update_time, url, resource_type, notice_title, event_code, product_code, qps)
+    VALUES(1520472850132112217, '1520472850132112212', '信令管理-新增', '5', 'zyc', 'fa fa-coffee', '', '5', '1', '2026-06-27 16:56:16', '2026-06-27 16:56:16', 'wechat_signal_enum_add', '5', '', '', 'wxcdjcfk', '');
+    INSERT INTO resource_tree_info
+    (id, parent, `text`, `level`, owner, icon, resource_desc, `order`, is_enable, create_time, update_time, url, resource_type, notice_title, event_code, product_code, qps)
+    VALUES(1520472850136305664, '1520472850132112212', '信令管理-更新', '5', 'zyc', 'fa fa-coffee', '', '6', '1', '2026-06-27 16:56:16', '2026-06-27 16:56:16', 'wechat_signal_enum_update', '5', '', '', 'wxcdjcfk', '');
+    INSERT INTO resource_tree_info
+    (id, parent, `text`, `level`, owner, icon, resource_desc, `order`, is_enable, create_time, update_time, url, resource_type, notice_title, event_code, product_code, qps)
+    VALUES(1520472850136305665, '1520472850132112212', '信令管理-删除', '5', 'zyc', 'fa fa-coffee', '', '7', '1', '2026-06-27 16:56:16', '2026-06-27 16:56:16', 'wechat_signal_enum_delete', '5', '', '', 'wxcdjcfk', '');
+    INSERT INTO resource_tree_info
+    (id, parent, `text`, `level`, owner, icon, resource_desc, `order`, is_enable, create_time, update_time, url, resource_type, notice_title, event_code, product_code, qps)
     VALUES(1528131082761801728, '839059609225269248', '我的审批-获取审批按钮配置', '4', 'zyc', 'fa fa-coffee', '', '5', '1', '2026-07-18 20:07:21', '2026-07-18 20:07:21', 'process_flow_action_buttons', '5', '', '', 'zdh', '');
+    INSERT INTO resource_tree_info
+    (id, parent, `text`, `level`, owner, icon, resource_desc, `order`, is_enable, create_time, update_time, url, resource_type, notice_title, event_code, product_code, qps)
+    VALUES(1528188772045295616, '1251925635509522432', '围栏管理', '3', 'zyc', 'fa fa-coffee', '', '9', '1', '2026-07-18 23:56:36', '2026-07-18 23:56:36', 'geofence_index', '2', '', '', 'zdh', '');
+    INSERT INTO resource_tree_info
+    (id, parent, `text`, `level`, owner, icon, resource_desc, `order`, is_enable, create_time, update_time, url, resource_type, notice_title, event_code, product_code, qps)
+    VALUES(1528188819080220672, '1528188772045295616', '围栏管理-列表', '4', 'zyc', 'fa fa-coffee', '', '1', '1', '2026-07-18 23:56:47', '2026-07-18 23:56:47', 'geofence_list', '5', '', '', 'zdh', '');
+    INSERT INTO resource_tree_info
+    (id, parent, `text`, `level`, owner, icon, resource_desc, `order`, is_enable, create_time, update_time, url, resource_type, notice_title, event_code, product_code, qps)
+    VALUES(1528188819080220673, '1528188772045295616', '围栏管理-分页列表', '4', 'zyc', 'fa fa-coffee', '', '2', '1', '2026-07-18 23:56:47', '2026-07-18 23:56:47', 'geofence_list_by_page', '5', '', '', 'zdh', '');
+    INSERT INTO resource_tree_info
+    (id, parent, `text`, `level`, owner, icon, resource_desc, `order`, is_enable, create_time, update_time, url, resource_type, notice_title, event_code, product_code, qps)
+    VALUES(1528188819080220674, '1528188772045295616', '围栏管理-新增页面', '4', 'zyc', 'fa fa-coffee', '', '3', '1', '2026-07-18 23:56:47', '2026-07-18 23:56:47', 'geofence_add_index', '3', '', '', 'zdh', '');
+    INSERT INTO resource_tree_info
+    (id, parent, `text`, `level`, owner, icon, resource_desc, `order`, is_enable, create_time, update_time, url, resource_type, notice_title, event_code, product_code, qps)
+    VALUES(1528188819084414976, '1528188772045295616', '围栏管理-明细', '4', 'zyc', 'fa fa-coffee', '', '4', '1', '2026-07-18 23:56:47', '2026-07-18 23:56:47', 'geofence_detail', '5', '', '', 'zdh', '');
+    INSERT INTO resource_tree_info
+    (id, parent, `text`, `level`, owner, icon, resource_desc, `order`, is_enable, create_time, update_time, url, resource_type, notice_title, event_code, product_code, qps)
+    VALUES(1528188819084414977, '1528188772045295616', '围栏管理-新增', '4', 'zyc', 'fa fa-coffee', '', '5', '1', '2026-07-18 23:56:47', '2026-07-18 23:56:47', 'geofence_add', '5', '', '', 'zdh', '');
+    INSERT INTO resource_tree_info
+    (id, parent, `text`, `level`, owner, icon, resource_desc, `order`, is_enable, create_time, update_time, url, resource_type, notice_title, event_code, product_code, qps)
+    VALUES(1528188819084414978, '1528188772045295616', '围栏管理-更新', '4', 'zyc', 'fa fa-coffee', '', '6', '1', '2026-07-18 23:56:47', '2026-07-18 23:56:47', 'geofence_update', '5', '', '', 'zdh', '');
+    INSERT INTO resource_tree_info
+    (id, parent, `text`, `level`, owner, icon, resource_desc, `order`, is_enable, create_time, update_time, url, resource_type, notice_title, event_code, product_code, qps)
+    VALUES(1528188819084414979, '1528188772045295616', '围栏管理-删除', '4', 'zyc', 'fa fa-coffee', '', '7', '1', '2026-07-18 23:56:47', '2026-07-18 23:56:47', 'geofence_delete', '5', '', '', 'zdh', '');
+    INSERT INTO resource_tree_info
+    (id, parent, `text`, `level`, owner, icon, resource_desc, `order`, is_enable, create_time, update_time, url, resource_type, notice_title, event_code, product_code, qps)
+    VALUES(1528200019792891904, '839059609225269248', '我的审批-分页查询', '4', 'zyc', 'fa fa-coffee', '', '', '1', '2026-07-19 00:41:17', '2026-07-19 00:41:17', 'process_flow_list_by_page', '5', '', '', 'zdh', '');
+    INSERT INTO resource_tree_info
+    (id, parent, `text`, `level`, owner, icon, resource_desc, `order`, is_enable, create_time, update_time, url, resource_type, notice_title, event_code, product_code, qps)
+    VALUES(1528200104526221312, '902346927830470656', '我的流程-分页查询', '4', 'zyc', 'fa fa-coffee', '', '', '1', '2026-07-19 00:41:38', '2026-07-19 00:41:38', 'process_flow_list2_by_page', '5', '', '', 'zdh', '');
+            
 
     CREATE TABLE `wechat_signal_enum` (
     `id` bigint(20) NOT NULL auto_increment COMMENT '主键ID',
@@ -4735,8 +4790,7 @@
     INSERT INTO approval_event_info
     (code, event_code, event_context, create_time, update_time, skip_account, call_back, product_code)
     VALUES('template_code', 'push_template_approve', '消息模板审批', '2026-07-12 15:04:11', '2026-07-12 15:04:11', '', '', 'zdh');
-    
-    
+
     alter table process_flow_info add column approval_auditor_id varchar(128) DEFAULT '' COMMENT '关联approval_auditor_info主键ID';
     
     ALTER TABLE approval_auditor_info
