@@ -1,0 +1,354 @@
+package com.zyc.zdh.controller.zdhpush;
+
+import com.alibaba.csp.sentinel.annotation.SentinelResource;
+import com.zyc.zdh.controller.BaseController;
+import com.zyc.zdh.dao.SmsSignatureMapper;
+import com.zyc.zdh.entity.PageResult;
+import com.zyc.zdh.entity.RETURN_CODE;
+import com.zyc.zdh.entity.ReturnInfo;
+import com.zyc.zdh.entity.SmsSignatureInfo;
+import com.zyc.zdh.pushx.PushxSmsSignatureService;
+import com.zyc.zdh.pushx.entity.SmsSignatureResponse;
+import com.zyc.zdh.service.ZdhPermissionService;
+import com.zyc.zdh.util.Const;
+import com.zyc.zdh.util.LogUtil;
+import org.apache.commons.lang3.StringUtils;
+import org.apache.ibatis.session.RowBounds;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Controller;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.interceptor.TransactionAspectSupport;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestMethod;
+import org.springframework.web.bind.annotation.ResponseBody;
+import tk.mybatis.mapper.entity.Example;
+
+import java.sql.Timestamp;
+import java.util.List;
+
+/**
+ * 短信签名管理服务
+ */
+@Controller
+public class SmsSignatureController extends BaseController {
+
+    @Autowired
+    private SmsSignatureMapper smsSignatureMapper;
+    @Autowired
+    private ZdhPermissionService zdhPermissionService;
+    @Autowired
+    private PushxSmsSignatureService pushxSmsSignatureService;
+
+    /**
+     * 短信签名列表首页
+     */
+    @RequestMapping(value = "/sms_signature_index", method = RequestMethod.GET)
+    public String sms_signature_index() {
+        return "push/sms_signature_index";
+    }
+
+    /**
+     * 短信签名新增/编辑首页
+     */
+    @RequestMapping(value = "/sms_signature_add_index", method = RequestMethod.GET)
+    public String sms_signature_add_index() {
+        return "push/sms_signature_add_index";
+    }
+
+    /**
+     * 短信签名列表
+     */
+    @SentinelResource(value = "sms_signature_list", blockHandler = "handleReturn")
+    @RequestMapping(value = "/sms_signature_list", method = RequestMethod.POST, produces = "application/json;charset=UTF-8")
+    @ResponseBody
+    public ReturnInfo<List<SmsSignatureInfo>> sms_signature_list(String context, String product_code, String dim_group, String report_status) {
+        try {
+            Example example = new Example(SmsSignatureInfo.class);
+            Example.Criteria criteria = example.createCriteria();
+            criteria.andEqualTo("is_delete", Const.NOT_DELETE);
+            dynamicPermissionByProductAndGroup(zdhPermissionService, criteria);
+
+            if (!StringUtils.isEmpty(product_code)) {
+                criteria.andEqualTo("product_code", product_code);
+            }
+            if (!StringUtils.isEmpty(dim_group)) {
+                criteria.andEqualTo("dim_group", dim_group);
+            }
+            if (!StringUtils.isEmpty(report_status)) {
+                criteria.andEqualTo("report_status", report_status);
+            }
+
+            Example.Criteria criteria2 = example.createCriteria();
+            if (!StringUtils.isEmpty(context)) {
+                criteria.orLike("signature_name", getLikeCondition(context));
+                criteria.orLike("signature_code", getLikeCondition(context));
+                criteria.orLike("report_channel_server", getLikeCondition(context));
+                example.and(criteria2);
+            }
+
+            List<SmsSignatureInfo> list = smsSignatureMapper.selectByExample(example);
+            dynamicAuth(zdhPermissionService, list);
+
+            return ReturnInfo.buildSuccess(list);
+        } catch (Exception e) {
+            LogUtil.error(this.getClass(), e);
+            return ReturnInfo.buildError("短信签名列表查询失败", e);
+        }
+    }
+
+    /**
+     * 短信签名分页列表
+     */
+    @SentinelResource(value = "sms_signature_list_by_page", blockHandler = "handleReturn")
+    @RequestMapping(value = "/sms_signature_list_by_page", method = RequestMethod.POST, produces = "application/json;charset=UTF-8")
+    @ResponseBody
+    public ReturnInfo<PageResult<List<SmsSignatureInfo>>> sms_signature_list_by_page(String context, String product_code, String dim_group, String report_status, int limit, int offset) {
+        try {
+            Example example = new Example(SmsSignatureInfo.class);
+            Example.Criteria criteria = example.createCriteria();
+            criteria.andEqualTo("is_delete", Const.NOT_DELETE);
+            dynamicPermissionByProductAndGroup(zdhPermissionService, criteria);
+
+            if (!StringUtils.isEmpty(product_code)) {
+                criteria.andEqualTo("product_code", product_code);
+            }
+            if (!StringUtils.isEmpty(dim_group)) {
+                criteria.andEqualTo("dim_group", dim_group);
+            }
+            if (!StringUtils.isEmpty(report_status)) {
+                criteria.andEqualTo("report_status", report_status);
+            }
+
+            Example.Criteria criteria2 = example.createCriteria();
+            if (!StringUtils.isEmpty(context)) {
+                criteria.orLike("signature_name", getLikeCondition(context));
+                criteria.orLike("signature_code", getLikeCondition(context));
+                criteria.orLike("report_channel_server", getLikeCondition(context));
+                example.and(criteria2);
+            }
+
+            RowBounds rowBounds = new RowBounds(offset, limit);
+            int total = smsSignatureMapper.selectCountByExample(example);
+            List<SmsSignatureInfo> list = smsSignatureMapper.selectByExampleAndRowBounds(example, rowBounds);
+            dynamicAuth(zdhPermissionService, list);
+
+            PageResult<List<SmsSignatureInfo>> pageResult = new PageResult<>();
+            pageResult.setTotal(total);
+            pageResult.setRows(list);
+
+            return ReturnInfo.buildSuccess(pageResult);
+        } catch (Exception e) {
+            LogUtil.error(this.getClass(), e);
+            return ReturnInfo.buildError("短信签名分页查询失败", e);
+        }
+    }
+
+    /**
+     * 短信签名明细
+     */
+    @SentinelResource(value = "sms_signature_detail", blockHandler = "handleReturn")
+    @RequestMapping(value = "/sms_signature_detail", method = RequestMethod.POST, produces = "application/json;charset=UTF-8")
+    @ResponseBody
+    public ReturnInfo<SmsSignatureInfo> sms_signature_detail(String id) {
+        try {
+            SmsSignatureInfo info = smsSignatureMapper.selectByPrimaryKey(id);
+            checkPermissionByProductAndDimGroup(zdhPermissionService, info.getProduct_code(), info.getDim_group());
+            return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(), "查询成功", info);
+        } catch (Exception e) {
+            return ReturnInfo.build(RETURN_CODE.FAIL.getCode(), "查询失败", e);
+        }
+    }
+
+    /**
+     * 短信签名新增
+     */
+    @SentinelResource(value = "sms_signature_add", blockHandler = "handleReturn")
+    @RequestMapping(value = "/sms_signature_add", method = RequestMethod.POST, produces = "application/json;charset=UTF-8")
+    @ResponseBody
+    @Transactional(propagation = Propagation.NESTED)
+    public ReturnInfo<SmsSignatureInfo> sms_signature_add(SmsSignatureInfo smsSignatureInfo) {
+        try {
+            smsSignatureInfo.setId(null);
+            smsSignatureInfo.setOwner(getOwner());
+            smsSignatureInfo.setIs_delete(Const.NOT_DELETE);
+            smsSignatureInfo.setCreate_time(new Timestamp(System.currentTimeMillis()));
+            smsSignatureInfo.setUpdate_time(new Timestamp(System.currentTimeMillis()));
+
+            if (StringUtils.isEmpty(smsSignatureInfo.getReport_status())) {
+                smsSignatureInfo.setReport_status("0");
+            }
+            if (StringUtils.isEmpty(smsSignatureInfo.getStatus())) {
+                smsSignatureInfo.setStatus("0");
+            }
+
+            checkAttrPermissionByProductAndDimGroup(zdhPermissionService, smsSignatureInfo.getProduct_code(), smsSignatureInfo.getDim_group(), getAttrAdd());
+
+            smsSignatureMapper.insertSelective(smsSignatureInfo);
+            return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(), "新增成功", smsSignatureInfo);
+        } catch (Exception e) {
+            LogUtil.error(this.getClass(), e);
+            TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
+            return ReturnInfo.build(RETURN_CODE.FAIL.getCode(), "新增失败", e);
+        }
+    }
+
+    /**
+     * 短信签名更新
+     */
+    @SentinelResource(value = "sms_signature_update", blockHandler = "handleReturn")
+    @RequestMapping(value = "/sms_signature_update", method = RequestMethod.POST, produces = "application/json;charset=UTF-8")
+    @ResponseBody
+    @Transactional(propagation = Propagation.NESTED)
+    public ReturnInfo<SmsSignatureInfo> sms_signature_update(SmsSignatureInfo smsSignatureInfo) {
+        try {
+            SmsSignatureInfo oldInfo = smsSignatureMapper.selectByPrimaryKey(smsSignatureInfo.getId());
+
+            checkAttrPermissionByProductAndDimGroup(zdhPermissionService, smsSignatureInfo.getProduct_code(), smsSignatureInfo.getDim_group(), getAttrEdit());
+            checkAttrPermissionByProductAndDimGroup(zdhPermissionService, oldInfo.getProduct_code(), oldInfo.getDim_group(), getAttrEdit());
+
+            smsSignatureInfo.setCreate_time(oldInfo.getCreate_time());
+            smsSignatureInfo.setUpdate_time(new Timestamp(System.currentTimeMillis()));
+            smsSignatureInfo.setIs_delete(Const.NOT_DELETE);
+            smsSignatureMapper.updateByPrimaryKeySelective(smsSignatureInfo);
+
+            return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(), "更新成功", smsSignatureInfo);
+        } catch (Exception e) {
+            LogUtil.error(this.getClass(), e);
+            TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
+            return ReturnInfo.build(RETURN_CODE.FAIL.getCode(), "更新失败", e);
+        }
+    }
+
+    /**
+     * 短信签名删除
+     */
+    @SentinelResource(value = "sms_signature_delete", blockHandler = "handleReturn")
+    @RequestMapping(value = "/sms_signature_delete", method = RequestMethod.POST, produces = "application/json;charset=UTF-8")
+    @ResponseBody
+    @Transactional(propagation = Propagation.NESTED)
+    public ReturnInfo sms_signature_delete(String[] ids) {
+        try {
+            checkPermissionByProductAndDimGroup(zdhPermissionService, smsSignatureMapper, smsSignatureMapper.getTable(), ids);
+
+            smsSignatureMapper.deleteLogicByIds("sms_signature_info", ids, new Timestamp(System.currentTimeMillis()));
+            return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(), "删除成功", null);
+        } catch (Exception e) {
+            LogUtil.error(this.getClass(), e);
+            TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
+            return ReturnInfo.build(RETURN_CODE.FAIL.getCode(), "删除失败", e.getMessage());
+        }
+    }
+
+    /**
+     * 短信签名报备（提交报备给通道商）
+     */
+    @SentinelResource(value = "sms_signature_report", blockHandler = "handleReturn")
+    @RequestMapping(value = "/sms_signature_report", method = RequestMethod.POST, produces = "application/json;charset=UTF-8")
+    @ResponseBody
+    @Transactional(propagation = Propagation.NESTED)
+    public ReturnInfo sms_signature_report(String id) {
+        try {
+            SmsSignatureInfo info = smsSignatureMapper.selectByPrimaryKey(id);
+            if (info == null) {
+                return ReturnInfo.build(RETURN_CODE.FAIL.getCode(), "签名不存在", null);
+            }
+
+            checkAttrPermissionByProductAndDimGroup(zdhPermissionService, info.getProduct_code(), info.getDim_group(), getAttrEdit());
+
+            // 检查报备材料是否完整
+            if (StringUtils.isEmpty(info.getMaterials_config())) {
+                return ReturnInfo.build(RETURN_CODE.FAIL.getCode(), "请先配置报备材料", null);
+            }
+
+            // 调用通道商API提交报备
+            String channelCode = info.getChannel_codes();
+            if (StringUtils.isEmpty(channelCode)) {
+                return ReturnInfo.build(RETURN_CODE.FAIL.getCode(), "请先关联通道", null);
+            }
+
+            // 遍历所有关联通道逐个报备
+            String[] channels = channelCode.split(",");
+            int successCount = 0;
+            int failCount = 0;
+            StringBuilder reportMsgBuilder = new StringBuilder();
+
+            for (String channel : channels) {
+                if (StringUtils.isEmpty(channel.trim())) {
+                    continue;
+                }
+
+                SmsSignatureResponse response = pushxSmsSignatureService.createSign(
+                        channel.trim(),
+                        info.getSignature_name(),
+                        info.getSignature_source(),
+                        info.getSignature_purpose(),
+                        info.getMaterials_config()
+                );
+
+                if (response != null && response.isSuccess()) {
+                    successCount++;
+                    // 保存通道商返回的签名编码(取第一个成功的)
+                    if (StringUtils.isEmpty(info.getSignature_code()) && StringUtils.isNotEmpty(response.getSignature_code())) {
+                        info.setSignature_code(response.getSignature_code());
+                    }
+                    reportMsgBuilder.append(channel.trim()).append(":报备成功; ");
+                } else {
+                    failCount++;
+                    String failMsg = response != null ? response.getMsg() : "通道商无响应";
+                    String thirdMsg = response != null && response.getThird_party_message() != null
+                            ? response.getThird_party_message().toString() : "";
+                    reportMsgBuilder.append(channel.trim()).append(":").append(failMsg);
+                    if (StringUtils.isNotEmpty(thirdMsg)) {
+                        reportMsgBuilder.append("(").append(thirdMsg).append(")");
+                    }
+                    reportMsgBuilder.append("; ");
+                }
+            }
+
+            info.setReport_time(new Timestamp(System.currentTimeMillis()));
+            info.setUpdate_time(new Timestamp(System.currentTimeMillis()));
+            info.setReport_msg(reportMsgBuilder.toString());
+
+            if (failCount == channels.length) {
+                // 所有通道都失败
+                info.setReport_status("3");
+                smsSignatureMapper.updateByPrimaryKeySelective(info);
+                return ReturnInfo.build(RETURN_CODE.FAIL.getCode(), "报备失败: " + reportMsgBuilder.toString(), null);
+            } else {
+                // 至少一个通道报备成功或处理中
+                info.setReport_status("1");
+                smsSignatureMapper.updateByPrimaryKeySelective(info);
+                return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(), "已提交报备(" + successCount + "个成功," + failCount + "个失败)", null);
+            }
+        } catch (Exception e) {
+            LogUtil.error(this.getClass(), e);
+            TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
+            return ReturnInfo.build(RETURN_CODE.FAIL.getCode(), "报备失败", e);
+        }
+    }
+
+    /**
+     * 短信签名状态更新
+     */
+    @SentinelResource(value = "sms_signature_update_status", blockHandler = "handleReturn")
+    @RequestMapping(value = "/sms_signature_update_status", method = RequestMethod.POST, produces = "application/json;charset=UTF-8")
+    @ResponseBody
+    @Transactional(propagation = Propagation.NESTED)
+    public ReturnInfo sms_signature_update_status(String id, String status) {
+        try {
+            SmsSignatureInfo oldInfo = smsSignatureMapper.selectByPrimaryKey(id);
+            checkAttrPermissionByProductAndDimGroup(zdhPermissionService, oldInfo.getProduct_code(), oldInfo.getDim_group(), getAttrEdit());
+
+            oldInfo.setUpdate_time(new Timestamp(System.currentTimeMillis()));
+            oldInfo.setStatus(status);
+            smsSignatureMapper.updateByPrimaryKeySelective(oldInfo);
+
+            return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(), "更新成功", null);
+        } catch (Exception e) {
+            LogUtil.error(this.getClass(), e);
+            TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
+            return ReturnInfo.build(RETURN_CODE.FAIL.getCode(), "更新失败", e);
+        }
+    }
+}

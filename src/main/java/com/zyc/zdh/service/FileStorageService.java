@@ -1,0 +1,46 @@
+package com.zyc.zdh.service;
+
+import com.zyc.zdh.entity.FileStorageInfo;
+import org.springframework.web.multipart.MultipartFile;
+
+/**
+ * 文件存储服务接口
+ * 通过file_token访问文件，兼容本地存储和对象存储
+ */
+public interface FileStorageService {
+
+    /**
+     * 上传文件，返回包含file_token的存储信息
+     * @param file 文件
+     * @param directory 子目录（如 sms_signature, bpm 等）
+     * @return 文件存储信息（含file_token和访问URL）
+     */
+    FileStorageInfo upload(MultipartFile file, String directory);
+
+    /**
+     * 通过token获取文件存储信息
+     * @param fileToken 文件令牌
+     * @return 文件存储信息
+     */
+    FileStorageInfo getByToken(String fileToken);
+
+    /**
+     * 通过token删除文件（逻辑删除+物理删除）
+     * @param fileToken 文件令牌
+     */
+    void deleteByToken(String fileToken);
+
+    /**
+     * 通过token获取文件实际物理路径或对象存储路径
+     * @param fileToken 文件令牌
+     * @return 文件物理路径（本地）或对象存储key
+     */
+    String getFilePath(String fileToken);
+
+    /**
+     * 通过token下载文件，返回文件字节数组
+     * @param fileToken 文件令牌
+     * @return 文件字节数组，文件不存在返回null
+     */
+    byte[] download(String fileToken);
+}

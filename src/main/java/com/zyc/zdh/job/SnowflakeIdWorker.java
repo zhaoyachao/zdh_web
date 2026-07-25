@@ -74,6 +74,11 @@ public class SnowflakeIdWorker {
     }
 
     // ==============================Methods==========================================
+
+    public String nextIdStr(){
+        return String.valueOf(nextId());
+    }
+
     /**
      * 获得下一个ID (该方法是线程安全的)
      * @return SnowflakeId

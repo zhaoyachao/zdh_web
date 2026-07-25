@@ -1,0 +1,263 @@
+package com.zyc.zdh.entity;
+
+import javax.persistence.Id;
+import javax.persistence.Table;
+import java.sql.Timestamp;
+
+/**
+ * 短信签名信息实体
+ */
+@Table(name = "sms_signature_info")
+public class SmsSignatureInfo extends BaseProductAndDimGroupAuthInfo {
+
+    @Id
+    private String id;
+
+    /**
+     * 签名名称
+     */
+    private String signature_name;
+
+    /**
+     * 签名编码
+     */
+    private String signature_code;
+
+    /**
+     * 签名来源(0:企事业单位全称, 1:工信部备案网站, 2:APP, 3:公众号/小程序, 4:电商平台, 5:商标注册证)
+     */
+    private String signature_source;
+
+    /**
+     * 签名用途(0:自用, 1:他用)
+     */
+    private String signature_purpose;
+
+    /**
+     * 关联通道code,多个逗号分隔
+     */
+    private String channel_codes;
+
+    /**
+     * 报备状态(0:待报备, 1:报备中, 2:报备通过, 3:报备失败)
+     */
+    private String report_status;
+
+    /**
+     * 报备渠道商
+     */
+    private String report_channel_server;
+
+    /**
+     * 报备返回信息
+     */
+    private String report_msg;
+
+    /**
+     * 报备时间
+     */
+    private Timestamp report_time;
+
+    /**
+     * 签名状态(0:编辑, 1:启用, 2:禁用)
+     */
+    private String status;
+
+    /**
+     * 拥有者
+     */
+    private String owner;
+
+    /**
+     * 是否删除
+     */
+    private String is_delete;
+
+    /**
+     * 创建时间
+     */
+    private Timestamp create_time;
+
+    /**
+     * 更新时间
+     */
+    private Timestamp update_time;
+
+    /**
+     * 产品code
+     */
+    private String product_code;
+
+    /**
+     * 用户组
+     */
+    private String dim_group;
+
+    /**
+     * 报备材料配置,json结构
+     * 包含: 营业执照、授权委托书、签名归属证明等材料的配置
+     * 格式: [{"material_type":"business_license","material_name":"营业执照","required":true,"file_url":""},...]
+     */
+    private String materials_config;
+
+    /**
+     * 备注
+     */
+    private String remark;
+
+    public String getId() {
+        return id;
+    }
+
+    public void setId(String id) {
+        this.id = id;
+    }
+
+    public String getSignature_name() {
+        return signature_name;
+    }
+
+    public void setSignature_name(String signature_name) {
+        this.signature_name = signature_name;
+    }
+
+    public String getSignature_code() {
+        return signature_code;
+    }
+
+    public void setSignature_code(String signature_code) {
+        this.signature_code = signature_code;
+    }
+
+    public String getSignature_source() {
+        return signature_source;
+    }
+
+    public void setSignature_source(String signature_source) {
+        this.signature_source = signature_source;
+    }
+
+    public String getSignature_purpose() {
+        return signature_purpose;
+    }
+
+    public void setSignature_purpose(String signature_purpose) {
+        this.signature_purpose = signature_purpose;
+    }
+
+    public String getChannel_codes() {
+        return channel_codes;
+    }
+
+    public void setChannel_codes(String channel_codes) {
+        this.channel_codes = channel_codes;
+    }
+
+    public String getReport_status() {
+        return report_status;
+    }
+
+    public void setReport_status(String report_status) {
+        this.report_status = report_status;
+    }
+
+    public String getReport_channel_server() {
+        return report_channel_server;
+    }
+
+    public void setReport_channel_server(String report_channel_server) {
+        this.report_channel_server = report_channel_server;
+    }
+
+    public String getReport_msg() {
+        return report_msg;
+    }
+
+    public void setReport_msg(String report_msg) {
+        this.report_msg = report_msg;
+    }
+
+    public Timestamp getReport_time() {
+        return report_time;
+    }
+
+    public void setReport_time(Timestamp report_time) {
+        this.report_time = report_time;
+    }
+
+    public String getStatus() {
+        return status;
+    }
+
+    public void setStatus(String status) {
+        this.status = status;
+    }
+
+    public String getOwner() {
+        return owner;
+    }
+
+    public void setOwner(String owner) {
+        this.owner = owner;
+    }
+
+    public String getIs_delete() {
+        return is_delete;
+    }
+
+    public void setIs_delete(String is_delete) {
+        this.is_delete = is_delete;
+    }
+
+    public Timestamp getCreate_time() {
+        return create_time;
+    }
+
+    public void setCreate_time(Timestamp create_time) {
+        this.create_time = create_time;
+    }
+
+    public Timestamp getUpdate_time() {
+        return update_time;
+    }
+
+    public void setUpdate_time(Timestamp update_time) {
+        this.update_time = update_time;
+    }
+
+    @Override
+    public String getProduct_code() {
+        return product_code;
+    }
+
+    @Override
+    public void setProduct_code(String product_code) {
+        this.product_code = product_code;
+    }
+
+    @Override
+    public String getDim_group() {
+        return dim_group;
+    }
+
+    @Override
+    public void setDim_group(String dim_group) {
+        this.dim_group = dim_group;
+    }
+
+    public String getMaterials_config() {
+        return materials_config;
+    }
+
+    public void setMaterials_config(String materials_config) {
+        this.materials_config = materials_config;
+    }
+
+    public String getRemark() {
+        return remark;
+    }
+
+    public void setRemark(String remark) {
+        this.remark = remark;
+    }
+}

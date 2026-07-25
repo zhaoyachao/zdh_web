@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>ZDH 短信签名配置</title>
+    <meta name="keywords" content="ZDH 短信签名配置">
+    <meta name="description" content="ZDH 短信签名配置">
+
+    <link rel="shortcut icon" href="img/favicon.ico">
+    <link href="css/plugins/chosen/chosen.css" rel="stylesheet">
+    <link href="css/bootstrap.min.css?v=3.3.6" rel="stylesheet">
+    <link href="css/font-awesome.css?v=4.4.0" rel="stylesheet">
+    <link href="css/plugins/iCheck/custom.css" rel="stylesheet">
+    <link href="css/animate.css" rel="stylesheet">
+    <link href="css/style.css?v=4.1.0" rel="stylesheet">
+    <link href="css/plugins/bootstrap-table/bootstrap-table.min.css" rel="stylesheet">
+    <link href="js/plugins/magicsuggest/magicsuggest.css" rel="stylesheet">
+
+    <style>
+        .material-item {
+            border: 1px solid #e7eaec;
+            border-radius: 4px;
+            padding: 15px;
+            margin-bottom: 10px;
+            background: #fafafa;
+            position: relative;
+        }
+        .material-item .material-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+        .material-item .material-header h5 {
+            margin: 0;
+            font-size: 14px;
+            color: #676a6c;
+        }
+        .material-item .btn-remove-material {
+            color: #ed6b75;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        .material-item .btn-remove-material:hover {
+            color: #d9534f;
+        }
+        .material-file-list {
+            margin-top: 8px;
+        }
+        .material-file-item {
+            display: inline-block;
+            padding: 3px 10px;
+            margin: 2px 4px;
+            background: #e8e8e8;
+            border-radius: 3px;
+            font-size: 12px;
+            position: relative;
+        }
+        .material-file-item .btn-remove-file {
+            margin-left: 5px;
+            color: #999;
+            cursor: pointer;
+        }
+        .material-file-item .btn-remove-file:hover {
+            color: #d9534f;
+        }
+        .material-upload-btn {
+            display: inline-block;
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+            margin-top: 5px;
+        }
+        .material-upload-btn input[type=file] {
+            position: absolute;
+            left: 0;
+            top: 0;
+            opacity: 0;
+            width: 100%;
+            height: 100%;
+            cursor: pointer;
+        }
+        .material-upload-btn:hover .btn {
+            border-color: #1ab394;
+            color: #1ab394;
+        }
+        .material-preview-img {
+            max-width: 120px;
+            max-height: 80px;
+            border: 1px solid #e7eaec;
+            border-radius: 3px;
+            margin-top: 5px;
+        }
+        #add-material-btn {
+            border: 2px dashed #e7eaec;
+            border-radius: 4px;
+            padding: 15px;
+            text-align: center;
+            color: #999;
+            cursor: pointer;
+            width: 100%;
+            background: #fff;
+        }
+        #add-material-btn:hover {
+            border-color: #1ab394;
+            color: #1ab394;
+        }
+        .report-status-badge {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 3px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+    </style>
+</head>
+
+<body class="gray-bg">
+<div class="wrapper wrapper-content animated fadeInRight">
+
+    <div class="row">
+        <div class="col-sm-12">
+            <div class="ibox float-e-margins">
+                <div class="ibox-title">
+                    <h5>短信签名配置</h5>
+                    <div class="ibox-tools">
+                        <a class="collapse-link">
+                            <i class="fa fa-chevron-up"></i>
+                        </a>
+                    </div>
+                </div>
+                <div class="ibox-content">
+
+                    <form id="sms_signature_add_form" name="sms_signature_add_form" method="post" class="form-horizontal" action="">
+                        <input type="hidden" id="id" name="id" value="">
+                        <input type="hidden" id="materials_config" name="materials_config" value="">
+
+                        <!-- 基本信息 -->
+                        <div class="form-group">
+                            <label class="col-sm-2 control-label">归属产品</label>
+                            <div class="col-sm-10">
+                                <select id="product_code" name="product_code"
+                                        data-placeholder="归属产品...."
+                                        class="chosen-select form-control m-b" >
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="col-sm-2 control-label">归属组</label>
+                            <div class="col-sm-10">
+                                <select id="dim_group" name="dim_group"
+                                        data-placeholder="归属组...."
+                                        class="chosen-select form-control m-b" >
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="col-sm-2 control-label"><span class="text-danger">*</span> 签名名称</label>
+                            <div class="col-sm-10">
+                                <input id="signature_name" name="signature_name" class="form-control" type="text" placeholder="短信签名名称,如:某某公司">
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="col-sm-2 control-label"><span class="text-danger">*</span> 签名编码</label>
+                            <div class="col-sm-10">
+                                <input id="signature_code" name="signature_code" class="form-control" type="text" placeholder="签名编码,如:XXGS">
+                                <span class="help-block m-b-none">通常为签名名称的缩写或拼音,2-8个字符,用方括号包裹后显示为【XXGS】</span>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="col-sm-2 control-label"><span class="text-danger">*</span> 签名来源</label>
+                            <div class="col-sm-10">
+                                <select id="signature_source" name="signature_source" class="form-control">
+                                    <option value="">请选择签名来源</option>
+                                    <option value="0">企事业单位全称</option>
+                                    <option value="1">工信部备案网站</option>
+                                    <option value="2">APP</option>
+                                    <option value="3">公众号/小程序</option>
+                                    <option value="4">电商平台</option>
+                                    <option value="5">商标注册证</option>
+                                </select>
+                                <span class="help-block m-b-none">不同的签名来源需要提供不同的证明材料</span>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="col-sm-2 control-label"><span class="text-danger">*</span> 签名用途</label>
+                            <div class="col-sm-10">
+                                <select id="signature_purpose" name="signature_purpose" class="form-control">
+                                    <option value="">请选择签名用途</option>
+                                    <option value="0">自用</option>
+                                    <option value="1">他用</option>
+                                </select>
+                                <span class="help-block m-b-none">选择"他用"时,需要额外提供授权委托书</span>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="col-sm-2 control-label">关联通道</label>
+                            <div class="col-sm-10">
+                                <select id="channel_codes" name="channel_codes"
+                                        data-placeholder="选择短信通道..."
+                                        class="chosen-select form-control m-b"
+                                        multiple>
+                                </select>
+                                <span class="help-block m-b-none">报备签名时,会将签名提交到关联通道的通道商</span>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="col-sm-2 control-label">备注</label>
+                            <div class="col-sm-10">
+                                <textarea id="remark" name="remark" class="form-control" rows="3" placeholder="备注信息"></textarea>
+                            </div>
+                        </div>
+
+                        <!-- 报备材料配置 -->
+                        <div class="hr-line-dashed"></div>
+                        <h4 style="margin-bottom:20px;"><i class="fa fa-file-text-o" style="margin-right:8px;"></i>报备材料配置</h4>
+                        <p class="text-muted" style="margin-bottom:15px;">配置向通道商报备签名所需的证明材料,不同通道商要求的材料可能不同</p>
+
+                        <div class="form-group">
+                            <label class="col-sm-2 control-label">报备通道商</label>
+                            <div class="col-sm-10">
+                                <input id="report_channel_server" name="report_channel_server" class="form-control" type="text" placeholder="通道商名称,如:阿里云、腾讯云">
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="col-sm-2 control-label">报备材料</label>
+                            <div class="col-sm-10">
+                                <div id="materials-container"></div>
+                                <div id="add-material-btn" onclick="addMaterial()">
+                                    <i class="fa fa-plus" style="margin-right:5px;"></i> 添加报备材料
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 报备状态（编辑时显示） -->
+                        <div class="hr-line-dashed"></div>
+                        <div class="form-group" id="report-info-group" style="display:none;">
+                            <label class="col-sm-2 control-label">报备状态</label>
+                            <div class="col-sm-10">
+                                <span id="report_status_display" class="report-status-badge">待报备</span>
+                                <span id="report_msg_display" class="text-muted" style="margin-left:10px;"></span>
+                                <span id="report_time_display" class="text-muted" style="margin-left:10px;"></span>
+                            </div>
+                        </div>
+
+                        <!-- 操作按钮 -->
+                        <div class="hr-line-dashed"></div>
+                        <div class="form-group">
+                            <div class="col-sm-4 col-sm-offset-2">
+                                <button type="button" class="btn btn-primary" onclick="saveSignature()">保存</button>
+                                <button type="button" class="btn btn-info" onclick="reportSignature()" id="btn_report" style="display:none;">提交报备</button>
+                                <button type="button" class="btn btn-white" onclick="closeWindow()">取消</button>
+                            </div>
+                        </div>
+
+                    </form>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- 添加材料弹窗模板 -->
+<div id="material-modal-template" style="display:none;">
+    <div class="form-horizontal" style="padding:15px;">
+        <div class="form-group">
+            <label class="col-sm-3 control-label">材料类型</label>
+            <div class="col-sm-9">
+                <select id="modal_material_type" class="form-control">
+                    <option value="">请选择材料类型</option>
+                    <option value="business_license">营业执照</option>
+                    <option value="org_cert">组织机构代码证</option>
+                    <option value="authorization_letter">授权委托书</option>
+                    <option value="signature_proof">签名归属证明</option>
+                    <option value="trademark_cert">商标注册证</option>
+                    <option value="website_icp">网站备案证明</option>
+                    <option value="app_screenshot">APP截图</option>
+                    <option value="mp_screenshot">公众号/小程序截图</option>
+                    <option value="shop_screenshot">电商店铺截图</option>
+                    <option value="id_card_front">身份证正面</option>
+                    <option value="id_card_back">身份证背面</option>
+                    <option value="other">其他材料</option>
+                </select>
+            </div>
+        </div>
+        <div class="form-group">
+            <label class="col-sm-3 control-label">材料名称</label>
+            <div class="col-sm-9">
+                <input id="modal_material_name" class="form-control" type="text" placeholder="材料名称">
+            </div>
+        </div>
+        <div class="form-group">
+            <label class="col-sm-3 control-label">是否必填</label>
+            <div class="col-sm-9">
+                <div class="checkbox">
+                    <label><input type="checkbox" id="modal_material_required" checked> 必填</label>
+                </div>
+            </div>
+        </div>
+        <div class="form-group">
+            <label class="col-sm-3 control-label">上传文件</label>
+            <div class="col-sm-9">
+                <div id="modal_upload_area">
+                    <div class="material-upload-btn">
+                        <button type="button" class="btn btn-sm btn-default"><i class="fa fa-upload"></i> 选择文件</button>
+                        <input type="file" id="modal_material_file_input" onchange="doModalUpload(this)">
+                    </div>
+                    <span id="modal_upload_status" style="margin-left:10px;font-size:12px;color:#999;"></span>
+                    <div id="modal_upload_preview" style="margin-top:8px;"></div>
+                    <input type="hidden" id="modal_material_file_url">
+                    <input type="hidden" id="modal_material_file_name">
+                </div>
+            </div>
+        </div>
+        <div class="form-group">
+            <label class="col-sm-3 control-label">备注</label>
+            <div class="col-sm-9">
+                <input id="modal_material_remark" class="form-control" type="text" placeholder="材料备注说明">
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="js/zdh_common.js"></script>
+<script src="js/jquery.min.js?v=2.1.4"></script>
+<script src="js/bootstrap.min.js?v=3.3.6"></script>
+<script src="js/plugins/layer/layer.min.js"></script>
+<script src="js/content.js?v=1.0.0"></script>
+<script src="js/plugins/chosen/chosen.jquery.js"></script>
+<script src="js/admin/dim_product_common.js"></script>
+<script src="js/admin/dim_group_common.js"></script>
+
+<script>
+    var materialsList = []; // 报备材料列表
+
+    // 获取URL参数
+    function getUrlParam(name) {
+        var reg = new RegExp("(^|&)" + name + "=([^&]*)(&|$)");
+        var r = window.location.search.substr(1).match(reg);
+        if (r != null) return unescape(r[2]);
+        return null;
+    }
+
+    // 加载短信通道列表
+    function loadSmsChannels() {
+        var productCode = $('#product_code').val();
+        $.ajax({
+            url: server_context + "/push_channel_list",
+            data: {product_code: productCode},
+            type: "post",
+            dataType: "json",
+            success: function(data) {
+                if (data.code == '200' && data.result) {
+                    var $select = $('#channel_codes');
+                    $select.empty();
+                    // 前端过滤channel_type=sms
+                    var channels = data.result.filter(function(ch) { return ch.channel_type === 'sms'; });
+                    for (var i = 0; i < channels.length; i++) {
+                        var ch = channels[i];
+                        $select.append('<option value="' + ch.channel_code + '">' + ch.channel_name + '</option>');
+                    }
+                    $select.chosen({width: "100%"});
+                    $select.trigger("chosen:updated");
+                }
+            }
+        });
+    }
+
+    // 产品下拉框切换时重新加载通道列表
+    $(document).on('change', '#product_code', function() {
+        loadSmsChannels();
+    });
+
+    // 页面初始化
+    $(document).ready(function () {
+        loadSmsChannels();
+        var id = getUrlParam("id");
+        if (id && id != "-1") {
+            loadSignatureDetail(id);
+        }
+    });
+
+    // 加载签名详情
+    function loadSignatureDetail(id) {
+        $.ajax({
+            url: server_context + "/sms_signature_detail",
+            data: "id=" + id,
+            type: "post",
+            dataType: "json",
+            success: function (data) {
+                if (data.code == '200' && data.result) {
+                    var info = data.result;
+                    $('#id').val(info.id);
+                    $('#signature_name').val(info.signature_name);
+                    $('#signature_code').val(info.signature_code);
+                    $('#signature_source').val(info.signature_source);
+                    $('#signature_purpose').val(info.signature_purpose);
+                    $('#report_channel_server').val(info.report_channel_server);
+                    $('#remark').val(info.remark);
+
+                    // 报备状态
+                    if (info.report_status) {
+                        $('#report-info-group').show();
+                        $('#btn_report').show();
+                        var statusMap = {'0': '待报备', '1': '报备中', '2': '报备通过', '3': '报备失败'};
+                        var colorMap = {'0': '#999', '1': '#f8ac59', '2': '#1ab394', '3': '#ed6b75'};
+                        $('#report_status_display').text(statusMap[info.report_status] || '未知')
+                            .css({'background': colorMap[info.report_status] || '#999', 'color': '#fff'});
+                        $('#report_msg_display').text(info.report_msg || '');
+                        $('#report_time_display').text(info.report_time || '');
+                    }
+
+                    // 加载报备材料
+                    if (info.materials_config) {
+                        try {
+                            materialsList = JSON.parse(info.materials_config);
+                        } catch (e) {
+                            materialsList = [];
+                        }
+                        renderMaterials();
+                    }
+
+                    // 产品、组、通道需要等chosen渲染后设置
+                    setTimeout(function() {
+                        if (info.product_code) $('#product_code').val(info.product_code).trigger("chosen:updated");
+                        if (info.dim_group) $('#dim_group').val(info.dim_group).trigger("chosen:updated");
+                        // 通道多选回填
+                        if (info.channel_codes) {
+                            var codes = info.channel_codes.split(',');
+                            $('#channel_codes').val(codes).trigger("chosen:updated");
+                        }
+                    }, 500);
+                }
+            }
+        });
+    }
+
+    // 材料类型名称映射
+    var materialTypeMap = {
+        'business_license': '营业执照',
+        'org_cert': '组织机构代码证',
+        'authorization_letter': '授权委托书',
+        'signature_proof': '签名归属证明',
+        'trademark_cert': '商标注册证',
+        'website_icp': '网站备案证明',
+        'app_screenshot': 'APP截图',
+        'mp_screenshot': '公众号/小程序截图',
+        'shop_screenshot': '电商店铺截图',
+        'id_card_front': '身份证正面',
+        'id_card_back': '身份证背面',
+        'other': '其他材料'
+    };
+
+    // 添加报备材料
+    var _modalUploadedUrl = '';
+    var _modalUploadedName = '';
+
+    function addMaterial() {
+        // 重置弹窗上传状态
+        _modalUploadedUrl = '';
+        _modalUploadedName = '';
+
+        var html = $('#material-modal-template').html();
+        var layerIndex = layer.open({
+            type: 1,
+            title: '添加报备材料',
+            area: ['500px', '420px'],
+            shadeClose: false,
+            content: html,
+            btn: ['确定', '取消'],
+            yes: function(index) {
+                var $body = $('#layui-layer' + index);
+                var type = $body.find('#modal_material_type').val();
+                var name = $body.find('#modal_material_name').val();
+                var required = $body.find('#modal_material_required').is(':checked');
+                var remark = $body.find('#modal_material_remark').val();
+
+                if (!type) {
+                    layer.msg("请选择材料类型");
+                    return;
+                }
+                if (!name) {
+                    name = materialTypeMap[type] || type;
+                }
+
+                materialsList.push({
+                    material_type: type,
+                    material_name: name,
+                    required: required,
+                    file_url: _modalUploadedUrl,
+                    file_name: _modalUploadedName,
+                    remark: remark
+                });
+                renderMaterials();
+                layer.close(layerIndex);
+            }
+        });
+    }
+
+    // 渲染材料列表
+    function renderMaterials() {
+        var html = '';
+        for (var i = 0; i < materialsList.length; i++) {
+            var m = materialsList[i];
+            var typeName = materialTypeMap[m.material_type] || m.material_type;
+            html += '<div class="material-item">';
+            html += '  <div class="material-header">';
+            html += '    <h5><i class="fa fa-file-o" style="margin-right:5px;"></i>' + typeName + ' - ' + m.material_name;
+            if (m.required) html += ' <span class="text-danger">*</span>';
+            html += '</h5>';
+            html += '    <span class="btn-remove-material" onclick="removeMaterial(' + i + ')"><i class="fa fa-times"></i></span>';
+            html += '  </div>';
+            if (m.remark) {
+                html += '  <p class="text-muted" style="font-size:12px;margin:0 0 5px 0;">' + m.remark + '</p>';
+            }
+            if (m.file_url) {
+                html += '  <div class="material-file-list">';
+                var displayName = m.file_name || getFileName(m.file_url);
+                var isImage = isImageUrl(m.file_url) || isImageName(displayName);
+                if (isImage) {
+                    html += '    <div><img src="' + m.file_url + '" class="material-preview-img"></div>';
+                }
+                html += '    <span class="material-file-item">';
+                html += '      <a href="' + m.file_url + '" target="_blank"><i class="fa fa-paperclip"></i> ' + displayName;
+                html += '      </a>';
+                html += '      <span class="btn-remove-file" onclick="removeFile(' + i + ')"><i class="fa fa-times"></i></span>';
+                html += '    </span>';
+                html += '  </div>';
+            } else {
+                html += '  <p style="font-size:12px;color:#ed6b75;margin:5px 0 0 0;"><i class="fa fa-exclamation-circle"></i> 未上传文件</p>';
+            }
+            // 替换上传按钮
+            html += '  <div class="material-upload-btn" style="margin-top:5px;">';
+            html += '    <button type="button" class="btn btn-sm btn-outline btn-default"><i class="fa fa-upload"></i> ' + (m.file_url ? '替换文件' : '上传文件') + '</button>';
+            html += '    <input type="file" onchange="doMaterialUpload(this,' + i + ')">';
+            html += '  </div>';
+            html += '</div>';
+        }
+        $('#materials-container').html(html);
+    }
+
+    // 移除材料
+    function removeMaterial(index) {
+        layer.confirm('确定移除该材料？', {btn: ['确定', '取消']}, function(i) {
+            materialsList.splice(index, 1);
+            renderMaterials();
+            layer.close(i);
+        });
+    }
+
+    // 移除材料文件
+    function removeFile(index) {
+        materialsList[index].file_url = '';
+        renderMaterials();
+    }
+
+    // 上传材料文件(弹窗内)
+    function doModalUpload(input) {
+        var file = input.files[0];
+        if (!file) return;
+
+        var $container = $(input).closest('#modal_upload_area') || $(input).parent().parent();
+        $container.find('#modal_upload_status').text('上传中...');
+        var formData = new FormData();
+        formData.append('file', file);
+        formData.append('directory', 'sms_signature');
+
+        $.ajax({
+            url: server_context + '/file/upload',
+            data: formData,
+            type: 'post',
+            processData: false,
+            contentType: false,
+            dataType: 'json',
+            success: function(data) {
+                if (data.code == '200' && data.result) {
+                    var result = data.result;
+                    _modalUploadedUrl = result.url;
+                    _modalUploadedName = result.originalName;
+                    $container.find('#modal_upload_status').text('上传成功');
+
+                    // 图片类型显示预览
+                    var contentType = result.contentType || '';
+                    if (contentType.indexOf('image/') === 0) {
+                        $container.find('#modal_upload_preview').html(
+                            '<img src="' + result.url + '" class="material-preview-img">'
+                        );
+                    } else {
+                        $container.find('#modal_upload_preview').html(
+                            '<span class="material-file-item"><i class="fa fa-paperclip"></i> ' + result.originalName + '</span>'
+                        );
+                    }
+                } else {
+                    $container.find('#modal_upload_status').text('上传失败: ' + (data.msg || '未知错误'));
+                }
+            },
+            error: function() {
+                $container.find('#modal_upload_status').text('上传失败');
+            }
+        });
+    }
+
+    // 材料列表中的上传(直接替换材料文件)
+    function doMaterialUpload(input, index) {
+        var file = input.files[0];
+        if (!file) return;
+
+        var formData = new FormData();
+        formData.append('file', file);
+        formData.append('directory', 'sms_signature');
+
+        $.ajax({
+            url: server_context + '/file/upload',
+            data: formData,
+            type: 'post',
+            processData: false,
+            contentType: false,
+            dataType: 'json',
+            success: function(data) {
+                if (data.code == '200' && data.result) {
+                    materialsList[index].file_url = data.result.url;
+                    materialsList[index].file_name = data.result.originalName;
+                    renderMaterials();
+                    layer.msg("上传成功");
+                } else {
+                    layer.msg("上传失败: " + (data.msg || '未知错误'));
+                }
+            },
+            error: function() {
+                layer.msg("上传失败");
+            }
+        });
+    }
+
+    // 从URL提取文件名
+    function getFileName(url) {
+        if (!url) return '';
+        var parts = url.split('/');
+        return parts[parts.length - 1] || '文件';
+    }
+
+    // 判断URL是否为图片(基于token URL无法从路径判断,保守返回false,依赖文件名)
+    function isImageUrl(url) {
+        if (!url) return false;
+        var ext = url.split('.').pop().toLowerCase();
+        return ['jpg','jpeg','png','gif','bmp','webp','svg'].indexOf(ext) >= 0;
+    }
+
+    // 判断文件名是否为图片
+    function isImageName(name) {
+        if (!name) return false;
+        var ext = name.split('.').pop().toLowerCase();
+        return ['jpg','jpeg','png','gif','bmp','webp','svg'].indexOf(ext) >= 0;
+    }
+
+    // 保存签名
+    function saveSignature() {
+        var signatureName = $('#signature_name').val();
+        var signatureCode = $('#signature_code').val();
+        var signatureSource = $('#signature_source').val();
+        var signaturePurpose = $('#signature_purpose').val();
+
+        if (!signatureName) {
+            layer.msg("签名名称不能为空");
+            return;
+        }
+        if (!signatureCode) {
+            layer.msg("签名编码不能为空");
+            return;
+        }
+        if (!signatureSource) {
+            layer.msg("请选择签名来源");
+            return;
+        }
+        if (!signaturePurpose) {
+            layer.msg("请选择签名用途");
+            return;
+        }
+
+        // 序列化报备材料
+        $('#materials_config').val(JSON.stringify(materialsList));
+
+        // 将多选通道值合并为逗号分隔字符串
+        var channelCodes = $('#channel_codes').val();
+        if (channelCodes && channelCodes.length > 0) {
+            // 先移除原select的name,避免serialize重复提交
+            $('#channel_codes').removeAttr('name');
+            // 添加hidden字段
+            if ($('#channel_codes_hidden').length === 0) {
+                $('<input>').attr({type: 'hidden', id: 'channel_codes_hidden', name: 'channel_codes'}).appendTo('#sms_signature_add_form');
+            }
+            $('#channel_codes_hidden').val(channelCodes.join(','));
+        } else {
+            $('#channel_codes').removeAttr('name');
+            if ($('#channel_codes_hidden').length === 0) {
+                $('<input>').attr({type: 'hidden', id: 'channel_codes_hidden', name: 'channel_codes'}).appendTo('#sms_signature_add_form');
+            }
+            $('#channel_codes_hidden').val('');
+        }
+
+        var id = $('#id').val();
+        var url = server_context + (id ? "/sms_signature_update" : "/sms_signature_add");
+
+        $.ajax({
+            url: url,
+            data: $("#sms_signature_add_form").serialize(),
+            type: "post",
+            dataType: "json",
+            success: function (data) {
+                if (data.code == '200') {
+                    parent.layer.msg("保存成功");
+                    closeWindow();
+                } else {
+                    layer.msg(data.msg || "保存失败");
+                }
+            },
+            error: function (data) {
+                layer.msg("保存失败");
+            }
+        });
+    }
+
+    // 提交报备
+    function reportSignature() {
+        var id = $('#id').val();
+        if (!id) {
+            layer.msg("请先保存签名");
+            return;
+        }
+
+        // 检查必填材料是否上传
+        var hasMissing = false;
+        for (var i = 0; i < materialsList.length; i++) {
+            if (materialsList[i].required && !materialsList[i].file_url) {
+                hasMissing = true;
+                break;
+            }
+        }
+
+        var msg = '确定提交报备？';
+        if (hasMissing) {
+            msg = '部分必填材料未上传，确定继续提交报备？';
+        }
+
+        layer.confirm(msg, {btn: ['确定', '取消']}, function(index) {
+            // 先保存最新材料配置
+            $('#materials_config').val(JSON.stringify(materialsList));
+            $.ajax({
+                url: server_context + "/sms_signature_update",
+                data: $("#sms_signature_add_form").serialize(),
+                type: "post",
+                dataType: "json",
+                success: function (data) {
+                    // 再提交报备
+                    $.ajax({
+                        url: server_context + "/sms_signature_report",
+                        data: "id=" + id,
+                        type: "post",
+                        dataType: "json",
+                        success: function (data) {
+                            if (data.code == '200') {
+                                layer.msg("已提交报备");
+                                closeWindow();
+                            } else {
+                                layer.msg(data.msg || "报备失败");
+                            }
+                        },
+                        error: function () {
+                            layer.msg("报备失败");
+                        }
+                    });
+                }
+            });
+            layer.close(index);
+        });
+    }
+
+    // 关闭窗口
+    function closeWindow() {
+        var index = parent.layer.getFrameIndex(window.name);
+        parent.layer.close(index);
+    }
+</script>
+
+</body>
+
+</html>
