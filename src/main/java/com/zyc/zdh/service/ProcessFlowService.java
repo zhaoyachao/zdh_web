@@ -37,7 +37,7 @@ public interface ProcessFlowService {
     /**
      * 审批操作
      */
-    ProcessFlowInfo approveProcess(String id, String status, String action, String actionCode);
+    ProcessFlowInfo approveProcess(String id, String status, String action, String actionCode, String comment);
 
     /**
      * 撤销申请

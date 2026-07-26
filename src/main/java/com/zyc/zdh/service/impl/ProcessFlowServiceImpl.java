@@ -106,7 +106,7 @@ public class ProcessFlowServiceImpl implements ProcessFlowService {
     }
 
     @Override
-    public ProcessFlowInfo approveProcess(String id, String status, String action, String actionCode) {
+    public ProcessFlowInfo approveProcess(String id, String status, String action, String actionCode, String comment) {
         ProcessFlowInfo pfi_old = processFlowMapper.selectByPrimaryKey(id);
 
         if (!StringUtils.isEmpty(action) && action.equals("custom")) {
@@ -117,6 +117,10 @@ public class ProcessFlowServiceImpl implements ProcessFlowService {
         }
 
         processFlowMapper.updateStatus(id, status);
+        // 保存审批意见
+        if (!StringUtils.isEmpty(comment)) {
+            processFlowMapper.updateComment(id, comment);
+        }
         pfi_old = processFlowMapper.selectByPrimaryKey(id);
         if (status.equalsIgnoreCase(Const.STATUS_SUCCESS)) {
             // 设置下游流程可展示

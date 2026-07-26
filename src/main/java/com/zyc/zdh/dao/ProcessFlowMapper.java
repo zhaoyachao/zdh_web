@@ -101,4 +101,13 @@ public interface ProcessFlowMapper extends BaseProcessFlowMapper<ProcessFlowInfo
             }
     )
     public int updateAgentUser(@Param("id") String id, @Param("agent_user") String agent_user);
+
+    @Update(
+            {
+                    "<script>",
+                    "update process_flow_info set comment=#{comment} where id = #{id}",
+                    "</script>"
+            }
+    )
+    public int updateComment(@Param("id") String id, @Param("comment") String comment);
 }

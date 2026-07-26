@@ -107,6 +107,11 @@ public class ProcessFlowInfo {
 
     private String agent_user;
 
+    /**
+     * 审批意见
+     */
+    private String comment;
+
     public String getId() {
         return id;
     }
@@ -265,5 +270,13 @@ public class ProcessFlowInfo {
 
     public void setDefinition_id(String definition_id) {
         this.definition_id = definition_id;
+    }
+
+    public String getComment() {
+        return comment;
+    }
+
+    public void setComment(String comment) {
+        this.comment = comment;
     }
 }

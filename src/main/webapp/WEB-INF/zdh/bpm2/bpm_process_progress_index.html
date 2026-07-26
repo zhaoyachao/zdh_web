@@ -48,6 +48,12 @@
         .node-overlay.status-agent {
             background: #23c6c8; color: #fff;
         }
+        .node-overlay.status-comment {
+            background: #8a6d3b; color: #fff;
+            max-width: 180px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
         @keyframes pulse {
             0%, 100% { opacity: 1; }
             50% { opacity: 0.6; }
@@ -115,6 +121,7 @@
         <div class="legend-item"><span class="legend-dot" style="background:#ed5565"></span> 已驳回</div>
         <div class="legend-item"><span class="legend-dot" style="background:#c2c2c2"></span> 待审批</div>
         <div class="legend-item"><span class="legend-dot" style="background:#23c6c8"></span> 已代理</div>
+        <div class="legend-item"><span class="legend-dot" style="background:#8a6d3b"></span> 审批意见</div>
     </div>
 
     <div class="zoom-controls">
@@ -253,10 +260,19 @@
                 });
 
                 // 代理人标签(仅agent_user非空时显示)
+                var overlayBottom = -22;
                 if (info.agent_user) {
                     overlays.add(nodeId, {
-                        position: { bottom: -22, left: 0 },
+                        position: { bottom: overlayBottom, left: 0 },
                         html: '<div class="node-overlay status-agent"><i class="fa fa-share"></i> 代理: ' + info.agent_user + '</div>'
+                    });
+                    overlayBottom -= 17;
+                }
+                // 审批意见标签(仅comment非空时显示)
+                if (info.comment) {
+                    overlays.add(nodeId, {
+                        position: { bottom: overlayBottom, left: 0 },
+                        html: '<div class="node-overlay status-comment" title="' + info.comment.replace(/"/g, '&quot;') + '"><i class="fa fa-comment"></i> ' + (info.comment.length > 12 ? info.comment.substring(0, 12) + '...' : info.comment) + '</div>'
                     });
                 }
             }
@@ -293,6 +309,9 @@
             html += '<div class="detail-row"><label>审批人</label><div class="value">' + (info.auditor_id || '--') + '</div></div>';
             if (info.agent_user) {
                 html += '<div class="detail-row"><label>代理人</label><div class="value" style="color:#23c6c8;">' + info.agent_user + '</div></div>';
+            }
+            if (info.comment) {
+                html += '<div class="detail-row"><label>审批意见</label><div class="value" style="color:#676a6c;">' + info.comment + '</div></div>';
             }
             html += '<div class="detail-row"><label>是否结束节点</label><div class="value">' + (info.is_end === '1' ? '是' : '否') + '</div></div>';
 

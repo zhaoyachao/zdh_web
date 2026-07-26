@@ -680,6 +680,7 @@ public class ZdhBpmController extends BaseController {
                 statusInfo.put("is_show", pfi.getIs_show());
                 statusInfo.put("node_name", bpmNodeId);
                 statusInfo.put("agent_user", pfi.getAgent_user() != null ? pfi.getAgent_user() : "");
+                statusInfo.put("comment", pfi.getComment() != null ? pfi.getComment() : "");
                 nodeStatusMap.put(bpmNodeId, statusInfo);
             }
 

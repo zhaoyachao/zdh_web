@@ -191,21 +191,26 @@
 
                             var content = '<div style="padding:20px; text-align:center;">' +
                                 '<p style="font-size:16px; margin-bottom:20px;">审批数据</p>' +
+                                '<div style="margin-bottom:15px; text-align:left;">' +
+                                '<label style="display:block; margin-bottom:5px; font-weight:normal;">审批意见</label>' +
+                                '<textarea id="approve_comment" rows="3" style="width:100%; resize:vertical; border:1px solid #e5e6e7; border-radius:4px; padding:6px 12px; font-size:14px;" placeholder="请输入审批意见（可选）"></textarea>' +
+                                '</div>' +
                                 '<div style="margin-top:15px;">' + btnHtml + '</div>' +
                                 '</div>';
 
                             var dialogIndex = layer.open({
                                 type: 1,
                                 title: '审批操作',
-                                area: ['350px', '200px'],
+                                area: ['400px', '280px'],
                                 shadeClose: true,
                                 content: content
                             });
 
                             $('[data-action="approve"]').on('click', function(){
+                                var commentVal = $('#approve_comment').val();
                                 $.ajax({
                                     url: server_context+"/process_flow_status",
-                                    data: "id=" + row.id+"&status=1",
+                                    data: "id=" + row.id+"&status=1&comment="+encodeURIComponent(commentVal),
                                     type: "post",
                                     async:false,
                                     dataType: "json",
@@ -227,9 +232,10 @@
                             });
 
                             $('[data-action="reject"]').on('click', function(){
+                                var commentVal = $('#approve_comment').val();
                                 $.ajax({
                                     url: server_context+"/process_flow_status",
-                                    data: "id=" + row.id+"&status=2",
+                                    data: "id=" + row.id+"&status=2&comment="+encodeURIComponent(commentVal),
                                     type: "post",
                                     async:false,
                                     dataType: "json",

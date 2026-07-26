@@ -148,8 +148,8 @@ public class ZdhProcessFlowController extends BaseController {
     @SentinelResource(value = "process_flow_status", blockHandler = "handleReturn")
     @RequestMapping(value = "/process_flow_status", method = RequestMethod.POST, produces = "application/json;charset=UTF-8")
     @ResponseBody
-    public ReturnInfo<ProcessFlowInfo> process_flow_status(ProcessFlowInfo pfi, String action, String action_code) {
-        ProcessFlowInfo pfi1 = processFlowService.approveProcess(pfi.getId(), pfi.getStatus(), action, action_code);
+    public ReturnInfo<ProcessFlowInfo> process_flow_status(ProcessFlowInfo pfi, String action, String action_code, String comment) {
+        ProcessFlowInfo pfi1 = processFlowService.approveProcess(pfi.getId(), pfi.getStatus(), action, action_code, comment);
 
         return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(), "审批", pfi1);
     }

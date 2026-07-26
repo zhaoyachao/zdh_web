@@ -123,7 +123,7 @@
                             process_title="撤销";
                             my_color = "#ec4758";
                         }
-                        var new_str = process_str.replace("my_color", my_color).replace("create_time", getMyDate(data.result[i].create_time)).replace("process_title", process_title).replace("process_context","审批人:"+data.result[i].by_person_name);
+                        var new_str = process_str.replace("my_color", my_color).replace("create_time", getMyDate(data.result[i].create_time)).replace("process_title", process_title).replace("process_context","审批人:"+data.result[i].by_person_name + (data.result[i].comment ? "<br>审批意见:"+data.result[i].comment : ""));
                         $('#div_process_flow').append(new_str);
                     }
 
