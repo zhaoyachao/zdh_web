@@ -91,6 +91,11 @@ public class ProcessFlowInfo {
      */
     private String approval_auditor_id;
 
+    /**
+     * BPMN流程定义ID(关联bpm_definition_info.id)
+     */
+    private String definition_id;
+
     @Transient
     private String by_person_name;
 
@@ -252,5 +257,13 @@ public class ProcessFlowInfo {
 
     public void setApproval_auditor_id(String approval_auditor_id) {
         this.approval_auditor_id = approval_auditor_id;
+    }
+
+    public String getDefinition_id() {
+        return definition_id;
+    }
+
+    public void setDefinition_id(String definition_id) {
+        this.definition_id = definition_id;
     }
 }

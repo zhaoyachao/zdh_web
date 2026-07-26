@@ -1229,7 +1229,7 @@ public class PermissionController extends BaseController {
                     throw new Exception("无法找到用户对应的组信息,请检查权限管理->用户配置模块中,用户组信息是否未配置");
                 }
 
-                String flow_id = zdhProcessFlowController.createProcess(getUser().getUserName(),pui.getUser_group(),event_code, event_context, event_id, pui.getProduct_code());
+                String flow_id = zdhProcessFlowController.createProcess(getUser().getUserName(),pui.getUser_group(),event_code, event_context, event_id, pui.getProduct_code(), "");
                 permissionApplyInfo.setFlow_id(flow_id);
                 permissionApplyMapper.updateByPrimaryKeySelective(permissionApplyInfo);
             }

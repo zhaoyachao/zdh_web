@@ -196,6 +196,10 @@
                         }
                     });
 
+                },
+                'click #progress': function (e, value, row, index) {
+                    // row.id 在selectByOwner中是flow_id(因为SQL中flow_id as id)
+                    window.open(server_context + '/bpm_process_progress_index?flow_id=' + row.id, '_blank');
                 }
             };
 
@@ -206,6 +210,9 @@
                     '                                    </button>\n'+
                     ' <button id="detail" name="detail" type="button" class="btn btn-outline btn-sm"  title="进度">\n' +
                     '                                        <i class="fa fa-th-list" aria-hidden="true">进度</i>\n' +
+                    '                                    </button>\n'+
+                    ' <button id="progress" name="progress" type="button" class="btn btn-outline btn-sm" title="图形进度">\n' +
+                    '                                        <i class="fa fa-sitemap" aria-hidden="true">图形</i>\n' +
                     '                                    </button>'
                 ].join('');
             }
@@ -298,7 +305,7 @@
                         field: 'operate',
                         title: '操作',
                         events: operateEvents,//给按钮注册事件
-                        width: 150,
+                        width: 200,
                         formatter: operateFormatter //表格中增加按钮
                     }]
             });

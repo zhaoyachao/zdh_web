@@ -117,7 +117,7 @@ public class ProcessFlowApi {
                 }
             }
 
-            String flow_id = zdhProcessFlowController.createProcess(user_account,pui.getUser_group(),event_code, event_context, event_id, product_code);
+            String flow_id = zdhProcessFlowController.createProcess(user_account,pui.getUser_group(),event_code, event_context, event_id, product_code, "");
             return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(), "创建审批流成功,返回审批流ID", flow_id);
         }catch (Exception e){
             return ReturnInfo.build(RETURN_CODE.FAIL.getCode(), "创建审批流失败", e.getMessage());

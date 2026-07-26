@@ -2,6 +2,7 @@ package com.zyc.zdh.controller.zdhpush;
 
 
 import com.alibaba.csp.sentinel.annotation.SentinelResource;
+import com.google.common.collect.Lists;
 import com.zyc.notscan.ExampleBuilder;
 import com.zyc.zdh.controller.BaseController;
 import com.zyc.zdh.controller.ZdhProcessFlowController;
@@ -29,6 +30,7 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import tk.mybatis.mapper.entity.Example;
 
 import java.sql.Timestamp;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -371,7 +373,12 @@ public class PushTemplateController extends BaseController {
                 return ReturnInfo.build(RETURN_CODE.FAIL.getCode(), "当前草稿状态不允许提交审批", null);
             }
 
-            zdhProcessFlowController.createProcess(sourceInfo.getProduct_code(), EventCode.PUSH_TEMPLATE_APPROVE.getCode(), "消息模版审批-"+sourceInfo.getTemplate_id(), draft.getId());
+            Map<String, Object> params = new HashMap<String, Object>();
+            params.put("is_sms_template", "false");
+            if(Lists.newArrayList(sourceInfo.getPush_server().split(",")).contains("sms")){
+                params.put("is_sms_template", "true");
+            }
+            zdhProcessFlowController.createProcess(sourceInfo.getProduct_code(), EventCode.PUSH_TEMPLATE_APPROVE.getCode(), "消息模版审批-"+sourceInfo.getTemplate_id(), draft.getId(),JsonUtil.formatJsonString(params));
             // 更新草稿状态为审批中
             draft.setStatus("2");
             draft.setUpdate_time(new Timestamp(System.currentTimeMillis()));

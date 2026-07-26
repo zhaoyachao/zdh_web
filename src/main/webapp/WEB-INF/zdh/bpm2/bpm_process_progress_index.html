@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>流程进度</title>
+    <link href="css/bootstrap.min.css?v=3.3.6" rel="stylesheet">
+    <link href="css/font-awesome.css?v=4.4.0" rel="stylesheet">
+    <link href="css/style.css?v=4.1.0" rel="stylesheet">
+    <link href="https://unpkg.com/bpmn-js@17.11.1/dist/assets/diagram-js.css" rel="stylesheet">
+    <link href="https://unpkg.com/bpmn-js@17.11.1/dist/assets/bpmn-js.css" rel="stylesheet">
+    <link href="https://unpkg.com/bpmn-js@17.11.1/dist/assets/bpmn-font/css/bpmn-embedded.css" rel="stylesheet">
+    <style>
+        body { background: #f3f3f4; margin: 0; padding: 0; }
+        #progress-header {
+            background: #fff; border-bottom: 1px solid #e7e7e7; padding: 10px 20px;
+        }
+        #progress-header h4 { margin: 0 0 5px 0; font-size: 16px; }
+        #progress-header .meta { color: #676a6c; font-size: 13px; }
+        #progress-header .meta span { margin-right: 15px; }
+        #bpmn-canvas {
+            height: calc(100vh - 80px);
+            background: #fff;
+        }
+        .node-overlay {
+            position: absolute;
+            border-radius: 4px;
+            padding: 2px 6px;
+            font-size: 11px;
+            font-weight: bold;
+            white-space: nowrap;
+            pointer-events: none;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+        }
+        .node-overlay.status-done {
+            background: #1ab394; color: #fff;
+        }
+        .node-overlay.status-active {
+            background: #f8ac59; color: #fff;
+            animation: pulse 1.5s infinite;
+        }
+        .node-overlay.status-fail {
+            background: #ed5565; color: #fff;
+        }
+        .node-overlay.status-pending {
+            background: #c2c2c2; color: #fff;
+        }
+        .node-overlay.status-agent {
+            background: #23c6c8; color: #fff;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.6; }
+        }
+        #legend {
+            position: fixed; bottom: 15px; right: 15px;
+            background: #fff; border: 1px solid #e7e7e7; border-radius: 4px;
+            padding: 10px 15px; font-size: 12px; z-index: 100;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.1);
+        }
+        #legend .legend-item { margin-bottom: 4px; display: flex; align-items: center; }
+        #legend .legend-item:last-child { margin-bottom: 0; }
+        #legend .legend-dot {
+            width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; display: inline-block;
+        }
+        .zoom-controls {
+            position: fixed; bottom: 15px; left: 15px; z-index: 100;
+        }
+        .zoom-controls .btn {
+            background: #fff; border: 1px solid #e7e7e7; border-radius: 3px;
+            width: 32px; height: 32px; padding: 0; text-align: center; line-height: 32px;
+        }
+        .zoom-controls .btn:hover { background: #f5f5f5; }
+        .zoom-controls .zoom-text {
+            display: inline-block; width: 45px; text-align: center; font-size: 12px; color: #676a6c;
+        }
+        .loading-mask {
+            position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(255,255,255,0.8); display: flex;
+            align-items: center; justify-content: center; z-index: 999;
+        }
+        .loading-mask i { font-size: 30px; color: #1ab394; }
+        #node-detail-panel {
+            position: fixed; top: 0; right: -350px; width: 340px; height: 100%;
+            background: #fff; border-left: 1px solid #e7e7e7; z-index: 200;
+            transition: right 0.3s ease; box-shadow: -2px 0 8px rgba(0,0,0,0.1);
+            overflow-y: auto;
+        }
+        #node-detail-panel.open { right: 0; }
+        #node-detail-panel .panel-header {
+            padding: 12px 15px; border-bottom: 1px solid #e7e7e7;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        #node-detail-panel .panel-header h5 { margin: 0; }
+        #node-detail-panel .panel-body { padding: 15px; }
+        #node-detail-panel .detail-row { margin-bottom: 10px; }
+        #node-detail-panel .detail-row label { font-weight: bold; color: #676a6c; font-size: 12px; display: block; margin-bottom: 2px; }
+        #node-detail-panel .detail-row .value { font-size: 13px; color: #333; }
+    </style>
+</head>
+<body>
+    <div id="progress-header">
+        <h4 id="flow-title">流程进度</h4>
+        <div class="meta">
+            <span id="flow-owner"><i class="fa fa-user"></i> --</span>
+            <span id="flow-time"><i class="fa fa-clock-o"></i> --</span>
+        </div>
+    </div>
+
+    <div id="bpmn-canvas"></div>
+
+    <div id="legend">
+        <div class="legend-item"><span class="legend-dot" style="background:#1ab394"></span> 已通过</div>
+        <div class="legend-item"><span class="legend-dot" style="background:#f8ac59"></span> 审批中</div>
+        <div class="legend-item"><span class="legend-dot" style="background:#ed5565"></span> 已驳回</div>
+        <div class="legend-item"><span class="legend-dot" style="background:#c2c2c2"></span> 待审批</div>
+        <div class="legend-item"><span class="legend-dot" style="background:#23c6c8"></span> 已代理</div>
+    </div>
+
+    <div class="zoom-controls">
+        <button class="btn" onclick="zoomOut()" title="缩小"><i class="fa fa-minus"></i></button>
+        <span class="zoom-text" id="zoom-level">100%</span>
+        <button class="btn" onclick="zoomIn()" title="放大"><i class="fa fa-plus"></i></button>
+        <button class="btn" onclick="zoomReset()" title="适应画布"><i class="fa fa-expand"></i></button>
+    </div>
+
+    <div id="node-detail-panel">
+        <div class="panel-header">
+            <h5>节点详情</h5>
+            <button class="btn btn-sm btn-default" onclick="closeDetailPanel()"><i class="fa fa-times"></i></button>
+        </div>
+        <div class="panel-body" id="node-detail-body"></div>
+    </div>
+
+    <div class="loading-mask" id="loading-mask">
+        <i class="fa fa-spinner fa-spin"></i>
+    </div>
+
+    <script src="js/zdh_common.js"></script>
+    <script src="js/jquery.min.js?v=2.1.4"></script>
+    <script src="js/bootstrap.min.js?v=3.3.6"></script>
+    <script src="js/plugins/layer/layer.min.js"></script>
+    <script src="https://unpkg.com/bpmn-js@17.11.1/dist/bpmn-viewer.production.min.js"></script>
+    <script>
+        var viewer = null;
+        var currentZoom = 1;
+        var progressData = null;
+
+        $(document).ready(function() {
+            initViewer();
+            loadProgressData();
+        });
+
+        function initViewer() {
+            viewer = new BpmnJS({
+                container: '#bpmn-canvas'
+            });
+        }
+
+        function loadProgressData() {
+            var url = new URL(window.location.href);
+            var flowId = url.searchParams.get('flow_id');
+            if (!flowId) {
+                $('#loading-mask').hide();
+                layer.msg('缺少flow_id参数');
+                return;
+            }
+
+            $.ajax({
+                url: server_context + '/bpm_process_progress_data',
+                type: 'POST',
+                data: { flow_id: flowId },
+                dataType: 'json',
+                success: function(data) {
+                    if (data.code != '200') {
+                        layer.msg(data.msg || '查询失败');
+                        $('#loading-mask').hide();
+                        return;
+                    }
+                    progressData = data.result;
+                    renderProgress(data.result);
+                },
+                error: function() {
+                    layer.msg('请求失败');
+                    $('#loading-mask').hide();
+                }
+            });
+        }
+
+        function renderProgress(data) {
+            // 填充头部信息
+            $('#flow-title').text(data.context || '流程进度');
+            $('#flow-owner').html('<i class="fa fa-user"></i> ' + (data.owner || '--'));
+            if (data.create_time) {
+                var d = new Date(data.create_time);
+                var pad = function(n) { return n < 10 ? '0' + n : n; };
+                var timeStr = d.getFullYear() + '-' + pad(d.getMonth()+1) + '-' + pad(d.getDate()) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds());
+                $('#flow-time').html('<i class="fa fa-clock-o"></i> ' + timeStr);
+            }
+
+            if (!data.xml_content) {
+                $('#loading-mask').hide();
+                layer.msg('未找到BPMN流程图');
+                return;
+            }
+
+            viewer.importXML(data.xml_content).then(function(result) {
+                var canvas = viewer.get('canvas');
+                canvas.zoom('fit-viewport', 'auto');
+                currentZoom = canvas.zoom(true);
+                updateZoomText();
+
+                // 添加节点状态高亮
+                addOverlays(data.node_status);
+
+                // 添加节点点击事件
+                addNodeClickEvents(data.node_status);
+
+                $('#loading-mask').hide();
+            }).catch(function(err) {
+                console.error('BPMN渲染失败:', err);
+                layer.msg('流程图渲染失败');
+                $('#loading-mask').hide();
+            });
+        }
+
+        function addOverlays(nodeStatus) {
+            var overlays = viewer.get('overlays');
+            var elementRegistry = viewer.get('elementRegistry');
+
+            var statusMap = {
+                '1': { cls: 'status-done', text: '已通过' },
+                '0': { cls: 'status-active', text: '审批中' },
+                '2': { cls: 'status-fail', text: '已驳回' },
+                '3': { cls: 'status-fail', text: '已撤销' },
+                '4': { cls: 'status-active', text: '确认中' }
+            };
+
+            for (var nodeId in nodeStatus) {
+                var info = nodeStatus[nodeId];
+                var status = info.status;
+                // 不可见的节点视为待审批
+                var sInfo = (status === '0' && info.is_show !== '1')
+                    ? { cls: 'status-pending', text: '待审批' }
+                    : statusMap[status] || { cls: 'status-pending', text: '待审批' };
+
+                var element = elementRegistry.get(nodeId);
+                if (!element) continue;
+
+                overlays.add(nodeId, {
+                    position: { bottom: -5, left: 0 },
+                    html: '<div class="node-overlay ' + sInfo.cls + '">' + sInfo.text + '</div>'
+                });
+
+                // 代理人标签(仅agent_user非空时显示)
+                if (info.agent_user) {
+                    overlays.add(nodeId, {
+                        position: { bottom: -22, left: 0 },
+                        html: '<div class="node-overlay status-agent"><i class="fa fa-share"></i> 代理: ' + info.agent_user + '</div>'
+                    });
+                }
+            }
+        }
+
+        function addNodeClickEvents(nodeStatus) {
+            var eventBus = viewer.get('eventBus');
+            eventBus.on('element.click', function(e) {
+                var element = e.element;
+                var nodeId = element.id;
+                if (nodeStatus[nodeId]) {
+                    showNodeDetail(nodeId, nodeStatus[nodeId]);
+                }
+            });
+        }
+
+        function showNodeDetail(nodeId, info) {
+            var statusNames = {
+                '0': '审批中', '1': '已通过', '2': '已驳回', '3': '已撤销', '4': '确认中'
+            };
+            if (info.is_show !== '1' && info.status === '0') {
+                statusNames['0'] = '待审批';
+            }
+
+            var elementRegistry = viewer.get('elementRegistry');
+            var element = elementRegistry.get(nodeId);
+            var nodeName = element && element.businessObject ? (element.businessObject.name || nodeId) : nodeId;
+
+            var html = '';
+            html += '<div class="detail-row"><label>节点名称</label><div class="value">' + nodeName + '</div></div>';
+            html += '<div class="detail-row"><label>节点ID</label><div class="value">' + nodeId + '</div></div>';
+            html += '<div class="detail-row"><label>状态</label><div class="value">' + (statusNames[info.status] || '未知') + '</div></div>';
+            html += '<div class="detail-row"><label>审批级别</label><div class="value">第 ' + info.level + ' 级</div></div>';
+            html += '<div class="detail-row"><label>审批人</label><div class="value">' + (info.auditor_id || '--') + '</div></div>';
+            if (info.agent_user) {
+                html += '<div class="detail-row"><label>代理人</label><div class="value" style="color:#23c6c8;">' + info.agent_user + '</div></div>';
+            }
+            html += '<div class="detail-row"><label>是否结束节点</label><div class="value">' + (info.is_end === '1' ? '是' : '否') + '</div></div>';
+
+            $('#node-detail-body').html(html);
+            $('#node-detail-panel').addClass('open');
+        }
+
+        function closeDetailPanel() {
+            $('#node-detail-panel').removeClass('open');
+        }
+
+        function zoomIn() {
+            currentZoom = Math.min(currentZoom * 1.15, 4);
+            viewer.get('canvas').zoom(currentZoom);
+            updateZoomText();
+        }
+
+        function zoomOut() {
+            currentZoom = Math.max(currentZoom / 1.15, 0.2);
+            viewer.get('canvas').zoom(currentZoom);
+            updateZoomText();
+        }
+
+        function zoomReset() {
+            viewer.get('canvas').zoom('fit-viewport', 'auto');
+            currentZoom = viewer.get('canvas').zoom(true);
+            updateZoomText();
+        }
+
+        function updateZoomText() {
+            $('#zoom-level').text(Math.round(currentZoom * 100) + '%');
+        }
+    </script>
+</body>
+</html>

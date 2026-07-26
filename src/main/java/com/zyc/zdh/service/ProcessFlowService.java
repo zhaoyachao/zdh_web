@@ -1,0 +1,74 @@
+package com.zyc.zdh.service;
+
+import com.zyc.zdh.entity.*;
+
+import java.util.List;
+
+/**
+ * 审批流服务接口
+ */
+public interface ProcessFlowService {
+
+    /**
+     * 审批列表(按审批人查询)
+     */
+    List<ProcessFlowInfo> listByAuditor(String userName, String context);
+
+    /**
+     * 审批列表分页(按审批人查询)
+     */
+    PageResult<List<ProcessFlowInfo>> listByAuditorByPage(String userName, String context, int limit, int offset);
+
+    /**
+     * 我的发起流程列表
+     */
+    List<ProcessFlowInfo> listByOwner(String userName, String context);
+
+    /**
+     * 我的发起流程列表分页
+     */
+    PageResult<List<ProcessFlowInfo>> listByOwnerByPage(String userName, String context, int limit, int offset);
+
+    /**
+     * 查询流程节点的操作按钮配置
+     */
+    ApprovalAuditorInfo getActionButtons(String id);
+
+    /**
+     * 审批操作
+     */
+    ProcessFlowInfo approveProcess(String id, String status, String action, String actionCode);
+
+    /**
+     * 撤销申请
+     */
+    void revokeProcess(String flowId, String status);
+
+    /**
+     * 审批明细
+     */
+    List<ProcessFlowInfo> getProcessDetail(String flowId, String userName);
+
+    /**
+     * 内部创建审批流
+     */
+    void createProcess(String userName, String userGroup, String productCode, String eventCode,
+                       String context, String eventId, String params) throws Exception;
+
+    /**
+     * 外部系统创建审批流
+     */
+    String createProcessExternal(String userAccount, String group, String eventCode,
+                                 String context, String eventId, String productCode, String params) throws Exception;
+
+    /**
+     * 指定审批人创建审批流
+     */
+    String createProcessByAuditor(String userAccount, String auditor, String eventCode,
+                                  String context, String eventId, String productCode, String userName);
+
+    /**
+     * 更新流程代理人
+     */
+    ProcessFlowInfo updateAgentUser(String id, String agentUser);
+}

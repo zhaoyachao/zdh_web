@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>ZDH BPMN 审批流程设计器</title>
+    <meta name="keywords" content="ZDH BPMN 审批流程设计器">
+    <meta name="description" content="ZDH BPMN 审批流程设计器">
+
+    <link rel="shortcut icon" href="img/favicon.ico">
+    <link href="css/bootstrap.min.css?v=3.3.6" rel="stylesheet">
+    <link href="css/font-awesome.css?v=4.4.0" rel="stylesheet">
+    <link href="css/animate.css" rel="stylesheet">
+    <link href="css/style.css?v=4.1.0" rel="stylesheet">
+    <link href="css/plugins/chosen/chosen.css" rel="stylesheet">
+
+    <!-- BPMN.js CSS -->
+    <link href="https://unpkg.com/bpmn-js@17.11.1/dist/assets/diagram-js.css" rel="stylesheet">
+    <link href="https://unpkg.com/bpmn-js@17.11.1/dist/assets/bpmn-js.css" rel="stylesheet">
+    <link href="https://unpkg.com/bpmn-js@17.11.1/dist/assets/bpmn-font/css/bpmn-embedded.css" rel="stylesheet">
+    <link href="https://unpkg.com/@bpmn-io/properties-panel@3.24.0/dist/assets/properties-panel.css" rel="stylesheet">
+
+    <style>
+        /* 设计器容器 */
+        #bpmn-designer-wrapper {
+            position: relative;
+            width: 100%;
+            height: calc(100vh - 110px);
+            border: 1px solid #e7eaec;
+            border-radius: 4px;
+            overflow: hidden;
+            background: #fff;
+        }
+
+        #bpmn-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 320px;
+            bottom: 0;
+        }
+
+        /* 拖拽分隔条 */
+        #bpmn-resizer {
+            position: absolute;
+            top: 0;
+            right: 320px;
+            width: 5px;
+            bottom: 0;
+            cursor: col-resize;
+            z-index: 10;
+            background: transparent;
+            transition: background 0.2s;
+        }
+        #bpmn-resizer:hover,
+        #bpmn-resizer.dragging {
+            background: #1c84c6;
+        }
+
+        /* 属性面板 */
+        #bpmn-properties-panel {
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 320px;
+            bottom: 0;
+            border-left: 1px solid #e7eaec;
+            background: #fafafa;
+            overflow-y: auto;
+        }
+
+        /* 覆盖 BPMN.js 默认样式 */
+        .djs-palette {
+            left: 10px;
+            top: 10px;
+            border-radius: 4px;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.15);
+        }
+
+        .djs-context-pad {
+            border-radius: 4px;
+        }
+
+        /* 属性面板样式 */
+        #bpmn-properties-panel {
+            overflow-y: auto;
+        }
+
+        .bpmn-props-section {
+            padding: 12px 15px;
+            border-bottom: 1px solid #e7eaec;
+        }
+
+        .bpmn-props-section h5 {
+            font-size: 13px;
+            font-weight: 600;
+            color: #676a6c;
+            margin: 0 0 10px 0;
+            padding-bottom: 6px;
+            border-bottom: 1px solid #f3f3f4;
+        }
+
+        .bpmn-props-section .form-group {
+            margin-bottom: 10px;
+        }
+
+        .bpmn-props-section .form-group label {
+            font-size: 12px;
+            color: #888;
+            font-weight: normal;
+            margin-bottom: 3px;
+        }
+
+        .bpmn-props-section .form-control {
+            font-size: 12px;
+            padding: 4px 8px;
+            height: 30px;
+        }
+
+        .bpmn-props-section .checkbox label {
+            font-size: 12px;
+        }
+
+        .bpmn-props-section .help-block {
+            font-size: 11px;
+            margin-bottom: 0;
+        }
+
+        .bpmn-props-empty {
+            text-align: center;
+            padding: 40px 20px;
+            color: #c0c0c0;
+        }
+
+        .bpmn-props-empty i {
+            font-size: 40px;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .bpmn-props-empty p {
+            font-size: 13px;
+        }
+
+        .bpmn-node-badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 3px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .bpmn-node-badge.task { background: #d9edf7; color: #31708f; }
+        .bpmn-node-badge.event { background: #dff0d8; color: #3c763d; }
+        .bpmn-node-badge.gateway { background: #fcf8e3; color: #8a6d3b; }
+        .bpmn-node-badge.flow { background: #f2f2f2; color: #666; }
+
+        /* 工具栏 */
+        .bpmn-toolbar {
+            padding: 8px 15px;
+            background: #f3f3f4;
+            border-bottom: 1px solid #e7eaec;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .bpmn-toolbar .toolbar-group {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            padding-right: 10px;
+            border-right: 1px solid #e7eaec;
+        }
+
+        .bpmn-toolbar .toolbar-group:last-child {
+            border-right: none;
+            padding-right: 0;
+        }
+
+        .bpmn-toolbar .btn {
+            padding: 4px 10px;
+            font-size: 12px;
+            border-radius: 3px;
+        }
+
+        .bpmn-toolbar .btn i {
+            margin-right: 3px;
+        }
+
+        /* 状态指示 */
+        .bpmn-status {
+            font-size: 12px;
+            color: #999;
+            margin-left: auto;
+        }
+
+        /* 空状态 */
+        .bpmn-empty-state {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -80%);
+            text-align: center;
+            color: #c0c0c0;
+            pointer-events: none;
+        }
+
+        .bpmn-empty-state i {
+            font-size: 60px;
+            margin-bottom: 15px;
+            display: block;
+        }
+
+        .bpmn-empty-state p {
+            font-size: 14px;
+        }
+
+        /* 保存对话框 */
+        .bpmn-save-form .form-group {
+            margin-bottom: 12px;
+        }
+
+        .bpmn-save-form label {
+            font-weight: 600;
+            margin-bottom: 4px;
+            display: block;
+        }
+
+        /* 缩放控制 */
+        .bpmn-zoom-controls {
+            position: absolute;
+            bottom: 15px;
+            left: 15px;
+            z-index: 10;
+            display: flex;
+            gap: 4px;
+        }
+
+        .bpmn-zoom-controls .btn {
+            width: 32px;
+            height: 32px;
+            padding: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #fff;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        .bpmn-zoom-controls .btn:hover {
+            background: #f0f0f0;
+        }
+
+        .bpmn-zoom-controls .zoom-text {
+            width: 50px;
+            text-align: center;
+            font-size: 12px;
+            line-height: 32px;
+            background: #fff;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            color: #666;
+        }
+
+        /* 审批流调色板分组样式 */
+        .djs-palette .group-approval {
+            border-top: 1px solid #e7eaec;
+            padding-top: 6px;
+            margin-top: 4px;
+        }
+
+        .djs-palette .group-approval::before {
+            content: '审批流组件';
+            display: block;
+            font-size: 11px;
+            color: #676a6c;
+            font-weight: 600;
+            padding: 2px 4px 4px;
+            margin-bottom: 2px;
+        }
+
+        /* 会签节点图标区分 */
+        .countersign-icon::after {
+            content: '多';
+            position: absolute;
+            top: 2px;
+            right: 2px;
+            font-size: 8px;
+            font-weight: bold;
+            color: #fff;
+            background: #f0ad4e;
+            border-radius: 2px;
+            padding: 0 2px;
+            line-height: 12px;
+        }
+
+        /* 审批节点图标小标识 */
+        .djs-palette-entry[title="审批节点"]::after {
+            content: '审';
+            position: absolute;
+            top: 2px;
+            right: 2px;
+            font-size: 8px;
+            font-weight: bold;
+            color: #fff;
+            background: #23c6c8;
+            border-radius: 2px;
+            padding: 0 2px;
+            line-height: 12px;
+        }
+
+        /* 自定义节点图标小标识 */
+        .custom-icon::after {
+            content: '自';
+            position: absolute;
+            top: 2px;
+            right: 2px;
+            font-size: 8px;
+            font-weight: bold;
+            color: #fff;
+            background: #1c84c6;
+            border-radius: 2px;
+            padding: 0 2px;
+            line-height: 12px;
+        }
+
+        /* 审批节点图标标识(调色板) */
+        .approval-icon::after {
+            content: '审';
+            position: absolute;
+            top: 2px;
+            right: 2px;
+            font-size: 8px;
+            font-weight: bold;
+            color: #fff;
+            background: #23c6c8;
+            border-radius: 2px;
+            padding: 0 2px;
+            line-height: 12px;
+        }
+
+        /* 参数列表样式 - 紧凑表格 */
+        .bpmn-params-list { margin-bottom: 4px; }
+        .bpmn-params-list .param-table-header {
+            display: flex;
+            align-items: center;
+            font-size: 11px;
+            color: #999;
+            padding: 2px 4px;
+            border-bottom: 1px solid #e7eaec;
+        }
+        .bpmn-params-list .ph-name { width: 32%; }
+        .bpmn-params-list .ph-type { width: 20%; }
+        .bpmn-params-list .ph-label { width: 25%; }
+        .bpmn-params-list .ph-req { width: 10%; text-align: center; }
+        .bpmn-params-list .ph-act { width: 13%; }
+
+        .bpmn-params-list .param-item {
+            border-bottom: 1px solid #f0f0f0;
+        }
+        .bpmn-params-list .param-item .param-row {
+            display: flex;
+            align-items: center;
+            gap: 2px;
+            padding: 3px 4px;
+        }
+        .bpmn-params-list .param-item .param-row input[type="text"],
+        .bpmn-params-list .param-item .param-row select {
+            font-size: 11px;
+            height: 24px;
+            padding: 1px 4px;
+            border-radius: 2px;
+            border: 1px solid #ddd;
+            background: #fff;
+        }
+        .bpmn-params-list .param-item .param-name { width: 32%; }
+        .bpmn-params-list .param-item .param-type { width: 20%; }
+        .bpmn-params-list .param-item .param-label { width: 25%; }
+        .bpmn-params-list .param-item .param-required { width: 10%; text-align: center; margin: 0; font-size: 11px; }
+        .bpmn-params-list .param-item .param-actions { width: 13%; text-align: right; white-space: nowrap; }
+        .bpmn-params-list .param-item .param-actions .btn-xs { padding: 0 3px; }
+
+        .bpmn-params-list .param-item .param-detail {
+            display: flex;
+            gap: 4px;
+            padding: 2px 4px 4px;
+            background: #fafbfc;
+        }
+        .bpmn-params-list .param-item .param-detail input {
+            font-size: 11px;
+            height: 22px;
+            padding: 1px 4px;
+            border-radius: 2px;
+            border: 1px solid #e8e8e8;
+            flex: 1;
+        }
+
+        /* 可用参数展示 */
+        .bpmn-available-params {
+            background: #f9f9f9;
+            border: 1px solid #e7eaec;
+            border-radius: 3px;
+            padding: 6px 8px;
+            max-height: 80px;
+            overflow-y: auto;
+        }
+        .bpmn-available-params .param-tag {
+            display: inline-block;
+            background: #e8f4f8;
+            color: #1c84c6;
+            border-radius: 3px;
+            padding: 1px 6px;
+            margin: 2px;
+            font-size: 11px;
+            cursor: pointer;
+        }
+        .bpmn-available-params .param-tag:hover {
+            background: #1c84c6;
+            color: #fff;
+        }
+        .bpmn-available-params .no-params {
+            color: #c0c0c0;
+            font-style: italic;
+        }
+    </style>
+
+</head>
+
+<body class="gray-bg">
+    <div class="wrapper wrapper-content animated fadeInRight">
+        <div class="ibox float-e-margins">
+            <div class="ibox-title">
+                <h5><i class="fa fa-sitemap" style="margin-right:6px;"></i>BPMN 审批流程设计器</h5>
+                <div class="ibox-tools">
+                    <a class="collapse-link">
+                        <i class="fa fa-chevron-up"></i>
+                    </a>
+                </div>
+            </div>
+            <div class="ibox-content" style="padding:0;">
+
+                <!-- 工具栏 -->
+                <div class="bpmn-toolbar">
+                    <div class="toolbar-group">
+                        <button type="button" class="btn btn-primary btn-sm" onclick="bpmnNewDiagram()">
+                            <i class="fa fa-file-o"></i> 新建
+                        </button>
+                        <button type="button" class="btn btn-default btn-sm" onclick="bpmnOpenDiagram()">
+                            <i class="fa fa-folder-open-o"></i> 打开
+                        </button>
+                        <button type="button" class="btn btn-default btn-sm" onclick="bpmnImportXml()">
+                            <i class="fa fa-upload"></i> 导入
+                        </button>
+                        <button type="button" class="btn btn-default btn-sm" onclick="bpmnExportXml()">
+                            <i class="fa fa-download"></i> 导出XML
+                        </button>
+                        <button type="button" class="btn btn-default btn-sm" onclick="bpmnExportSvg()">
+                            <i class="fa fa-image"></i> 导出SVG
+                        </button>
+                    </div>
+
+                    <div class="toolbar-group">
+                        <button type="button" class="btn btn-default btn-sm" onclick="bpmnUndo()" title="撤销">
+                            <i class="fa fa-undo"></i>
+                        </button>
+                        <button type="button" class="btn btn-default btn-sm" onclick="bpmnRedo()" title="重做">
+                            <i class="fa fa-repeat"></i>
+                        </button>
+                    </div>
+
+                    <div class="toolbar-group">
+                        <button type="button" class="btn btn-default btn-sm" onclick="bpmnZoomIn()" title="放大">
+                            <i class="fa fa-search-plus"></i>
+                        </button>
+                        <button type="button" class="btn btn-default btn-sm" onclick="bpmnZoomOut()" title="缩小">
+                            <i class="fa fa-search-minus"></i>
+                        </button>
+                        <button type="button" class="btn btn-default btn-sm" onclick="bpmnZoomReset()" title="适应画布">
+                            <i class="fa fa-expand"></i>
+                        </button>
+                    </div>
+
+                    <div class="toolbar-group">
+                        <button type="button" class="btn btn-success btn-sm" onclick="bpmnSaveDiagram()">
+                            <i class="fa fa-save"></i> 保存
+                        </button>
+                        <button type="button" class="btn btn-info btn-sm" onclick="bpmnDeployDiagram()">
+                            <i class="fa fa-rocket"></i> 部署
+                        </button>
+                    </div>
+
+                    <span class="bpmn-status" id="bpmn-status">就绪</span>
+                </div>
+
+                <!-- 设计器主体 -->
+                <div id="bpmn-designer-wrapper">
+                    <div id="bpmn-canvas"></div>
+                    <div id="bpmn-resizer"></div>
+                    <div id="bpmn-properties-panel">
+                        <!-- 流程级别配置(未选中节点时显示) -->
+                        <div id="props-empty" class="bpmn-props-section">
+                            <h5><i class="fa fa-cog" style="margin-right:5px;"></i>流程配置</h5>
+                            <div class="form-group">
+                                <label>流程名称</label>
+                                <input id="flow_name" class="form-control" type="text" placeholder="请输入流程名称">
+                            </div>
+                            <div class="form-group">
+                                <label>流程编码</label>
+                                <input id="flow_code" class="form-control" type="text" placeholder="请输入流程编码(英文)">
+                            </div>
+                            <div class="form-group">
+                                <label>流程分类</label>
+                                <select id="flow_category" class="form-control">
+                                    <option value="approval">审批流程</option>
+                                    <option value="data">数据流程</option>
+                                    <option value="business">业务流程</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>产品参数</label>
+                                <select id="flow_product_code" class="form-control">
+                                    <option value="">请选择产品</option>
+                                </select>
+                            </div>
+                            <h5 style="margin-top:12px;"><i class="fa fa-link" style="margin-right:5px;"></i>审批流兼容配置</h5>
+                            <div class="form-group">
+                                <label>审批事件编码</label>
+                                <select id="flow_event_code" class="form-control">
+                                    <option value="">-- 使用流程编码 --</option>
+                                </select>
+                                <span class="help-block">部署时写入 approval_event_info, 留空则使用流程编码</span>
+                            </div>
+                            <div class="form-group">
+                                <label>回调接口</label>
+                                <input id="flow_callback_url" class="form-control" type="text" placeholder="审批完成后的回调URL">
+                            </div>
+                            <div class="form-group">
+                                <label>跳过审批账号</label>
+                                <input id="flow_skip_account" class="form-control" type="text" placeholder="跳过审批的账号,多个逗号分隔">
+                            </div>
+                            <div class="form-group">
+                                <label>审批流对应用户组</label>
+                                <select id="flow_user_group_codes" class="chosen-select form-control" multiple data-placeholder="请选择用户组" style="width:100%;">
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>流程描述</label>
+                                <textarea id="flow_description" class="form-control" rows="2" placeholder="请输入流程描述"></textarea>
+                            </div>
+
+                            <!-- 参数配置 -->
+                            <h5 style="margin-top:12px;"><i class="fa fa-sliders" style="margin-right:5px;"></i>参数配置</h5>
+                            <div id="flow_params_list" class="bpmn-params-list"></div>
+                            <button type="button" class="btn btn-outline btn-default btn-xs btn-block" onclick="addFlowParam()">
+                                <i class="fa fa-plus"></i> 添加参数
+                            </button>
+                            <input type="hidden" id="flow_params_config">
+
+                            <div style="margin-top:12px;">
+                            <button type="button" class="btn btn-primary btn-sm btn-block" onclick="saveFlowConfig()">
+                                <i class="fa fa-save"></i> 保存流程配置
+                            </button>
+                            </div>
+                            <div style="text-align:center; padding:10px 0 5px; color:#c0c0c0; font-size:11px;">
+                                <i class="fa fa-hand-pointer-o"></i> 点击画布中的元素配置节点属性
+                            </div>
+                        </div>
+
+                        <!-- 节点基本信息 -->
+                        <div id="props-basic" class="bpmn-props-section" style="display:none;">
+                            <h5><i class="fa fa-info-circle" style="margin-right:5px;"></i>基本信息</h5>
+                            <div class="form-group">
+                                <label>节点ID</label>
+                                <input id="prop_node_id" class="form-control" type="text" readonly style="background:#f9f9f9;">
+                            </div>
+                            <div class="form-group">
+                                <label>节点类型</label>
+                                <span id="prop_node_type_badge" class="bpmn-node-badge task">用户任务</span>
+                            </div>
+                            <div class="form-group">
+                                <label>节点名称</label>
+                                <input id="prop_node_name" class="form-control" type="text" placeholder="节点名称">
+                            </div>
+                        </div>
+
+                        <!-- 审批配置（仅用户任务/服务任务显示） -->
+                        <div id="props-audit" class="bpmn-props-section" style="display:none;">
+                            <h5><i class="fa fa-users" style="margin-right:5px;"></i>审批配置</h5>
+                            <div class="form-group">
+                                <label>审批人/审批组</label>
+                                <input id="prop_auditor_id" class="form-control" type="text" placeholder="审批人账号，多个逗号分隔">
+                            </div>
+                            <div class="form-group">
+                                <label>审批类型</label>
+                                <select id="prop_audit_type" class="form-control">
+                                    <option value="0">单人审批</option>
+                                    <option value="1">多人审批</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>跳过审批账号</label>
+                                <input id="prop_skip_account" class="form-control" type="text" placeholder="跳过审批的账号，多个逗号分隔">
+                            </div>
+                            <div class="form-group">
+                                <label>超时时间(分钟)</label>
+                                <input id="prop_timeout_minutes" class="form-control" type="number" min="0" placeholder="0表示不限">
+                            </div>
+                        </div>
+
+                        <!-- 操作按钮配置（仅用户任务显示） -->
+                        <div id="props-actions" class="bpmn-props-section" style="display:none;">
+                            <h5><i class="fa fa-check-square-o" style="margin-right:5px;"></i>操作按钮配置</h5>
+                            <div class="checkbox">
+                                <label><input type="checkbox" id="prop_action_approve" value="approve" checked> 审批通过</label>
+                            </div>
+                            <div class="checkbox">
+                                <label><input type="checkbox" id="prop_action_reject" value="reject" checked> 打回</label>
+                            </div>
+                            <div class="checkbox">
+                                <label><input type="checkbox" id="prop_action_custom" value="custom"> 自定义事件</label>
+                            </div>
+                            <div id="prop_custom_event_wrapper" class="form-group" style="display:none; margin-top:8px;">
+                                <label>自定义事件标识</label>
+                                <input id="prop_custom_event_code" class="form-control" type="text" placeholder="事件字符串标识">
+                            </div>
+                        </div>
+
+                        <!-- 事件配置（仅用户任务/服务任务显示） -->
+                        <div id="props-event" class="bpmn-props-section" style="display:none;">
+                            <h5><i class="fa fa-bolt" style="margin-right:5px;"></i>事件配置</h5>
+                            <div class="form-group">
+                                <label>审批事件编码</label>
+                                <select id="prop_event_code" class="form-control">
+                                    <option value="">-- 请选择 --</option>
+                                </select>
+                                <span class="help-block">关联 approval_event_info.event_code</span>
+                            </div>
+                            <div class="form-group">
+                                <label>回调接口</label>
+                                <input id="prop_callback_url" class="form-control" type="text" placeholder="审批完成后的回调URL">
+                            </div>
+                        </div>
+
+                        <!-- 条件表达式（仅连线显示,排他网关出边必填） -->
+                        <div id="props-condition" class="bpmn-props-section" style="display:none;">
+                            <h5><i class="fa fa-code" style="margin-right:5px;"></i>条件表达式</h5>
+                            <div class="form-group">
+                                <label>条件表达式</label>
+                                <input id="prop_condition_expr" class="form-control" type="text" placeholder='如: ${amount > 1000}'>
+                                <span class="help-block">排他网关出边必须配置, 运行时根据参数值决定走哪条分支</span>
+                            </div>
+                            <div class="form-group">
+                                <label>可用参数</label>
+                                <div id="prop_available_params" class="bpmn-available-params" style="font-size:12px;color:#676a6c;"></div>
+                            </div>
+                        </div>
+
+                        <!-- 保存按钮 -->
+                        <div id="props-save" class="bpmn-props-section" style="display:none;">
+                            <button type="button" class="btn btn-primary btn-sm btn-block" onclick="saveNodeConfig()">
+                                <i class="fa fa-save"></i> 保存节点配置
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 缩放控制 -->
+                    <div class="bpmn-zoom-controls">
+                        <button type="button" class="btn" onclick="bpmnZoomOut()" title="缩小">
+                            <i class="fa fa-minus"></i>
+                        </button>
+                        <div class="zoom-text" id="zoom-level">100%</div>
+                        <button type="button" class="btn" onclick="bpmnZoomIn()" title="放大">
+                            <i class="fa fa-plus"></i>
+                        </button>
+                        <button type="button" class="btn" onclick="bpmnZoomReset()" title="适应画布">
+                            <i class="fa fa-crosshairs"></i>
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- 隐藏的文件上传 -->
+    <input type="file" id="bpmn-file-input" accept=".bpmn,.xml" style="display:none;" onchange="handleFileImport(event)">
+
+    <script src="js/zdh_common.js"></script>
+    <script src="js/jquery.min.js?v=2.1.4"></script>
+    <script src="js/bootstrap.min.js?v=3.3.6"></script>
+    <script src="js/plugins/layer/layer.min.js"></script>
+    <script src="js/plugins/chosen/chosen.jquery.js"></script>
+    <script src="js/content.js?v=1.0.0"></script>
+
+    <!-- BPMN.js -->
+    <script src="https://unpkg.com/bpmn-js@17.11.1/dist/bpmn-modeler.production.min.js"></script>
+
+    <script src="js/bpm2/bpm_designer.js"></script>
+
+</body>
+
+</html>

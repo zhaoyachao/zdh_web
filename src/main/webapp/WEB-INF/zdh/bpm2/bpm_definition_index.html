@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>ZDH 流程定义列表</title>
+
+    <link rel="shortcut icon" href="img/favicon.ico">
+    <link href="css/bootstrap.min.css?v=3.3.6" rel="stylesheet">
+    <link href="css/font-awesome.css?v=4.4.0" rel="stylesheet">
+    <link href="css/plugins/bootstrap-table/bootstrap-table.min.css" rel="stylesheet">
+    <link href="css/animate.css" rel="stylesheet">
+    <link href="css/style.css?v=4.1.0" rel="stylesheet">
+
+</head>
+
+<body class="gray-bg">
+    <div class="wrapper wrapper-content animated fadeInRight">
+        <div class="ibox float-e-margins">
+            <div class="ibox-title">
+                <h5>流程定义列表</h5>
+            </div>
+            <div class="ibox-content">
+                <form role="form" class="form-inline" id="bpm_definition_form">
+                    <div class="form-group">
+                        <input id="name" name="name" class="form-control" type="text" placeholder="流程名称">
+                    </div>
+                    <div class="form-group">
+                        <input id="code" name="code" class="form-control" type="text" placeholder="流程编码">
+                    </div>
+                    <div class="form-group">
+                        <select id="category" name="category" class="form-control">
+                            <option value="">全部分类</option>
+                            <option value="approval">审批流程</option>
+                            <option value="data">数据流程</option>
+                            <option value="business">业务流程</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <input id="search" type="button" class="btn btn-primary form-control" value="查询"/>
+                    </div>
+                    <div class="form-group">
+                        <a id="btn_create" class="btn btn-success form-control" href="javascript:void(0)"><i class="fa fa-plus"></i> 新建审批流</a>
+                    </div>
+                    <div class="form-group">
+                        <a id="btn_test" class="btn btn-info form-control" href="javascript:void(0)"><i class="fa fa-play-circle"></i> 测试审批流</a>
+                    </div>
+                    <div class="form-group" style="padding-top: 5px;">
+                        <label style="font-weight: normal;"><input type="checkbox" id="showExpired" value="1"> 显示过期版本</label>
+                    </div>
+                </form>
+
+                <div class="row row-lg">
+                    <div class="col-sm-12">
+                        <table id="bpmTable" data-height="400" data-mobile-responsive="true" data-content-type="application/x-www-form-urlencoded" data-query-params="queryParams">
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/zdh_common.js"></script>
+    <script src="js/jquery.min.js?v=2.1.4"></script>
+    <script src="js/bootstrap.min.js?v=3.3.6"></script>
+    <script src="js/plugins/layer/layer.min.js"></script>
+    <script src="js/content.js?v=1.0.0"></script>
+    <script src="js/plugins/bootstrap-table/bootstrap-table.min.js"></script>
+    <script src="js/plugins/bootstrap-table/locale/bootstrap-table-zh-CN.min.js"></script>
+
+<script>
+    $(document).ready(function () {
+        // 新建审批流按钮
+        $('#btn_create').on('click', function() {
+            window.open(server_context + '/bpm_designer_index', '_blank');
+        });
+        // 测试审批流按钮
+        $('#btn_test').on('click', function() {
+            window.open(server_context + '/bpm_process_test_index', '_blank');
+        });
+
+        $('#bpmTable').bootstrapTable({
+            url: server_context + "/bpm_definition_list_by_page",
+            method: "post",
+            contentType: "application/x-www-form-urlencoded",
+            dataType: "json",
+            pagination: true,
+            sidePagination: "server",
+            pageList: [10, 25, 50],
+            pageSize: 10,
+            queryParams: function (params) {
+                return {
+                    name: $('#name').val(),
+                    code: $('#code').val(),
+                    category: $('#category').val(),
+                    show_expired: $('#showExpired').is(':checked') ? '1' : '0',
+                    limit: params.limit,
+                    offset: params.offset
+                };
+            },
+            responseHandler: function(res) {
+                if (res.code != '200') {
+                    layer.msg(res.msg || "查询失败");
+                    return { total: 0, rows: [] };
+                }
+                return {
+                    total: res.result.total,
+                    rows: res.result.rows
+                };
+            },
+            columns: [{
+                field: 'name',
+                title: '流程名称',
+                formatter: function (value, row) {
+                    return '<a href="javascript:void(0)" onclick="selectDiagram(\'' + row.id + '\')">' + value + '</a>';
+                }
+            }, {
+                field: 'code',
+                title: '流程编码'
+            }, {
+                field: 'category',
+                title: '分类',
+                formatter: function (value) {
+                    var map = {'approval': '审批流程', 'data': '数据流程', 'business': '业务流程'};
+                    return map[value] || value;
+                }
+            }, {
+                field: 'product_code',
+                title: '产品'
+            }, {
+                field: 'version',
+                title: '版本'
+            }, {
+                field: 'deploy_status',
+                title: '状态',
+                formatter: function (value) {
+                    if (value === '0') return '<span class="label label-default">草稿</span>';
+                    if (value === '1') return '<span class="label label-primary">使用中</span>';
+                    if (value === '2') return '<span class="label label-warning">已停用</span>';
+                    if (value === '3') return '<span class="label label-default" style="background:#bbb;">已过期</span>';
+                    return value;
+                }
+            }, {
+                field: 'update_time',
+                title: '更新时间',
+                formatter: function (value) {
+                    if (!value) return '';
+                    var d = new Date(value);
+                    var pad = function(n) { return n < 10 ? '0' + n : n; };
+                    return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds());
+                }
+            }, {
+                field: 'operate',
+                title: '操作',
+                formatter: function (value, row) {
+                    var btns = '<button class="btn btn-primary btn-xs" onclick="selectDiagram(\'' + row.id + '\')"><i class="fa fa-edit"></i> 编辑</button> ';
+                    if (row.deploy_status === '0') {
+                        btns += '<button class="btn btn-success btn-xs" onclick="deployDiagram(\'' + row.id + '\')"><i class="fa fa-rocket"></i> 部署</button> ';
+                    }
+                    if (row.deploy_status === '1') {
+                        btns += '<button class="btn btn-warning btn-xs" onclick="disableDiagram(\'' + row.id + '\')"><i class="fa fa-ban"></i> 停用</button> ';
+                    }
+                    if (row.deploy_status === '2' || row.deploy_status === '3') {
+                        btns += '<button class="btn btn-info btn-xs" onclick="enableDiagram(\'' + row.id + '\')"><i class="fa fa-check"></i> 启用</button> ';
+                    }
+                    btns += '<button class="btn btn-danger btn-xs" onclick="deleteDiagram(\'' + row.id + '\')"><i class="fa fa-trash"></i> 删除</button>';
+                    return btns;
+                }
+            }]
+        });
+
+        $('#search').click(function () {
+            $('#bpmTable').bootstrapTable('refresh');
+        });
+    });
+
+    function selectDiagram(id) {
+        // 判断是否在iframe弹窗中(父窗口有设计器)
+        if (window.parent && window.parent.currentDiagramXml !== undefined && window.parent.layer) {
+            // iframe弹窗模式: 回传数据给父窗口设计器
+            $.ajax({
+                url: server_context + "/bpm_definition_detail",
+                data: "id=" + id,
+                type: "post",
+                dataType: "json",
+                success: function (data) {
+                    if (data.code == '200' && data.result) {
+                        window.parent.currentDiagramXml = data.result.xml_content;
+                        window.parent.currentDiagramId = data.result.id;
+                        var index = parent.layer.getFrameIndex(window.name);
+                        parent.layer.close(index);
+                    } else {
+                        layer.msg(data.msg || "获取流程详情失败");
+                    }
+                },
+                error: function () {
+                    layer.msg("获取流程详情失败");
+                }
+            });
+        } else {
+            // 独立访问模式: 新标签页打开设计器
+            window.open(server_context + "/bpm_designer_index?id=" + id);
+        }
+    }
+
+    function deleteDiagram(id) {
+        layer.confirm('确定删除该流程定义？', {btn: ['确定', '取消']}, function(index) {
+            $.ajax({
+                url: server_context + "/bpm_definition_delete",
+                data: "id=" + id,
+                type: "post",
+                dataType: "json",
+                success: function (data) {
+                    if (data.code == '200') {
+                        layer.msg("删除成功");
+                        $('#bpmTable').bootstrapTable('refresh');
+                    } else {
+                        layer.msg(data.msg || "删除失败");
+                    }
+                },
+                error: function () {
+                    layer.msg("删除失败");
+                }
+            });
+            layer.close(index);
+        });
+    }
+
+    function deployDiagram(id) {
+        layer.confirm('确定部署该流程？部署后将成为使用中版本，同编码的旧版本将自动停用。', {btn: ['确定', '取消']}, function(index) {
+            $.ajax({
+                url: server_context + "/bpm_definition_deploy",
+                data: "id=" + id,
+                type: "post",
+                dataType: "json",
+                success: function (data) {
+                    if (data.code == '200') {
+                        layer.msg("部署成功");
+                        $('#bpmTable').bootstrapTable('refresh');
+                    } else {
+                        layer.msg(data.msg || "部署失败");
+                    }
+                },
+                error: function () {
+                    layer.msg("部署失败");
+                }
+            });
+            layer.close(index);
+        });
+    }
+
+    function disableDiagram(id) {
+        layer.confirm('确定停用该流程？停用后审批将无法使用此流程。', {btn: ['确定', '取消']}, function(index) {
+            $.ajax({
+                url: server_context + "/bpm_definition_disable",
+                data: "id=" + id,
+                type: "post",
+                dataType: "json",
+                success: function (data) {
+                    if (data.code == '200') {
+                        layer.msg("停用成功");
+                        $('#bpmTable').bootstrapTable('refresh');
+                    } else {
+                        layer.msg(data.msg || "停用失败");
+                    }
+                },
+                error: function () {
+                    layer.msg("停用失败");
+                }
+            });
+            layer.close(index);
+        });
+    }
+
+    function enableDiagram(id) {
+        layer.confirm('确定启用该流程？', {btn: ['确定', '取消']}, function(index) {
+            $.ajax({
+                url: server_context + "/bpm_definition_enable",
+                data: "id=" + id,
+                type: "post",
+                dataType: "json",
+                success: function (data) {
+                    if (data.code == '200') {
+                        layer.msg("启用成功");
+                        $('#bpmTable').bootstrapTable('refresh');
+                    } else {
+                        layer.msg(data.msg || "启用失败");
+                    }
+                },
+                error: function () {
+                    layer.msg("启用失败");
+                }
+            });
+            layer.close(index);
+        });
+    }
+</script>
+
+</body>
+
+</html>

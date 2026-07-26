@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BPM审批流测试</title>
+    <link rel="shortcut icon" href="img/favicon.ico">
+    <link href="css/bootstrap.min.css?v=3.3.6" rel="stylesheet">
+    <link href="css/font-awesome.css?v=4.4.0" rel="stylesheet">
+    <link href="css/animate.css" rel="stylesheet">
+    <link href="css/style.css?v=4.1.0" rel="stylesheet">
+    <style>
+        .test-result { margin-top: 15px; }
+        .test-result pre {
+            background: #f8f8f8;
+            border: 1px solid #e7eaec;
+            border-radius: 3px;
+            padding: 10px;
+            font-size: 12px;
+            max-height: 400px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+            word-break: break-all;
+        }
+        .result-success { color: #1ab394; }
+        .result-fail { color: #ed5565; }
+    </style>
+</head>
+
+<body class="gray-bg">
+    <div class="wrapper wrapper-content animated fadeInRight">
+        <div class="row">
+            <div class="col-md-8 col-md-offset-2">
+                <div class="ibox float-e-margins">
+                    <div class="ibox-title">
+                        <h5><i class="fa fa-flask" style="margin-right:6px;"></i>BPM审批流测试</h5>
+                    </div>
+                    <div class="ibox-content">
+                        <div class="alert alert-info">
+                            <strong>说明：</strong>填写参数后点击"创建审批流"，系统将根据已部署的BPMN流程定义创建审批流记录。
+                        </div>
+                        <form class="form-horizontal" id="testForm">
+                            <div class="form-group">
+                                <label class="col-sm-3 control-label">事件编码 <span class="text-danger">*</span></label>
+                                <div class="col-sm-8">
+                                    <select class="form-control" id="event_code" name="event_code">
+                                        <option value="">-- 请选择事件编码 --</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label class="col-sm-3 control-label">产品编码</label>
+                                <div class="col-sm-8">
+                                    <select class="form-control" id="product_code" name="product_code">
+                                        <option value="">-- 请选择产品 --</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label class="col-sm-3 control-label">流程描述</label>
+                                <div class="col-sm-8">
+                                    <input type="text" class="form-control" id="context" name="context"
+                                           placeholder="审批流描述信息">
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label class="col-sm-3 control-label">外部事件ID</label>
+                                <div class="col-sm-8">
+                                    <input type="text" class="form-control" id="event_id" name="event_id"
+                                           placeholder="外部关联事件ID，可选">
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label class="col-sm-3 control-label">流程变量</label>
+                                <div class="col-sm-8">
+                                    <textarea class="form-control" id="params" name="params" rows="4"
+                                              placeholder='JSON格式，用于排他网关条件求值，如: {"amount": 1000, "level": "urgent"}'></textarea>
+                                    <span class="help-block m-b-none">排他网关条件表达式中引用的变量通过此处传入</span>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <div class="col-sm-offset-3 col-sm-8">
+                                    <button type="button" class="btn btn-primary" onclick="createProcess()">
+                                        <i class="fa fa-play"></i> 创建审批流
+                                    </button>
+                                    <button type="button" class="btn btn-white" onclick="resetForm()">
+                                        <i class="fa fa-undo"></i> 重置
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                        <div class="test-result" id="resultArea" style="display:none;">
+                            <h5>执行结果</h5>
+                            <pre id="resultContent"></pre>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/zdh_common.js"></script>
+    <script src="js/jquery.min.js?v=2.1.4"></script>
+    <script src="js/bootstrap.min.js?v=3.3.6"></script>
+    <script src="js/plugins/layer/layer.min.js"></script>
+    <script src="js/admin/dim_product_common.js"></script>
+    <script>
+        $(document).ready(function() {
+            loadEventCodeList();
+        });
+
+        function loadEventCodeList() {
+            $.ajax({
+                type: 'POST',
+                url: server_context + "/approval_event_list",
+                dataType: 'json',
+                data: "",
+                success: function(data) {
+                    if (data.code != '200') return;
+                    var str = '<option value="">-- 请选择事件编码 --</option>';
+                    for (var i = 0; i < data.result.length; i++) {
+                        var item = data.result[i];
+                        var label = item.event_code + (item.event_context ? ' - ' + item.event_context : '');
+                        str += '<option value="' + item.event_code + '">' + label + '</option>';
+                    }
+                    $('#event_code').html(str);
+                }
+            });
+        }
+
+        function createProcess() {
+            var event_code = $.trim($('#event_code').val());
+            if (!event_code) {
+                layer.msg("请选择事件编码");
+                return;
+            }
+
+            var data = {
+                event_code: event_code,
+                product_code: $.trim($('#product_code').val()),
+                context: $.trim($('#context').val()),
+                event_id: $.trim($('#event_id').val()),
+                params: $.trim($('#params').val())
+            };
+
+            // 校验params是否为合法JSON
+            if (data.params) {
+                try {
+                    JSON.parse(data.params);
+                } catch (e) {
+                    layer.msg("流程变量必须是合法的JSON格式");
+                    return;
+                }
+            }
+
+            var $btn = $('button[onclick="createProcess()"]');
+            $btn.prop('disabled', true).html('<i class="fa fa-spinner fa-spin"></i> 执行中...');
+
+            $.ajax({
+                url: server_context + "/bpm_process_test_create",
+                data: data,
+                type: "post",
+                dataType: "json",
+                success: function(resp) {
+                    $btn.prop('disabled', false).html('<i class="fa fa-play"></i> 创建审批流');
+                    var $area = $('#resultArea').show();
+                    var cls = resp.code == '200' ? 'result-success' : 'result-fail';
+                    var html = '<span class="' + cls + '">状态: ' + (resp.code == '200' ? '成功' : '失败') + '</span>\n';
+                    html += '消息: ' + (resp.msg || '') + '\n';
+                    if (resp.result) {
+                        html += 'flow_id: ' + resp.result + '\n';
+                    }
+                    $('#resultContent').html(html);
+                },
+                error: function() {
+                    $btn.prop('disabled', false).html('<i class="fa fa-play"></i> 创建审批流');
+                    $('#resultArea').show();
+                    $('#resultContent').html('<span class="result-fail">请求失败</span>');
+                }
+            });
+        }
+
+        function resetForm() {
+            $('#testForm')[0].reset();
+            $('#resultArea').hide();
+            $('#resultContent').html('');
+        }
+    </script>
+</body>
+
+</html>

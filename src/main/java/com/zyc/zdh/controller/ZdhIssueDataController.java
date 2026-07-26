@@ -283,7 +283,7 @@ public class ZdhIssueDataController extends BaseController {
                     return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(), "新增成功,且跳过审批", null);
                 }
             }
-            zdhProcessFlowController.createProcess(issueDataInfo.getProduct_code(), event_code, "发布数据-" + issueDataInfo.getIssue_context(), issue_id);
+            zdhProcessFlowController.createProcess(issueDataInfo.getProduct_code(), event_code, "发布数据-" + issueDataInfo.getIssue_context(), issue_id, "");
 
             return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(), "新增成功,等待审批", null);
         } catch (Exception e) {
@@ -466,7 +466,7 @@ public class ZdhIssueDataController extends BaseController {
                 }
             }
 
-            zdhProcessFlowController.createProcess(product_code, event_code, "申请数据-" + applyInfo.getApply_context(), applyInfo.getId());
+            zdhProcessFlowController.createProcess(product_code, event_code, "申请数据-" + applyInfo.getApply_context(), applyInfo.getId(),"");
 
             //EmailJob会自动加载通知信息
             return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(), "申请已发起", null);

@@ -54,6 +54,23 @@ public interface ApprovalAuditorMapper extends BaseApprovalAuditorMapper<Approva
     })
     public List<ApprovalAuditorInfo> selectByEvent(@Param("event") String event, @Param("auditor_group") String auditor_group, @Param("product_code") String product_code);
 
+    /**
+     * 根据event_code和product_code直接查询审批人配置(BPMN部署流程使用)
+     * 不依赖approval_config_info JOIN, 不依赖auditor_group匹配
+     */
+    @Select({"<script>",
+            "SELECT a.*,b.code_name,b.type FROM approval_auditor_info a ",
+            "INNER JOIN approval_event_info e ON a.code = e.code AND a.product_code = e.product_code ",
+            "LEFT JOIN approval_config_info b ON a.code = b.code ",
+            "WHERE e.event_code = #{event_code} ",
+            "<when test='product_code!=null and product_code !=\"\"'>",
+            "AND a.product_code = #{product_code}",
+            "</when>",
+            "ORDER BY CAST(a.level AS UNSIGNED)",
+            "</script>"
+    })
+    public List<ApprovalAuditorInfo> selectByEventCode(@Param("event_code") String event_code, @Param("product_code") String product_code);
+
     @Delete({
             "<script>",
             "delete from approval_auditor_info where id in ",
