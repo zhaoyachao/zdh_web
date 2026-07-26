@@ -1,5 +1,6 @@
 package com.zyc.zdh.controller;
 
+import com.zyc.zdh.annotation.White;
 import com.zyc.zdh.entity.FileStorageInfo;
 import com.zyc.zdh.entity.RETURN_CODE;
 import com.zyc.zdh.entity.ReturnInfo;
@@ -38,6 +39,7 @@ public class FileUploadController extends BaseController {
      */
     @RequestMapping(value = "/upload", method = RequestMethod.POST)
     @ResponseBody
+    @White
     public ReturnInfo upload(@RequestParam("file") MultipartFile file,
                              @RequestParam(value = "directory", required = false, defaultValue = "common") String directory) {
         try {
@@ -59,6 +61,7 @@ public class FileUploadController extends BaseController {
      * 通过token下载/访问文件（短路径，兼容前端 <img src="/files/{token}">）
      */
     @RequestMapping(value = "/s/{token}", method = RequestMethod.GET)
+    @White
     public ResponseEntity<?> shortDownload(@PathVariable("token") String token) {
         return download(token);
     }
@@ -68,6 +71,7 @@ public class FileUploadController extends BaseController {
      * 浏览器中可直接使用 <img src="/file/download/{token}"> 或 <a href="/file/download/{token}">
      */
     @RequestMapping(value = "/download/{token}", method = RequestMethod.GET)
+    @White
     public ResponseEntity<?> download(@PathVariable("token") String token) {
         try {
             FileStorageInfo info = fileStorageService.getByToken(token);
@@ -109,6 +113,7 @@ public class FileUploadController extends BaseController {
      */
     @RequestMapping(value = "/delete", method = RequestMethod.POST)
     @ResponseBody
+    @White
     public ReturnInfo delete(@RequestParam("fileToken") String fileToken) {
         try {
             fileStorageService.deleteByToken(fileToken);
@@ -126,6 +131,7 @@ public class FileUploadController extends BaseController {
      */
     @RequestMapping(value = "/info", method = RequestMethod.GET)
     @ResponseBody
+    @White
     public ReturnInfo info(@RequestParam("fileToken") String fileToken) {
         try {
             FileStorageInfo info = fileStorageService.getByToken(fileToken);

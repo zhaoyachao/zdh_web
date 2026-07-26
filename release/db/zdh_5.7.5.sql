@@ -1032,6 +1032,8 @@ CREATE TABLE `approval_auditor_info` (
   `product_code` varchar(128) NOT NULL DEFAULT '' COMMENT '所属产品',
   `auditor_context` varchar(128) NOT NULL DEFAULT '' COMMENT '环节说明',
   `auditor_rule` varchar(128) NOT NULL DEFAULT '' COMMENT '审批规则,根据规则自动查询审批人信息,实现动态审批人效果',
+  `action_buttons` varchar(200) DEFAULT 'approve,reject' COMMENT '操作按钮配置,逗号分隔(approve,reject,custom)',
+  `custom_event_code` varchar(200) DEFAULT NULL COMMENT '自定义事件标识',
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB AUTO_INCREMENT=999452526732382209 DEFAULT CHARSET=utf8mb4  COMMENT='审批人-审批节点信息表';
 /*!40101 SET character_set_client = @saved_cs_client */;
@@ -1338,7 +1340,54 @@ INSERT INTO `resource_tree_info` VALUES (802848818109353984,'#','ZDH','1','zyc',
 (1512755949436145664, '1512755864832839680', '粉丝管理-属性列表页面-明细', '6', 'zyc', 'fa fa-coffee', '', '4', '1', '2026-06-06 09:52:04', '2026-06-06 09:53:52', 'wechat_user_attribute_detail', '5', '', '', 'zdh', ''),
 (1512755949436145665, '1512755864832839680', '粉丝管理-属性列表页面-新增', '6', 'zyc', 'fa fa-coffee', '', '5', '1', '2026-06-06 09:52:04', '2026-06-06 09:53:58', 'wechat_user_attribute_add', '5', '', '', 'zdh', ''),
 (1512755949436145666, '1512755864832839680', '粉丝管理-属性列表页面-更新', '6', 'zyc', 'fa fa-coffee', '', '6', '1', '2026-06-06 09:52:04', '2026-06-06 09:54:04', 'wechat_user_attribute_update', '5', '', '', 'zdh', ''),
-(1512755949440339968, '1512755864832839680', '粉丝管理-属性列表页面-删除', '6', 'zyc', 'fa fa-coffee', '', '7', '1', '2026-06-06 09:52:04', '2026-06-06 09:54:10', 'wechat_user_attribute_delete', '5', '', '', 'zdh', ''),(1517456414715416576, '1254096059366379520', '通道明细', '4', 'zyc', 'fa fa-coffee', '', '', '1', '2026-06-19 09:10:02', '2026-06-19 09:10:02', 'push_channel_detail', '5', '', '', 'zdh', '');
+(1512755949440339968, '1512755864832839680', '粉丝管理-属性列表页面-删除', '6', 'zyc', 'fa fa-coffee', '', '7', '1', '2026-06-06 09:52:04', '2026-06-06 09:54:10', 'wechat_user_attribute_delete', '5', '', '', 'zdh', ''),(1517456414715416576, '1254096059366379520', '通道明细', '4', 'zyc', 'fa fa-coffee', '', '', '1', '2026-06-19 09:10:02', '2026-06-19 09:10:02', 'push_channel_detail', '5', '', '', 'zdh', ''),
+(1517536386939359232, '1439659600709160960', '信令管理', '4', 'zyc', 'fa fa-coffee', '', '', '1', '2026-06-19 14:27:49', '2026-06-19 14:27:49', 'wechat_signal_enum_index', '2', '', '', 'zdh', ''),
+(1517536433034760192, '1517536386939359232', '信令管理-列表', '5', 'zyc', 'fa fa-coffee', '', '1', '1', '2026-06-19 14:28:00', '2026-06-19 14:28:00', 'wechat_signal_enum_list', '5', '', '', 'zdh', ''),
+(1517536433038954496, '1517536386939359232', '信令管理-分页列表', '5', 'zyc', 'fa fa-coffee', '', '2', '1', '2026-06-19 14:28:00', '2026-06-19 14:28:00', 'wechat_signal_enum_list_by_page', '5', '', '', 'zdh', ''),
+(1517536433038954497, '1517536386939359232', '信令管理-新增页面', '5', 'zyc', 'fa fa-coffee', '', '3', '1', '2026-06-19 14:28:00', '2026-06-19 14:28:00', 'wechat_signal_enum_add_index', '3', '', '', 'zdh', ''),
+(1517536433043148800, '1517536386939359232', '信令管理-明细', '5', 'zyc', 'fa fa-coffee', '', '4', '1', '2026-06-19 14:28:00', '2026-06-19 14:28:00', 'wechat_signal_enum_detail', '5', '', '', 'zdh', ''),
+(1517536433043148801, '1517536386939359232', '信令管理-新增', '5', 'zyc', 'fa fa-coffee', '', '5', '1', '2026-06-19 14:28:00', '2026-06-19 14:28:00', 'wechat_signal_enum_add', '5', '', '', 'zdh', ''),
+(1517536433043148802, '1517536386939359232', '信令管理-更新', '5', 'zyc', 'fa fa-coffee', '', '6', '1', '2026-06-19 14:28:00', '2026-06-19 14:28:00', 'wechat_signal_enum_update', '5', '', '', 'zdh', ''),
+(1517536433047343104, '1517536386939359232', '信令管理-删除', '5', 'zyc', 'fa fa-coffee', '', '7', '1', '2026-06-19 14:28:00', '2026-06-19 14:28:00', 'wechat_signal_enum_delete', '5', '', '', 'zdh', ''),
+(1528131082761801728, '839059609225269248', '我的审批-获取审批按钮配置', '4', 'zyc', 'fa fa-coffee', '', '5', '1', '2026-07-18 20:07:21', '2026-07-18 20:07:21', 'process_flow_action_buttons', '5', '', '', 'zdh', ''),
+(1528188772045295616, '1251925635509522432', '围栏管理', '3', 'zyc', 'fa fa-coffee', '', '9', '1', '2026-07-18 23:56:36', '2026-07-18 23:56:36', 'geofence_index', '2', '', '', 'zdh', ''),
+(1528188819080220672, '1528188772045295616', '围栏管理-列表', '4', 'zyc', 'fa fa-coffee', '', '1', '1', '2026-07-18 23:56:47', '2026-07-18 23:56:47', 'geofence_list', '5', '', '', 'zdh', ''),
+(1528188819080220673, '1528188772045295616', '围栏管理-分页列表', '4', 'zyc', 'fa fa-coffee', '', '2', '1', '2026-07-18 23:56:47', '2026-07-18 23:56:47', 'geofence_list_by_page', '5', '', '', 'zdh', ''),
+(1528188819080220674, '1528188772045295616', '围栏管理-新增页面', '4', 'zyc', 'fa fa-coffee', '', '3', '1', '2026-07-18 23:56:47', '2026-07-18 23:56:47', 'geofence_add_index', '3', '', '', 'zdh', ''),
+(1528188819084414976, '1528188772045295616', '围栏管理-明细', '4', 'zyc', 'fa fa-coffee', '', '4', '1', '2026-07-18 23:56:47', '2026-07-18 23:56:47', 'geofence_detail', '5', '', '', 'zdh', ''),
+(1528188819084414977, '1528188772045295616', '围栏管理-新增', '4', 'zyc', 'fa fa-coffee', '', '5', '1', '2026-07-18 23:56:47', '2026-07-18 23:56:47', 'geofence_add', '5', '', '', 'zdh', ''),
+(1528188819084414978, '1528188772045295616', '围栏管理-更新', '4', 'zyc', 'fa fa-coffee', '', '6', '1', '2026-07-18 23:56:47', '2026-07-18 23:56:47', 'geofence_update', '5', '', '', 'zdh', ''),
+(1528188819084414979, '1528188772045295616', '围栏管理-删除', '4', 'zyc', 'fa fa-coffee', '', '7', '1', '2026-07-18 23:56:47', '2026-07-18 23:56:47', 'geofence_delete', '5', '', '', 'zdh', ''),
+(1528200019792891904, '839059609225269248', '我的审批-分页查询', '4', 'zyc', 'fa fa-coffee', '', '', '1', '2026-07-19 00:41:17', '2026-07-19 00:41:17', 'process_flow_list_by_page', '5', '', '', 'zdh', ''),
+(1528200104526221312, '902346927830470656', '我的流程-分页查询', '4', 'zyc', 'fa fa-coffee', '', '', '1', '2026-07-19 00:41:38', '2026-07-19 00:41:38', 'process_flow_list2_by_page', '5', '', '', 'zdh', ''),
+(1530583739250249728, '1251925635509522432', '签名管理', '3', 'zyc', 'fa fa-coffee', '', '10', '1', '2026-07-25 14:33:20', '2026-07-25 14:33:20', 'sms_signature_index', '2', '', '', 'zdh', ''),
+(1530583783978307584, '1530583739250249728', '签名管理-列表', '4', 'zyc', 'fa fa-coffee', '', '1', '1', '2026-07-25 14:33:31', '2026-07-25 14:33:31', 'sms_signature_list', '5', '', '', 'zdh', ''),
+(1530583783978307585, '1530583739250249728', '签名管理-分页列表', '4', 'zyc', 'fa fa-coffee', '', '2', '1', '2026-07-25 14:33:31', '2026-07-25 14:33:31', 'sms_signature_list_by_page', '5', '', '', 'zdh', ''),
+(1530583783978307586, '1530583739250249728', '签名管理-新增页面', '4', 'zyc', 'fa fa-coffee', '', '3', '1', '2026-07-25 14:33:31', '2026-07-25 14:33:31', 'sms_signature_add_index', '3', '', '', 'zdh', ''),
+(1530583783982501888, '1530583739250249728', '签名管理-明细', '4', 'zyc', 'fa fa-coffee', '', '4', '1', '2026-07-25 14:33:31', '2026-07-25 14:33:31', 'sms_signature_detail', '5', '', '', 'zdh', ''),
+(1530583783982501889, '1530583739250249728', '签名管理-新增', '4', 'zyc', 'fa fa-coffee', '', '5', '1', '2026-07-25 14:33:31', '2026-07-25 14:33:31', 'sms_signature_add', '5', '', '', 'zdh', ''),
+(1530583783982501890, '1530583739250249728', '签名管理-更新', '4', 'zyc', 'fa fa-coffee', '', '6', '1', '2026-07-25 14:33:31', '2026-07-25 14:33:31', 'sms_signature_update', '5', '', '', 'zdh', ''),
+(1530583783982501891, '1530583739250249728', '签名管理-删除', '4', 'zyc', 'fa fa-coffee', '', '7', '1', '2026-07-25 14:33:31', '2026-07-25 14:33:31', 'sms_signature_delete', '5', '', '', 'zdh', ''),
+(1530584052522815488, '1530583739250249728', '签名管理-报备', '4', 'zyc', 'fa fa-coffee', '', '8', '1', '2026-07-25 14:34:35', '2026-07-25 14:34:35', 'sms_signature_report', '5', '', '', 'zdh', ''),
+(1530584150363344896, '1530583739250249728', '签名管理-状态更新', '4', 'zyc', 'fa fa-coffee', '', '9', '1', '2026-07-25 14:34:58', '2026-07-25 14:34:58', 'sms_signature_update_status', '5', '', '', 'zdh', ''),
+(1530943111876841472, '891283647431184384', 'BPM审批流', '3', 'zyc', 'fa fa-coffee', '', '', '1', '2026-07-26 14:21:21', '2026-07-26 14:29:06', 'bpm_definition_index', '2', '', '', 'zdh', ''),
+(1530943167015161856, '1530943111876841472', 'BPM审批流-列表', '4', 'zyc', 'fa fa-coffee', '', '1', '1', '2026-07-26 14:21:35', '2026-07-26 14:21:35', 'bpm_definition_list', '5', '', '', 'zdh', ''),
+(1530943167019356160, '1530943111876841472', 'BPM审批流-分页列表', '4', 'zyc', 'fa fa-coffee', '', '2', '1', '2026-07-26 14:21:35', '2026-07-26 14:21:35', 'bpm_definition_list_by_page', '5', '', '', 'zdh', ''),
+(1530943167019356161, '1530943111876841472', 'BPM审批流-设计页面', '4', 'zyc', 'fa fa-coffee', '', '3', '1', '2026-07-26 14:21:35', '2026-07-26 14:22:52', 'bpm_designer_index', '3', '', '', 'zdh', ''),
+(1530943167019356162, '1530943111876841472', 'BPM审批流-明细', '4', 'zyc', 'fa fa-coffee', '', '4', '1', '2026-07-26 14:21:35', '2026-07-26 14:21:35', 'bpm_definition_detail', '5', '', '', 'zdh', ''),
+(1530943167019356163, '1530943111876841472', 'BPM审批流-新增更新', '4', 'zyc', 'fa fa-coffee', '', '5', '1', '2026-07-26 14:21:35', '2026-07-26 14:23:09', 'bpm_definition_save', '5', '', '', 'zdh', ''),
+(1530943167019356164, '1530943111876841472', 'BPM审批流-部署', '4', 'zyc', 'fa fa-coffee', '', '6', '1', '2026-07-26 14:21:35', '2026-07-26 14:23:35', 'bpm_definition_deploy', '5', '', '', 'zdh', ''),
+(1530943167023550464, '1530943111876841472', 'BPM审批流-删除', '4', 'zyc', 'fa fa-coffee', '', '7', '1', '2026-07-26 14:21:35', '2026-07-26 14:21:35', 'bpm_definition_delete', '5', '', '', 'zdh', ''),
+(1530943822417104896, '1530943111876841472', 'BPM审批流-停用', '4', 'zyc', 'fa fa-coffee', '', '', '1', '2026-07-26 14:24:11', '2026-07-26 14:24:11', 'bpm_definition_disable', '5', '', '', 'zdh', ''),
+(1530943876913696768, '1530943111876841472', 'BPM审批流-启用', '4', 'zyc', 'fa fa-coffee', '', '', '1', '2026-07-26 14:24:24', '2026-07-26 14:24:24', 'bpm_definition_enable', '5', '', '', 'zdh', ''),
+(1530943991594356736, '1530943111876841472', 'BPM审批流-流程节点列表', '4', 'zyc', 'fa fa-coffee', '', '', '1', '2026-07-26 14:24:51', '2026-07-26 14:24:51', 'bpm_node_config_list', '5', '', '', 'zdh', ''),
+(1530944074045984768, '1530943111876841472', 'BPM审批流-流程节点明细', '4', 'zyc', 'fa fa-coffee', '', '', '1', '2026-07-26 14:25:11', '2026-07-26 14:25:11', 'bpm_node_config_detail', '5', '', '', 'zdh', ''),
+(1530944139682648064, '1530943111876841472', 'BPM审批流-流程节点保存', '4', 'zyc', 'fa fa-coffee', '', '', '1', '2026-07-26 14:25:26', '2026-07-26 14:25:26', 'bpm_node_config_save', '5', '', '', 'zdh', ''),
+(1530944197316579328, '1530943111876841472', 'BPM审批流-流程节点批量保存', '4', 'zyc', 'fa fa-coffee', '', '', '1', '2026-07-26 14:25:40', '2026-07-26 14:25:40', 'bpm_node_config_batch_save', '5', '', '', 'zdh', ''),
+(1530944328447299584, '1530943111876841472', 'BPM审批流-测试页面', '4', 'zyc', 'fa fa-coffee', '', '', '1', '2026-07-26 14:26:11', '2026-07-26 14:26:11', 'bpm_process_test_index', '2', '', '', 'zdh', ''),
+(1530944490645229568, '1530943111876841472', 'BPM审批流-测试创建审批流', '4', 'zyc', 'fa fa-coffee', '', '', '1', '2026-07-26 14:26:50', '2026-07-26 14:26:50', 'bpm_process_test_create', '5', '', '', 'zdh', ''),
+(1530944575198203904, '1530943111876841472', 'BPM审批流-流程进度页面', '4', 'zyc', 'fa fa-coffee', '', '', '1', '2026-07-26 14:27:10', '2026-07-26 14:27:10', 'bpm_process_progress_index', '3', '', '', 'zdh', ''),
+(1530944646606229504, '1530943111876841472', 'BPM审批流-流程进度详情', '4', 'zyc', 'fa fa-coffee', '', '', '1', '2026-07-26 14:27:27', '2026-07-26 14:27:27', 'bpm_process_progress_data', '5', '', '', 'zdh', '');
 /*!40000 ALTER TABLE `resource_tree_info` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -1627,7 +1676,7 @@ CREATE TABLE `approval_event_info` (
 
 LOCK TABLES `approval_event_info` WRITE;
 /*!40000 ALTER TABLE `approval_event_info` DISABLE KEYS */;
-INSERT INTO `approval_event_info` VALUES (1,'data','data_pub','数据发布事件','2021-10-12 23:02:09','2023-03-25 11:10:11','','','zdh'),(2,'data','data_apply','数据申请','2021-10-12 23:02:09','2024-12-29 14:17:03','admin','','zdh'),(4,'data','permission_apply','权限申请','2022-06-18 13:52:58','2022-06-24 23:28:50','','http://127.0.0.1:8081/api/call_back_test','zdh');
+INSERT INTO `approval_event_info` VALUES (1,'data','data_pub','数据发布事件','2021-10-12 23:02:09','2023-03-25 11:10:11','','','zdh'),(2,'data','data_apply','数据申请','2021-10-12 23:02:09','2024-12-29 14:17:03','admin','','zdh'),(4,'data','permission_apply','权限申请','2022-06-18 13:52:58','2022-06-24 23:28:50','','http://127.0.0.1:8081/api/call_back_test','zdh'),(5,'template_code', 'push_template_approve', '消息模板审批', '2026-07-12 15:04:11', '2026-07-12 15:04:11', '', '', 'zdh');
 /*!40000 ALTER TABLE `approval_event_info` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -2154,7 +2203,7 @@ CREATE TABLE `approval_config_info` (
 
 LOCK TABLES `approval_config_info` WRITE;
 /*!40000 ALTER TABLE `approval_config_info` DISABLE KEYS */;
-INSERT INTO `approval_config_info` VALUES (1,'first_code2','第一个审批节点',0,NULL,'zyc','zdh'),(2,'data','数据审批',1,'2021-10-04 19:23:58','zyc','zdh'),(3,'a','d',1,NULL,'zyc','zdh');
+INSERT INTO `approval_config_info` VALUES (1,'first_code2','第一个审批节点',0,NULL,'zyc','zdh'),(2,'data','数据审批',1,'2021-10-04 19:23:58','zyc','zdh'),(3,'a','d',1,NULL,'zyc','zdh')(4,'template_code', '模版审批', 1, '2026-07-18 16:28:03', 'zyc', 'zdh');
 /*!40000 ALTER TABLE `approval_config_info` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -2183,6 +2232,9 @@ CREATE TABLE `process_flow_info` (
   `other_handle` varchar(128) CHARACTER SET utf8mb4  DEFAULT '0' COMMENT '外部系统接入审批流-事件触发标识,0:未处理,1:已处理,2:处理失败',
   `agent_user` varchar(256) CHARACTER SET utf8mb4  DEFAULT '' COMMENT '代理人id',
   `product_code` varchar(200) NOT NULL DEFAULT '' COMMENT '产品code',
+  `approval_auditor_id` varchar(128) DEFAULT '' COMMENT '关联approval_auditor_info主键ID',
+  `definition_id` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT '' COMMENT 'BPMN流程定义ID(关联bpm_definition_info.id)',
+  `comment` varchar(500) DEFAULT '' COMMENT '审批意见',
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB AUTO_INCREMENT=1322945974405959683 DEFAULT CHARSET=utf8mb4  COMMENT='流程-审批流信息表';
 /*!40101 SET character_set_client = @saved_cs_client */;
@@ -4067,6 +4119,143 @@ CREATE TABLE wechat_third_authorizer_info (
     KEY `idx_attribute_type` (`attribute_type`),
     KEY `idx_attribute_value` (`attribute_value`)
  ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='微信用户属性绑定表';
+
+CREATE TABLE push_template_draft_info (
+  id bigint NOT NULL AUTO_INCREMENT,
+  source_id varchar(64) DEFAULT '' COMMENT '关联正式表记录id',
+  template_name varchar(200) DEFAULT NULL COMMENT '模板名称',
+  template_id varchar(200) DEFAULT NULL COMMENT '模板ID',
+  push_msg_type varchar(64) DEFAULT NULL COMMENT '消息类型',
+  push_server varchar(200) DEFAULT NULL COMMENT '推送服务',
+  status varchar(32) DEFAULT '0' COMMENT '草稿状态,0:编辑,2:审批中,3:审批失败',
+  owner varchar(64) DEFAULT NULL COMMENT '拥有者',
+  create_time timestamp NULL DEFAULT NULL,
+  update_time timestamp NULL DEFAULT NULL,
+  update_context varchar(500) DEFAULT NULL COMMENT '更新说明',
+  is_delete varchar(8) DEFAULT '0' COMMENT '是否删除',
+  product_code varchar(64) DEFAULT NULL,
+  dim_group varchar(64) DEFAULT NULL,
+  config text DEFAULT NULL COMMENT '推送配置,json结构',
+  flow_id varchar(64) DEFAULT NULL COMMENT '审批流id',
+  PRIMARY KEY (id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='推送模板草稿表';
+
+CREATE TABLE `geofence_task` (
+  `id` bigint NOT NULL AUTO_INCREMENT COMMENT '主键ID',
+  `task_name` varchar(128) NOT NULL COMMENT '围栏任务名称',
+  `product_code` varchar(64) DEFAULT NULL COMMENT '产品Code（权限控制）',
+  `fence_type` varchar(20) NOT NULL COMMENT '围栏类型:adcode-行政区划,polygon-多边形,circle-圆形',
+  `fence_data` text COMMENT '围栏数据(JSON)',
+  `center_point` varchar(64) DEFAULT NULL COMMENT '中心点坐标(lng,lat)',
+  `radius` double DEFAULT NULL COMMENT '圆形围栏半径(米)',
+  `status` char(1) DEFAULT '0' COMMENT '状态:0-启用,1-停用',
+  `owner` varchar(64) DEFAULT NULL COMMENT '负责人/Owner',
+  `task_desc` text COMMENT '任务说明',
+  `template_id` text COMMENT '消息模板ID',
+  `template_params` text COMMENT '消息模板参数',
+  `is_delete` char(1) DEFAULT '0' COMMENT '删除标志:0-未删除,1-已删除',
+  `create_time` datetime DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+  `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+  PRIMARY KEY (`id`),
+  KEY `idx_product_status` (`product_code`,`status`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='地图围栏任务管理表';
+
+CREATE TABLE sms_signature_info (
+  id bigint NOT NULL AUTO_INCREMENT COMMENT '主键ID',
+  signature_name varchar(200) DEFAULT '' COMMENT '签名名称',
+  signature_code varchar(50) DEFAULT '' COMMENT '签名编码',
+  signature_source varchar(8) DEFAULT '' COMMENT '签名来源,0:企事业单位,1:备案网站,2:APP,3:公众号,4:电商,5:商标',
+  signature_purpose varchar(8) DEFAULT '' COMMENT '签名用途,0:自用,1:他用',
+  channel_codes varchar(500) DEFAULT '' COMMENT '关联通道编码,多个逗号分隔',
+  report_status varchar(8) DEFAULT '0' COMMENT '报备状态,0:待报备,1:报备中,2:通过,3:失败',
+  report_channel_server varchar(200) DEFAULT '' COMMENT '报备通道商',
+  report_msg varchar(500) DEFAULT '' COMMENT '报备返回信息',
+  report_time timestamp DEFAULT NULL COMMENT '报备时间',
+  status varchar(8) DEFAULT '0' COMMENT '状态,0:编辑,1:启用,2:禁用',
+  owner varchar(64) DEFAULT NULL COMMENT '拥有者',
+  is_delete varchar(8) DEFAULT '0' COMMENT '是否删除',
+  create_time timestamp DEFAULT NULL,
+  update_time timestamp DEFAULT NULL,
+  product_code varchar(64) DEFAULT '',
+  dim_group varchar(64) DEFAULT '',
+  materials_config text DEFAULT NULL COMMENT '报备材料配置JSON',
+  remark varchar(500) DEFAULT '' COMMENT '备注',
+  PRIMARY KEY (id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='短信签名信息表';
+
+CREATE TABLE IF NOT EXISTS `file_storage_info` (
+  id bigint NOT NULL AUTO_INCREMENT COMMENT '主键ID',
+  `file_token` varchar(64) NOT NULL COMMENT '文件令牌,用于生成访问URL的唯一标识',
+  `original_name` varchar(500) DEFAULT '' COMMENT '原始文件名',
+  `file_name` varchar(200) DEFAULT '' COMMENT '存储文件名',
+  `file_path` varchar(1000) DEFAULT '' COMMENT '文件存储路径(本地路径或对象存储key)',
+  `storage_type` varchar(20) NOT NULL DEFAULT 'local' COMMENT '存储类型(local:本地, minio:MinIO, s3:S3, oss:阿里OSS)',
+  `file_size` bigint DEFAULT '0' COMMENT '文件大小(字节)',
+  `content_type` varchar(200) DEFAULT '' COMMENT '文件MIME类型',
+  `directory` varchar(100) DEFAULT '' COMMENT '业务目录(如 sms_signature, bpm, common等)',
+  `url` varchar(500) DEFAULT '' COMMENT '文件访问URL(通过token访问: /file/s/{token})',
+  `biz_id` varchar(64) DEFAULT '' COMMENT '关联业务ID(可选)',
+  `biz_type` varchar(100) DEFAULT '' COMMENT '关联业务类型(可选)',
+  `is_delete` varchar(10) NOT NULL DEFAULT '0' COMMENT '是否删除(0:否, 1:是)',
+  `create_time` datetime DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+  `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+  `remark` varchar(500) DEFAULT '' COMMENT '备注',
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uk_file_token` (`file_token`),
+  KEY `idx_directory` (`directory`),
+  KEY `idx_biz` (`biz_type`, `biz_id`),
+  KEY `idx_storage_type` (`storage_type`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='文件存储信息表';
+
+
+CREATE TABLE IF NOT EXISTS `bpm_definition_info` (
+  `id` bigint NOT NULL AUTO_INCREMENT,
+  `name` varchar(200) NOT NULL COMMENT '流程名称',
+  `code` varchar(200) DEFAULT '' COMMENT '流程编码',
+  `category` varchar(100) DEFAULT '' COMMENT '流程分类',
+  `description` varchar(200) DEFAULT '' COMMENT '流程分类',
+  `xml_content` longtext COMMENT 'BPMN XML内容',
+  `svg_content` longtext COMMENT 'SVG图形内容',
+  `version` int DEFAULT 1 COMMENT '版本号',
+  `deploy_status` varchar(10) DEFAULT '0' COMMENT '部署状态(0:未部署, 1:已部署)',
+  `event_code` varchar(200) DEFAULT '' COMMENT '审批事件编码(兼容现有审批流)',
+  `callback_url` varchar(500) DEFAULT '' COMMENT '回调接口(兼容现有审批流)',
+  `skip_account` varchar(200) DEFAULT '' COMMENT '跳过审批的账号(兼容现有审批流)',
+  `params_config` text DEFAULT '' COMMENT '流程参数配置(JSON格式)',
+  `user_group_codes` text COMMENT '审批流对应用户组,多个逗号分隔',
+  `owner` varchar(100) DEFAULT '' COMMENT '拥有者',
+  `is_delete` varchar(10) NOT NULL DEFAULT '0' COMMENT '是否删除(0:否, 1:是)',
+  `create_time` datetime DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+  `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+  `product_code` varchar(100) DEFAULT '' COMMENT '产品code',
+  `remark` varchar(500) DEFAULT '' COMMENT '备注',
+  PRIMARY KEY (`id`),
+  KEY `idx_code` (`code`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='BPMN流程定义表';
+
+CREATE TABLE IF NOT EXISTS `bpm_node_config_info` (
+  `id` bigint NOT NULL AUTO_INCREMENT,
+  `definition_id` varchar(64) DEFAULT '' COMMENT '流程定义ID',
+  `node_id` varchar(200) DEFAULT '' COMMENT 'BPMN节点ID',
+  `node_name` varchar(200) DEFAULT '' COMMENT '节点名称',
+  `node_type` varchar(50) DEFAULT '' COMMENT '节点类型(UserTask/ServiceTask/ExclusiveGateway等)',
+  `auditor_id` varchar(200) DEFAULT '' COMMENT '审批人ID',
+  `audit_type` varchar(50) DEFAULT '' COMMENT '审批类型',
+  `action_buttons` varchar(500) DEFAULT '' COMMENT '操作按钮配置(json)',
+  `custom_event_code` varchar(200) DEFAULT '' COMMENT '自定义事件标识',
+  `event_code` varchar(200) DEFAULT '' COMMENT '事件编码',
+  `callback_url` varchar(500) DEFAULT '' COMMENT '回调URL',
+  `skip_account` varchar(200) DEFAULT '' COMMENT '跳转账号',
+  `timeout_minutes` int DEFAULT 0 COMMENT '超时时间(分钟)',
+  `condition_expr` varchar(500) DEFAULT '' COMMENT '条件表达式(排他网关出边)',
+  `ext_config` text COMMENT '扩展配置(json)',
+  `is_delete` varchar(10) NOT NULL DEFAULT '0' COMMENT '是否删除(0:否, 1:是)',
+  `create_time` datetime DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+  `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+  PRIMARY KEY (`id`),
+  KEY `idx_definition_id` (`definition_id`),
+  KEY `idx_node_id` (`node_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='BPMN节点配置表';
 
 DROP TABLE IF EXISTS QRTZ_FIRED_TRIGGERS;
 DROP TABLE IF EXISTS QRTZ_PAUSED_TRIGGER_GRPS;

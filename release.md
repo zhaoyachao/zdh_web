@@ -751,6 +751,11 @@
   + v5.7.4 [zdh_web]新增rag调用(需要结合zdh_rag项目使用)
   + v5.7.4 [zdh_web]优化数据仓库,数据资产等页面
 
+  + v5.7.5 [zdh_web]接入bpm2审批流
+  + v5.7.5 [zdh_web]新增短信签名管理,优化消息模版,增加审批流
+  + v5.7.5 [zdh_web]新增文件上传接口
+  + v5.7.5 [zdh_web]修复历史bug
+
 # 版本迁移步骤  
 ## 4.7.15迁移4.7.16
     alter table data_sources_info add column update_time timestamp default null comment '更新时间';
@@ -4686,7 +4691,91 @@
     INSERT INTO resource_tree_info
     (id, parent, `text`, `level`, owner, icon, resource_desc, `order`, is_enable, create_time, update_time, url, resource_type, notice_title, event_code, product_code, qps)
     VALUES(1528200104526221312, '902346927830470656', '我的流程-分页查询', '4', 'zyc', 'fa fa-coffee', '', '', '1', '2026-07-19 00:41:38', '2026-07-19 00:41:38', 'process_flow_list2_by_page', '5', '', '', 'zdh', '');
-            
+    INSERT INTO resource_tree_info
+    (id, parent, `text`, `level`, owner, icon, resource_desc, `order`, is_enable, create_time, update_time, url, resource_type, notice_title, event_code, product_code, qps)
+    VALUES(1530583739250249728, '1251925635509522432', '签名管理', '3', 'zyc', 'fa fa-coffee', '', '10', '1', '2026-07-25 14:33:20', '2026-07-25 14:33:20', 'sms_signature_index', '2', '', '', 'zdh', '');
+    INSERT INTO resource_tree_info
+    (id, parent, `text`, `level`, owner, icon, resource_desc, `order`, is_enable, create_time, update_time, url, resource_type, notice_title, event_code, product_code, qps)
+    VALUES(1530583783978307584, '1530583739250249728', '签名管理-列表', '4', 'zyc', 'fa fa-coffee', '', '1', '1', '2026-07-25 14:33:31', '2026-07-25 14:33:31', 'sms_signature_list', '5', '', '', 'zdh', '');
+    INSERT INTO resource_tree_info
+    (id, parent, `text`, `level`, owner, icon, resource_desc, `order`, is_enable, create_time, update_time, url, resource_type, notice_title, event_code, product_code, qps)
+    VALUES(1530583783978307585, '1530583739250249728', '签名管理-分页列表', '4', 'zyc', 'fa fa-coffee', '', '2', '1', '2026-07-25 14:33:31', '2026-07-25 14:33:31', 'sms_signature_list_by_page', '5', '', '', 'zdh', '');
+    INSERT INTO resource_tree_info
+    (id, parent, `text`, `level`, owner, icon, resource_desc, `order`, is_enable, create_time, update_time, url, resource_type, notice_title, event_code, product_code, qps)
+    VALUES(1530583783978307586, '1530583739250249728', '签名管理-新增页面', '4', 'zyc', 'fa fa-coffee', '', '3', '1', '2026-07-25 14:33:31', '2026-07-25 14:33:31', 'sms_signature_add_index', '3', '', '', 'zdh', '');
+    INSERT INTO resource_tree_info
+    (id, parent, `text`, `level`, owner, icon, resource_desc, `order`, is_enable, create_time, update_time, url, resource_type, notice_title, event_code, product_code, qps)
+    VALUES(1530583783982501888, '1530583739250249728', '签名管理-明细', '4', 'zyc', 'fa fa-coffee', '', '4', '1', '2026-07-25 14:33:31', '2026-07-25 14:33:31', 'sms_signature_detail', '5', '', '', 'zdh', '');
+    INSERT INTO resource_tree_info
+    (id, parent, `text`, `level`, owner, icon, resource_desc, `order`, is_enable, create_time, update_time, url, resource_type, notice_title, event_code, product_code, qps)
+    VALUES(1530583783982501889, '1530583739250249728', '签名管理-新增', '4', 'zyc', 'fa fa-coffee', '', '5', '1', '2026-07-25 14:33:31', '2026-07-25 14:33:31', 'sms_signature_add', '5', '', '', 'zdh', '');
+    INSERT INTO resource_tree_info
+    (id, parent, `text`, `level`, owner, icon, resource_desc, `order`, is_enable, create_time, update_time, url, resource_type, notice_title, event_code, product_code, qps)
+    VALUES(1530583783982501890, '1530583739250249728', '签名管理-更新', '4', 'zyc', 'fa fa-coffee', '', '6', '1', '2026-07-25 14:33:31', '2026-07-25 14:33:31', 'sms_signature_update', '5', '', '', 'zdh', '');
+    INSERT INTO resource_tree_info
+    (id, parent, `text`, `level`, owner, icon, resource_desc, `order`, is_enable, create_time, update_time, url, resource_type, notice_title, event_code, product_code, qps)
+    VALUES(1530583783982501891, '1530583739250249728', '签名管理-删除', '4', 'zyc', 'fa fa-coffee', '', '7', '1', '2026-07-25 14:33:31', '2026-07-25 14:33:31', 'sms_signature_delete', '5', '', '', 'zdh', '');
+    INSERT INTO resource_tree_info
+    (id, parent, `text`, `level`, owner, icon, resource_desc, `order`, is_enable, create_time, update_time, url, resource_type, notice_title, event_code, product_code, qps)
+    VALUES(1530584052522815488, '1530583739250249728', '签名管理-报备', '4', 'zyc', 'fa fa-coffee', '', '8', '1', '2026-07-25 14:34:35', '2026-07-25 14:34:35', 'sms_signature_report', '5', '', '', 'zdh', '');
+    INSERT INTO resource_tree_info
+    (id, parent, `text`, `level`, owner, icon, resource_desc, `order`, is_enable, create_time, update_time, url, resource_type, notice_title, event_code, product_code, qps)
+    VALUES(1530584150363344896, '1530583739250249728', '签名管理-状态更新', '4', 'zyc', 'fa fa-coffee', '', '9', '1', '2026-07-25 14:34:58', '2026-07-25 14:34:58', 'sms_signature_update_status', '5', '', '', 'zdh', '');
+    INSERT INTO resource_tree_info
+    (id, parent, `text`, `level`, owner, icon, resource_desc, `order`, is_enable, create_time, update_time, url, resource_type, notice_title, event_code, product_code, qps)
+    VALUES(1530943111876841472, '891283647431184384', 'BPM审批流', '3', 'zyc', 'fa fa-coffee', '', '', '1', '2026-07-26 14:21:21', '2026-07-26 14:29:06', 'bpm_definition_index', '2', '', '', 'zdh', '');
+    INSERT INTO resource_tree_info
+    (id, parent, `text`, `level`, owner, icon, resource_desc, `order`, is_enable, create_time, update_time, url, resource_type, notice_title, event_code, product_code, qps)
+    VALUES(1530943167015161856, '1530943111876841472', 'BPM审批流-列表', '4', 'zyc', 'fa fa-coffee', '', '1', '1', '2026-07-26 14:21:35', '2026-07-26 14:21:35', 'bpm_definition_list', '5', '', '', 'zdh', '');
+    INSERT INTO resource_tree_info
+    (id, parent, `text`, `level`, owner, icon, resource_desc, `order`, is_enable, create_time, update_time, url, resource_type, notice_title, event_code, product_code, qps)
+    VALUES(1530943167019356160, '1530943111876841472', 'BPM审批流-分页列表', '4', 'zyc', 'fa fa-coffee', '', '2', '1', '2026-07-26 14:21:35', '2026-07-26 14:21:35', 'bpm_definition_list_by_page', '5', '', '', 'zdh', '');
+    INSERT INTO resource_tree_info
+    (id, parent, `text`, `level`, owner, icon, resource_desc, `order`, is_enable, create_time, update_time, url, resource_type, notice_title, event_code, product_code, qps)
+    VALUES(1530943167019356161, '1530943111876841472', 'BPM审批流-设计页面', '4', 'zyc', 'fa fa-coffee', '', '3', '1', '2026-07-26 14:21:35', '2026-07-26 14:22:52', 'bpm_designer_index', '3', '', '', 'zdh', '');
+    INSERT INTO resource_tree_info
+    (id, parent, `text`, `level`, owner, icon, resource_desc, `order`, is_enable, create_time, update_time, url, resource_type, notice_title, event_code, product_code, qps)
+    VALUES(1530943167019356162, '1530943111876841472', 'BPM审批流-明细', '4', 'zyc', 'fa fa-coffee', '', '4', '1', '2026-07-26 14:21:35', '2026-07-26 14:21:35', 'bpm_definition_detail', '5', '', '', 'zdh', '');
+    INSERT INTO resource_tree_info
+    (id, parent, `text`, `level`, owner, icon, resource_desc, `order`, is_enable, create_time, update_time, url, resource_type, notice_title, event_code, product_code, qps)
+    VALUES(1530943167019356163, '1530943111876841472', 'BPM审批流-新增更新', '4', 'zyc', 'fa fa-coffee', '', '5', '1', '2026-07-26 14:21:35', '2026-07-26 14:23:09', 'bpm_definition_save', '5', '', '', 'zdh', '');
+    INSERT INTO resource_tree_info
+    (id, parent, `text`, `level`, owner, icon, resource_desc, `order`, is_enable, create_time, update_time, url, resource_type, notice_title, event_code, product_code, qps)
+    VALUES(1530943167019356164, '1530943111876841472', 'BPM审批流-部署', '4', 'zyc', 'fa fa-coffee', '', '6', '1', '2026-07-26 14:21:35', '2026-07-26 14:23:35', 'bpm_definition_deploy', '5', '', '', 'zdh', '');
+    INSERT INTO resource_tree_info
+    (id, parent, `text`, `level`, owner, icon, resource_desc, `order`, is_enable, create_time, update_time, url, resource_type, notice_title, event_code, product_code, qps)
+    VALUES(1530943167023550464, '1530943111876841472', 'BPM审批流-删除', '4', 'zyc', 'fa fa-coffee', '', '7', '1', '2026-07-26 14:21:35', '2026-07-26 14:21:35', 'bpm_definition_delete', '5', '', '', 'zdh', '');
+    INSERT INTO resource_tree_info
+    (id, parent, `text`, `level`, owner, icon, resource_desc, `order`, is_enable, create_time, update_time, url, resource_type, notice_title, event_code, product_code, qps)
+    VALUES(1530943822417104896, '1530943111876841472', 'BPM审批流-停用', '4', 'zyc', 'fa fa-coffee', '', '', '1', '2026-07-26 14:24:11', '2026-07-26 14:24:11', 'bpm_definition_disable', '5', '', '', 'zdh', '');
+    INSERT INTO resource_tree_info
+    (id, parent, `text`, `level`, owner, icon, resource_desc, `order`, is_enable, create_time, update_time, url, resource_type, notice_title, event_code, product_code, qps)
+    VALUES(1530943876913696768, '1530943111876841472', 'BPM审批流-启用', '4', 'zyc', 'fa fa-coffee', '', '', '1', '2026-07-26 14:24:24', '2026-07-26 14:24:24', 'bpm_definition_enable', '5', '', '', 'zdh', '');
+    INSERT INTO resource_tree_info
+    (id, parent, `text`, `level`, owner, icon, resource_desc, `order`, is_enable, create_time, update_time, url, resource_type, notice_title, event_code, product_code, qps)
+    VALUES(1530943991594356736, '1530943111876841472', 'BPM审批流-流程节点列表', '4', 'zyc', 'fa fa-coffee', '', '', '1', '2026-07-26 14:24:51', '2026-07-26 14:24:51', 'bpm_node_config_list', '5', '', '', 'zdh', '');
+    INSERT INTO resource_tree_info
+    (id, parent, `text`, `level`, owner, icon, resource_desc, `order`, is_enable, create_time, update_time, url, resource_type, notice_title, event_code, product_code, qps)
+    VALUES(1530944074045984768, '1530943111876841472', 'BPM审批流-流程节点明细', '4', 'zyc', 'fa fa-coffee', '', '', '1', '2026-07-26 14:25:11', '2026-07-26 14:25:11', 'bpm_node_config_detail', '5', '', '', 'zdh', '');
+    INSERT INTO resource_tree_info
+    (id, parent, `text`, `level`, owner, icon, resource_desc, `order`, is_enable, create_time, update_time, url, resource_type, notice_title, event_code, product_code, qps)
+    VALUES(1530944139682648064, '1530943111876841472', 'BPM审批流-流程节点保存', '4', 'zyc', 'fa fa-coffee', '', '', '1', '2026-07-26 14:25:26', '2026-07-26 14:25:26', 'bpm_node_config_save', '5', '', '', 'zdh', '');
+    INSERT INTO resource_tree_info
+    (id, parent, `text`, `level`, owner, icon, resource_desc, `order`, is_enable, create_time, update_time, url, resource_type, notice_title, event_code, product_code, qps)
+    VALUES(1530944197316579328, '1530943111876841472', 'BPM审批流-流程节点批量保存', '4', 'zyc', 'fa fa-coffee', '', '', '1', '2026-07-26 14:25:40', '2026-07-26 14:25:40', 'bpm_node_config_batch_save', '5', '', '', 'zdh', '');
+    INSERT INTO resource_tree_info
+    (id, parent, `text`, `level`, owner, icon, resource_desc, `order`, is_enable, create_time, update_time, url, resource_type, notice_title, event_code, product_code, qps)
+    VALUES(1530944328447299584, '1530943111876841472', 'BPM审批流-测试页面', '4', 'zyc', 'fa fa-coffee', '', '', '1', '2026-07-26 14:26:11', '2026-07-26 14:26:11', 'bpm_process_test_index', '2', '', '', 'zdh', '');
+    INSERT INTO resource_tree_info
+    (id, parent, `text`, `level`, owner, icon, resource_desc, `order`, is_enable, create_time, update_time, url, resource_type, notice_title, event_code, product_code, qps)
+    VALUES(1530944490645229568, '1530943111876841472', 'BPM审批流-测试创建审批流', '4', 'zyc', 'fa fa-coffee', '', '', '1', '2026-07-26 14:26:50', '2026-07-26 14:26:50', 'bpm_process_test_create', '5', '', '', 'zdh', '');
+    INSERT INTO resource_tree_info
+    (id, parent, `text`, `level`, owner, icon, resource_desc, `order`, is_enable, create_time, update_time, url, resource_type, notice_title, event_code, product_code, qps)
+    VALUES(1530944575198203904, '1530943111876841472', 'BPM审批流-流程进度页面', '4', 'zyc', 'fa fa-coffee', '', '', '1', '2026-07-26 14:27:10', '2026-07-26 14:27:10', 'bpm_process_progress_index', '3', '', '', 'zdh', '');
+    INSERT INTO resource_tree_info
+    (id, parent, `text`, `level`, owner, icon, resource_desc, `order`, is_enable, create_time, update_time, url, resource_type, notice_title, event_code, product_code, qps)
+    VALUES(1530944646606229504, '1530943111876841472', 'BPM审批流-流程进度详情', '4', 'zyc', 'fa fa-coffee', '', '', '1', '2026-07-26 14:27:27', '2026-07-26 14:27:27', 'bpm_process_progress_data', '5', '', '', 'zdh', '');
+
 
     CREATE TABLE `wechat_signal_enum` (
     `id` bigint(20) NOT NULL auto_increment COMMENT '主键ID',
@@ -4703,22 +4792,22 @@
     UNIQUE KEY `uk_signal_code_channel` (`signal_code`, `wechat_channel`)
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='信令枚举管理表';
     
-    INSERT INTO zdh.wechat_signal_enum
+    INSERT INTO wechat_signal_enum
     (id, product_code, wechat_channel, signal_code, signal_name, signal_desc, owner, is_delete, create_time, update_time)
     VALUES(1, 'zdh', 'wechat_account_channel', 'carid', '车牌号', '具体说明使用方式 BND 车牌号 xxxx', 'zyc', '0', '2026-06-19 14:40:08', '2026-06-19 14:46:36');
-    INSERT INTO zdh.wechat_signal_enum
+    INSERT INTO wechat_signal_enum
     (id, product_code, wechat_channel, signal_code, signal_name, signal_desc, owner, is_delete, create_time, update_time)
     VALUES(2, 'zdh', 'wechat_account_channel', 'phone', '手机号', '手机号信息支持BND, UND, GET操作', 'zyc', '0', '2026-06-19 19:11:03', '2026-06-19 19:11:53');
-    INSERT INTO zdh.wechat_signal_enum
+    INSERT INTO wechat_signal_enum
     (id, product_code, wechat_channel, signal_code, signal_name, signal_desc, owner, is_delete, create_time, update_time)
     VALUES(3, 'zdh', 'wechat_account_channel', 'email', '邮箱', '邮箱信息支持BND, UND, GET操作', 'zyc', '0', '2026-06-19 19:11:45', '2026-06-19 23:47:57');
-    INSERT INTO zdh.wechat_signal_enum
+    INSERT INTO wechat_signal_enum
     (id, product_code, wechat_channel, signal_code, signal_name, signal_desc, owner, is_delete, create_time, update_time)
     VALUES(4, 'zdh', 'wechat_account_channel', 'name', '姓名', '姓名信息支持BND, UND, GET操作', 'zyc', '0', '2026-06-19 19:12:36', '2026-06-19 19:12:36');
-    INSERT INTO zdh.wechat_signal_enum
+    INSERT INTO wechat_signal_enum
     (id, product_code, wechat_channel, signal_code, signal_name, signal_desc, owner, is_delete, create_time, update_time)
     VALUES(5, 'zdh', 'wechat_account_channel', 'id_card', '身份证', '身份证信息支持BND, UND, GET操作', 'zyc', '0', '2026-06-19 19:12:54', '2026-06-19 19:12:54');
-    INSERT INTO zdh.wechat_signal_enum
+    INSERT INTO wechat_signal_enum
     (id, product_code, wechat_channel, signal_code, signal_name, signal_desc, owner, is_delete, create_time, update_time)
     VALUES(6, 'zdh', 'wechat_account_channel', 'company', '公司', '公司信息支持BND, UND, GET操作', 'zyc', '0', '2026-06-19 19:13:12', '2026-06-19 19:13:12');
 
@@ -4796,3 +4885,123 @@
     ALTER TABLE approval_auditor_info
     ADD COLUMN action_buttons varchar(200) DEFAULT 'approve,reject' COMMENT '操作按钮配置,逗号分隔(approve,reject,custom)',
     ADD COLUMN custom_event_code varchar(200) DEFAULT NULL COMMENT '自定义事件标识';
+
+    CREATE TABLE sms_signature_info (
+    id bigint NOT NULL AUTO_INCREMENT COMMENT '主键ID',
+    signature_name varchar(200) DEFAULT '' COMMENT '签名名称',
+    signature_code varchar(50) DEFAULT '' COMMENT '签名编码',
+    signature_source varchar(8) DEFAULT '' COMMENT '签名来源,0:企事业单位,1:备案网站,2:APP,3:公众号,4:电商,5:商标',
+    signature_purpose varchar(8) DEFAULT '' COMMENT '签名用途,0:自用,1:他用',
+    channel_codes varchar(500) DEFAULT '' COMMENT '关联通道编码,多个逗号分隔',
+    report_status varchar(8) DEFAULT '0' COMMENT '报备状态,0:待报备,1:报备中,2:通过,3:失败',
+    report_channel_server varchar(200) DEFAULT '' COMMENT '报备通道商',
+    report_msg varchar(500) DEFAULT '' COMMENT '报备返回信息',
+    report_time timestamp DEFAULT NULL COMMENT '报备时间',
+    status varchar(8) DEFAULT '0' COMMENT '状态,0:编辑,1:启用,2:禁用',
+    owner varchar(64) DEFAULT NULL COMMENT '拥有者',
+    is_delete varchar(8) DEFAULT '0' COMMENT '是否删除',
+    create_time timestamp DEFAULT NULL,
+    update_time timestamp DEFAULT NULL,
+    product_code varchar(64) DEFAULT '',
+    dim_group varchar(64) DEFAULT '',
+    materials_config text DEFAULT NULL COMMENT '报备材料配置JSON',
+    remark varchar(500) DEFAULT '' COMMENT '备注',
+    PRIMARY KEY (id)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='短信签名信息表';
+    
+    CREATE TABLE IF NOT EXISTS `file_storage_info` (
+    id bigint NOT NULL AUTO_INCREMENT COMMENT '主键ID',
+    `file_token` varchar(64) NOT NULL COMMENT '文件令牌,用于生成访问URL的唯一标识',
+    `original_name` varchar(500) DEFAULT '' COMMENT '原始文件名',
+    `file_name` varchar(200) DEFAULT '' COMMENT '存储文件名',
+    `file_path` varchar(1000) DEFAULT '' COMMENT '文件存储路径(本地路径或对象存储key)',
+    `storage_type` varchar(20) NOT NULL DEFAULT 'local' COMMENT '存储类型(local:本地, minio:MinIO, s3:S3, oss:阿里OSS)',
+    `file_size` bigint DEFAULT '0' COMMENT '文件大小(字节)',
+    `content_type` varchar(200) DEFAULT '' COMMENT '文件MIME类型',
+    `directory` varchar(100) DEFAULT '' COMMENT '业务目录(如 sms_signature, bpm, common等)',
+    `url` varchar(500) DEFAULT '' COMMENT '文件访问URL(通过token访问: /file/s/{token})',
+    `biz_id` varchar(64) DEFAULT '' COMMENT '关联业务ID(可选)',
+    `biz_type` varchar(100) DEFAULT '' COMMENT '关联业务类型(可选)',
+    `is_delete` varchar(10) NOT NULL DEFAULT '0' COMMENT '是否删除(0:否, 1:是)',
+    `create_time` datetime DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+    `remark` varchar(500) DEFAULT '' COMMENT '备注',
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `uk_file_token` (`file_token`),
+    KEY `idx_directory` (`directory`),
+    KEY `idx_biz` (`biz_type`, `biz_id`),
+    KEY `idx_storage_type` (`storage_type`)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='文件存储信息表';
+    
+    
+    CREATE TABLE IF NOT EXISTS `bpm_definition_info` (
+    `id` bigint NOT NULL AUTO_INCREMENT,
+    `name` varchar(200) NOT NULL COMMENT '流程名称',
+    `code` varchar(200) DEFAULT '' COMMENT '流程编码',
+    `category` varchar(100) DEFAULT '' COMMENT '流程分类',
+    `description` varchar(200) DEFAULT '' COMMENT '流程分类',
+    `xml_content` longtext COMMENT 'BPMN XML内容',
+    `svg_content` longtext COMMENT 'SVG图形内容',
+    `version` int DEFAULT 1 COMMENT '版本号',
+    `deploy_status` varchar(10) DEFAULT '0' COMMENT '部署状态(0:未部署, 1:已部署)',
+    `event_code` varchar(200) DEFAULT '' COMMENT '审批事件编码(兼容现有审批流)',
+    `callback_url` varchar(500) DEFAULT '' COMMENT '回调接口(兼容现有审批流)',
+    `skip_account` varchar(200) DEFAULT '' COMMENT '跳过审批的账号(兼容现有审批流)',
+    `params_config` text DEFAULT '' COMMENT '流程参数配置(JSON格式)',
+    `user_group_codes` text COMMENT '审批流对应用户组,多个逗号分隔',
+    `owner` varchar(100) DEFAULT '' COMMENT '拥有者',
+    `is_delete` varchar(10) NOT NULL DEFAULT '0' COMMENT '是否删除(0:否, 1:是)',
+    `create_time` datetime DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+    `product_code` varchar(100) DEFAULT '' COMMENT '产品code',
+    `remark` varchar(500) DEFAULT '' COMMENT '备注',
+    PRIMARY KEY (`id`),
+    KEY `idx_code` (`code`)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='BPMN流程定义表';
+    
+    CREATE TABLE IF NOT EXISTS `bpm_node_config_info` (
+    `id` bigint NOT NULL AUTO_INCREMENT,
+    `definition_id` varchar(64) DEFAULT '' COMMENT '流程定义ID',
+    `node_id` varchar(200) DEFAULT '' COMMENT 'BPMN节点ID',
+    `node_name` varchar(200) DEFAULT '' COMMENT '节点名称',
+    `node_type` varchar(50) DEFAULT '' COMMENT '节点类型(UserTask/ServiceTask/ExclusiveGateway等)',
+    `auditor_id` varchar(200) DEFAULT '' COMMENT '审批人ID',
+    `audit_type` varchar(50) DEFAULT '' COMMENT '审批类型',
+    `action_buttons` varchar(500) DEFAULT '' COMMENT '操作按钮配置(json)',
+    `custom_event_code` varchar(200) DEFAULT '' COMMENT '自定义事件标识',
+    `event_code` varchar(200) DEFAULT '' COMMENT '事件编码',
+    `callback_url` varchar(500) DEFAULT '' COMMENT '回调URL',
+    `skip_account` varchar(200) DEFAULT '' COMMENT '跳转账号',
+    `timeout_minutes` int DEFAULT 0 COMMENT '超时时间(分钟)',
+    `condition_expr` varchar(500) DEFAULT '' COMMENT '条件表达式(排他网关出边)',
+    `ext_config` text COMMENT '扩展配置(json)',
+    `is_delete` varchar(10) NOT NULL DEFAULT '0' COMMENT '是否删除(0:否, 1:是)',
+    `create_time` datetime DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+    PRIMARY KEY (`id`),
+    KEY `idx_definition_id` (`definition_id`),
+    KEY `idx_node_id` (`node_id`)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='BPMN节点配置表';
+
+    ALTER TABLE `process_flow_info` ADD COLUMN `definition_id` varchar(64) DEFAULT '' COMMENT 'BPMN流程定义ID(关联bpm_definition_info.id)';
+    ALTER TABLE process_flow_info ADD COLUMN comment varchar(500) DEFAULT '' COMMENT '审批意见' AFTER definition_id;
+
+    CREATE TABLE `geofence_task` (
+    `id` bigint NOT NULL AUTO_INCREMENT COMMENT '主键ID',
+    `task_name` varchar(128) NOT NULL COMMENT '围栏任务名称',
+    `product_code` varchar(64) DEFAULT NULL COMMENT '产品Code（权限控制）',
+    `fence_type` varchar(20) NOT NULL COMMENT '围栏类型:adcode-行政区划,polygon-多边形,circle-圆形',
+    `fence_data` text COMMENT '围栏数据(JSON)',
+    `center_point` varchar(64) DEFAULT NULL COMMENT '中心点坐标(lng,lat)',
+    `radius` double DEFAULT NULL COMMENT '圆形围栏半径(米)',
+    `status` char(1) DEFAULT '0' COMMENT '状态:0-启用,1-停用',
+    `owner` varchar(64) DEFAULT NULL COMMENT '负责人/Owner',
+    `task_desc` text COMMENT '任务说明',
+    `template_id` text COMMENT '消息模板ID',
+    `template_params` text COMMENT '消息模板参数',
+    `is_delete` char(1) DEFAULT '0' COMMENT '删除标志:0-未删除,1-已删除',
+    `create_time` datetime DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+    PRIMARY KEY (`id`),
+    KEY `idx_product_status` (`product_code`,`status`)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='地图围栏任务管理表'
