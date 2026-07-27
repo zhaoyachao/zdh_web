@@ -634,24 +634,25 @@ public class ZdhBpmController extends BaseController {
             }
             if (bpmDef == null) {
                 // 降级: 按event_code+product_code查找,优先使用中,其次已过期
-                String eventCode = flowNodes.get(0).getEvent_code();
-                String productCode = flowNodes.get(0).getProduct_code();
-                bpmDef = bpmRuntimeService.findDeployedDefinition(eventCode, productCode);
-                if (bpmDef == null) {
-                    // 再降级: 查找已过期的版本
-                    Example ex = new Example(BpmDefinitionInfo.class);
-                    Example.Criteria cr = ex.createCriteria();
-                    cr.andEqualTo("event_code", eventCode);
-                    cr.andEqualTo("is_delete", Const.NOT_DELETE);
-                    if (!StringUtils.isEmpty(productCode)) {
-                        cr.andEqualTo("product_code", productCode);
-                    }
-                    ex.setOrderByClause("version desc");
-                    List<BpmDefinitionInfo> allVersions = bpmDefinitionMapper.selectByExample(ex);
-                    if (allVersions != null && !allVersions.isEmpty()) {
-                        bpmDef = allVersions.get(0);
-                    }
-                }
+                throw new Exception("无法找到审批流");
+//                String eventCode = flowNodes.get(0).getEvent_code();
+//                String productCode = flowNodes.get(0).getProduct_code();
+//                bpmDef = bpmRuntimeService.findDeployedDefinition(eventCode, productCode);
+//                if (bpmDef == null) {
+//                    // 再降级: 查找已过期的版本
+//                    Example ex = new Example(BpmDefinitionInfo.class);
+//                    Example.Criteria cr = ex.createCriteria();
+//                    cr.andEqualTo("event_code", eventCode);
+//                    cr.andEqualTo("is_delete", Const.NOT_DELETE);
+//                    if (!StringUtils.isEmpty(productCode)) {
+//                        cr.andEqualTo("product_code", productCode);
+//                    }
+//                    ex.setOrderByClause("version desc");
+//                    List<BpmDefinitionInfo> allVersions = bpmDefinitionMapper.selectByExample(ex);
+//                    if (allVersions != null && !allVersions.isEmpty()) {
+//                        bpmDef = allVersions.get(0);
+//                    }
+//                }
             }
             String xmlContent = "";
             String definitionId = "";

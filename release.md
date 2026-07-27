@@ -4765,7 +4765,7 @@
     VALUES(1530944197316579328, '1530943111876841472', 'BPM审批流-流程节点批量保存', '4', 'zyc', 'fa fa-coffee', '', '', '1', '2026-07-26 14:25:40', '2026-07-26 14:25:40', 'bpm_node_config_batch_save', '5', '', '', 'zdh', '');
     INSERT INTO resource_tree_info
     (id, parent, `text`, `level`, owner, icon, resource_desc, `order`, is_enable, create_time, update_time, url, resource_type, notice_title, event_code, product_code, qps)
-    VALUES(1530944328447299584, '1530943111876841472', 'BPM审批流-测试页面', '4', 'zyc', 'fa fa-coffee', '', '', '1', '2026-07-26 14:26:11', '2026-07-26 14:26:11', 'bpm_process_test_index', '2', '', '', 'zdh', '');
+    VALUES(1530944328447299584, '1530943111876841472', 'BPM审批流-测试页面', '4', 'zyc', 'fa fa-coffee', '', '', '1', '2026-07-26 14:26:11', '2026-07-26 14:26:11', 'bpm_process_test_index', '3', '', '', 'zdh', '');
     INSERT INTO resource_tree_info
     (id, parent, `text`, `level`, owner, icon, resource_desc, `order`, is_enable, create_time, update_time, url, resource_type, notice_title, event_code, product_code, qps)
     VALUES(1530944490645229568, '1530943111876841472', 'BPM审批流-测试创建审批流', '4', 'zyc', 'fa fa-coffee', '', '', '1', '2026-07-26 14:26:50', '2026-07-26 14:26:50', 'bpm_process_test_create', '5', '', '', 'zdh', '');
