@@ -120,6 +120,85 @@
     });
 
 
+    // 将模版配置JSON渲染为可读表格
+    function renderConfigTable(config, title) {
+        var channelNames = {
+            'sms': '短信', 'voice': '语音', 'email': '邮件', 'apppush': 'APPPUSH',
+            'miniprogramwechat': '微信小程序', 'miniprogrambaidu': '百度小程序', 'miniprogramdouyin': '抖音小程序',
+            'wechatofficialaccount': '微信公众号', 'wechatcustommessage': '微信客服', 'wechatnews': '微信图文',
+            'feishurobot': '飞书机器人', 'feishu': '飞书', 'webhook': 'Webhook'
+        };
+        var fieldNames = {
+            'channel_pool': '通道池', 'channel_template_id': '通道模板ID', 'sign_name': '签名',
+            'content': '内容', 'params': '参数', 'title': '标题', 'content_type': '内容类型',
+            'app': '应用', 'scene': '场景', 'click_type': '点击类型', 'click_app': '点击应用', 'click_url': '点击链接',
+            'channel_page': '页面路径', 'channel_miniprogram_state': '小程序状态',
+            'channel_template_type': '模板类型', 'channel_miniprogram_page': '小程序页面',
+            'channel_miniprogram_appid': '小程序AppID', 'channel_url': '链接',
+            'channel_msgtype': '消息类型', 'channel_content': '内容', 'channel_media_id': '媒体ID',
+            'channel_thumb_media_id': '缩略图媒体ID', 'channel_description': '描述',
+            'channel_picurl': '图片链接', 'channel_musicurl': '音乐链接', 'channel_hqmusicurl': '高清音乐链接',
+            'channel_card_id': '卡片ID', 'channel_app_id': 'AppID', 'channel_pagepath': '页面路径',
+            'channel_article_id': '图文ID', 'channel_menu_content': '菜单内容',
+            'channel_menu_head_content': '菜单头部内容', 'channel_menu_tail_content': '菜单尾部内容',
+            'channel_kf_account': '客服账号', 'channel_is_ai_msg': 'AI消息'
+        };
+
+        var html = '<table class="table table-bordered" style="margin-bottom:10px;font-size:13px;">';
+        html += '<tr><th colspan="2" style="background:#f0f0f0;text-align:center;">' + (title||'推送配置') + '</th></tr>';
+
+        var channels = Object.keys(config);
+        for (var c = 0; c < channels.length; c++) {
+            var key = channels[c];
+            var ch = config[key];
+            if (!ch || typeof ch !== 'object') continue;
+
+            // 判断该通道是否有非空值
+            var hasValue = false;
+            var fields = Object.keys(ch);
+            for (var f = 0; f < fields.length; f++) {
+                var val = ch[fields[f]];
+                if (val && val !== '' && val !== null && !(Array.isArray(val) && val.length === 0)) {
+                    hasValue = true;
+                    break;
+                }
+            }
+            if (!hasValue) continue;
+
+            var chName = channelNames[key] || key;
+            html += '<tr><th colspan="2" style="background:#e8f4f8;padding-left:20px;"><i class="fa fa-chevron-right" style="margin-right:5px;font-size:10px;"></i>' + chName + '</th></tr>';
+
+            for (var f = 0; f < fields.length; f++) {
+                var fKey = fields[f];
+                var fVal = ch[fKey];
+                if (!fVal || fVal === '' || fVal === null) continue;
+
+                var fName = fieldNames[fKey] || fKey;
+
+                // content字段可能是数组(模板变量列表)
+                if (Array.isArray(fVal)) {
+                    if (fVal.length === 0) continue;
+                    html += '<tr><td style="width:120px;background:#f9f9f9;">' + fName + '</td><td>';
+                    html += '<table class="table table-condensed" style="margin-bottom:0;font-size:12px;"><tr><th>参数名</th><th>中文名</th><th>值</th></tr>';
+                    for (var v = 0; v < fVal.length; v++) {
+                        var item = fVal[v];
+                        html += '<tr><td>' + (item.en_name||'') + '</td><td>' + (item.cn_name||'') + '</td><td>' + (item.value||'') + '</td></tr>';
+                    }
+                    html += '</table></td></tr>';
+                } else {
+                    // 长文本换行显示
+                    var displayVal = String(fVal);
+                    if (displayVal.length > 100) {
+                        displayVal = '<div style="max-height:120px;overflow-y:auto;white-space:pre-wrap;word-break:break-all;">' + displayVal + '</div>';
+                    }
+                    html += '<tr><td style="width:120px;background:#f9f9f9;">' + fName + '</td><td>' + displayVal + '</td></tr>';
+                }
+            }
+        }
+        html += '</table>';
+        return html;
+    }
+
     (function (document, window, $) {
 
 
@@ -141,6 +220,9 @@
 
 
             window.operateEvents = {
+                'click #detail': function (e, value, row, index) {
+                    window.open(server_context + '/process_flow_detail_view_index?id=' + row.id, '_blank');
+                },
                 'click #approve': function (e, value, row, index) {
 
                     if(row.status != 0 && row.status != 4){
@@ -319,6 +401,9 @@
 
             function operateFormatter(value, row, index) {
                 return [
+                    ' <button id="detail" name="detail" type="button" class="btn btn-outline btn-sm" title="详情">\n' +
+                    '                                        <i class="fa fa-file-text" aria-hidden="true">详情</i>\n' +
+                    '                                    </button>',
                     ' <button id="approve" name="approve" type="button" class="btn btn-outline btn-sm"  title="审批">\n' +
                     '                                        <i class="fa fa-gg" aria-hidden="true">审批</i>\n' +
                     '                                    </button>',
@@ -424,9 +509,9 @@
                         }
                     },{
                         field: 'operate',
-                        title: '审批',
+                        title: '操作',
                         events: operateEvents,//给按钮注册事件
-                        width: 200,
+                        width: 280,
                         formatter: operateFormatter //表格中增加按钮
                     }]
             });

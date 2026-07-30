@@ -1,6 +1,9 @@
 package com.zyc.zdh.controller;
 
 import com.alibaba.csp.sentinel.annotation.SentinelResource;
+import com.zyc.zdh.dao.ApplyMapper;
+import com.zyc.zdh.dao.IssueDataMapper;
+import com.zyc.zdh.dao.PermissionApplyMapper;
 import com.zyc.zdh.entity.*;
 import com.zyc.zdh.service.ProcessFlowService;
 import com.zyc.zdh.util.LogUtil;
@@ -11,7 +14,9 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * 审批服务
@@ -21,6 +26,15 @@ public class ZdhProcessFlowController extends BaseController {
 
     @Autowired
     private ProcessFlowService processFlowService;
+
+    @Autowired
+    private IssueDataMapper issueDataMapper;
+
+    @Autowired
+    private ApplyMapper applyMapper;
+
+    @Autowired
+    private PermissionApplyMapper permissionApplyMapper;
 
     /**
      * 流程审批页面
@@ -178,6 +192,86 @@ public class ZdhProcessFlowController extends BaseController {
     public String process_flow_detail() {
 
         return "bpm2/process_flow_detail_index";
+    }
+
+    /**
+     * 审批详情页（新标签页打开）
+     *
+     * @return
+     */
+    @RequestMapping("/process_flow_detail_view_index")
+    public String process_flow_detail_view() {
+
+        return "bpm2/process_flow_detail_view_index";
+    }
+
+    /**
+     * 根据ID查询单条审批记录
+     * @param id 审批记录主键
+     * @return
+     */
+    @SentinelResource(value = "process_flow_detail_by_id", blockHandler = "handleReturn")
+    @RequestMapping(value = "/process_flow_detail_by_id", method = RequestMethod.POST, produces = "application/json;charset=UTF-8")
+    @ResponseBody
+    public ReturnInfo<ProcessFlowInfo> process_flow_detail_by_id(String id) {
+        try {
+            ProcessFlowInfo pfi = processFlowService.getProcessFlowById(id);
+            return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(), "查询成功", pfi);
+        } catch (Exception e) {
+            LogUtil.error(this.getClass(), e);
+            return ReturnInfo.build(RETURN_CODE.FAIL.getCode(), "查询失败", e);
+        }
+    }
+
+    /**
+     * 根据事件类型和事件ID查询事件详情
+     * @param event_code 事件编码
+     * @param event_id 事件ID
+     * @return
+     */
+    @SentinelResource(value = "process_flow_event_detail", blockHandler = "handleReturn")
+    @RequestMapping(value = "/process_flow_event_detail", method = RequestMethod.POST, produces = "application/json;charset=UTF-8")
+    @ResponseBody
+    public ReturnInfo<Map<String, Object>> process_flow_event_detail(String event_code, String event_id) {
+        try {
+            if (StringUtils.isEmpty(event_code) || StringUtils.isEmpty(event_id)) {
+                return ReturnInfo.build(RETURN_CODE.FAIL.getCode(), "参数不可为空", null);
+            }
+            Map<String, Object> result = new HashMap<>();
+            switch (event_code) {
+                case "data_pub":
+                    IssueDataInfo issueData = issueDataMapper.selectByPrimaryKey(event_id);
+                    if (issueData != null) {
+                        result.put("issueData", issueData);
+                    }
+                    break;
+                case "data_apply":
+                    ApplyInfo applyInfo = applyMapper.selectByPrimaryKey(event_id);
+                    if (applyInfo != null) {
+                        result.put("applyInfo", applyInfo);
+                        // 同时查询关联的数据发布信息
+                        if (StringUtils.isNotEmpty(applyInfo.getIssue_id())) {
+                            IssueDataInfo relIssue = issueDataMapper.selectByPrimaryKey(applyInfo.getIssue_id());
+                            if (relIssue != null) {
+                                result.put("issueData", relIssue);
+                            }
+                        }
+                    }
+                    break;
+                case "permission_apply":
+                    PermissionApplyInfo permApply = permissionApplyMapper.selectByPrimaryKey(event_id);
+                    if (permApply != null) {
+                        result.put("permApply", permApply);
+                    }
+                    break;
+                default:
+                    break;
+            }
+            return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(), "查询成功", result);
+        } catch (Exception e) {
+            LogUtil.error(this.getClass(), e);
+            return ReturnInfo.build(RETURN_CODE.FAIL.getCode(), "查询失败", e);
+        }
     }
 
     /**

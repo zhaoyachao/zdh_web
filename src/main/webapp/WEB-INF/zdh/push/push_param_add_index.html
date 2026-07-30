@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>ZDH 模版参数配置添加</title>
+    <meta name="keywords" content="ZDH 模版参数配置添加">
+    <meta name="description" content="ZDH 模版参数配置添加">
+
+    <link rel="shortcut icon" href="img/favicon.ico">
+    <link href="css/plugins/chosen/chosen.css" rel="stylesheet">
+    <link href="css/bootstrap.min.css?v=3.3.6" rel="stylesheet">
+    <link href="css/font-awesome.css?v=4.4.0" rel="stylesheet">
+    <link href="css/animate.css" rel="stylesheet">
+    <link href="css/style.css?v=4.1.0" rel="stylesheet">
+
+</head>
+
+<body class="gray-bg">
+    <div class="wrapper wrapper-content animated fadeInRight">
+        <div class="row">
+            <div class="col-sm-12">
+                <div class="ibox float-e-margins">
+                    <div class="ibox-title">
+                        <h5>模版参数配置</h5>
+                    </div>
+                    <div class="ibox-content">
+                        <form class="form-horizontal m-t" id="push_param_add_form">
+                            <input type="hidden" id="id" name="id" value="">
+
+                            <div class="form-group">
+                                <label class="col-sm-3 control-label">产品Code：</label>
+                                <div class="col-sm-8">
+                                    <select id="product_code" name="product_code"
+                                            data-placeholder="产品code...."
+                                            class="chosen-select form-control m-b" >
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="col-sm-3 control-label">参数编码：</label>
+                                <div class="col-sm-8">
+                                    <input id="param_code" name="param_code" type="text" class="form-control" placeholder="请输入参数编码（唯一标识）" required>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="col-sm-3 control-label">参数名称：</label>
+                                <div class="col-sm-8">
+                                    <input id="param_name" name="param_name" type="text" class="form-control" placeholder="请输入参数名称" required>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="col-sm-3 control-label">参数类型：</label>
+                                <div class="col-sm-8">
+                                    <select id="param_type" name="param_type" class="form-control">
+                                        <option value="string">字符串</option>
+                                        <option value="number">数字</option>
+                                        <option value="boolean">布尔</option>
+                                        <option value="json">JSON</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="col-sm-3 control-label">参数值：</label>
+                                <div class="col-sm-8">
+                                    <textarea id="param_value" name="param_value" class="form-control" rows="4" placeholder="请输入参数值"></textarea>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="col-sm-3 control-label">描述：</label>
+                                <div class="col-sm-8">
+                                    <textarea id="description" name="description" class="form-control" rows="3" placeholder="请输入描述"></textarea>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <div class="col-sm-4 col-sm-offset-3">
+                                    <button id="save_dispatch_task" name="save_zdh" class="btn btn-primary" οnsubmit='return false'
+                                            type="button">保存
+                                    </button>
+                                    <button id="update_dispatch_task" name="save_zdh" class="btn btn-primary" οnsubmit='return false'
+                                            type="button">更新
+                                    </button>
+                                    <button id="reset" class="btn btn-white" type=reset>清空</button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/zdh_common.js"></script>
+    <script src="js/jquery.min.js?v=2.1.4"></script>
+    <script src="js/bootstrap.min.js?v=3.3.6"></script>
+    <script src="js/plugins/layer/layer.min.js"></script>
+    <script src="js/content.js?v=1.0.0"></script>
+    <script src="js/plugins/chosen/chosen.jquery.js"></script>
+    <script src="js/admin/dim_product_common.js"></script>
+    <script src="js/push/push_param_add.js"></script>
+
+<script>
+
+    function closeLayer() {
+        var index = parent.layer.getFrameIndex(window.name);
+        parent.layer.close(index);
+    }
+
+</script>
+
+</body>
+
+</html>

@@ -258,6 +258,7 @@ public class ZdhIssueDataController extends BaseController {
 
             Example example = new Example(ResourceTreeInfo.class);
             Example.Criteria criteria = example.createCriteria();
+            criteria.andEqualTo("product_code", issueDataInfo.getProduct_code());
             criteria.andEqualTo("url", "issue_data_add");
             List<ResourceTreeInfo> resourceTreeInfos = resourceTreeMapper.selectByExample(example);
             if (resourceTreeInfos.size() != 1) {
@@ -438,6 +439,7 @@ public class ZdhIssueDataController extends BaseController {
             //根据资源信息获取审批流
             Example example = new Example(ResourceTreeInfo.class);
             Example.Criteria criteria = example.createCriteria();
+            criteria.andEqualTo("product_code", product_code);
             criteria.andEqualTo("url", "data_apply_add");
             List<ResourceTreeInfo> resourceTreeInfos = resourceTreeMapper.selectByExample(example);
             if (resourceTreeInfos.size() != 1) {

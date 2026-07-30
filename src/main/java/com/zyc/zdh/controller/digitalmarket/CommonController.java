@@ -8,6 +8,7 @@ import com.zyc.zdh.entity.*;
 import com.zyc.zdh.service.ZdhPermissionService;
 import com.zyc.zdh.util.Const;
 import com.zyc.zdh.util.LogUtil;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -237,10 +238,11 @@ public class CommonController extends BaseController {
     @SentinelResource(value = "get_dim_group", blockHandler = "handleReturn")
     @RequestMapping(value = "/get_dim_group", method = RequestMethod.POST, produces = "application/json;charset=UTF-8")
     @ResponseBody
-    public ReturnInfo<List<PermissionDimensionValueInfo>> get_dim_group() {
+    public ReturnInfo<List<PermissionDimensionValueInfo>> get_dim_group(String product_code) {
         try {
             String owner = getOwner();
-            List<PermissionDimensionValueInfo> result = zdhPermissionService.get_dim_group(getProductCode(), getOwner(), getUserGroup());
+            String pCode = StringUtils.isNotEmpty(product_code) ? product_code : getProductCode();
+            List<PermissionDimensionValueInfo> result = zdhPermissionService.get_dim_group(pCode, getOwner(), getUserGroup());
 
             return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(), "查询成功", result);
         } catch (Exception e) {

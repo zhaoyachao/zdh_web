@@ -49,26 +49,117 @@
           //     });
           // },
           'click #apply': function (e, value, row, index) {
-              layer.confirm('申请数据', {
-                  btn: ['确定','取消'] //按钮
-              }, function(index){
-                  $.ajax({
-                      url: server_context+"/data_apply_add",
-                      data: "issue_id=" + row.id,
-                      type: "post",
-                      async:false,
-                      dataType: "json",
-                      success: function (data) {
-                          console.info(data.msg);
-                          layer.msg(data.msg)
-                      },
-                      error: function (data) {
-                          console.info("error: " + data.msg);
+              var applyFormHtml = '<div style="padding:15px;">' +
+                  '<div class="form-group">' +
+                  '<label>数据信息</label>' +
+                  '<input class="form-control" type="text" value="' + (row.issue_context||'') + '" readonly style="background:#f5f5f5;">' +
+                  '</div>' +
+                  '<div class="form-group">' +
+                  '<label>产品 <span style="color:red;">*</span></label>' +
+                  '<select id="apply_product_code" class="form-control">' +
+                  '<option value="">请选择产品</option>' +
+                  '</select>' +
+                  '</div>' +
+                  '<div class="form-group">' +
+                  '<label>归属组 <span style="color:red;">*</span></label>' +
+                  '<select id="apply_dim_group" class="form-control">' +
+                  '<option value="">请先选择产品</option>' +
+                  '</select>' +
+                  '</div>' +
+                  '<div class="form-group">' +
+                  '<label>申请说明</label>' +
+                  '<textarea id="apply_reason" class="form-control" rows="3" placeholder="请输入申请原因（可选）"></textarea>' +
+                  '</div>' +
+                  '</div>';
+
+              var applyLayerIndex = layer.open({
+                  type: 1,
+                  title: '申请数据',
+                  area: ['450px', '420px'],
+                  shadeClose: false,
+                  content: applyFormHtml,
+                  btn: ['提交申请', '取消'],
+                  success: function(layero) {
+                      // 加载产品列表
+                      $.ajax({
+                          url: server_context + "/get_dim_product",
+                          type: "post",
+                          dataType: "json",
+                          success: function(data) {
+                              if (data.code == '200' && data.result) {
+                                  var opts = '<option value="">请选择产品</option>';
+                                  for (var i = 0; i < data.result.length; i++) {
+                                      var selected = data.result[i].dim_value_code === row.product_code ? ' selected' : '';
+                                      opts += '<option value="' + data.result[i].dim_value_code + '"' + selected + '>' + data.result[i].dim_value_name + '</option>';
+                                  }
+                                  $('#apply_product_code').html(opts);
+                                  // 触发加载归属组
+                              }
+                          }
+                      });
+
+                      // 产品变化时加载归属组
+                      $(layero).find('#apply_product_code').on('change', function() {
+                          var productCode = $(this).val();
+                          if (!productCode) {
+                              $('#apply_dim_group').html('<option value="">请先选择产品</option>');
+                              return;
+                          }
+                          $.ajax({
+                              url: server_context + "/get_dim_group",
+                              type: "post",
+                              dataType: "json",
+                              data: "product_code=" + productCode,
+                              success: function(data) {
+                                  if (data.code == '200' && data.result) {
+                                      var opts = '<option value="">请选择归属组</option>';
+                                      for (var i = 0; i < data.result.length; i++) {
+                                          opts += '<option value="' + data.result[i].dim_value_code + '">' + data.result[i].dim_value_name + '</option>';
+                                      }
+                                      $('#apply_dim_group').html(opts);
+                                  } else {
+                                      $('#apply_dim_group').html('<option value="">暂无归属组</option>');
+                                  }
+                              },
+                              error: function() {
+                                  $('#apply_dim_group').html('<option value="">加载失败</option>');
+                              }
+                          });
+                      });
+
+                      // 如果默认选中了产品，触发加载归属组
+                      if ($('#apply_product_code').val()) {
+                          $('#apply_product_code').trigger('change');
                       }
-
-                  });
-              }, function(){
-
+                  },
+                  yes: function(index) {
+                      var productCode = $('#apply_product_code').val();
+                      var dimGroup = $('#apply_dim_group').val();
+                      if (!productCode) {
+                          layer.msg("请选择产品");
+                          return;
+                      }
+                      if (!dimGroup) {
+                          layer.msg("请选择归属组");
+                          return;
+                      }
+                      $.ajax({
+                          url: server_context + "/data_apply_add",
+                          data: "issue_id=" + row.id + "&product_code=" + productCode + "&dim_group=" + dimGroup,
+                          type: "post",
+                          async: false,
+                          dataType: "json",
+                          success: function(data) {
+                              layer.msg(data.msg);
+                              if (data.code == '200') {
+                                  layer.close(applyLayerIndex);
+                              }
+                          },
+                          error: function(data) {
+                              layer.msg("申请失败");
+                          }
+                      });
+                  }
               });
           }
       };

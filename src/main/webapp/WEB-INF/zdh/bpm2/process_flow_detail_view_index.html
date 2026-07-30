@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ZDH 审批详情</title>
+    <meta name="keywords" content="ZDH 审批详情">
+    <meta name="description" content="ZDH 审批详情">
+    <link rel="shortcut icon" href="img/favicon.ico">
+    <link href="css/bootstrap.min.css?v=3.3.6" rel="stylesheet">
+    <link href="css/font-awesome.css?v=4.4.0" rel="stylesheet">
+    <link href="css/animate.css" rel="stylesheet">
+    <link href="css/style.css?v=4.1.0" rel="stylesheet">
+    <style>
+        .detail-section { margin-bottom: 20px; }
+        .detail-section h4 { margin-top: 0; margin-bottom: 15px; border-bottom: 1px solid #e7eaec; padding-bottom: 10px; }
+        .approve-bar { position: sticky; top: 0; z-index: 100; background: #fff; padding: 12px 20px; border-bottom: 1px solid #e7eaec; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+        .approve-bar .btn { margin-right: 8px; }
+    </style>
+</head>
+
+<body class="gray-bg">
+    <!-- 审批操作栏 -->
+    <div class="approve-bar" id="approveBar">
+        <input type="hidden" id="flow_id" value="">
+        <input type="hidden" id="record_id" value="">
+        <input type="hidden" id="current_status" value="">
+        <span id="statusLabel" class="label" style="font-size:14px;margin-right:10px;"></span>
+        <button id="btnApprove" class="btn btn-primary" style="display:none;"><i class="fa fa-check"></i> 通过</button>
+        <button id="btnReject" class="btn btn-danger" style="display:none;"><i class="fa fa-times"></i> 打回</button>
+        <button id="btnCustom" class="btn btn-info" style="display:none;"><i class="fa fa-cog"></i> <span id="customLabel">自定义事件</span></button>
+        <button id="btnGraphic" class="btn btn-default"><i class="fa fa-sitemap"></i> 图形进度</button>
+        <div id="commentArea" style="display:none;margin-left:15px;">
+            <input type="text" id="commentInput" class="form-control" style="display:inline-block;width:300px;" placeholder="审批意见（可选）">
+        </div>
+    </div>
+
+    <div class="wrapper wrapper-content animated fadeInRight" style="padding-top:10px;">
+        <div class="row">
+            <div class="col-sm-12">
+                <!-- 基本信息 -->
+                <div class="ibox float-e-margins detail-section">
+                    <div class="ibox-content" id="basicInfo">
+                        <div style="text-align:center;padding:30px;"><i class="fa fa-spinner fa-spin"></i> 加载中...</div>
+                    </div>
+                </div>
+
+                <!-- 事件详情信息 -->
+                <div class="ibox float-e-margins detail-section" id="eventSection" style="display:none;">
+                    <div class="ibox-content" id="eventInfo"></div>
+                </div>
+
+                <!-- 审批流程 -->
+                <div class="ibox float-e-margins detail-section">
+                    <div class="ibox-content" id="flowTimeline">
+                        <div style="text-align:center;padding:30px;"><i class="fa fa-spinner fa-spin"></i> 加载中...</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+<script src="js/zdh_common.js"></script>
+<script src="js/jquery.min.js?v=2.1.4"></script>
+<script src="js/bootstrap.min.js?v=3.3.6"></script>
+<script src="js/plugins/layer/layer.min.js"></script>
+<script src="js/content.js?v=1.0.0"></script>
+
+<script>
+var statusMap = {'0':'未审批','1':'审批完成','2':'审批不通过','3':'撤销申请','4':'人工再次确认中'};
+var statusColorMap = {'0':'label-warning','1':'label-primary','2':'label-danger','3':'label-danger','4':'label-warning'};
+var pushMsgTypeMap = {'1':'营销','2':'通知','3':'验证码','4':'告警','5':'其他'};
+var templateStatusMap = {'0':'编辑','1':'启用','2':'审批中','3':'审批失败','4':'禁用'};
+
+function getUrlParam(name) {
+    var reg = new RegExp("(^|&)" + name + "=([^&]*)(&|$)", "i");
+    var r = window.location.search.substr(1).match(reg);
+    if (r != null) return unescape(r[2]);
+    return null;
+}
+
+function getMyDate(str) {
+    if (!str) return '-';
+    var oDate = new Date(str);
+    if (isNaN(oDate.getTime())) return str;
+    var oYear = oDate.getFullYear();
+    var oMonth = getzf(oDate.getMonth()+1);
+    var oDay = getzf(oDate.getDate());
+    var oHour = getzf(oDate.getHours());
+    var oMin = getzf(oDate.getMinutes());
+    var oSen = getzf(oDate.getSeconds());
+    return oYear +'-'+ oMonth +'-'+ oDay +" "+ oHour+":"+ oMin+":"+ oSen;
+}
+function getzf(num) { return parseInt(num) < 10 ? '0'+num : num; }
+
+// 渲染模版配置JSON为可读表格
+function renderConfigTable(config, title) {
+    var channelNames = {
+        'sms':'短信','voice':'语音','email':'邮件','apppush':'APPPUSH',
+        'miniprogramwechat':'微信小程序','miniprogrambaidu':'百度小程序','miniprogramdouyin':'抖音小程序',
+        'wechatofficialaccount':'微信公众号','wechatcustommessage':'微信客服','wechatnews':'微信图文',
+        'feishurobot':'飞书机器人','feishu':'飞书','webhook':'Webhook'
+    };
+    var fieldNames = {
+        'channel_pool':'通道池','channel_template_id':'通道模板ID','sign_name':'签名',
+        'content':'内容','params':'参数','title':'标题','content_type':'内容类型',
+        'app':'应用','scene':'场景','click_type':'点击类型','click_app':'点击应用','click_url':'点击链接',
+        'channel_page':'页面路径','channel_miniprogram_state':'小程序状态',
+        'channel_template_type':'模板类型','channel_miniprogram_page':'小程序页面',
+        'channel_miniprogram_appid':'小程序AppID','channel_url':'链接',
+        'channel_msgtype':'消息类型','channel_content':'内容','channel_media_id':'媒体ID',
+        'channel_thumb_media_id':'缩略图媒体ID','channel_description':'描述',
+        'channel_picurl':'图片链接','channel_musicurl':'音乐链接','channel_hqmusicurl':'高清音乐链接',
+        'channel_card_id':'卡片ID','channel_app_id':'AppID','channel_pagepath':'页面路径',
+        'channel_article_id':'图文ID','channel_menu_content':'菜单内容',
+        'channel_menu_head_content':'菜单头部内容','channel_menu_tail_content':'菜单尾部内容',
+        'channel_kf_account':'客服账号','channel_is_ai_msg':'AI消息'
+    };
+
+    var html = '<table class="table table-bordered" style="margin-bottom:10px;font-size:13px;">';
+    html += '<tr><th colspan="2" style="background:#f0f0f0;text-align:center;">'+(title||'推送配置')+'</th></tr>';
+    var channels = Object.keys(config);
+    for (var c = 0; c < channels.length; c++) {
+        var key = channels[c];
+        var ch = config[key];
+        if (!ch || typeof ch !== 'object') continue;
+        var hasValue = false;
+        var fields = Object.keys(ch);
+        for (var f = 0; f < fields.length; f++) {
+            var val = ch[fields[f]];
+            if (val && val !== '' && val !== null && !(Array.isArray(val) && val.length === 0)) { hasValue = true; break; }
+        }
+        if (!hasValue) continue;
+        html += '<tr><th colspan="2" style="background:#e8f4f8;padding-left:20px;"><i class="fa fa-chevron-right" style="margin-right:5px;font-size:10px;"></i>'+(channelNames[key]||key)+'</th></tr>';
+        for (var f = 0; f < fields.length; f++) {
+            var fKey = fields[f], fVal = ch[fKey];
+            if (!fVal || fVal === '' || fVal === null) continue;
+            var fName = fieldNames[fKey] || fKey;
+            if (Array.isArray(fVal)) {
+                if (fVal.length === 0) continue;
+                html += '<tr><td style="width:120px;background:#f9f9f9;">'+fName+'</td><td>';
+                html += '<table class="table table-condensed" style="margin-bottom:0;font-size:12px;"><tr><th>参数名</th><th>中文名</th><th>值</th></tr>';
+                for (var v = 0; v < fVal.length; v++) {
+                    html += '<tr><td>'+(fVal[v].en_name||'')+'</td><td>'+(fVal[v].cn_name||'')+'</td><td>'+(fVal[v].value||'')+'</td></tr>';
+                }
+                html += '</table></td></tr>';
+            } else {
+                var displayVal = String(fVal);
+                if (displayVal.length > 100) displayVal = '<div style="max-height:120px;overflow-y:auto;white-space:pre-wrap;word-break:break-all;">'+displayVal+'</div>';
+                html += '<tr><td style="width:120px;background:#f9f9f9;">'+fName+'</td><td>'+displayVal+'</td></tr>';
+            }
+        }
+    }
+    html += '</table>';
+    return html;
+}
+
+$(document).ready(function() {
+    var id = getUrlParam('id');
+    if (!id) { $('#basicInfo').html('<div class="text-danger">缺少参数id</div>'); return; }
+
+    // 1. 加载审批记录详情，获取flow_id和当前节点信息
+    $.ajax({
+        url: server_context + "/process_flow_detail_by_id",
+        data: "id=" + id,
+        type: "post",
+        dataType: "json",
+        success: function(data) {
+            if (data.code != '200' || !data.result) {
+                $('#basicInfo').html('<div class="text-danger">加载失败: '+(data.msg||'')+'</div>');
+                return;
+            }
+            var row = data.result;
+            document.title = 'ZDH 审批详情 - ' + (row.context||'');
+            $('#flow_id').val(row.flow_id);
+            $('#record_id').val(row.id);
+            $('#current_status').val(row.status);
+
+            // 基本信息
+            var html = '<h4>基本信息</h4>';
+            html += '<table class="table table-bordered" style="margin-bottom:0;">';
+            html += '<tr><th style="width:120px;background:#f9f9f9;">流程说明</th><td>'+(row.context||'')+'</td><th style="width:120px;background:#f9f9f9;">发起人</th><td>'+(row.by_person_name||row.owner||'')+'</td></tr>';
+            html += '<tr><th style="background:#f9f9f9;">事件编码</th><td>'+(row.event_code||'')+'</td><th style="background:#f9f9f9;">产品Code</th><td>'+(row.product_code||'')+'</td></tr>';
+            html += '<tr><th style="background:#f9f9f9;">外部事件ID</th><td>'+(row.event_id||'')+'</td><th style="background:#f9f9f9;">当前状态</th><td><span class="label '+(statusColorMap[row.status]||'label-default')+'">'+(statusMap[row.status]||'未知')+'</span></td></tr>';
+            html += '<tr><th style="background:#f9f9f9;">失败原因</th><td>'+(row.reason||'-')+'</td><th style="background:#f9f9f9;">创建时间</th><td>'+getMyDate(row.create_time)+'</td></tr>';
+            if (row.comment) html += '<tr><th style="background:#f9f9f9;">审批意见</th><td colspan="3" style="color:#8a6d3b;">'+row.comment+'</td></tr>';
+            html += '</table>';
+            $('#basicInfo').html(html);
+
+            // 审批操作栏：始终显示状态，未审批/人工确认中时显示操作按钮
+            var statusText = statusMap[row.status] || '未知';
+            var statusColor = statusColorMap[row.status] || 'label-default';
+            $('#statusLabel').text(statusText).addClass(statusColor);
+
+            if (row.status == '0' || row.status == '4') {
+                loadActionButtons(row);
+            }
+
+            // 事件详情信息
+            if (row.event_id) {
+                loadEventDetail(row.event_code, row.event_id);
+            }
+
+            // 加载审批流程
+            loadFlowTimeline(row.flow_id);
+        },
+        error: function() {
+            $('#basicInfo').html('<div class="text-danger">加载失败</div>');
+        }
+    });
+
+    // 图形进度按钮
+    $('#btnGraphic').click(function() {
+        var flowId = $('#flow_id').val();
+        if (flowId) window.open(server_context + '/bpm_process_progress_index?flow_id=' + flowId, '_blank');
+    });
+});
+
+function loadActionButtons(row) {
+    $.ajax({
+        url: server_context + "/process_flow_action_buttons",
+        data: "id=" + row.id,
+        type: "post",
+        dataType: "json",
+        success: function(data) {
+            var actionButtons = ['approve','reject'];
+            var customEventCode = '';
+            if (data.code == '200' && data.result) {
+                if (data.result.action_buttons) actionButtons = data.result.action_buttons.split(',');
+                if (data.result.custom_event_code) customEventCode = data.result.custom_event_code;
+            }
+
+            var hasApprove = false, hasReject = false, hasCustom = false;
+            for (var i = 0; i < actionButtons.length; i++) {
+                var a = actionButtons[i].trim();
+                if (a === 'approve') hasApprove = true;
+                if (a === 'reject') hasReject = true;
+                if (a === 'custom') hasCustom = true;
+            }
+
+            if (hasApprove) $('#btnApprove').show();
+            if (hasReject) $('#btnReject').show();
+            if (hasCustom) {
+                $('#btnCustom').show();
+                if (customEventCode) $('#customLabel').text(customEventCode);
+            }
+            // 有审批按钮时显示意见输入框
+            if (hasApprove || hasReject) {
+                $('#commentArea').show();
+            }
+
+            // 通过
+            $('#btnApprove').off('click').on('click', function() {
+                var comment = $('#commentInput').val();
+                $.ajax({
+                    url: server_context + "/process_flow_status",
+                    data: "id=" + row.id + "&status=1&comment=" + encodeURIComponent(comment),
+                    type: "post",
+                    dataType: "json",
+                    success: function(data) { layer.msg(data.msg); setTimeout(function(){ location.reload(); }, 1000); },
+                    error: function() { layer.msg("操作失败"); }
+                });
+            });
+
+            // 打回
+            $('#btnReject').off('click').on('click', function() {
+                var comment = $('#commentInput').val();
+                $.ajax({
+                    url: server_context + "/process_flow_status",
+                    data: "id=" + row.id + "&status=2&comment=" + encodeURIComponent(comment),
+                    type: "post",
+                    dataType: "json",
+                    success: function(data) { layer.msg(data.msg); setTimeout(function(){ location.reload(); }, 1000); },
+                    error: function() { layer.msg("操作失败"); }
+                });
+            });
+
+            // 自定义
+            $('#btnCustom').off('click').on('click', function() {
+                $.ajax({
+                    url: server_context + "/process_flow_status",
+                    data: "id=" + row.id + "&status=4&action=custom&action_code=" + encodeURIComponent(customEventCode),
+                    type: "post",
+                    dataType: "json",
+                    success: function(data) { layer.msg(data.msg); setTimeout(function(){ location.reload(); }, 1000); },
+                    error: function() { layer.msg("操作失败"); }
+                });
+            });
+        },
+        error: function() { layer.msg("查询按钮配置失败"); }
+    });
+}
+
+function loadEventDetail(eventCode, eventId) {
+    if (eventCode === 'push_template_approve') {
+        // 短信模版审批：使用专用接口（草稿+原始模版）
+        $.ajax({
+            url: server_context + "/push_template_detail_by_draft",
+            data: "draft_id=" + eventId,
+            type: "post",
+            dataType: "json",
+            success: function(data) {
+                if (data.code != '200' || !data.result) { return; }
+                var html = '<h4><i class="fa fa-envelope" style="margin-right:5px;"></i>模版信息</h4>';
+                var draft = data.result.draft;
+                var source = data.result.source;
+
+                if (source) {
+                    html += '<table class="table table-bordered" style="margin-bottom:10px;font-size:13px;">';
+                    html += '<tr><th colspan="4" style="background:#e8f4f8;text-align:center;">当前生效模版</th></tr>';
+                    html += '<tr><th style="background:#f9f9f9;width:100px;">模版名称</th><td>'+(source.template_name||'-')+'</td><th style="background:#f9f9f9;width:100px;">模版ID</th><td>'+(source.template_id||'-')+'</td></tr>';
+                    html += '<tr><th style="background:#f9f9f9;">消息类型</th><td>'+(pushMsgTypeMap[source.push_msg_type]||source.push_msg_type||'-')+'</td><th style="background:#f9f9f9;">推送服务</th><td>'+(source.push_server||'-')+'</td></tr>';
+                    html += '<tr><th style="background:#f9f9f9;">状态</th><td>'+(templateStatusMap[source.status]||source.status||'-')+'</td><th style="background:#f9f9f9;">更新说明</th><td>'+(source.update_context||'-')+'</td></tr>';
+                    html += '</table>';
+                    if (source.config) { try { html += renderConfigTable(JSON.parse(source.config), '当前生效配置'); } catch(e){} }
+                }
+                if (draft) {
+                    html += '<table class="table table-bordered" style="margin-bottom:10px;font-size:13px;">';
+                    html += '<tr><th colspan="4" style="background:#fff3e0;text-align:center;">审批修改内容（草稿）</th></tr>';
+                    html += '<tr><th style="background:#f9f9f9;width:100px;">模版名称</th><td>'+(draft.template_name||'-')+'</td><th style="background:#f9f9f9;width:100px;">模版ID</th><td>'+(draft.template_id||'-')+'</td></tr>';
+                    html += '<tr><th style="background:#f9f9f9;">消息类型</th><td>'+(pushMsgTypeMap[draft.push_msg_type]||draft.push_msg_type||'-')+'</td><th style="background:#f9f9f9;">推送服务</th><td>'+(draft.push_server||'-')+'</td></tr>';
+                    html += '<tr><th style="background:#f9f9f9;">更新说明</th><td colspan="3">'+(draft.update_context||'-')+'</td></tr>';
+                    html += '</table>';
+                    if (draft.config) { try { html += renderConfigTable(JSON.parse(draft.config), '审批修改配置'); } catch(e){} }
+                }
+                if (!source && !draft) return;
+                $('#eventInfo').html(html);
+                $('#eventSection').show();
+            }
+        });
+        return;
+    }
+
+    // data_pub / data_apply / permission_apply：使用统一事件详情接口
+    $.ajax({
+        url: server_context + "/process_flow_event_detail",
+        data: "event_code=" + eventCode + "&event_id=" + eventId,
+        type: "post",
+        dataType: "json",
+        success: function(data) {
+            if (data.code != '200' || !data.result) return;
+            var html = '';
+
+            if (eventCode === 'data_pub') {
+                var issue = data.result.issueData;
+                if (!issue) return;
+                html += '<h4><i class="fa fa-database" style="margin-right:5px;"></i>数据发布信息</h4>';
+                html += '<table class="table table-bordered" style="margin-bottom:0;font-size:13px;">';
+                html += '<tr><th style="width:120px;background:#f9f9f9;">发布说明</th><td colspan="3">'+(issue.issue_context||'-')+'</td></tr>';
+                html += '<tr><th style="background:#f9f9f9;">数据源类型</th><td>'+(issue.data_source_type_input||'-')+'</td><th style="background:#f9f9f9;width:100px;">状态</th><td>'+(issue.status=='1'?'<span class="label label-primary">已发布</span>':'<span class="label label-warning">未发布</span>')+'</td></tr>';
+                html += '<tr><th style="background:#f9f9f9;">数据源表名</th><td>'+(issue.data_sources_table_name_input||'-')+'</td><th style="background:#f9f9f9;">数据源文件名</th><td>'+(issue.data_sources_file_name_input||'-')+'</td></tr>';
+                html += '<tr><th style="background:#f9f9f9;">表字段</th><td colspan="3"><span style="word-break:break-all;">'+(issue.data_sources_table_columns||'-')+'</span></td></tr>';
+                html += '<tr><th style="background:#f9f9f9;">文件字段</th><td colspan="3"><span style="word-break:break-all;">'+(issue.data_sources_file_columns||'-')+'</span></td></tr>';
+                html += '<tr><th style="background:#f9f9f9;">公司</th><td>'+(issue.company||'-')+'</td><th style="background:#f9f9f9;">部门</th><td>'+(issue.section||'-')+'</td></tr>';
+                html += '<tr><th style="background:#f9f9f9;">业务</th><td>'+(issue.service||'-')+'</td><th style="background:#f9f9f9;">更新说明</th><td>'+(issue.update_context||'-')+'</td></tr>';
+                html += '<tr><th style="background:#f9f9f9;">创建时间</th><td>'+getMyDate(issue.create_time)+'</td><th style="background:#f9f9f9;">归属组</th><td>'+(issue.dim_group||'-')+'</td></tr>';
+                if (issue.column_datas) {
+                    try {
+                        var colList = JSON.parse(issue.column_datas);
+                        if (colList && colList.length > 0) {
+                            html += '<tr><th style="background:#f9f9f9;">字段映射</th><td colspan="3">';
+                            html += '<table class="table table-condensed" style="margin-bottom:0;font-size:12px;"><tr><th>源字段</th><th>目标字段</th></tr>';
+                            for (var c = 0; c < colList.length; c++) {
+                                html += '<tr><td>'+(colList[c].src_column||colList[c].source||'')+'</td><td>'+(colList[c].dest_column||colList[c].dest||colList[c].target||'')+'</td></tr>';
+                            }
+                            html += '</table></td></tr>';
+                        }
+                    } catch(e) {}
+                }
+                html += '</table>';
+            } else if (eventCode === 'data_apply') {
+                var apply = data.result.applyInfo;
+                var relIssue = data.result.issueData;
+                if (!apply) return;
+                html += '<h4><i class="fa fa-file-text-o" style="margin-right:5px;"></i>数据申请信息</h4>';
+                html += '<table class="table table-bordered" style="margin-bottom:0;font-size:13px;">';
+                html += '<tr><th style="width:120px;background:#f9f9f9;">申请说明</th><td colspan="3">'+(apply.apply_context||'-')+'</td></tr>';
+                html += '<tr><th style="background:#f9f9f9;">申请人</th><td>'+(apply.owner||'-')+'</td><th style="background:#f9f9f9;width:100px;">申请时间</th><td>'+getMyDate(apply.create_time)+'</td></tr>';
+                if (apply.reason) html += '<tr><th style="background:#f9f9f9;">申请原因</th><td colspan="3">'+apply.reason+'</td></tr>';
+                html += '</table>';
+
+                if (relIssue) {
+                    html += '<table class="table table-bordered" style="margin-top:10px;margin-bottom:0;font-size:13px;">';
+                    html += '<tr><th colspan="4" style="background:#e8f4f8;text-align:center;">关联数据发布</th></tr>';
+                    html += '<tr><th style="width:120px;background:#f9f9f9;">发布说明</th><td colspan="3">'+(relIssue.issue_context||'-')+'</td></tr>';
+                    html += '<tr><th style="background:#f9f9f9;">数据源类型</th><td>'+(relIssue.data_source_type_input||'-')+'</td><th style="background:#f9f9f9;width:100px;">状态</th><td>'+(relIssue.status=='1'?'<span class="label label-primary">已发布</span>':'<span class="label label-warning">未发布</span>')+'</td></tr>';
+                    html += '<tr><th style="background:#f9f9f9;">数据源表名</th><td colspan="3">'+(relIssue.data_sources_table_name_input||'-')+'</td></tr>';
+                    html += '</table>';
+                }
+            } else if (eventCode === 'permission_apply') {
+                var perm = data.result.permApply;
+                if (!perm) return;
+                var permStatusMap = {'0':'未处理','1':'处理中','2':'不通过','3':'通过','4':'撤销'};
+                var permStatusColorMap = {'0':'label-warning','1':'label-info','2':'label-danger','3':'label-primary','4':'label-default'};
+                var applyTypeMap = {'dim_group':'归属组','product':'产品','data_tag':'数据标签'};
+                html += '<h4><i class="fa fa-key" style="margin-right:5px;"></i>权限申请信息</h4>';
+                html += '<table class="table table-bordered" style="margin-bottom:0;font-size:13px;">';
+                html += '<tr><th style="width:120px;background:#f9f9f9;">申请类型</th><td>'+(applyTypeMap[perm.apply_type]||perm.apply_type||'-')+'</td><th style="background:#f9f9f9;width:100px;">状态</th><td><span class="label '+(permStatusColorMap[perm.status]||'label-default')+'">'+(permStatusMap[perm.status]||perm.status||'-')+'</span></td></tr>';
+                html += '<tr><th style="background:#f9f9f9;">申请对象</th><td>'+(perm.apply_code||'-')+'</td><th style="background:#f9f9f9;">申请人</th><td>'+(perm.owner||'-')+'</td></tr>';
+                if (perm.reason) html += '<tr><th style="background:#f9f9f9;">申请原因</th><td colspan="3">'+perm.reason+'</td></tr>';
+                html += '<tr><th style="background:#f9f9f9;">产品Code</th><td>'+(perm.product_code||'-')+'</td><th style="background:#f9f9f9;">创建时间</th><td>'+getMyDate(perm.create_time)+'</td></tr>';
+                html += '</table>';
+            }
+
+            if (html) {
+                $('#eventInfo').html(html);
+                $('#eventSection').show();
+            }
+        },
+        error: function() {}
+    });
+}
+
+function loadFlowTimeline(flowId) {
+    $.ajax({
+        url: server_context + "/process_flow_detail",
+        data: "flow_id=" + flowId,
+        type: "post",
+        dataType: "json",
+        success: function(data) {
+            if (data.code == '200' && data.result && data.result.length > 0) {
+                var html = '<h4>审批流程</h4><div style="padding:0 10px;">';
+                for (var i = 0; i < data.result.length; i++) {
+                    var item = data.result[i];
+                    var color = '#999';
+                    var statusText = statusMap[item.status] || '未知';
+                    if (item.status == '1') color = '#1ab394';
+                    else if (item.status == '2') color = '#ed5565';
+                    else if (item.status == '0' || item.status == '4') color = '#f8ac59';
+
+                    html += '<div style="display:flex;align-items:flex-start;margin-bottom:12px;">';
+                    html += '<div style="width:12px;height:12px;border-radius:50%;background:'+color+';margin-top:4px;margin-right:12px;flex-shrink:0;"></div>';
+                    html += '<div style="flex:1;">';
+                    html += '<div style="font-weight:bold;">'+(item.by_person_name||item.auditor_id||'')+' <span class="label '+(statusColorMap[item.status]||'label-default')+'" style="font-size:11px;">'+statusText+'</span></div>';
+                    html += '<div style="color:#999;font-size:12px;">'+getMyDate(item.create_time)+'</div>';
+                    if (item.comment) html += '<div style="margin-top:4px;padding:6px 10px;background:#f9f9f9;border-radius:4px;color:#8a6d3b;font-size:13px;"><i class="fa fa-comment" style="margin-right:5px;"></i>'+item.comment+'</div>';
+                    if (item.agent_user) html += '<div style="margin-top:2px;color:#23c6c8;font-size:12px;"><i class="fa fa-share" style="margin-right:3px;"></i>代理: '+item.agent_user+'</div>';
+                    html += '</div></div>';
+                }
+                html += '</div>';
+                $('#flowTimeline').html(html);
+            } else {
+                $('#flowTimeline').html('<h4>审批流程</h4><div style="color:#999;">暂无审批记录</div>');
+            }
+        },
+        error: function() {
+            $('#flowTimeline').html('<h4>审批流程</h4><div class="text-danger">加载审批记录失败</div>');
+        }
+    });
+}
+</script>
+
+</body>
+</html>

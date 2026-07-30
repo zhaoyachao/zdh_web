@@ -135,6 +135,9 @@ public class ProcessFlowServiceImpl implements ProcessFlowService {
             apply(pfi_old);
         }
 
+        //此处根据definition_id获取 是否有回调处理
+        callback(pfi_old, status, comment);
+
         // 获取下游流程审批人-发送邮件通知
         ProcessFlowInfo flowInfo = new ProcessFlowInfo();
         flowInfo.setPre_id(id);
@@ -154,6 +157,34 @@ public class ProcessFlowServiceImpl implements ProcessFlowService {
         }
 
         return pfi_old;
+    }
+
+    /**
+     * 获取审批配置中call_back地址,调用call_back
+     * @param pfi
+     * @param status
+     * @param comment
+     */
+    private void callback(ProcessFlowInfo pfi, String status, String comment){
+        try{
+            Map<String, BpmNodeConfigInfo> stringBpmNodeConfigInfoMap = bpmRuntimeService.loadNodeConfigs(pfi.getDefinition_id());
+            if(stringBpmNodeConfigInfoMap != null && stringBpmNodeConfigInfoMap.size() > 0 && stringBpmNodeConfigInfoMap.get(pfi.getApproval_auditor_id()) != null){
+                BpmNodeConfigInfo bpmNodeConfigInfo = stringBpmNodeConfigInfoMap.get(pfi.getApproval_auditor_id());
+                if(!StringUtils.isEmpty(bpmNodeConfigInfo.getCallback_url())){
+                    Map<String, Object> params = new HashMap<>();
+                    params.put("id", pfi.getId());
+                    params.put("flow_id", pfi.getFlow_id());
+                    params.put("flow_context", pfi.getContext());
+                    params.put("flow_status", status);
+                    params.put("flow_comment", comment);
+                    params.put("event_id", pfi.getEvent_id());
+                    params.put("other_handler", pfi.getOther_handle());
+                    HttpUtil.builder().postJSON(bpmNodeConfigInfo.getCallback_url(), JsonUtil.formatJsonString(params));
+                }
+            }
+        }catch (Exception e){
+            LogUtil.error(this.getClass(),"process flow {}, context {}", e, pfi.getId(), pfi.getContext());
+        }
     }
 
     @Override
@@ -301,6 +332,11 @@ public class ProcessFlowServiceImpl implements ProcessFlowService {
         ProcessFlowInfo pfi = processFlowMapper.selectByPrimaryKey(id);
         processFlowMapper.updateAgentUser(id, agentUser);
         return pfi;
+    }
+
+    @Override
+    public ProcessFlowInfo getProcessFlowById(String id) {
+        return processFlowMapper.selectByPrimaryKey(id);
     }
 
     // ========== 内部方法 ==========

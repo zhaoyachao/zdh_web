@@ -403,16 +403,15 @@ public class PushTemplateController extends BaseController {
         Example example = new Example(PushTemplateDraftInfo.class);
         Example.Criteria criteria = example.createCriteria();
         criteria.andEqualTo("source_id", source_id);
-        criteria.andEqualTo("is_delete", Const.NOT_DELETE);
         // 只查活跃状态：0=编辑中, 2=审批中, 3=审批失败
-        Example.Criteria statusCriteria = example.createCriteria();
-        statusCriteria.andEqualTo("source_id", source_id);
-        statusCriteria.andEqualTo("is_delete", Const.NOT_DELETE);
-        statusCriteria.andIn("status", java.util.Arrays.asList("0", "2", "3"));
-        example.or(statusCriteria);
+
         example.setOrderByClause("update_time desc");
-        List<PushTemplateDraftInfo> drafts = pushTemplateDraftMapper.selectByExample(example);
-        return (drafts != null && !drafts.isEmpty()) ? drafts.get(0) : null;
+        RowBounds rowBounds = new RowBounds(0, 1);
+        List<PushTemplateDraftInfo> drafts = pushTemplateDraftMapper.selectByExampleAndRowBounds(example, rowBounds);
+        if(drafts != null && !drafts.isEmpty() && Lists.newArrayList("0", "2", "3").contains(drafts.get(0).getStatus())){
+            return drafts.get(0);
+        }
+        return null;
     }
 
     /**
@@ -443,7 +442,8 @@ public class PushTemplateController extends BaseController {
                     pushTemplateMapper.updateByPrimaryKeySelective(sourceInfo);
                 }
                 // 删除草稿
-                draft.setIs_delete("1");
+                draft.setIs_delete(Const.DELETE);
+                draft.setStatus(Const.TEMPLATE_STATUS_SUCCESS);
                 draft.setUpdate_time(new Timestamp(System.currentTimeMillis()));
                 pushTemplateDraftMapper.updateByPrimaryKeySelective(draft);
                 LogUtil.info(this.getClass(), "模板审批通过, 草稿已生效: source_id=" + draft.getSource_id());
@@ -461,6 +461,32 @@ public class PushTemplateController extends BaseController {
             }
         } catch (Exception e) {
             LogUtil.error(this.getClass(), e);
+        }
+    }
+
+    /**
+     * 根据草稿ID查询模版详情（审批详情页使用）
+     * @param draft_id 草稿ID
+     * @return 返回草稿信息和原始模板信息
+     */
+    @SentinelResource(value = "push_template_detail_by_draft", blockHandler = "handleReturn")
+    @RequestMapping(value = "/push_template_detail_by_draft", method = RequestMethod.POST, produces = "application/json;charset=UTF-8")
+    @ResponseBody
+    public ReturnInfo<Map<String, Object>> push_template_detail_by_draft(String draft_id) {
+        try {
+            Map<String, Object> result = new HashMap<>();
+            PushTemplateDraftInfo draft = pushTemplateDraftMapper.selectByPrimaryKey(draft_id);
+            if (draft != null) {
+                result.put("draft", draft);
+                if (!StringUtils.isEmpty(draft.getSource_id())) {
+                    PushTemplateInfo source = pushTemplateMapper.selectByPrimaryKey(draft.getSource_id());
+                    result.put("source", source);
+                }
+            }
+            return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(), "查询成功", result);
+        } catch (Exception e) {
+            LogUtil.error(this.getClass(), e);
+            return ReturnInfo.build(RETURN_CODE.FAIL.getCode(), "查询失败", e);
         }
     }
 

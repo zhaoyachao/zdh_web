@@ -98,6 +98,7 @@ public class BpmRuntimeService {
         String firstAuditors = "";
 
         int level = 1;
+        boolean nextFlowShow = false;
         for (String nodeId : sortedNodeIds) {
             String nodeType = parseResult.nodeTypes.get(nodeId);
             if (!"userTask".equals(nodeType)) {
@@ -137,10 +138,22 @@ public class BpmRuntimeService {
                 pfi.setIs_show(Const.NOT_SHOW);
             }
 
+            if(nextFlowShow){
+                pfi.setIs_show(Const.SHOW);
+            }
+
             pfi.setLevel(String.valueOf(level));
             pfi.setPre_id(preId);
             pfi.setIs_end(Const.NOT_END);
             pfi.setStatus(Const.STATUS_INIT);
+
+            if(!StringUtils.isEmpty(config.getSkip_account()) && auditorSet.contains(config.getSkip_account())){
+                pfi.setStatus(Const.STATUS_SUCCESS);
+                nextFlowShow = true;
+            }else{
+                nextFlowShow = false;
+            }
+
             pfi.setOther_handle(Const.PROCESS_OTHER_STATUS_INIT);
             pfi.setAgent_user("");
             pfi.setCreate_time(new Timestamp(System.currentTimeMillis()));
@@ -380,7 +393,7 @@ public class BpmRuntimeService {
         return "exclusiveGateway".equals(nodeType) || "parallelGateway".equals(nodeType) || "inclusiveGateway".equals(nodeType);
     }
 
-    private Map<String, BpmNodeConfigInfo> loadNodeConfigs(String definitionId) {
+    public Map<String, BpmNodeConfigInfo> loadNodeConfigs(String definitionId) {
         Map<String, BpmNodeConfigInfo> map = new LinkedHashMap<>();
         Example example = new Example(BpmNodeConfigInfo.class);
         example.createCriteria().andEqualTo("definition_id", definitionId).andEqualTo("is_delete", "0");

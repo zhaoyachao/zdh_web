@@ -236,7 +236,7 @@ function initBpmnModeler() {
             setStatus('已修改');
         });
 
-        // 监听选择变化(单击选中)
+        // 监听选择变化(单击选中并展开配置)
         eventBus.on('selection.changed', function(e) {
             var selection = e.newSelection;
             if (selection && selection.length === 1) {
@@ -248,11 +248,16 @@ function initBpmnModeler() {
             }
         });
 
-        // 监听双击事件(双击编辑)
+        // 监听双击事件(双击聚焦第一个输入框)
         eventBus.on('element.dblclick', function(e) {
             var element = e.element;
             if (element && element.businessObject) {
-                onElementDblClick(element);
+                currentSelectedElement = element;
+                // 聚焦第一个可编辑字段
+                var $firstInput = $('#bpmn-properties-panel .form-item:visible input:visible, #bpmn-properties-panel .form-item:visible select:visible, #bpmn-properties-panel .form-item:visible textarea:visible').first();
+                if ($firstInput.length) {
+                    $firstInput.focus();
+                }
             }
         });
 
@@ -641,11 +646,35 @@ function bpmnSaveDiagram() {
                     dataType: "json",
                     success: function(data) {
                         if (data.code == '200') {
-                            layer.msg("保存成功");
                             currentDiagramId = data.result;
-                            // 重新加载节点配置缓存(新版本ID可能变化)
+
+                            // 保存成功后,将暂存的节点配置一并提交到后端
+                            var cachedConfigs = [];
+                            var cachedKeys = Object.keys(nodeConfigCache);
+                            for (var i = 0; i < cachedKeys.length; i++) {
+                                var cfg = nodeConfigCache[cachedKeys[i]];
+                                // 跳过SequenceFlow(条件存在BPMN XML中)
+                                if (cfg.node_type === 'bpmn:SequenceFlow') continue;
+                                cfg.definition_id = currentDiagramId;
+                                cachedConfigs.push(cfg);
+                            }
+                            if (cachedConfigs.length > 0) {
+                                $.ajax({
+                                    url: server_context + "/bpm_node_config_batch_save",
+                                    data: {
+                                        definition_id: currentDiagramId,
+                                        node_configs: JSON.stringify(cachedConfigs)
+                                    },
+                                    type: "post",
+                                    async: false,
+                                    dataType: "json"
+                                });
+                            }
+
+                            // 重新加载节点配置缓存
                             nodeConfigCache = {};
                             loadAllNodeConfigs(currentDiagramId);
+                            layer.msg("保存成功");
                             // 缓存保存表单字段
                             definitionCache = {
                                 name: name,
@@ -799,7 +828,7 @@ function getNodeCategory(type) {
 }
 
 /**
- * 单击元素: 选中并显示基本信息; 连线额外显示条件表达式
+ * 单击元素: 选中并展开完整配置面板
  */
 function onElementClick(element) {
     var bo = element.businessObject;
@@ -814,6 +843,9 @@ function onElementClick(element) {
     var category = getNodeCategory(nodeType);
     var typeName = getElementType(element);
     var isSequenceFlow = (nodeType === 'bpmn:SequenceFlow');
+    var isTask = (nodeType === 'bpmn:UserTask' || nodeType === 'bpmn:ServiceTask' || nodeType === 'bpmn:ScriptTask' || nodeType === 'bpmn:SubProcess' || nodeType === 'bpmn:CallActivity');
+    var isUserTask = (nodeType === 'bpmn:UserTask');
+    var isServiceTask = (nodeType === 'bpmn:ServiceTask');
 
     setStatus('选中: ' + typeName);
 
@@ -824,44 +856,8 @@ function onElementClick(element) {
     $badge.text(typeName);
     $badge.removeClass('task event gateway flow').addClass(category);
 
-    // 连线: 单击即显示基本信息+条件表达式
+    // 单击即展开完整配置
     var sections = ['props-basic', 'props-save'];
-    if (isSequenceFlow) {
-        sections.push('props-condition');
-    }
-    showProps(sections);
-
-    // 连线: 加载条件表达式并显示参数提示
-    if (isSequenceFlow) {
-        loadNodeConfig(nodeId);
-        renderAvailableParams();
-        var sourceRef = bo.sourceRef;
-        if (sourceRef && sourceRef.$type === 'bpmn:ExclusiveGateway') {
-            $('#prop_condition_expr').attr('placeholder', '排他网关出边必须配置, 如: ${amount > 1000}');
-        } else {
-            $('#prop_condition_expr').attr('placeholder', '可选条件表达式, 如: ${amount > 1000}');
-        }
-    }
-}
-
-/**
- * 双击元素: 展开完整配置面板并加载节点配置
- */
-function onElementDblClick(element) {
-    var bo = element.businessObject;
-    if (!bo) {
-        return;
-    }
-
-    var nodeType = bo.$type;
-    var nodeId = bo.id;
-    var isTask = (nodeType === 'bpmn:UserTask' || nodeType === 'bpmn:ServiceTask' || nodeType === 'bpmn:ScriptTask' || nodeType === 'bpmn:SubProcess' || nodeType === 'bpmn:CallActivity');
-    var isUserTask = (nodeType === 'bpmn:UserTask');
-    var isServiceTask = (nodeType === 'bpmn:ServiceTask');
-    var isSequenceFlow = (nodeType === 'bpmn:SequenceFlow');
-
-    var sections = ['props-basic', 'props-save'];
-
     if (isTask) {
         sections.push('props-event');
     }
@@ -873,8 +869,10 @@ function onElementDblClick(element) {
     }
     if (isSequenceFlow) {
         sections.push('props-condition');
+        // 连线: 确保可编辑
+        $('#prop_condition_expr').prop('readonly', false);
+        $('#prop_condition_expr').css('background-color', '');
     }
-
     showProps(sections);
 
     // 加载节点配置
@@ -890,14 +888,6 @@ function onElementDblClick(element) {
             $('#prop_condition_expr').attr('placeholder', '可选条件表达式, 如: ${amount > 1000}');
         }
     }
-
-    // 聚焦第一个可编辑字段
-    var $firstInput = $('#bpmn-properties-panel .form-item:visible input:visible, #bpmn-properties-panel .form-item:visible select:visible, #bpmn-properties-panel .form-item:visible textarea:visible').first();
-    if ($firstInput.length) {
-        $firstInput.focus();
-    }
-
-    setStatus('编辑: ' + getElementType(element));
 }
 
 /**
@@ -1029,11 +1019,15 @@ function resetNodeConfigForm() {
  */
 function saveNodeConfig() {
     if (!currentSelectedElement) {
-        layer.msg("未选中任何节点");
+        layer.msg("请先选中一个节点再保存");
         return;
     }
 
     var bo = currentSelectedElement.businessObject;
+    if (!bo) {
+        layer.msg("节点信息异常，请重新选中");
+        return;
+    }
     var nodeId = bo.id;
     var nodeType = bo.$type;
     var isSequenceFlow = (nodeType === 'bpmn:SequenceFlow');
@@ -1045,23 +1039,18 @@ function saveNodeConfig() {
         modeling.updateProperties(currentSelectedElement, {name: newName});
     }
 
-    // 连线: 仅将条件表达式写入BPMN XML,不存node_config_info(避免重复存储一行)
+    // 连线: 将条件表达式写入BPMN XML,不存node_config_info(避免重复存储一行)
     if (isSequenceFlow) {
-        // 只有条件表达式区域可见时才更新(双击编辑模式),避免单击后误清空
-        if ($('#props-condition').is(':visible')) {
-            var conditionExpr = $('#prop_condition_expr').val();
-            updateSequenceFlowCondition(currentSelectedElement, conditionExpr);
-            // 缓存到本地(不存数据库)
-            nodeConfigCache[nodeId] = {
-                node_id: nodeId,
-                node_type: nodeType,
-                node_name: newName,
-                condition_expr: conditionExpr
-            };
-            layer.msg("连线条件已保存到流程图中");
-        } else {
-            layer.msg("请双击连线进入编辑模式后再保存");
-        }
+        var conditionExpr = $('#prop_condition_expr').val();
+        updateSequenceFlowCondition(currentSelectedElement, conditionExpr);
+        // 缓存到本地(不存数据库)
+        nodeConfigCache[nodeId] = {
+            node_id: nodeId,
+            node_type: nodeType,
+            node_name: newName,
+            condition_expr: conditionExpr
+        };
+        layer.msg("连线条件已保存到流程图中");
         return;
     }
 
@@ -1437,8 +1426,33 @@ function saveFlowConfig() {
             dataType: "json",
             success: function(data) {
                 if (data.code == '200') {
-                    layer.msg("流程配置保存成功");
                     currentDiagramId = data.result;
+
+                    // 保存成功后,将暂存的节点配置一并提交到后端
+                    var cachedConfigs = [];
+                    var cachedKeys = Object.keys(nodeConfigCache);
+                    for (var i = 0; i < cachedKeys.length; i++) {
+                        var cfg = nodeConfigCache[cachedKeys[i]];
+                        if (cfg.node_type === 'bpmn:SequenceFlow') continue;
+                        cfg.definition_id = currentDiagramId;
+                        cachedConfigs.push(cfg);
+                    }
+                    if (cachedConfigs.length > 0) {
+                        $.ajax({
+                            url: server_context + "/bpm_node_config_batch_save",
+                            data: {
+                                definition_id: currentDiagramId,
+                                node_configs: JSON.stringify(cachedConfigs)
+                            },
+                            type: "post",
+                            async: false,
+                            dataType: "json"
+                        });
+                    }
+                    nodeConfigCache = {};
+                    loadAllNodeConfigs(currentDiagramId);
+
+                    layer.msg("流程配置保存成功");
                     // 同步缓存
                     definitionCache = {
                         name: name,

@@ -71,4 +71,9 @@ public interface ProcessFlowService {
      * 更新流程代理人
      */
     ProcessFlowInfo updateAgentUser(String id, String agentUser);
+
+    /**
+     * 根据ID查询单条审批记录
+     */
+    ProcessFlowInfo getProcessFlowById(String id);
 }
