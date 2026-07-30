@@ -220,11 +220,6 @@ public class ProcessFlowServiceImpl implements ProcessFlowService {
         BpmDefinitionInfo bpmDef = bpmRuntimeService.findDeployedDefinition(eventCode, productCode);
         if (bpmDef != null) {
             String flowId = bpmRuntimeService.createProcessFromBpmn(bpmDef, userName, context, eventId, processVariables);
-            // 跳过审批检查
-            if (!StringUtils.isEmpty(bpmDef.getSkip_account())
-                    && Arrays.asList(bpmDef.getSkip_account().split(",")).contains(userName)) {
-                return;
-            }
             sendFirstLevelNotice(flowId, context);
             return;
         }
@@ -467,10 +462,19 @@ public class ProcessFlowServiceImpl implements ProcessFlowService {
             String url = ConfigUtil.getValue(Const.ZDH_SYSTEM_DNS, "http://127.0.0.1:8081/").toString();
             ProcessFlowInfo query = new ProcessFlowInfo();
             query.setFlow_id(flowId);
-            query.setLevel("1");
+            query.setIs_show("1");
             List<ProcessFlowInfo> firstLevel = processFlowMapper.select(query);
+            int level = 0;
+            ProcessFlowInfo firstPfi = null;
             if (firstLevel != null && !firstLevel.isEmpty()) {
-                String auditors = firstLevel.get(0).getAuditor_id();
+                for(ProcessFlowInfo processFlowInfo : firstLevel) {
+                    if(Integer.valueOf(processFlowInfo.getLevel())>level){
+                        firstPfi = processFlowInfo;
+                        level = Integer.valueOf(processFlowInfo.getLevel());
+                    }
+                }
+
+                String auditors = firstPfi.getAuditor_id();
                 if (!StringUtils.isEmpty(auditors)) {
                     for (String auditor : auditors.split(",")) {
                         EmailJob.send_notice(auditor, "审批通知", "你有一条审批待处理, 流程名: 【" + context + "】 请登录平台审批, " + url, "通知");
