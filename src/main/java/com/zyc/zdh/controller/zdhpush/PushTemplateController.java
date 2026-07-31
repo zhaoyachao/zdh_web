@@ -64,6 +64,17 @@ public class PushTemplateController extends BaseController {
     }
 
     /**
+     * push模板草稿首页
+     * @return
+     */
+    @RequestMapping(value = "/push_template_draft_index", method = RequestMethod.GET)
+    public String push_template_draft_index() {
+
+        return "push/push_template_draft_index";
+    }
+
+
+    /**
      * push模板配置列表
      * @param context 关键字
      * @param product_code 产品

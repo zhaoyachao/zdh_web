@@ -5005,3 +5005,61 @@
     PRIMARY KEY (`id`),
     KEY `idx_product_status` (`product_code`,`status`)
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='地图围栏任务管理表'
+
+    CREATE TABLE IF NOT EXISTS `push_param_info` (
+    `id` varchar(64) NOT NULL,
+    `param_code` varchar(200) NOT NULL COMMENT '参数编码(唯一标识)',
+    `param_name` varchar(200) DEFAULT NULL COMMENT '参数名称',
+    `param_value` text COMMENT '参数值',
+    `param_type` varchar(20) DEFAULT 'string' COMMENT '参数类型(string/number/boolean/json)',
+    `description` varchar(500) DEFAULT NULL COMMENT '描述',
+    `owner` varchar(100) DEFAULT NULL COMMENT '拥有者',
+    `product_code` varchar(100) DEFAULT NULL COMMENT '产品code',
+    `is_delete` varchar(10) NOT NULL DEFAULT '0' COMMENT '是否删除(0:否,1:是)',
+    `create_time` datetime DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `uk_param_code` (`product_code`,`param_code`,`is_delete`),
+    KEY `idx_product_code` (`product_code`)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='模版参数配置表';
+    
+    INSERT INTO resource_tree_info
+    (id, parent, `text`, `level`, owner, icon, resource_desc, `order`, is_enable, create_time, update_time, url, resource_type, notice_title, event_code, product_code, qps)
+    VALUES(1532872761263788032, '1251927048050446336', '模板管理-草稿页面', '4', 'zyc', 'fa fa-coffee', '', '', '1', '2026-07-31 22:09:06', '2026-07-31 22:09:06', 'push_template_draft_index', '3', '', '', 'zdh', '');
+    INSERT INTO resource_tree_info
+    (id, parent, `text`, `level`, owner, icon, resource_desc, `order`, is_enable, create_time, update_time, url, resource_type, notice_title, event_code, product_code, qps)
+    VALUES(1532872971947872256, '1251927048050446336', '模板管理-草稿明细', '4', 'zyc', 'fa fa-coffee', '', '', '1', '2026-07-31 22:09:56', '2026-07-31 22:09:56', 'push_template_draft_detail', '5', '', '', 'zdh', '');
+    INSERT INTO resource_tree_info
+    (id, parent, `text`, `level`, owner, icon, resource_desc, `order`, is_enable, create_time, update_time, url, resource_type, notice_title, event_code, product_code, qps)
+    VALUES(1532873107000266752, '1251927048050446336', '模板管理-草稿保存', '4', 'zyc', 'fa fa-coffee', '', '', '1', '2026-07-31 22:10:28', '2026-07-31 22:10:28', 'push_template_draft_save', '5', '', '', 'zdh', '');
+    INSERT INTO resource_tree_info
+    (id, parent, `text`, `level`, owner, icon, resource_desc, `order`, is_enable, create_time, update_time, url, resource_type, notice_title, event_code, product_code, qps)
+    VALUES(1532873214739353600, '1251927048050446336', '模板管理-草稿提交', '4', 'zyc', 'fa fa-coffee', '', '', '1', '2026-07-31 22:10:54', '2026-07-31 22:10:54', 'push_template_submit_approve', '5', '', '', 'zdh', '');
+    INSERT INTO resource_tree_info
+    (id, parent, `text`, `level`, owner, icon, resource_desc, `order`, is_enable, create_time, update_time, url, resource_type, notice_title, event_code, product_code, qps)
+    VALUES(1532873728315101184, '1251927048050446336', '模板管理-草稿详情-草稿id查询', '4', 'zyc', 'fa fa-coffee', '', '', '1', '2026-07-31 22:12:56', '2026-07-31 22:12:56', 'push_template_detail_by_draft', '5', '', '', 'zdh', '');
+    INSERT INTO resource_tree_info
+    (id, parent, `text`, `level`, owner, icon, resource_desc, `order`, is_enable, create_time, update_time, url, resource_type, notice_title, event_code, product_code, qps)
+    VALUES(1532876785509732352, '1251925635509522432', '模板参数', '3', 'zyc', 'fa fa-coffee', '', '', '1', '2026-07-31 22:25:05', '2026-07-31 22:25:05', 'push_param_index', '2', '', '', 'zdh', '');
+    INSERT INTO resource_tree_info
+    (id, parent, `text`, `level`, owner, icon, resource_desc, `order`, is_enable, create_time, update_time, url, resource_type, notice_title, event_code, product_code, qps)
+    VALUES(1532876846935314432, '1532876785509732352', '模板参数-列表', '4', 'zyc', 'fa fa-coffee', '', '1', '1', '2026-07-31 22:25:20', '2026-07-31 22:25:20', 'push_param_list', '5', '', '', 'zdh', '');
+    INSERT INTO resource_tree_info
+    (id, parent, `text`, `level`, owner, icon, resource_desc, `order`, is_enable, create_time, update_time, url, resource_type, notice_title, event_code, product_code, qps)
+    VALUES(1532876846935314433, '1532876785509732352', '模板参数-分页列表', '4', 'zyc', 'fa fa-coffee', '', '2', '1', '2026-07-31 22:25:20', '2026-07-31 22:25:20', 'push_param_list_by_page', '5', '', '', 'zdh', '');
+    INSERT INTO resource_tree_info
+    (id, parent, `text`, `level`, owner, icon, resource_desc, `order`, is_enable, create_time, update_time, url, resource_type, notice_title, event_code, product_code, qps)
+    VALUES(1532876846935314434, '1532876785509732352', '模板参数-新增页面', '4', 'zyc', 'fa fa-coffee', '', '3', '1', '2026-07-31 22:25:20', '2026-07-31 22:25:20', 'push_param_add_index', '3', '', '', 'zdh', '');
+    INSERT INTO resource_tree_info
+    (id, parent, `text`, `level`, owner, icon, resource_desc, `order`, is_enable, create_time, update_time, url, resource_type, notice_title, event_code, product_code, qps)
+    VALUES(1532876846939508736, '1532876785509732352', '模板参数-明细', '4', 'zyc', 'fa fa-coffee', '', '4', '1', '2026-07-31 22:25:20', '2026-07-31 22:25:20', 'push_param_detail', '5', '', '', 'zdh', '');
+    INSERT INTO resource_tree_info
+    (id, parent, `text`, `level`, owner, icon, resource_desc, `order`, is_enable, create_time, update_time, url, resource_type, notice_title, event_code, product_code, qps)
+    VALUES(1532876846939508737, '1532876785509732352', '模板参数-新增', '4', 'zyc', 'fa fa-coffee', '', '5', '1', '2026-07-31 22:25:20', '2026-07-31 22:25:20', 'push_param_add', '5', '', '', 'zdh', '');
+    INSERT INTO resource_tree_info
+    (id, parent, `text`, `level`, owner, icon, resource_desc, `order`, is_enable, create_time, update_time, url, resource_type, notice_title, event_code, product_code, qps)
+    VALUES(1532876846939508738, '1532876785509732352', '模板参数-更新', '4', 'zyc', 'fa fa-coffee', '', '6', '1', '2026-07-31 22:25:20', '2026-07-31 22:25:20', 'push_param_update', '5', '', '', 'zdh', '');
+    INSERT INTO resource_tree_info
+    (id, parent, `text`, `level`, owner, icon, resource_desc, `order`, is_enable, create_time, update_time, url, resource_type, notice_title, event_code, product_code, qps)
+    VALUES(1532876846939508739, '1532876785509732352', '模板参数-删除', '4', 'zyc', 'fa fa-coffee', '', '7', '1', '2026-07-31 22:25:20', '2026-07-31 22:25:20', 'push_param_delete', '5', '', '', 'zdh', '');
+

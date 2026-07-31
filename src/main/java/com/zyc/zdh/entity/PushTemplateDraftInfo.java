@@ -1,7 +1,12 @@
 package com.zyc.zdh.entity;
 
+import com.zyc.zdh.util.JsonUtil;
+import org.apache.commons.lang3.StringUtils;
+
 import javax.persistence.*;
 import java.sql.Timestamp;
+import java.util.LinkedHashMap;
+import java.util.Map;
 
 /**
  * 推送模板草稿表
@@ -88,6 +93,9 @@ public class PushTemplateDraftInfo extends BaseProductAndDimGroupAuthInfo {
      * 审批流id
      */
     private String flow_id;
+
+    @Transient
+    private Map<String,Object> configMap;
 
     public String getId() {
         return id;
@@ -219,5 +227,12 @@ public class PushTemplateDraftInfo extends BaseProductAndDimGroupAuthInfo {
 
     public void setFlow_id(String flow_id) {
         this.flow_id = flow_id;
+    }
+
+    public Map<String, Object> getConfigMap(){
+        if(StringUtils.isEmpty(config)){
+            return new LinkedHashMap<String, Object>();
+        }
+        return JsonUtil.toJavaMap(config);
     }
 }

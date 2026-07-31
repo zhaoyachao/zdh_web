@@ -1,6 +1,7 @@
 package com.zyc.zdh.controller;
 
 import com.alibaba.csp.sentinel.annotation.SentinelResource;
+import com.zyc.notscan.ExampleBuilder;
 import com.zyc.zdh.dao.*;
 import com.zyc.zdh.entity.*;
 import com.zyc.zdh.job.SnowflakeIdWorker;
@@ -49,6 +50,9 @@ public class ProductTagController extends BaseController {
 
     @Autowired
     private PermissionDimensionValueMapper permissionDimensionValueMapper;
+
+    @Autowired
+    private ApprovalEventMapper approvalEventMapper;
 
     /**
      * 产品列表首页
@@ -344,6 +348,19 @@ public class ProductTagController extends BaseController {
             permissionDimensionValueMapper.insertSelective(permissionDimensionValueInfo);
             permissionDimensionValueMapper.insertSelective(permissionDimensionValueInfoDimGroupRoot);
             permissionDimensionValueMapper.insertSelective(permissionDimensionValueInfoDimGroup);
+
+            //创建审批事件
+            Example example1 = ExampleBuilder.forEntity(ApprovalEventInfo.class)
+                            .andEqualTo("product_code", ConfigUtil.getProductCode())
+                            .build();
+            List<ApprovalEventInfo> approvalEventInfos = approvalEventMapper.selectByExample(example1);
+            for (ApprovalEventInfo approvalEventInfo : approvalEventInfos) {
+                approvalEventInfo.setId(null);
+                approvalEventInfo.setCreate_time(new Timestamp(System.currentTimeMillis()));
+                approvalEventInfo.setUpdate_time(new Timestamp(System.currentTimeMillis()));
+                approvalEventInfo.setProduct_code(productTagInfo.getProduct_code());
+                approvalEventMapper.insertSelective(approvalEventInfo);
+            }
 
             //创建产品资源
             return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(), "新增成功", null);

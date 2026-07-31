@@ -221,41 +221,42 @@
               });
           },
           'click #view_draft': function (e, value, row, index) {
-              $.ajax({
-                  url: server_context+"/push_template_draft_detail",
-                  data: {source_id: row.id},
-                  type: "post",
-                  dataType: "json",
-                  success: function(data){
-                      if(data.code != '200' || !data.result){
-                          layer.msg("未找到草稿信息");
-                          return;
-                      }
-                      var draft = data.result;
-                      var statusMap = {'0':'编辑中','2':'审批中','3':'审批失败'};
-                      var statusText = statusMap[draft.status] || '未知';
-                      var html = '<div style="padding:15px;">';
-                      html += '<table class="table table-bordered">';
-                      html += '<tr><th style="width:120px;">草稿状态</th><td><span class="label '+(draft.status=='2'?'label-warning':draft.status=='3'?'label-danger':'label-info')+'">'+statusText+'</span></td></tr>';
-                      html += '<tr><th>模板名称</th><td>'+(draft.template_name||'')+'</td></tr>';
-                      html += '<tr><th>模板ID</th><td>'+(draft.template_id||'')+'</td></tr>';
-                      html += '<tr><th>推送服务</th><td>'+(draft.push_server||'')+'</td></tr>';
-                      html += '<tr><th>更新说明</th><td>'+(draft.update_context||'')+'</td></tr>';
-                      html += '<tr><th>草稿保存时间</th><td>'+(draft.update_time||'')+'</td></tr>';
-                      html += '<tr><th>推送配置</th><td><pre style="max-height:300px;overflow:auto;">'+(draft.config?JSON.stringify(JSON.parse(draft.config),null,2):'')+'</pre></td></tr>';
-                      html += '</table></div>';
-                      layer.open({
-                          type: 1,
-                          title: '草稿详情 - '+draft.template_name,
-                          area: ['600px', '500px'],
-                          shadeClose: true,
-                          content: html
-                      });
-                  },
-                  error: function(data){
-                      layer.msg("查询草稿失败");
-                  }
-              });
+              window.open(server_context+'/push_template_draft_index?id='+row.id);
+              // $.ajax({
+              //     url: server_context+"/push_template_draft_detail",
+              //     data: {source_id: row.id},
+              //     type: "post",
+              //     dataType: "json",
+              //     success: function(data){
+              //         if(data.code != '200' || !data.result){
+              //             layer.msg("未找到草稿信息");
+              //             return;
+              //         }
+              //         var draft = data.result;
+              //         var statusMap = {'0':'编辑中','2':'审批中','3':'审批失败'};
+              //         var statusText = statusMap[draft.status] || '未知';
+              //         var html = '<div style="padding:15px;">';
+              //         html += '<table class="table table-bordered">';
+              //         html += '<tr><th style="width:120px;">草稿状态</th><td><span class="label '+(draft.status=='2'?'label-warning':draft.status=='3'?'label-danger':'label-info')+'">'+statusText+'</span></td></tr>';
+              //         html += '<tr><th>模板名称</th><td>'+(draft.template_name||'')+'</td></tr>';
+              //         html += '<tr><th>模板ID</th><td>'+(draft.template_id||'')+'</td></tr>';
+              //         html += '<tr><th>推送服务</th><td>'+(draft.push_server||'')+'</td></tr>';
+              //         html += '<tr><th>更新说明</th><td>'+(draft.update_context||'')+'</td></tr>';
+              //         html += '<tr><th>草稿保存时间</th><td>'+(draft.update_time||'')+'</td></tr>';
+              //         html += '<tr><th>推送配置</th><td><pre style="max-height:300px;overflow:auto;">'+(draft.config?JSON.stringify(JSON.parse(draft.config),null,2):'')+'</pre></td></tr>';
+              //         html += '</table></div>';
+              //         layer.open({
+              //             type: 1,
+              //             title: '草稿详情 - '+draft.template_name,
+              //             area: ['600px', '500px'],
+              //             shadeClose: true,
+              //             content: html
+              //         });
+              //     },
+              //     error: function(data){
+              //         layer.msg("查询草稿失败");
+              //     }
+              // });
           }
       };
 
