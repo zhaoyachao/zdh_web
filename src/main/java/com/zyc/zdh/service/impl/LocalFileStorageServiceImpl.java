@@ -27,6 +27,7 @@ public class LocalFileStorageServiceImpl implements FileStorageService {
     private static final String DEFAULT_BASE_PATH = "/data/zdh/files";
     private static final String DEFAULT_URL_PREFIX = "/files";
     private static final String STORAGE_TYPE = "local";
+    private static final String DEFAULT_DNS = "http://127.0.0.1:8081";
 
     @Autowired
     private FileStorageMapper fileStorageMapper;
@@ -70,7 +71,7 @@ public class LocalFileStorageServiceImpl implements FileStorageService {
         }
 
         // 构建访问URL: /file/s/{file_token} (短路径，前端可直接用于img src等)
-        String url = "/file/s/" + fileToken;
+        String url = getDns()+"/file/s/" + fileToken;
 
         // 物理存储路径
         String filePath = subDir + "/" + fileName;
@@ -174,5 +175,9 @@ public class LocalFileStorageServiceImpl implements FileStorageService {
 
     private String getUrlPrefix() {
         return ConfigUtil.getValue("file.storage.local.url-prefix", DEFAULT_URL_PREFIX);
+    }
+
+    private String getDns(){
+        return ConfigUtil.getValue("file.storage.dns", DEFAULT_DNS);
     }
 }

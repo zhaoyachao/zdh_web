@@ -11,6 +11,7 @@ import com.zyc.zdh.pushx.PushxSmsSignatureService;
 import com.zyc.zdh.pushx.entity.SmsSignatureResponse;
 import com.zyc.zdh.service.ZdhPermissionService;
 import com.zyc.zdh.util.Const;
+import com.zyc.zdh.util.JsonUtil;
 import com.zyc.zdh.util.LogUtil;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.ibatis.session.RowBounds;
@@ -25,7 +26,9 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import tk.mybatis.mapper.entity.Example;
 
 import java.sql.Timestamp;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * 短信签名管理服务
@@ -267,6 +270,7 @@ public class SmsSignatureController extends BaseController {
                 return ReturnInfo.build(RETURN_CODE.FAIL.getCode(), "请先关联通道", null);
             }
 
+            Map<String, Object> reportMap = JsonUtil.toJavaMap(info.getReport_msg());
             // 遍历所有关联通道逐个报备
             String[] channels = channelCode.split(",");
             int successCount = 0;
@@ -289,26 +293,29 @@ public class SmsSignatureController extends BaseController {
                 if (response != null && response.isSuccess()) {
                     successCount++;
                     // 保存通道商返回的签名编码(取第一个成功的)
-                    if (StringUtils.isEmpty(info.getSignature_code()) && StringUtils.isNotEmpty(response.getSignature_code())) {
-                        info.setSignature_code(response.getSignature_code());
+                    if (StringUtils.isEmpty(info.getSignature_code()) && StringUtils.isNotEmpty(String.valueOf(response.getData().getSignature_code()))) {
+                        info.setSignature_code(response.getData().getSignature_code());
                     }
-                    reportMsgBuilder.append(channel.trim()).append(":报备成功; ");
+                    Map<String, Object> signMap = new HashMap<String, Object>();
+                    signMap.put("status", "success");
+                    signMap.put("sign_code", response.getData().getSignature_code());
+                    signMap.put("msg", "success");
+                    reportMap.put(channel, signMap);
                 } else {
                     failCount++;
-                    String failMsg = response != null ? response.getMsg() : "通道商无响应";
                     String thirdMsg = response != null && response.getThird_party_message() != null
-                            ? response.getThird_party_message().toString() : "";
-                    reportMsgBuilder.append(channel.trim()).append(":").append(failMsg);
-                    if (StringUtils.isNotEmpty(thirdMsg)) {
-                        reportMsgBuilder.append("(").append(thirdMsg).append(")");
-                    }
-                    reportMsgBuilder.append("; ");
+                            ? response.getThird_party_message().toString() : response.getMsg();
+                    Map<String, Object> signMap = new HashMap<String, Object>();
+                    signMap.put("status", response.getCode());
+                    signMap.put("sign_code", "");
+                    signMap.put("msg", thirdMsg);
+                    reportMap.put(channel, signMap);
                 }
             }
 
             info.setReport_time(new Timestamp(System.currentTimeMillis()));
             info.setUpdate_time(new Timestamp(System.currentTimeMillis()));
-            info.setReport_msg(reportMsgBuilder.toString());
+            info.setReport_msg(JsonUtil.formatJsonString(reportMap));
 
             if (failCount == channels.length) {
                 // 所有通道都失败
