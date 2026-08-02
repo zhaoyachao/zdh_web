@@ -14,12 +14,12 @@ public interface ProcessFlowService {
     /**
      * 审批列表(按审批人查询)
      */
-    List<ProcessFlowInfo> listByAuditor(String userName, String context);
+    List<ProcessFlowInfo> listByAuditor(String status, String userName, String context);
 
     /**
      * 审批列表分页(按审批人查询)
      */
-    PageResult<List<ProcessFlowInfo>> listByAuditorByPage(String userName, String context, int limit, int offset);
+    PageResult<List<ProcessFlowInfo>> listByAuditorByPage(String status, String userName, String context, int limit, int offset);
 
     /**
      * 我的发起流程列表

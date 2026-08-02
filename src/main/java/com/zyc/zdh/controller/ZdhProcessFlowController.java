@@ -66,9 +66,9 @@ public class ZdhProcessFlowController extends BaseController {
     @SentinelResource(value = "process_flow_list", blockHandler = "handleReturn")
     @RequestMapping(value = "/process_flow_list", method = RequestMethod.POST, produces = "application/json;charset=UTF-8")
     @ResponseBody
-    public ReturnInfo<List<ProcessFlowInfo>> process_flow_list(String context) {
+    public ReturnInfo<List<ProcessFlowInfo>> process_flow_list(String status, String context) {
         try{
-            List<ProcessFlowInfo> pfis = processFlowService.listByAuditor(getUser().getUserName(), context);
+            List<ProcessFlowInfo> pfis = processFlowService.listByAuditor(status, getUser().getUserName(), context);
             return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(), "获取流程列表成功", pfis);
         }catch (Exception e){
             LogUtil.error(this.getClass(), e);
@@ -85,9 +85,9 @@ public class ZdhProcessFlowController extends BaseController {
     @SentinelResource(value = "process_flow_list_by_page", blockHandler = "handleReturn")
     @RequestMapping(value = "/process_flow_list_by_page", method = RequestMethod.POST, produces = "application/json;charset=UTF-8")
     @ResponseBody
-    public ReturnInfo<PageResult<List<ProcessFlowInfo>>> process_flow_list_by_page(String context, int limit, int offset) {
+    public ReturnInfo<PageResult<List<ProcessFlowInfo>>> process_flow_list_by_page(String status, String context, int limit, int offset) {
         try{
-            PageResult<List<ProcessFlowInfo>> pageResult = processFlowService.listByAuditorByPage(getUser().getUserName(), context, limit, offset);
+            PageResult<List<ProcessFlowInfo>> pageResult = processFlowService.listByAuditorByPage(status,getUser().getUserName(), context, limit, offset);
 
             return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(), "获取流程列表", pageResult);
         }catch (Exception e){

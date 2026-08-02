@@ -48,16 +48,16 @@ public class ProcessFlowServiceImpl implements ProcessFlowService {
     private PermissionController permissionController;
 
     @Override
-    public List<ProcessFlowInfo> listByAuditor(String userName, String context) {
+    public List<ProcessFlowInfo> listByAuditor(String status, String userName, String context) {
         if (!StringUtils.isEmpty(context)) {
             context = getLikeCondition(context);
         }
-        return processFlowMapper.selectByAuditorId(Const.SHOW, userName, context);
+        return processFlowMapper.selectByAuditorId(Const.SHOW, userName, context, status);
     }
 
     @Override
-    public PageResult<List<ProcessFlowInfo>> listByAuditorByPage(String userName, String context, int limit, int offset) {
-        List<ProcessFlowInfo> pfis = listByAuditor(userName, context);
+    public PageResult<List<ProcessFlowInfo>> listByAuditorByPage(String status,String userName, String context, int limit, int offset) {
+        List<ProcessFlowInfo> pfis = listByAuditor(status, userName, context);
         return ListPageUtil.pageWithInfo(pfis, offset, limit);
     }
 

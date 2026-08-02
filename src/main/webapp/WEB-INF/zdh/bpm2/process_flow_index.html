@@ -47,37 +47,50 @@
                     </div>
                 </div>
                 <div class="ibox-content">
+                    <div class="row row-lg">
+                        <form id="data_apply_form" name="data_apply_form" method="post" class="form-inline"
+                              action="">
 
-                    <form id="data_apply_form" name="data_apply_form" method="post" class="form-horizontal"
-                          action="">
-
-
-                        <div class="input-group col-sm-6">
-                            <input id="context" name="context" type="text"
-                                   placeholder="流程名"
-                                   aria-required="true" class="form-control"> <span class="input-group-btn"> <button
-                                id="search" type="button" class="btn btn-primary"
-                                οnsubmit='return false'>查询
-                               </button></span>
-                        </div>
-
-
-                        <div class="form-group">
-
-                            <div class="col-sm-12">
-
-                                <table id="exampleTableEvents" name="exampleTableEvents" data-height="250"
-                                       data-mobile-responsive="false" data-content-type="application/x-www-form-urlencoded" data-query-params="queryParams">
-
-                                </table>
-                                <!-- End Example Events -->
-
+                            <div class="input-group col-sm-2">
+                                <select id="status" name="status"
+                                        data-placeholder="流程状态...."
+                                        class="chosen-select form-control m-b" >
+                                    <option value="">全部</option>
+                                    <option value="0" hassubinfo="true">未审批</option>
+                                    <option value="1" hassubinfo="true">审批完成</option>
+                                    <option value="2" hassubinfo="true">不通过</option>
+                                    <option value="3" hassubinfo="true">撤销</option>
+                                    <option value="4" hassubinfo="true">人工再次确认</option>
+                                </select>
                             </div>
 
+                            <div class="input-group col-sm-6">
+                                <input id="context" name="context" type="text"
+                                       placeholder="流程名"
+                                       aria-required="true" class="form-control"> <span class="input-group-btn"> <button
+                                    id="search" type="button" class="btn btn-primary"
+                                    οnsubmit='return false'>查询
+                                   </button></span>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="row row-lg">
+
+                        <div class="col-sm-12">
+
+                            <table id="exampleTableEvents" name="exampleTableEvents" data-height="250"
+                                   data-mobile-responsive="false" data-content-type="application/x-www-form-urlencoded" data-query-params="queryParams">
+
+                            </table>
+                            <!-- End Example Events -->
 
                         </div>
 
-                    </form>
+
+                    </div>
+
+
 
 
                 </div>

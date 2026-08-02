@@ -22,6 +22,9 @@ public interface ProcessFlowMapper extends BaseProcessFlowMapper<ProcessFlowInfo
             "<when test='context!=null and context !=\"\"'>",
             "and context like #{context}",
             "</when>",
+            "<when test='status!=null and status !=\"\"'>",
+            "and status = #{status}",
+            "</when>",
 //            " and pfi.product_code in ",
 //            "<foreach collection='product_codes' item='product_code' open='(' separator=',' close=')'>",
 //            "#{product_code}",
@@ -30,7 +33,7 @@ public interface ProcessFlowMapper extends BaseProcessFlowMapper<ProcessFlowInfo
             "</script>"
 
     })
-    public List<ProcessFlowInfo> selectByAuditorId(@Param("is_show") String is_show, @Param("auditor_id") String auditor_id,@Param("context") String context);
+    public List<ProcessFlowInfo> selectByAuditorId(@Param("is_show") String is_show, @Param("auditor_id") String auditor_id,@Param("context") String context, @Param("status") String status);
 
     @Update(
             {
