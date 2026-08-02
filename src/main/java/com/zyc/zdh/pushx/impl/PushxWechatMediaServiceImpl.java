@@ -1,15 +1,10 @@
 package com.zyc.zdh.pushx.impl;
 
 import com.zyc.zdh.entity.WechatMediaInfo;
-import com.zyc.zdh.entity.WechatQrcodeInfo;
 import com.zyc.zdh.pushx.PushxWechatMediaService;
-import com.zyc.zdh.pushx.PushxWechatQrcodeService;
 import com.zyc.zdh.pushx.entity.WechatMediaRequest;
 import com.zyc.zdh.pushx.entity.WechatMediaResponse;
-import com.zyc.zdh.pushx.entity.WechatQrcodeRequest;
-import com.zyc.zdh.pushx.entity.WechatQrcodeResponse;
 import com.zyc.zdh.util.*;
-import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
 
 @Service

@@ -294,7 +294,7 @@ public class ZdhProcessFlowController extends BaseController {
     }
 
     /**
-     * ZDH创建审批流统一入口
+     * ZDH创建审批流统一入口(事件触发)
      * 在调用处处理异常
      * @param product_code
      * @param event_code
@@ -305,6 +305,23 @@ public class ZdhProcessFlowController extends BaseController {
     public void createProcess(String product_code, String event_code, String context, String event_id, String params) throws Exception{
         try{
             processFlowService.createProcess(getUser().getUserName(), getUserGroup(), product_code, event_code, context, event_id, params);
+        }catch (Exception e){
+            throw e;
+        }
+    }
+
+    /**
+     * ZDH创建审批流统一入口(指定审批流编码触发)
+     * 在调用处处理异常
+     * @param product_code
+     * @param flow_code
+     * @param context
+     * @param event_id
+     * @param params json字符串
+     */
+    public void createProcessByFlowCode(String product_code, String flow_code, String context, String event_id, String params) throws Exception{
+        try{
+            processFlowService.createProcessByFlowCode(getUser().getUserName(), getUserGroup(), product_code, flow_code, context, event_id, params);
         }catch (Exception e){
             throw e;
         }

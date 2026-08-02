@@ -1,10 +1,7 @@
 package com.zyc.zdh.config;
 
 import com.alibaba.druid.pool.DruidDataSource;
-import com.alibaba.druid.stat.DruidStatManagerFacade;
-import com.zyc.zdh.intercepts.PageInterceptor;
 import com.zyc.zdh.util.LogUtil;
-import org.apache.ibatis.plugin.Interceptor;
 import org.apache.ibatis.session.SqlSessionFactory;
 import org.mybatis.spring.SqlSessionFactoryBean;
 import org.mybatis.spring.SqlSessionTemplate;

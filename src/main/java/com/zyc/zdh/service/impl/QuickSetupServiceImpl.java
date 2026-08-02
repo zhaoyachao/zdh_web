@@ -8,12 +8,10 @@ import com.zyc.zdh.service.JemailService;
 import com.zyc.zdh.service.QuickSetupService;
 import com.zyc.zdh.util.Const;
 import com.zyc.zdh.util.Encrypt;
-import com.zyc.zdh.util.LogUtil;
 import com.zyc.zdh.util.ShortCodeUtil;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.interceptor.TransactionAspectSupport;
 import org.springframework.util.DigestUtils;
 import tk.mybatis.mapper.entity.Example;
 

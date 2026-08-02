@@ -236,6 +236,25 @@ public class ProcessFlowServiceImpl implements ProcessFlowService {
     }
 
     @Override
+    public void createProcessByFlowCode(String userName, String userGroup, String productCode, String flowCode,
+                              String context, String eventId, String params) throws Exception {
+        Map<String, Object> processVariables = null;
+        if (!StringUtils.isEmpty(params)) {
+            processVariables = JsonUtil.toJavaMap(params);
+        }
+        // 优先走BPMN路径
+        BpmDefinitionInfo bpmDef = bpmRuntimeService.findDeployedDefinitionByFlowCode(flowCode, productCode);
+        if (bpmDef != null) {
+            String flowId = bpmRuntimeService.createProcessFromBpmn(bpmDef, userName, context, eventId, processVariables);
+            sendFirstLevelNotice(flowId, context);
+            return;
+        }
+
+        LogUtil.error(this.getClass(), "无法获取事件审批流,审批流code:{},组:{},产品code:{}", flowCode, userGroup, productCode);
+        throw new Exception("无法获取事件审批流,审批流code: " + flowCode);
+    }
+
+    @Override
     public String createProcessExternal(String userAccount, String group, String eventCode,
                                         String context, String eventId, String productCode, String params) throws Exception {
         Map<String, Object> processVariables = null;
@@ -260,6 +279,24 @@ public class ProcessFlowServiceImpl implements ProcessFlowService {
         return createProcessLegacy(userAccount, productCode, eventCode, context, eventId, approvalAuditorInfos);
     }
 
+    @Override
+    public String createProcessExternalByFlowCode(String userAccount, String group, String flowCode,
+                                        String context, String eventId, String productCode, String params) throws Exception {
+        Map<String, Object> processVariables = null;
+        if (!StringUtils.isEmpty(params)) {
+            processVariables = JsonUtil.toJavaMap(params);
+        }
+        // 优先走BPMN路径
+        BpmDefinitionInfo bpmDef = bpmRuntimeService.findDeployedDefinitionByFlowCode(flowCode, productCode);
+        if (bpmDef != null) {
+            String flowId = bpmRuntimeService.createProcessFromBpmn(bpmDef, userAccount, context, eventId, processVariables);
+            sendFirstLevelNotice(flowId, context);
+            return flowId;
+        }
+
+        LogUtil.error(this.getClass(), "无法获取事件审批流,审批流code:{},组:{},产品code:{}", flowCode, group, productCode);
+        throw new Exception("无法获取事件审批流,审批流code: " + flowCode);
+    }
     @Override
     public String createProcessByAuditor(String userAccount, String auditor, String eventCode,
                                          String context, String eventId, String productCode, String userName) {

@@ -3,11 +3,7 @@ package com.zyc.zdh.pushx.impl;
 import com.zyc.zdh.pushx.PushxWechatCommentService;
 import com.zyc.zdh.pushx.entity.WechatCommentRequest;
 import com.zyc.zdh.pushx.entity.WechatCommentResponse;
-import com.zyc.zdh.util.ConfigUtil;
-import com.zyc.zdh.util.HttpUtil;
-import com.zyc.zdh.util.JsonUtil;
-import com.zyc.zdh.util.LogUtil;
-import com.zyc.zdh.util.SignUtil;
+import com.zyc.zdh.util.*;
 import org.springframework.stereotype.Service;
 
 @Service

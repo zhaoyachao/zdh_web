@@ -3,7 +3,6 @@ package com.zyc.zdh.dao;
 import com.zyc.notscan.base.BaseParkingUserMapper;
 import com.zyc.zdh.entity.ParkingUser;
 import org.apache.ibatis.annotations.Select;
-import tk.mybatis.mapper.common.Mapper;
 
 /**
  * 停车场用户Mapper接口

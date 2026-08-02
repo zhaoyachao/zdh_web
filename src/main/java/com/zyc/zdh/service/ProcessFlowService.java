@@ -1,6 +1,8 @@
 package com.zyc.zdh.service;
 
-import com.zyc.zdh.entity.*;
+import com.zyc.zdh.entity.ApprovalAuditorInfo;
+import com.zyc.zdh.entity.PageResult;
+import com.zyc.zdh.entity.ProcessFlowInfo;
 
 import java.util.List;
 
@@ -56,9 +58,21 @@ public interface ProcessFlowService {
                        String context, String eventId, String params) throws Exception;
 
     /**
+     * 内部创建审批流(根据审批流code)
+     */
+    void createProcessByFlowCode(String userName, String userGroup, String productCode, String flowCode,
+                       String context, String eventId, String params) throws Exception;
+
+    /**
      * 外部系统创建审批流
      */
     String createProcessExternal(String userAccount, String group, String eventCode,
+                                 String context, String eventId, String productCode, String params) throws Exception;
+
+    /**
+     * 外部系统创建审批流(根据审批流code)
+     */
+    String createProcessExternalByFlowCode(String userAccount, String group, String flowCode,
                                  String context, String eventId, String productCode, String params) throws Exception;
 
     /**

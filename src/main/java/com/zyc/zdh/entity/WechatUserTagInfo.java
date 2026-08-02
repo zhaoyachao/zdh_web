@@ -1,7 +1,9 @@
 package com.zyc.zdh.entity;
 
+import javax.persistence.Id;
+import javax.persistence.Table;
+import javax.persistence.Transient;
 import java.sql.Timestamp;
-import javax.persistence.*;
 
 @Table(name = "wechat_user_tag_info")
 public class WechatUserTagInfo {

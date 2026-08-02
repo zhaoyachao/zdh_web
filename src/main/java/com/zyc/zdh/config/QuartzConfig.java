@@ -1,24 +1,19 @@
 package com.zyc.zdh.config;
 
-import com.alibaba.druid.pool.DruidDataSource;
 import com.zyc.zdh.quartz.MyJobFactory;
 import com.zyc.zdh.util.LogUtil;
 import org.quartz.Scheduler;
 import org.quartz.utils.PropertiesParser;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.context.annotation.Primary;
 import org.springframework.core.env.ConfigurableEnvironment;
 import org.springframework.core.env.Environment;
 import org.springframework.core.env.PropertySource;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.scheduling.quartz.SchedulerFactoryBean;
 
-import javax.annotation.Resource;
 import javax.sql.DataSource;
-import java.sql.SQLException;
 import java.util.Iterator;
 import java.util.Map;
 import java.util.Properties;
