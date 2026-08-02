@@ -292,10 +292,6 @@ public class SmsSignatureController extends BaseController {
 
                 if (response != null && response.isSuccess()) {
                     successCount++;
-                    // 保存通道商返回的签名编码(取第一个成功的)
-                    if (StringUtils.isEmpty(info.getSignature_code()) && StringUtils.isNotEmpty(String.valueOf(response.getData().getSignature_code()))) {
-                        info.setSignature_code(response.getData().getSignature_code());
-                    }
                     Map<String, Object> signMap = new HashMap<String, Object>();
                     signMap.put("status", "success");
                     signMap.put("sign_code", response.getData().getSignature_code());
