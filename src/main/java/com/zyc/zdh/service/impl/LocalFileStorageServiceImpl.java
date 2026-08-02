@@ -70,8 +70,8 @@ public class LocalFileStorageServiceImpl implements FileStorageService {
             throw new RuntimeException("文件上传失败", e);
         }
 
-        // 构建访问URL: /file/s/{file_token} (短路径，前端可直接用于img src等)
-        String url = getDns()+"/file/s/" + fileToken;
+        // 构建访问URL: /api/file/s/{file_token} (短路径，前端可直接用于img src等)
+        String url = getDns()+"/api/file/s/" + fileToken;
 
         // 物理存储路径
         String filePath = subDir + "/" + fileName;
