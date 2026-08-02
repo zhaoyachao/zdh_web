@@ -54,7 +54,7 @@ public interface ProcessFlowService {
     /**
      * 内部创建审批流
      */
-    void createProcess(String userName, String userGroup, String productCode, String eventCode,
+    String createProcess(String userName, String userGroup, String productCode, String eventCode,
                        String context, String eventId, String params) throws Exception;
 
     /**
@@ -79,7 +79,7 @@ public interface ProcessFlowService {
      * 指定审批人创建审批流
      */
     String createProcessByAuditor(String userAccount, String auditor, String eventCode,
-                                  String context, String eventId, String productCode, String userName);
+                                  String context, String eventId, String productCode);
 
     /**
      * 更新流程代理人

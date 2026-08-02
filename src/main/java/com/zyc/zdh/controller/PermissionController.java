@@ -4,6 +4,7 @@ import com.alibaba.csp.sentinel.annotation.SentinelResource;
 import com.zyc.zdh.dao.*;
 import com.zyc.zdh.entity.*;
 import com.zyc.zdh.job.SnowflakeIdWorker;
+import com.zyc.zdh.service.ProcessFlowService;
 import com.zyc.zdh.service.ZdhPermissionService;
 import com.zyc.zdh.shiro.RedisUtil;
 import com.zyc.zdh.util.ConfigUtil;
@@ -51,6 +52,8 @@ public class PermissionController extends BaseController {
     private PermissionApplyMapper permissionApplyMapper;
     @Autowired
     private ZdhProcessFlowController zdhProcessFlowController;
+    @Autowired
+    private ProcessFlowService processFlowService;
     @Autowired
     private PermissionBigdataMapper permissionBigdataMapper;
 
@@ -1217,7 +1220,7 @@ public class PermissionController extends BaseController {
                 productTagInfo.setIs_delete(Const.NOT_DELETE);
                 productTagInfo = productTagMapper.selectOne(productTagInfo);
 
-                String flow_id = zdhProcessFlowController.createProcessByAuditor(getUser().getUserName(),productTagInfo.getProduct_admin(),event_code, event_context, event_id, pui.getProduct_code());
+                String flow_id = processFlowService.createProcessByAuditor(getUser().getUserName(),productTagInfo.getProduct_admin(),event_code, event_context, event_id, pui.getProduct_code());
                 permissionApplyInfo.setFlow_id(flow_id);
                 permissionApplyMapper.updateByPrimaryKeySelective(permissionApplyInfo);
             }else{
@@ -1231,7 +1234,7 @@ public class PermissionController extends BaseController {
                     throw new Exception("无法找到用户对应的组信息,请检查权限管理->用户配置模块中,用户组信息是否未配置");
                 }
 
-                String flow_id = zdhProcessFlowController.createProcess(getUser().getUserName(),pui.getUser_group(),event_code, event_context, event_id, pui.getProduct_code(), "");
+                String flow_id = processFlowService.createProcess(getUser().getUserName(),pui.getUser_group(),pui.getProduct_code(),event_code, event_context, event_id, "");
                 permissionApplyInfo.setFlow_id(flow_id);
                 permissionApplyMapper.updateByPrimaryKeySelective(permissionApplyInfo);
             }
@@ -1264,7 +1267,7 @@ public class PermissionController extends BaseController {
                 ProcessFlowInfo pfi=new ProcessFlowInfo();
                 pfi.setFlow_id(pai.getFlow_id());
                 pfi.setStatus(Const.STATUS_RECALL);
-                zdhProcessFlowController.process_flow_status2(pfi);
+                processFlowService.revokeProcess(pai.getFlow_id(), Const.STATUS_RECALL);
             }
             return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(), "查询成功", permissionApplyInfos);
         }catch (Exception e){

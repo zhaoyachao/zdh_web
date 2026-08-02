@@ -13,6 +13,7 @@ import com.zyc.zdh.entity.*;
 import com.zyc.zdh.pushx.PushxWechatTemplateService;
 import com.zyc.zdh.pushx.entity.WechatTemplate;
 import com.zyc.zdh.pushx.entity.WechatTemplateResponse;
+import com.zyc.zdh.service.ProcessFlowService;
 import com.zyc.zdh.service.ZdhPermissionService;
 import com.zyc.zdh.util.Const;
 import com.zyc.zdh.util.JsonUtil;
@@ -51,7 +52,7 @@ public class PushTemplateController extends BaseController {
     @Autowired
     private PushxWechatTemplateService pushxWechatTemplateService;
     @Autowired
-    private ZdhProcessFlowController zdhProcessFlowController;
+    private ProcessFlowService processFlowService;
 
     /**
      * push模板配置列表首页
@@ -389,7 +390,7 @@ public class PushTemplateController extends BaseController {
             if(Lists.newArrayList(sourceInfo.getPush_server().split(",")).contains("sms")){
                 params.put("is_sms_template", "true");
             }
-            zdhProcessFlowController.createProcess(sourceInfo.getProduct_code(), EventCode.PUSH_TEMPLATE_APPROVE.getCode(), "消息模版审批-"+sourceInfo.getTemplate_id(), draft.getId(),JsonUtil.formatJsonString(params));
+            processFlowService.createProcess(getUser().getUserName(),  getUserGroup(), sourceInfo.getProduct_code(), EventCode.PUSH_TEMPLATE_APPROVE.getCode(), "消息模版审批-"+sourceInfo.getTemplate_id(), draft.getId(),JsonUtil.formatJsonString(params));
             // 更新草稿状态为审批中
             draft.setStatus("2");
             draft.setUpdate_time(new Timestamp(System.currentTimeMillis()));

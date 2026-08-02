@@ -294,69 +294,6 @@ public class ZdhProcessFlowController extends BaseController {
     }
 
     /**
-     * ZDH创建审批流统一入口(事件触发)
-     * 在调用处处理异常
-     * @param product_code
-     * @param event_code
-     * @param context
-     * @param event_id
-     * @param params json字符串
-     */
-    public void createProcess(String product_code, String event_code, String context, String event_id, String params) throws Exception{
-        try{
-            processFlowService.createProcess(getUser().getUserName(), getUserGroup(), product_code, event_code, context, event_id, params);
-        }catch (Exception e){
-            throw e;
-        }
-    }
-
-    /**
-     * ZDH创建审批流统一入口(指定审批流编码触发)
-     * 在调用处处理异常
-     * @param product_code
-     * @param flow_code
-     * @param context
-     * @param event_id
-     * @param params json字符串
-     */
-    public void createProcessByFlowCode(String product_code, String flow_code, String context, String event_id, String params) throws Exception{
-        try{
-            processFlowService.createProcessByFlowCode(getUser().getUserName(), getUserGroup(), product_code, flow_code, context, event_id, params);
-        }catch (Exception e){
-            throw e;
-        }
-    }
-
-    /**
-     * 外部系统创建审批流-统一入口
-     * @param user_account
-     * @param group
-     * @param event_code
-     * @param context
-     * @param event_id
-     * @return 返回审批流id
-     */
-    public String createProcess(String user_account,String group, String event_code, String context, String event_id, String product_code, String params) throws Exception {
-        return processFlowService.createProcessExternal(user_account, group, event_code, context, event_id, product_code, params);
-    }
-
-    /**
-     * 指定审批人审批流
-     * @param user_account
-     * @param auditor 多个逗号分割的字符串
-     * @param event_code
-     * @param context
-     * @param event_id
-     * @param product_code
-     * @return
-     * @throws Exception
-     * todo 后期是否优化,任何审批都必须需要走直属领导?
-     */
-    public String createProcessByAuditor(String user_account,String auditor, String event_code, String context, String event_id, String product_code) {
-        return processFlowService.createProcessByAuditor(user_account, auditor, event_code, context, event_id, product_code, getUser().getUserName());
-    }
-
-    /**
      * 流程代理首页
      *
      * @return

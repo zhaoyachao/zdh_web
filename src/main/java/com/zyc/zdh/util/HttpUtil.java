@@ -23,6 +23,7 @@ import org.apache.http.impl.conn.PoolingHttpClientConnectionManager;
 import org.apache.http.impl.cookie.BasicClientCookie;
 import org.apache.http.message.BasicNameValuePair;
 import org.apache.http.util.EntityUtils;
+import org.slf4j.MDC;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -426,6 +427,8 @@ public class HttpUtil {
                 request.addHeader(key, headers.get(key));
             }
         }
+
+        request.addHeader("X-Trace-Id", MDC.get(Const.MDC_LOG_ID));
     }
 
     private void setCookie(HttpClientContext context, Map<String, String> cookies) {

@@ -210,7 +210,7 @@ public class ProcessFlowServiceImpl implements ProcessFlowService {
     }
 
     @Override
-    public void createProcess(String userName, String userGroup, String productCode, String eventCode,
+    public String createProcess(String userName, String userGroup, String productCode, String eventCode,
                               String context, String eventId, String params) throws Exception {
         Map<String, Object> processVariables = null;
         if (!StringUtils.isEmpty(params)) {
@@ -221,7 +221,7 @@ public class ProcessFlowServiceImpl implements ProcessFlowService {
         if (bpmDef != null) {
             String flowId = bpmRuntimeService.createProcessFromBpmn(bpmDef, userName, context, eventId, processVariables);
             sendFirstLevelNotice(flowId, context);
-            return;
+            return flowId;
         }
 
         // 回退到旧路径: 从中间表查询审批流配置
@@ -232,7 +232,7 @@ public class ProcessFlowServiceImpl implements ProcessFlowService {
             throw new Exception("无法获取事件审批流,事件code: " + eventCode);
         }
 
-        createProcessLegacy(userName, productCode, eventCode, context, eventId, approvalAuditorInfos);
+        return createProcessLegacy(userName, productCode, eventCode, context, eventId, approvalAuditorInfos);
     }
 
     @Override
@@ -299,7 +299,7 @@ public class ProcessFlowServiceImpl implements ProcessFlowService {
     }
     @Override
     public String createProcessByAuditor(String userAccount, String auditor, String eventCode,
-                                         String context, String eventId, String productCode, String userName) {
+                                         String context, String eventId, String productCode) {
         // 生成唯一标识,用于串联审批节点
         String uid = SnowflakeIdWorker.getInstance().nextId() + "";
         String pre_id = "";
@@ -355,7 +355,7 @@ public class ProcessFlowServiceImpl implements ProcessFlowService {
                 EmailJob.send_notice(audit, "审批通知", "你有一条审批待处理, 流程名: 【" + context + "】 请登录平台审批, " + url, "通知");
             }
         }
-        EmailJob.send_notice(userName, "流程进度", "你的流程【" + context + "】 已到下一环节, 审批人: " + auditors, "通知");
+        EmailJob.send_notice(userAccount, "流程进度", "你的流程【" + context + "】 已到下一环节, 审批人: " + auditors, "通知");
         return uid;
     }
 
@@ -530,7 +530,7 @@ public class ProcessFlowServiceImpl implements ProcessFlowService {
                                        String context, String eventId,
                                        List<ApprovalAuditorInfo> approvalAuditorInfos) {
         List<ProcessFlowInfo> pfis = new ArrayList<>();
-        String uid = SnowflakeIdWorker.getInstance().nextId() + "";
+        String flow_id = SnowflakeIdWorker.getInstance().nextId() + "";
         String pre_id = "";
         String auditors = "";
 
@@ -539,7 +539,7 @@ public class ProcessFlowServiceImpl implements ProcessFlowService {
             String id = SnowflakeIdWorker.getInstance().nextId() + "";
             pfi.setId(id);
             pfi.setOwner(userAccount);
-            pfi.setFlow_id(uid);
+            pfi.setFlow_id(flow_id);
             pfi.setEvent_code(eventCode);
             Set<String> sb = new TreeSet<>();
             for (ApprovalAuditorInfo aai : approvalAuditorInfos) {
@@ -590,7 +590,7 @@ public class ProcessFlowServiceImpl implements ProcessFlowService {
             }
         }
         EmailJob.send_notice(userAccount, "流程进度", "你的流程【" + context + "】 已到下一环节, 审批人: " + auditors, "通知");
-        return uid;
+        return flow_id;
     }
 
     /**

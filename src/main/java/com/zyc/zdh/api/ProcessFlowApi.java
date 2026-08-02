@@ -1,11 +1,10 @@
 package com.zyc.zdh.api;
 
-import com.zyc.zdh.controller.ZdhProcessFlowController;
-import com.zyc.zdh.dao.ApprovalEventMapper;
 import com.zyc.zdh.dao.PermissionMapper;
-import com.zyc.zdh.dao.ProcessFlowMapper;
 import com.zyc.zdh.dao.ProductTagMapper;
 import com.zyc.zdh.entity.*;
+import com.zyc.zdh.service.BpmRuntimeService;
+import com.zyc.zdh.service.ProcessFlowService;
 import com.zyc.zdh.shiro.SessionDao;
 import com.zyc.zdh.util.Const;
 import com.zyc.zdh.util.Encrypt;
@@ -19,10 +18,8 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
-import tk.mybatis.mapper.entity.Example;
 
 import javax.servlet.http.HttpServletRequest;
-import java.util.Arrays;
 import java.util.List;
 
 /**
@@ -39,15 +36,13 @@ public class ProcessFlowApi {
     @Autowired
     private SessionDao sessionDao;
     @Autowired
-    private ZdhProcessFlowController zdhProcessFlowController;
-    @Autowired
     private ProductTagMapper productTagMapper;
-    @Autowired
-    private ApprovalEventMapper approvalEventMapper;
     @Autowired
     private PermissionMapper permissionMapper;
     @Autowired
-    private ProcessFlowMapper processFlowMapper;
+    private BpmRuntimeService bpmRuntimeService;
+    @Autowired
+    private ProcessFlowService processFlowService;
 
 
     /**
@@ -71,6 +66,10 @@ public class ProcessFlowApi {
     /**
      * 创建审批流
      * @param user_account 用户账号
+     * @param event_code  审批事件
+     * @param event_context  审批事件内容
+     * @param event_id  审批事件ID
+     * @param param  参数 json格式字符串
      * @param product_code 产品代码
      * @param ak  ak
      * @param sk  sk
@@ -78,18 +77,55 @@ public class ProcessFlowApi {
      */
     @RequestMapping(value = "create_process_by_user", method = RequestMethod.GET, produces = "application/json;charset=UTF-8")
     @ResponseBody
-    public ReturnInfo create_process(String user_account, String event_code,String event_context,String event_id,String product_code,String ak, String sk) {
+    public ReturnInfo create_process(String user_account, String event_code,String event_context,String event_id,String param, String product_code,String ak, String sk) {
 
         try{
             check_aksk(product_code,ak,sk);
 
-            //检查event_code 是否合法
-            ApprovalEventInfo aei=new ApprovalEventInfo();
-            aei.setProduct_code(product_code);
-            aei.setEvent_code(event_code);
-            aei = approvalEventMapper.selectOne(aei);
-            if(aei == null){
-                throw new Exception("event_code无效,请检查event_code是否正确,若无event_code可在审批管理->事件配置模块增加相应事件");
+            //校验账号是否有效
+            PermissionUserInfo pui=new PermissionUserInfo();
+            pui.setUser_account(user_account);
+            pui.setProduct_code(product_code);
+            pui=permissionMapper.selectOne(pui);
+            if(pui == null){
+                throw new Exception("user_account无效,请检查user_account是否正确,若无user_account可在权限管理->用户配置模块增加用户信息");
+            }
+            if(StringUtils.isEmpty(pui.getUser_group())){
+                throw new Exception("无法找到用户对应的组信息,请检查权限管理->用户配置模块中,用户组信息是否未配置");
+            }
+
+            String flow_id = processFlowService.createProcessExternal(user_account,pui.getUser_group(),event_code, event_context, event_id, product_code, "");
+            return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(), "创建审批流成功,返回审批流ID", flow_id);
+        }catch (Exception e){
+            return ReturnInfo.build(RETURN_CODE.FAIL.getCode(), "创建审批流失败", e.getMessage());
+        }
+    }
+
+
+    /**
+     * 创建审批流(指定审批流code)
+     * @param user_account 用户账号
+     * @param flow_code  审批流code
+     * @param event_context  审批事件内容
+     * @param event_id  审批事件ID
+     * @param param  参数 json格式字符串
+     * @param product_code 产品代码
+     * @param ak  ak
+     * @param sk  sk
+     * @return
+     */
+    @RequestMapping(value = "create_process_by_flowcode", method = RequestMethod.GET, produces = "application/json;charset=UTF-8")
+    @ResponseBody
+    public ReturnInfo create_process_by_flowcode(String user_account, String flow_code,String event_context,String event_id,String param, String product_code,String ak, String sk) {
+
+        try{
+            check_aksk(product_code,ak,sk);
+
+            //检查flow_code 是否合法
+            BpmDefinitionInfo deployedDefinitionByFlowCode = bpmRuntimeService.findDeployedDefinitionByFlowCode(flow_code, product_code);
+
+            if(deployedDefinitionByFlowCode == null){
+                throw new Exception("flow_code无效,请检查flow_code是否正确");
             }
 
             //校验账号是否有效
@@ -104,25 +140,13 @@ public class ProcessFlowApi {
                 throw new Exception("无法找到用户对应的组信息,请检查权限管理->用户配置模块中,用户组信息是否未配置");
             }
 
-            //判断是否跳过审批
-            //获取事件配置,校验是否跳过
-            Example example1=new Example(ApprovalEventInfo.class);
-            Example.Criteria criteria1 = example1.createCriteria();
-            criteria1.andEqualTo("event_code", event_code);
-            criteria1.andEqualTo("product_code", product_code);
-            List<ApprovalEventInfo> approvalEventInfos = approvalEventMapper.selectByExample(example1);
-            if(approvalEventInfos!=null && approvalEventInfos.size()>0){
-                if(Arrays.asList(approvalEventInfos.get(0).getSkip_account().split(",")).contains(user_account)){
-                    return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(), "新增成功,且跳过审批", "skip");
-                }
-            }
-
-            String flow_id = zdhProcessFlowController.createProcess(user_account,pui.getUser_group(),event_code, event_context, event_id, product_code, "");
+            String flow_id = processFlowService.createProcessExternalByFlowCode(user_account,pui.getUser_group(),flow_code, event_context, event_id, product_code, param);
             return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(), "创建审批流成功,返回审批流ID", flow_id);
         }catch (Exception e){
             return ReturnInfo.build(RETURN_CODE.FAIL.getCode(), "创建审批流失败", e.getMessage());
         }
     }
+
 
     /**
      * 获取审批流信息
@@ -138,7 +162,7 @@ public class ProcessFlowApi {
     public ReturnInfo process_detail_by_flow_id(String user_account,String flow_id,String product_code,String ak, String sk) {
         try {
             check_aksk(product_code,ak,sk);
-            List<ProcessFlowInfo> pfis = processFlowMapper.selectByFlowId(flow_id, user_account);
+            List<ProcessFlowInfo> pfis = processFlowService.getProcessDetail(flow_id, user_account);
             return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(), "获取流程进度", pfis);
         } catch (Exception e) {
             LogUtil.error(this.getClass(), e);
@@ -156,19 +180,42 @@ public class ProcessFlowApi {
      * @param sk  sk
      * @return
      */
-    @RequestMapping(value = "process_status_by_flow_status", method = RequestMethod.POST, produces = "application/json;charset=UTF-8")
+    @RequestMapping(value = "process_approve", method = RequestMethod.POST, produces = "application/json;charset=UTF-8")
     @ResponseBody
-    public ReturnInfo process_flow_status(String id, String status, String product_code,String ak, String sk) {
-        ProcessFlowInfo pfi_old = processFlowMapper.selectByPrimaryKey(id);
-        processFlowMapper.updateStatus(id, status);
-        if (status.equalsIgnoreCase(Const.STATUS_SUCCESS)) {
-            //设置下游流程可展示
-            processFlowMapper.updateIsShow(id, Const.SHOW);
+    public ReturnInfo process_approve(String id, String status, String action, String action_code, String comment, String product_code,String ak, String sk) {
+        try {
+            check_aksk(product_code, ak, sk);
+            ProcessFlowInfo pfi1 = processFlowService.approveProcess(id, status, action, action_code, comment);
+            return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(), "审批", pfi1);
+        } catch (Exception e) {
+            LogUtil.error(this.getClass(), e);
+            return ReturnInfo.build(RETURN_CODE.FAIL.getCode(), "审批失败", e);
         }
-        //最后一个审批,表示审批流程结束,用户决定审批完成的动作(other_handle 状态给调用方使用,每次用户触发审批,需要检查other_handle),此处不加回调,因当前属于同步操作,用户可直接感知到审批结果
-        ProcessFlowInfo processFlowInfo = processFlowMapper.selectByPrimaryKey(id);
-        return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(), "审批", processFlowInfo);
     }
+
+    /**
+     * 审批流-撤销
+     * @param id 流程ID
+     * @param comment 意见
+     * @param product_code 产品代码
+     * @param ak  ak
+     * @param sk  sk
+     * @return
+     */
+    @RequestMapping(value = "process_revoke", method = RequestMethod.POST, produces = "application/json;charset=UTF-8")
+    @ResponseBody
+    public ReturnInfo process_revoke(String id, String comment, String product_code,String ak, String sk) {
+        try {
+            check_aksk(product_code, ak, sk);
+            processFlowService.revokeProcess(id, Const.STATUS_RECALL);
+            return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(), "审批", null);
+        } catch (Exception e) {
+            LogUtil.error(this.getClass(), e);
+            return ReturnInfo.build(RETURN_CODE.FAIL.getCode(), "审批失败", e);
+        }
+    }
+
+
 
 
     private void check_user(PermissionUserInfo permissionUserInfo) throws Exception {
