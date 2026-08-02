@@ -520,6 +520,7 @@ public class PermissionController extends BaseController {
     @SentinelResource(value = "jstree_quick_add_nodes", blockHandler = "handleReturn")
     @RequestMapping(value = "/jstree_quick_add_nodes", method = RequestMethod.POST, produces = "application/json;charset=UTF-8")
     @ResponseBody
+    @Transactional(propagation= Propagation.NESTED)
     public ReturnInfo<Object> jstree_quick_add_nodes(ResourceTreeInfo rti) {
         //{ "id" : "ajson1", "parent" : "#", "text" : "Simple root node" },
         try {
@@ -565,6 +566,7 @@ public class PermissionController extends BaseController {
             return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(), RETURN_CODE.SUCCESS.getDesc(), getBaseException());
         } catch (Exception e) {
             LogUtil.error(this.getClass(), e);
+            TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
             return ReturnInfo.build(RETURN_CODE.FAIL.getCode(), e.getMessage(), getBaseException(e));
         }
 
