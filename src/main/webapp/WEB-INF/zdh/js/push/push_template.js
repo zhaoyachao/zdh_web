@@ -221,7 +221,7 @@
               });
           },
           'click #view_draft': function (e, value, row, index) {
-              window.open(server_context+'/push_template_draft_index?id='+row.id);
+              window.open(server_context+'/push_template_draft_index?source_id='+row.id);
               // $.ajax({
               //     url: server_context+"/push_template_draft_detail",
               //     data: {source_id: row.id},

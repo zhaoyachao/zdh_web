@@ -49,6 +49,37 @@ public class SmsSignatureInfo extends BaseProductAndDimGroupAuthInfo {
     private String report_channel_server;
 
     /**
+     * 公司名称
+     */
+    private String company;
+
+    /**
+     * 法人姓名
+     */
+    private String legal_person;
+
+    /**
+     * 信用代码
+     */
+    private String credit_code;
+
+    /**
+     * 经办人姓名
+     */
+    private String credit_username;
+
+    /**
+     * 经办人身份证号码
+     */
+    private String id_card;
+
+    /**
+     * 经办人手机号
+     */
+    private String phone;
+
+
+    /**
      * 报备返回信息
      */
     private String report_msg;
@@ -167,6 +198,54 @@ public class SmsSignatureInfo extends BaseProductAndDimGroupAuthInfo {
 
     public void setReport_channel_server(String report_channel_server) {
         this.report_channel_server = report_channel_server;
+    }
+
+    public String getCompany() {
+        return company;
+    }
+
+    public void setCompany(String company) {
+        this.company = company;
+    }
+
+    public String getLegal_person() {
+        return legal_person;
+    }
+
+    public void setLegal_person(String legal_person) {
+        this.legal_person = legal_person;
+    }
+
+    public String getCredit_code() {
+        return credit_code;
+    }
+
+    public void setCredit_code(String credit_code) {
+        this.credit_code = credit_code;
+    }
+
+    public String getCredit_username() {
+        return credit_username;
+    }
+
+    public void setCredit_username(String credit_username) {
+        this.credit_username = credit_username;
+    }
+
+    public String getId_card() {
+        return id_card;
+    }
+
+    public void setId_card(String id_card) {
+        this.id_card = id_card;
+    }
+
+    public String getPhone() {
+        return phone;
+    }
+
+    public void setPhone(String phone) {
+        this.phone = phone;
     }
 
     public String getReport_msg() {

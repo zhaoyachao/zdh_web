@@ -1057,6 +1057,18 @@
 
                         <div class="hr-line-dashed"></div>
 
+                        <div class="form-group">
+                            <div class="text-center">
+                                <button id="save_draft_dispatch_task" name="save_draft_zdh" class="btn btn-info" οnsubmit='return false'
+                                        type="button" >保存草稿
+                                </button>
+                                <button id="submit_approve_dispatch_task" name="submit_approve_zdh" class="btn btn-warning" οnsubmit='return false'
+                                        type="button" >提交审批
+                                </button>
+                                <button id="reset" class="btn btn-white" type=reset>清空</button>
+                            </div>
+                        </div>
+
                     </form>
 
                 </div>
@@ -1252,11 +1264,11 @@
             $('#wechatcustommessage_channel_msgtype').chosen().on("change", function (evt, params) {
                 wechatcustomemessage_channel_msgtype_change($('#wechatcustommessage_channel_msgtype').val())
             });
-            //s.id=-1 表示新增,否则表示更新
-            if(s.id==-1){
+            //s.source_id=-1 表示新增,否则表示更新
+            if(s.source_id==-1){
                 $('#update_dispatch_task').hide();
                 $('#save_dispatch_task').show();
-                $('#save_draft_dispatch_task').hide();
+                $('#save_draft_dispatch_task').show();
                 $('#submit_approve_dispatch_task').hide();
             }else{
 
@@ -1437,11 +1449,11 @@
             init_push_channel('webhook_channel_pool', "webhook");
             $('#check_webhook_tab').removeClass("active");
 
-            if(s.id !='-1'){
+            if(s.source_id !='-1'){
                 //开始赋值
                 $.ajax({
                     url :  server_context+"/push_template_draft_detail",
-                    data : "source_id=" + s.id,
+                    data : "source_id=" + s.source_id,
                     type : "post",
                     dataType : "json",
                     success : function(data) {
@@ -1740,6 +1752,11 @@
                             $("#end_time").val(getMyDate(end_time));
                         }
 
+                        if(data.result.status==2){
+                            $('#save_draft_dispatch_task').attr({disabled: "disabled"});
+                            $('#submit_approve_dispatch_task').attr({disabled: "disabled"});
+                            layer.msg('当前模板有变更正在审批中，审批完成前不可修改');
+                        }
 
                     },
                     error: function (data) {
@@ -2279,6 +2296,108 @@
 
         return push_server;
     }
+
+    // 保存草稿
+    $('#save_draft_dispatch_task').click(function(){
+        var url = location.search;
+        var params = url.substr(1);
+        var pa = params.split("&");
+        var s = new Object();
+        for(var i = 0; i < pa.length; i++){
+            s[pa[i].split("=")[0]] = unescape(pa[i].split("=")[1]);
+        }
+
+        var config = buildConfig();
+        var push_server = buildPushServer();
+        $('#config').val(JSON.stringify(config));
+        $('#push_server').val(push_server);
+
+        $.ajax({
+            type: 'POST',
+            url: server_context+"/push_template_draft_save",
+            dataType: 'json',
+            data: $("#dispatch_task_add_form").serialize()+'&source_id='+s.source_id,
+            beforeSend: function(){
+                $("#save_draft_dispatch_task").attr({disabled: "disabled"});
+            },
+            success: function(data){
+                if(data.code != '200'){
+                    layer.msg("草稿保存失败: "+data.msg);
+                    return;
+                }
+                layer.msg("草稿保存成功");
+                $("#save_draft_dispatch_task").removeAttr('disabled');
+            },
+            complete: function(){
+                $("#save_draft_dispatch_task").removeAttr('disabled');
+            },
+            error: function(data){
+                $("#save_draft_dispatch_task").removeAttr('disabled');
+                layer.msg(data.responseText);
+                console.info("error: " + data.responseText);
+            }
+        });
+    });
+
+    // 提交审批
+    $('#submit_approve_dispatch_task').click(function(){
+        var url = location.search;
+        var params = url.substr(1);
+        var pa = params.split("&");
+        var s = new Object();
+        for(var i = 0; i < pa.length; i++){
+            s[pa[i].split("=")[0]] = unescape(pa[i].split("=")[1]);
+        }
+
+        // 先保存草稿再提交审批
+        var config = buildConfig();
+        var push_server = buildPushServer();
+        $('#config').val(JSON.stringify(config));
+        $('#push_server').val(push_server);
+
+        $.ajax({
+            type: 'POST',
+            url: server_context+"/push_template_draft_save",
+            dataType: 'json',
+            data: $("#dispatch_task_add_form").serialize()+'&source_id='+s.source_id,
+            success: function(data){
+                if(data.code != '200'){
+                    layer.msg("草稿保存失败: "+data.msg);
+                    return;
+                }
+                // 草稿保存成功后提交审批
+                $.ajax({
+                    type: 'POST',
+                    url: server_context+"/push_template_submit_approve",
+                    data: {source_id: s.source_id},
+                    dataType: 'json',
+                    beforeSend: function(){
+                        $("#submit_approve_dispatch_task").attr({disabled: "disabled"});
+                    },
+                    success: function(data2){
+                        if(data2.code != '200'){
+                            layer.msg("提交审批失败: "+data2.msg);
+                            return;
+                        }
+                        layer.msg("提交审批成功，等待审批");
+                        $("#submit_approve_dispatch_task").removeAttr('disabled');
+                        var index = parent.layer.getFrameIndex(window.name);
+                        parent.layer.close(index);
+                    },
+                    complete: function(){
+                        $("#submit_approve_dispatch_task").removeAttr('disabled');
+                    },
+                    error: function(data2){
+                        $("#submit_approve_dispatch_task").removeAttr('disabled');
+                        layer.msg(data2.responseText);
+                    }
+                });
+            },
+            error: function(data){
+                layer.msg("草稿保存失败: "+data.responseText);
+            }
+        });
+    });
 
 </script>
 

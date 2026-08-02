@@ -244,6 +244,48 @@
                             </div>
                         </div>
 
+                        <div class="form-group">
+                            <label class="col-sm-2 control-label"><span class="text-danger">*</span> 公司名称</label>
+                            <div class="col-sm-10">
+                                <input id="company" name="company" class="form-control" type="text" placeholder="某某公司 和营业执照保持一致">
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="col-sm-2 control-label"><span class="text-danger">*</span> 法人姓名</label>
+                            <div class="col-sm-10">
+                                <input id="legal_person" name="legal_person" class="form-control" type="text" placeholder="法人姓名">
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="col-sm-2 control-label"><span class="text-danger">*</span> 信用代码</label>
+                            <div class="col-sm-10">
+                                <input id="credit_code" name="credit_code" class="form-control" type="text" placeholder="信用代码 和营业执照保持一致">
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="col-sm-2 control-label"><span class="text-danger">*</span> 经办人姓名</label>
+                            <div class="col-sm-10">
+                                <input id="credit_username" name="credit_username" class="form-control" type="text" placeholder="经办人姓名">
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="col-sm-2 control-label"><span class="text-danger">*</span> 经办人身份证号码</label>
+                            <div class="col-sm-10">
+                                <input id="id_card" name="id_card" class="form-control" type="text" placeholder="经办人身份证号码">
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="col-sm-2 control-label"><span class="text-danger">*</span> 经办人手机号</label>
+                            <div class="col-sm-10">
+                                <input id="phone" name="phone" class="form-control" type="text" placeholder="经办人手机号">
+                            </div>
+                        </div>
+
                         <!-- 报备状态（编辑时显示） -->
                         <div class="hr-line-dashed"></div>
                         <div class="form-group" id="report-info-group" style="display:none;">
@@ -410,6 +452,12 @@
                     $('#signature_source').val(info.signature_source);
                     $('#signature_purpose').val(info.signature_purpose);
                     $('#report_channel_server').val(info.report_channel_server);
+                    $('#company').val(info.company);
+                    $('#legal_person').val(info.legal_person);
+                    $('#credit_code').val(info.credit_code);
+                    $('#credit_username').val(info.credit_username);
+                    $('#id_card').val(info.id_card);
+                    $('#phone').val(info.phone);
                     $('#remark').val(info.remark);
 
                     // 报备状态

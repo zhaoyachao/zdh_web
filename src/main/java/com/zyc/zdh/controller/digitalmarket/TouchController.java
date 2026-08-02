@@ -128,8 +128,8 @@ public class TouchController extends BaseController {
      * @param id
      * @return
      */
-    @SentinelResource(value = "touch_detail", blockHandler = "handleReturn")
-    @RequestMapping(value = "/touch_detail", method = RequestMethod.POST, produces = "application/json;charset=UTF-8")
+    @SentinelResource(value = "touch_detail2", blockHandler = "handleReturn")
+    @RequestMapping(value = "/touch_detail2", method = RequestMethod.POST, produces = "application/json;charset=UTF-8")
     @ResponseBody
     public ReturnInfo<TouchConfigInfo> touch_detail(String id) {
         try {

@@ -109,8 +109,8 @@ public class FilterController extends BaseController {
      * @param id 主键ID
      * @return
      */
-    @SentinelResource(value = "filter_detail", blockHandler = "handleReturn")
-    @RequestMapping(value = "/filter_detail", method = RequestMethod.POST, produces = "application/json;charset=UTF-8")
+    @SentinelResource(value = "filter_detail2", blockHandler = "handleReturn")
+    @RequestMapping(value = "/filter_detail2", method = RequestMethod.POST, produces = "application/json;charset=UTF-8")
     @ResponseBody
     public ReturnInfo<FilterInfo> filter_detail(String id) {
         try {

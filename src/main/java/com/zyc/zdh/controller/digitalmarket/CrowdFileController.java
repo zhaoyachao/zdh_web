@@ -128,8 +128,8 @@ public class CrowdFileController extends BaseController {
      * @param id 主键ID
      * @return
      */
-    @SentinelResource(value = "crowd_file_detail", blockHandler = "handleReturn")
-    @RequestMapping(value = "/crowd_file_detail", method = RequestMethod.POST, produces = "application/json;charset=UTF-8")
+    @SentinelResource(value = "crowd_file_detail2", blockHandler = "handleReturn")
+    @RequestMapping(value = "/crowd_file_detail2", method = RequestMethod.POST, produces = "application/json;charset=UTF-8")
     @ResponseBody
     public ReturnInfo<CrowdFileInfo> crowd_file_detail(String id) {
         try {

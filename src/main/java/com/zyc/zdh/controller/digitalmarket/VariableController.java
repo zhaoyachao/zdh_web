@@ -44,8 +44,8 @@ public class VariableController extends BaseController {
      * @param variable_code 变量code
      * @return
      */
-    @SentinelResource(value = "variable_detail", blockHandler = "handleReturn")
-    @RequestMapping(value = "/variable_detail", method = RequestMethod.POST, produces = "application/json;charset=UTF-8")
+    @SentinelResource(value = "variable_detail2", blockHandler = "handleReturn")
+    @RequestMapping(value = "/variable_detail2", method = RequestMethod.POST, produces = "application/json;charset=UTF-8")
     @ResponseBody
     public ReturnInfo<Map> variable_detail(String product_code, String uid, String variable_code) {
         try{
