@@ -25,7 +25,7 @@
               end : function () {
                   $('#exampleTableEvents-table').bootstrapTable('destroy');
                   $('#exampleTableEvents').bootstrapTable('refresh', {
-                      url: server_context+"/permission_apply_list?"+$("#permission_apply_form").serialize()+"&tm="+new Date(),
+                      url: server_context+"/permission_apply_list_by_page?"+$("#permission_apply_form").serialize()+"&tm="+new Date(),
                       contentType: "application/json;charset=utf-8",
                       dataType: "json"
                   });
@@ -75,7 +75,7 @@
                   parent.layer.msg("执行成功");
 
                   $('#exampleTableEvents').bootstrapTable('refresh', {
-                      url: server_context+"/permission_apply_list?"+$("#permission_apply_form").serialize(),
+                      url: server_context+"/permission_apply_list_by_page?"+$("#permission_apply_form").serialize(),
                       contentType: "application/json;charset=utf-8",
                       dataType: "json"
                   });
@@ -105,7 +105,7 @@
                   end : function () {
                       $('#exampleTableEvents-table').bootstrapTable('destroy');
                       $('#exampleTableEvents').bootstrapTable('refresh', {
-                          url: server_context+"/permission_apply_list?"+$("#permission_apply_form").serialize()+"&tm="+new Date(),
+                          url: server_context+"/permission_apply_list_by_page?"+$("#permission_apply_form").serialize()+"&tm="+new Date(),
                           contentType: "application/json;charset=utf-8",
                           dataType: "json"
                       });
@@ -177,7 +177,7 @@
 
       $('#exampleTableEvents').bootstrapTable({
           method: "POST",
-          url: server_context+"/permission_apply_list",
+          url: server_context+"/permission_apply_list_by_page?"+$("#permission_apply_form").serialize(),
           search: true,
           pagination: true,
           showRefresh: true,
@@ -185,12 +185,27 @@
           showColumns: true,
           iconSize: 'outline',
           toolbar: '#exampleTableEventsToolbar',
+          sidePagination: "server",           //分页方式：client客户端分页，server服务端分页（*）
+          pageNumber: 1,                       //初始化加载第一页，默认第一页
+          pageSize: 10,                       //每页的记录行数（*）
+          queryParams: function (params) {
+              // 此处使用了LayUi组件 是为加载层
+              loadIndex = layer.load(1);
+              let resRepor = {
+                  //服务端分页所需要的参数
+                  limit: params.limit,
+                  offset: params.offset
+              };
+              return resRepor;
+          },
           responseHandler:function (res) {
-                if(!Array.isArray(res)){
-                    layer.msg(res.msg);
-                    return res.result;
-                }
-                return res;
+              // 关闭加载层
+              layer.close(loadIndex);
+              layer.msg(res.msg);
+              return {
+                  "total":res.result.total,
+                  "rows": res.result.rows
+              }
           },
           icons: {
               refresh: 'glyphicon-repeat',

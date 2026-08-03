@@ -1184,6 +1184,51 @@ public class PermissionController extends BaseController {
         }
     }
 
+
+    /**
+     * 权限申请列表
+     * @param permission_context 关键字
+     * @return
+     */
+    @SentinelResource(value = "permission_apply_list_by_page", blockHandler = "handleReturn")
+    @RequestMapping(value = "/permission_apply_list_by_page", method = RequestMethod.POST, produces = "application/json;charset=UTF-8")
+    @ResponseBody
+    public ReturnInfo<PageResult<List<PermissionApplyInfo>>> permission_apply_list(String permission_context, Integer limit, Integer offset){
+        try{
+            Example example=new Example(PermissionApplyInfo.class);
+            Example.Criteria criteria = example.createCriteria();
+            criteria.andEqualTo("is_delete", Const.NOT_DELETE);
+            criteria.andEqualTo("owner", getUser().getUserName());
+
+            if(!StringUtils.isEmpty(permission_context)){
+                Example.Criteria criteria2 = example.createCriteria();
+                criteria2.andLike("product_code", getLikeCondition(permission_context));
+                criteria2.orLike("apply_type", getLikeCondition(permission_context));
+                criteria2.orLike("apply_code", getLikeCondition(permission_context));
+                criteria2.orLike("reason", getLikeCondition(permission_context));
+
+                example.and(criteria2);
+            }
+
+            example.setOrderByClause("create_time DESC");
+
+            RowBounds rowBounds = new RowBounds(offset, limit);
+            int total = permissionApplyMapper.selectCountByExample(example);
+
+            List<PermissionApplyInfo> permissionApplyInfos = permissionApplyMapper.selectByExampleAndRowBounds(example, rowBounds);
+
+            PageResult<List<PermissionApplyInfo>> pageResult = new PageResult<>();
+            pageResult.setTotal(total);
+            pageResult.setRows(permissionApplyInfos);
+
+
+            return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(), "查询成功", pageResult);
+        }catch (Exception e){
+            LogUtil.error(this.getClass(), e);
+            return ReturnInfo.build(RETURN_CODE.FAIL.getCode(), "查询失败", getBaseException(e));
+        }
+    }
+
     /**
      * 新建申请,并创建审批流
      * @param permissionApplyInfo
@@ -1255,13 +1300,13 @@ public class PermissionController extends BaseController {
     @SentinelResource(value = "permission_apply_delete", blockHandler = "handleReturn")
     @RequestMapping(value = "/permission_apply_delete", method = RequestMethod.POST, produces = "application/json;charset=UTF-8")
     @ResponseBody
-    public ReturnInfo<List<PermissionApplyInfo>> permission_apply_delete(String[] id){
+    public ReturnInfo<List<PermissionApplyInfo>> permission_apply_delete(String[] ids){
         try{
             Example example=new Example(PermissionApplyInfo.class);
             Example.Criteria criteria=example.createCriteria();
-            criteria.andIn("id", Arrays.asList(id));
+            criteria.andIn("id", Arrays.asList(ids));
             List<PermissionApplyInfo> permissionApplyInfos=permissionApplyMapper.selectByExample(example);
-            int result = permissionApplyMapper.deleteLogicByIds("permission_apply_info",id,new Timestamp(System.currentTimeMillis()));
+            int result = permissionApplyMapper.deleteLogicByIds("permission_apply_info",ids,new Timestamp(System.currentTimeMillis()));
             //取消流程
             for (PermissionApplyInfo pai:permissionApplyInfos){
                 ProcessFlowInfo pfi=new ProcessFlowInfo();
