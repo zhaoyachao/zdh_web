@@ -58,7 +58,7 @@ public class LoginService {
         ResultInfo resultInfo = new ResultInfo();
         resultInfo.setStatus("200");
         resultInfo.setMessage("完成认证");
-        resultInfo.setResult(currentUser.getSession());
+        resultInfo.setResult(currentUser.getSession().getId());
         sessionDao.getRedisUtil().getRedisTemplate().expire(sessionDao.getCacheKey(currentUser.getSession().getId().toString()) , 7 * 24, TimeUnit.HOURS);
 
         return resultInfo;
