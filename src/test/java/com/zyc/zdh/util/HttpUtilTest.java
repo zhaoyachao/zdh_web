@@ -1,6 +1,5 @@
 package com.zyc.zdh.util;
 
-import com.alibaba.fastjson.JSON;
 import org.apache.http.NameValuePair;
 import org.apache.http.message.BasicNameValuePair;
 import org.junit.Test;

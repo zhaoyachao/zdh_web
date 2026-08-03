@@ -1,6 +1,5 @@
 package com.zyc.zdh.util;
 
-import com.alibaba.fastjson.JSON;
 import com.zyc.zdh.job.JobBeaconFire;
 import org.junit.Test;
 

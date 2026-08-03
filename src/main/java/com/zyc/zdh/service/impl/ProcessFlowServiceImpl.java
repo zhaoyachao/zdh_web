@@ -1,6 +1,5 @@
 package com.zyc.zdh.service.impl;
 
-import com.alibaba.fastjson.JSON;
 import com.google.common.collect.Sets;
 import com.zyc.zdh.controller.PermissionController;
 import com.zyc.zdh.controller.zdhpush.PushTemplateController;
@@ -420,7 +419,7 @@ public class ProcessFlowServiceImpl implements ProcessFlowService {
             approvalEventInfo = approvalEventMapper.selectOne(approvalEventInfo);
             if (approvalEventInfo != null && !StringUtils.isEmpty(approvalEventInfo.getCall_back())) {
                 try {
-                    String result = HttpUtil.builder().retryCount(0).postJSON(approvalEventInfo.getCall_back(), JSON.toJSONString(pfi));
+                    String result = HttpUtil.builder().retryCount(0).postJSON(approvalEventInfo.getCall_back(), JsonUtil.formatJsonString(pfi));
                     LogUtil.info(this.getClass(), result);
                 } catch (Exception e) {
                     e.printStackTrace();

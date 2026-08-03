@@ -1,7 +1,6 @@
 package com.zyc.zdh.controller.digitalmarket;
 
 import com.alibaba.csp.sentinel.annotation.SentinelResource;
-import com.alibaba.fastjson.JSON;
 import com.google.common.collect.Iterables;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Sets;
@@ -352,11 +351,11 @@ public class StrategyGroupController extends BaseController {
             strategyGroupInstances = strategyGroupInstanceMapper.selectByExampleAndRowBounds(example, rowBounds);
 
             //遍历小流量是否同步
-            Map<String, String> tmp = new HashMap<>();
+            Map<String, Object> tmp = new HashMap<>();
             String small_flow_key = "small_flow_rate_"+group_id;
             Object small_flow_value = redisUtil.get(small_flow_key);
             if(small_flow_value != null){
-                tmp = JSON.parseObject(small_flow_value.toString(), Map.class);
+                tmp = JsonUtil.toJavaMap(small_flow_value.toString());
             }
             for(StrategyGroupInstance sgi: strategyGroupInstances){
                 if(!StringUtils.isEmpty(sgi.getGroup_type()) && sgi.getGroup_type().equalsIgnoreCase(Const.STRATEGY_GROUP_TYPE_ONLINE)){
@@ -575,7 +574,7 @@ public class StrategyGroupController extends BaseController {
             List<String> ids=new ArrayList<>();
             List<StrategyInstance> manualConfirmStrategys=new ArrayList<>();
             for (StrategyInstance strategyInstance:strategyInstances){
-                String divId = JSON.parseObject(strategyInstance.getRun_jsmind_data()).getString("divId");
+                String divId = JsonUtil.toJavaMap(strategyInstance.getRun_jsmind_data()).getOrDefault("divId", "").toString();
                 if(Arrays.asList(sub_tasks).contains(divId)){
                     ids.add(strategyInstance.getId());
                     if(strategyInstance.getInstance_type().equalsIgnoreCase(InstanceType.MANUAL_CONFIRM.getCode())){
