@@ -1294,7 +1294,7 @@ public class PermissionController extends BaseController {
 
     /**
      * 删除申请,并撤销审批流
-     * @param id 申请ID数组
+     * @param ids 申请ID数组
      * @return
      */
     @SentinelResource(value = "permission_apply_delete", blockHandler = "handleReturn")

@@ -196,10 +196,7 @@ public class ProcessFlowServiceImpl implements ProcessFlowService {
         }
         ProcessFlowInfo pfi1 = pfis.get(0);
         pfi1.setStatus("3");
-        if (pfi1.getEvent_code().equalsIgnoreCase(EventCode.PUSH_TEMPLATE_APPROVE.getCode())) {
-            // 消息模板审批回调
-            pushTemplateController.push_template_approve_callback(pfi1);
-        }
+        apply(pfi1);
         processFlowMapper.updateStatus2(flowId, status);
     }
 
@@ -413,19 +410,7 @@ public class ProcessFlowServiceImpl implements ProcessFlowService {
         }
 
         // 回调机制
-        if (!StringUtils.isEmpty(pfi.getEvent_code())) {
-            ApprovalEventInfo approvalEventInfo = new ApprovalEventInfo();
-            approvalEventInfo.setEvent_code(pfi.getEvent_code());
-            approvalEventInfo = approvalEventMapper.selectOne(approvalEventInfo);
-            if (approvalEventInfo != null && !StringUtils.isEmpty(approvalEventInfo.getCall_back())) {
-                try {
-                    String result = HttpUtil.builder().retryCount(0).postJSON(approvalEventInfo.getCall_back(), JsonUtil.formatJsonString(pfi));
-                    LogUtil.info(this.getClass(), result);
-                } catch (Exception e) {
-                    e.printStackTrace();
-                }
-            }
-        }
+        callback(pfi, pfi.getStatus(), "");
     }
 
     /**
