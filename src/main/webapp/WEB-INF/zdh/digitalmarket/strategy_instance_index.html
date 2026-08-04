@@ -354,10 +354,19 @@
             if(tp == "function"){
 
             }
-
+            var type_name_map = {
+                'data_node':'在线节点','label':'标签','crowd_file':'人群文件',
+                'user_pool':'用户池','crowd_operate':'运算符','filter':'过滤',
+                'shunt':'分流器','rights':'权益配置','touch':'触达配置',
+                'tn':'T+N','plugin':'插件','id_mapping':'ID转换',
+                'risk':'决策事件','manual_confirm':'人工确认','code_block':'代码块',
+                'custom_list':'用户名单','function':'函数','varpool':'变量池',
+                'variable':'变量计算','crowd_rule':'人群规则','message':'消息',
+                'active_event':'活动','model':'模型'
+            };
             //新增数据流转状态
             var new_title = "表达式: "+$("#" + divId).html();
-            var more_task = "任务类型: "+tp;
+            var more_task = "任务类型: "+(type_name_map[tp]||tp)+"("+tp+")";
             var chudashiji = "触发时机: 上游成功";
             var shujuzhuangtai = "依赖数据状态: 上游成功数据";
             var success_num = "成功量级: 未知";
