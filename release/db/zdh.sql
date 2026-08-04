@@ -1399,7 +1399,14 @@ INSERT INTO `resource_tree_info` VALUES (802848818109353984,'#','ZDH','1','zyc',
 (1532876846939508736, '1532876785509732352', '模板参数-明细', '4', 'zyc', 'fa fa-coffee', '', '4', '1', '2026-07-31 22:25:20', '2026-07-31 22:25:20', 'push_param_detail', '5', '', '', 'zdh', ''),
 (1532876846939508737, '1532876785509732352', '模板参数-新增', '4', 'zyc', 'fa fa-coffee', '', '5', '1', '2026-07-31 22:25:20', '2026-07-31 22:25:20', 'push_param_add', '5', '', '', 'zdh', ''),
 (1532876846939508738, '1532876785509732352', '模板参数-更新', '4', 'zyc', 'fa fa-coffee', '', '6', '1', '2026-07-31 22:25:20', '2026-07-31 22:25:20', 'push_param_update', '5', '', '', 'zdh', ''),
-(1532876846939508739, '1532876785509732352', '模板参数-删除', '4', 'zyc', 'fa fa-coffee', '', '7', '1', '2026-07-31 22:25:20', '2026-07-31 22:25:20', 'push_param_delete', '5', '', '', 'zdh', '');
+(1532876846939508739, '1532876785509732352', '模板参数-删除', '4', 'zyc', 'fa fa-coffee', '', '7', '1', '2026-07-31 22:25:20', '2026-07-31 22:25:20', 'push_param_delete', '5', '', '', 'zdh', ''),(1534317439536336896, '1439659600709160960', '微信推送', '4', 'zyc', 'fa fa-coffee', '', '', '1', '2026-08-04 21:49:44', '2026-08-04 21:49:44', 'wechat_op_task_index', '2', '', '', 'zdh', ''),
+(1534317478014881792, '1534317439536336896', '微信推送-列表', '5', 'zyc', 'fa fa-coffee', '', '1', '1', '2026-08-04 21:49:53', '2026-08-04 21:49:53', 'wechat_op_task_list', '5', '', '', 'zdh', ''),
+(1534317478019076096, '1534317439536336896', '微信推送-分页列表', '5', 'zyc', 'fa fa-coffee', '', '2', '1', '2026-08-04 21:49:53', '2026-08-04 21:49:53', 'wechat_op_task_list_by_page', '5', '', '', 'zdh', ''),
+(1534317478019076097, '1534317439536336896', '微信推送-新增页面', '5', 'zyc', 'fa fa-coffee', '', '3', '1', '2026-08-04 21:49:53', '2026-08-04 21:49:53', 'wechat_op_task_add_index', '3', '', '', 'zdh', ''),
+(1534317478019076098, '1534317439536336896', '微信推送-明细', '5', 'zyc', 'fa fa-coffee', '', '4', '1', '2026-08-04 21:49:53', '2026-08-04 21:49:53', 'wechat_op_task_detail', '5', '', '', 'zdh', ''),
+(1534317478023270400, '1534317439536336896', '微信推送-新增', '5', 'zyc', 'fa fa-coffee', '', '5', '1', '2026-08-04 21:49:53', '2026-08-04 21:49:53', 'wechat_op_task_add', '5', '', '', 'zdh', ''),
+(1534317478023270401, '1534317439536336896', '微信推送-更新', '5', 'zyc', 'fa fa-coffee', '', '6', '1', '2026-08-04 21:49:53', '2026-08-04 21:49:53', 'wechat_op_task_update', '5', '', '', 'zdh', ''),
+(1534317478023270402, '1534317439536336896', '微信推送-删除', '5', 'zyc', 'fa fa-coffee', '', '7', '1', '2026-08-04 21:49:53', '2026-08-04 21:49:53', 'wechat_op_task_delete', '5', '', '', 'zdh', '');
 /*!40000 ALTER TABLE `resource_tree_info` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -3725,7 +3732,7 @@ CREATE TABLE `push_channel_pool_info` (
   `dim_group` varchar(64) NOT NULL DEFAULT '' COMMENT '用户组',
   PRIMARY KEY (`id`),
   KEY `idx_pool_code` (`pool_code`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='push通道池配置'
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='push通道池配置';
 
 CREATE TABLE `customer_manager_info` (
   `id` bigint NOT NULL AUTO_INCREMENT,
@@ -3741,7 +3748,7 @@ CREATE TABLE `customer_manager_info` (
   PRIMARY KEY (`id`),
   KEY `idx_uid` (`product_code`,`uid`, `source`, `uid_type`),
   KEY `idx_source` (`product_code`,`source`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='客户信息表'
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='客户信息表';
 
 CREATE TABLE `wechat_tag_info` (
   `id` bigint NOT NULL AUTO_INCREMENT,
@@ -3757,7 +3764,7 @@ CREATE TABLE `wechat_tag_info` (
   PRIMARY KEY (`id`),
   KEY `idx_tid` (`tid`),
   KEY `idx_product_code` (`product_code`,`tid`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='微信标签信息表'
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='微信标签信息表';
 
 CREATE TABLE `wechat_qrcode_info` (
   `id` bigint NOT NULL AUTO_INCREMENT,
@@ -3780,7 +3787,7 @@ CREATE TABLE `wechat_qrcode_info` (
   PRIMARY KEY (`id`),
   KEY `idx_qrcode` (`qrcode`),
   KEY `idx_product_code` (`product_code`,`qrcode`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='微信二维码信息表'
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='微信二维码信息表';
 
 
 CREATE TABLE `wechat_qrscene_info` (
@@ -3796,7 +3803,7 @@ CREATE TABLE `wechat_qrscene_info` (
   PRIMARY KEY (`id`),
   KEY `idx_qrcode` (`qrscene`),
   KEY `idx_product_code` (`product_code`,`qrscene`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='微信二维码场景信息表'
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='微信二维码场景信息表';
 
 
 CREATE TABLE `wechat_menu_info` (
@@ -4290,7 +4297,48 @@ CREATE TABLE IF NOT EXISTS `push_param_info` (
   PRIMARY KEY (`id`),
   UNIQUE KEY `uk_param_code` (`product_code`,`param_code`,`is_delete`),
   KEY `idx_product_code` (`product_code`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='模版参数配置表';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='模板参数配置表';
+
+CREATE TABLE `wechat_op_task` (
+  `id` bigint NOT NULL AUTO_INCREMENT COMMENT '主键ID',
+  `task_name` varchar(128) NOT NULL COMMENT '任务名称',
+  `product_code` varchar(64) DEFAULT NULL COMMENT '产品Code（权限控制）',
+  `wechat_channel` varchar(64) DEFAULT NULL COMMENT '服务号（权限控制）',
+  `user_attributes` text COMMENT '用户属性ID列表，逗号分隔（多选）',
+  `user_tags` text COMMENT '用户标签ID列表，逗号分隔（多选）',
+  `template_id` varchar(128) DEFAULT NULL COMMENT '推送模板ID',
+  `cron_expression` varchar(100) NOT NULL COMMENT 'Cron表达式',
+  `next_exec_time` datetime DEFAULT NULL COMMENT '下次执行时间（根据cron自动计算）',
+  `status` char(1) DEFAULT '0' COMMENT '状态:0-待执行,1-执行中,2-已暂停,3-已完成',
+  `owner` varchar(64) DEFAULT NULL COMMENT '负责人/Owner',
+  `task_desc` text COMMENT '任务说明',
+  `is_delete` char(1) DEFAULT '0' COMMENT '删除标志:0-未删除,1-已删除',
+  `create_time` datetime DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+  `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+  PRIMARY KEY (`id`),
+  KEY `idx_status_nextexec` (`status`,`next_exec_time`) COMMENT '扫描索引'
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='运营任务管理表';
+
+CREATE TABLE `wechat_op_task_exec_log` (
+  `id` bigint NOT NULL AUTO_INCREMENT COMMENT '主键ID',
+  `task_id` bigint NOT NULL COMMENT '运营任务ID',
+  `task_name` varchar(128) DEFAULT NULL COMMENT '任务名称（冗余）',
+  `product_code` varchar(64) DEFAULT NULL COMMENT '产品Code（权限控制）',
+  `wechat_channel` varchar(64) DEFAULT NULL COMMENT '服务号（权限控制）',
+  `user_attributes` text COMMENT '用户属性ID列表，逗号分隔（多选）',
+  `user_tags` text COMMENT '用户标签ID列表，逗号分隔（多选）',
+  `template_id` varchar(128) DEFAULT NULL COMMENT '推送模板ID',
+  `plan_exec_time` datetime DEFAULT NULL COMMENT '计划执行时间（来自任务的next_exec_time）',
+  `exec_time` datetime DEFAULT NULL COMMENT '实际扫描/触发时间',
+  `status` char(1) DEFAULT '0' COMMENT '执行状态:0-待执行,1-执行中,2-执行成功,3-执行失败',
+  `error_msg` text COMMENT '错误信息',
+  `create_time` datetime DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+  `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+  PRIMARY KEY (`id`),
+  KEY `idx_task_id` (`task_id`) COMMENT '任务ID索引',
+  KEY `idx_status_planexectime` (`status`,`plan_exec_time`) COMMENT '状态和计划执行时间索引'
+) ENGINE=InnoDB AUTO_INCREMENT=61 DEFAULT CHARSET=utf8mb4 COMMENT='微信运营任务执行记录表';
+
 
 DROP TABLE IF EXISTS QRTZ_FIRED_TRIGGERS;
 DROP TABLE IF EXISTS QRTZ_PAUSED_TRIGGER_GRPS;

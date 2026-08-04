@@ -5068,4 +5068,28 @@
     INSERT INTO resource_tree_info
     (id, parent, `text`, `level`, owner, icon, resource_desc, `order`, is_enable, create_time, update_time, url, resource_type, notice_title, event_code, product_code, qps)
     VALUES(1532876846939508739, '1532876785509732352', '模板参数-删除', '4', 'zyc', 'fa fa-coffee', '', '7', '1', '2026-07-31 22:25:20', '2026-07-31 22:25:20', 'push_param_delete', '5', '', '', 'zdh', '');
+    INSERT INTO resource_tree_info
+    (id, parent, `text`, `level`, owner, icon, resource_desc, `order`, is_enable, create_time, update_time, url, resource_type, notice_title, event_code, product_code, qps)
+    VALUES(1534317439536336896, '1439659600709160960', '微信推送', '4', 'zyc', 'fa fa-coffee', '', '', '1', '2026-08-04 21:49:44', '2026-08-04 21:49:44', 'wechat_op_task_index', '2', '', '', 'zdh', '');
+    INSERT INTO resource_tree_info
+    (id, parent, `text`, `level`, owner, icon, resource_desc, `order`, is_enable, create_time, update_time, url, resource_type, notice_title, event_code, product_code, qps)
+    VALUES(1534317478014881792, '1534317439536336896', '微信推送-列表', '5', 'zyc', 'fa fa-coffee', '', '1', '1', '2026-08-04 21:49:53', '2026-08-04 21:49:53', 'wechat_op_task_list', '5', '', '', 'zdh', '');
+    INSERT INTO resource_tree_info
+    (id, parent, `text`, `level`, owner, icon, resource_desc, `order`, is_enable, create_time, update_time, url, resource_type, notice_title, event_code, product_code, qps)
+    VALUES(1534317478019076096, '1534317439536336896', '微信推送-分页列表', '5', 'zyc', 'fa fa-coffee', '', '2', '1', '2026-08-04 21:49:53', '2026-08-04 21:49:53', 'wechat_op_task_list_by_page', '5', '', '', 'zdh', '');
+    INSERT INTO resource_tree_info
+    (id, parent, `text`, `level`, owner, icon, resource_desc, `order`, is_enable, create_time, update_time, url, resource_type, notice_title, event_code, product_code, qps)
+    VALUES(1534317478019076097, '1534317439536336896', '微信推送-新增页面', '5', 'zyc', 'fa fa-coffee', '', '3', '1', '2026-08-04 21:49:53', '2026-08-04 21:49:53', 'wechat_op_task_add_index', '3', '', '', 'zdh', '');
+    INSERT INTO resource_tree_info
+    (id, parent, `text`, `level`, owner, icon, resource_desc, `order`, is_enable, create_time, update_time, url, resource_type, notice_title, event_code, product_code, qps)
+    VALUES(1534317478019076098, '1534317439536336896', '微信推送-明细', '5', 'zyc', 'fa fa-coffee', '', '4', '1', '2026-08-04 21:49:53', '2026-08-04 21:49:53', 'wechat_op_task_detail', '5', '', '', 'zdh', '');
+    INSERT INTO resource_tree_info
+    (id, parent, `text`, `level`, owner, icon, resource_desc, `order`, is_enable, create_time, update_time, url, resource_type, notice_title, event_code, product_code, qps)
+    VALUES(1534317478023270400, '1534317439536336896', '微信推送-新增', '5', 'zyc', 'fa fa-coffee', '', '5', '1', '2026-08-04 21:49:53', '2026-08-04 21:49:53', 'wechat_op_task_add', '5', '', '', 'zdh', '');
+    INSERT INTO resource_tree_info
+    (id, parent, `text`, `level`, owner, icon, resource_desc, `order`, is_enable, create_time, update_time, url, resource_type, notice_title, event_code, product_code, qps)
+    VALUES(1534317478023270401, '1534317439536336896', '微信推送-更新', '5', 'zyc', 'fa fa-coffee', '', '6', '1', '2026-08-04 21:49:53', '2026-08-04 21:49:53', 'wechat_op_task_update', '5', '', '', 'zdh', '');
+    INSERT INTO resource_tree_info
+    (id, parent, `text`, `level`, owner, icon, resource_desc, `order`, is_enable, create_time, update_time, url, resource_type, notice_title, event_code, product_code, qps)
+    VALUES(1534317478023270402, '1534317439536336896', '微信推送-删除', '5', 'zyc', 'fa fa-coffee', '', '7', '1', '2026-08-04 21:49:53', '2026-08-04 21:49:53', 'wechat_op_task_delete', '5', '', '', 'zdh', '');
 
