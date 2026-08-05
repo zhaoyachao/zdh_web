@@ -3,6 +3,7 @@ package com.zyc.zdh.entity;
 import javax.persistence.Id;
 import javax.persistence.Table;
 import java.sql.Timestamp;
+import java.util.List;
 
 @Table(name = "push_channel_pool_info")
 public class PushChannelPoolInfo {
@@ -229,4 +230,118 @@ public class PushChannelPoolInfo {
     public void setPool_config(String pool_config) {
         this.pool_config = pool_config;
     }
+
+
+    public static class PoolConfig{
+        private List<String> sms_config;
+        private List<String> voice_config;
+        private List<String> email_config;
+        private List<String> app_config;
+        private List<String> miniprogramwechat_config;
+        private List<String> miniprogrambaidu_config;
+        private List<String> miniprogramdouyin_config;
+        private List<String> wechatofficialaccount_config;
+        private List<String> feishurobot_config;
+        private List<String> feishu_config;
+        private List<String> webhook_config;
+        private String params;
+
+        public List<String> getSms_config() {
+            return sms_config;
+        }
+
+        public void setSms_config(List<String> sms_config) {
+            this.sms_config = sms_config;
+        }
+
+        public List<String> getVoice_config() {
+            return voice_config;
+        }
+
+        public void setVoice_config(List<String> voice_config) {
+            this.voice_config = voice_config;
+        }
+
+        public List<String> getEmail_config() {
+            return email_config;
+        }
+
+        public void setEmail_config(List<String> email_config) {
+            this.email_config = email_config;
+        }
+
+        public List<String> getApp_config() {
+            return app_config;
+        }
+
+        public void setApp_config(List<String> app_config) {
+            this.app_config = app_config;
+        }
+
+        public List<String> getMiniprogramwechat_config() {
+            return miniprogramwechat_config;
+        }
+
+        public void setMiniprogramwechat_config(List<String> miniprogramwechat_config) {
+            this.miniprogramwechat_config = miniprogramwechat_config;
+        }
+
+        public List<String> getMiniprogrambaidu_config() {
+            return miniprogrambaidu_config;
+        }
+
+        public void setMiniprogrambaidu_config(List<String> miniprogrambaidu_config) {
+            this.miniprogrambaidu_config = miniprogrambaidu_config;
+        }
+
+        public List<String> getMiniprogramdouyin_config() {
+            return miniprogramdouyin_config;
+        }
+
+        public void setMiniprogramdouyin_config(List<String> miniprogramdouyin_config) {
+            this.miniprogramdouyin_config = miniprogramdouyin_config;
+        }
+
+        public List<String> getWechatofficialaccount_config() {
+            return wechatofficialaccount_config;
+        }
+
+        public void setWechatofficialaccount_config(List<String> wechatofficialaccount_config) {
+            this.wechatofficialaccount_config = wechatofficialaccount_config;
+        }
+
+        public List<String> getFeishurobot_config() {
+            return feishurobot_config;
+        }
+
+        public void setFeishurobot_config(List<String> feishurobot_config) {
+            this.feishurobot_config = feishurobot_config;
+        }
+
+        public List<String> getFeishu_config() {
+            return feishu_config;
+        }
+
+        public void setFeishu_config(List<String> feishu_config) {
+            this.feishu_config = feishu_config;
+        }
+
+        public List<String> getWebhook_config() {
+            return webhook_config;
+        }
+
+        public void setWebhook_config(List<String> webhook_config) {
+            this.webhook_config = webhook_config;
+        }
+
+        public String getParams() {
+            return params;
+        }
+
+        public void setParams(String params) {
+            this.params = params;
+        }
+    }
+
+
 }

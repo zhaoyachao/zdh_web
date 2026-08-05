@@ -9,8 +9,11 @@ import com.zyc.zdh.controller.ZdhProcessFlowController;
 import com.zyc.zdh.dao.PushChannelPoolMapper;
 import com.zyc.zdh.dao.PushTemplateDraftMapper;
 import com.zyc.zdh.dao.PushTemplateMapper;
+import com.zyc.zdh.dao.SmsSignatureMapper;
 import com.zyc.zdh.entity.*;
+import com.zyc.zdh.pushx.PushxSmsTemplateService;
 import com.zyc.zdh.pushx.PushxWechatTemplateService;
+import com.zyc.zdh.pushx.entity.SmsTemplateResponse;
 import com.zyc.zdh.pushx.entity.WechatTemplate;
 import com.zyc.zdh.pushx.entity.WechatTemplateResponse;
 import com.zyc.zdh.service.ProcessFlowService;
@@ -53,6 +56,10 @@ public class PushTemplateController extends BaseController {
     private PushxWechatTemplateService pushxWechatTemplateService;
     @Autowired
     private ProcessFlowService processFlowService;
+    @Autowired
+    private PushxSmsTemplateService pushxSmsTemplateService;
+    @Autowired
+    private SmsSignatureMapper smsSignatureMapper;
 
     /**
      * push模板配置列表首页
@@ -387,13 +394,43 @@ public class PushTemplateController extends BaseController {
 
             Map<String, Object> params = new HashMap<String, Object>();
             params.put("is_sms_template", "false");
-            if(Lists.newArrayList(sourceInfo.getPush_server().split(",")).contains("sms")){
+            if(Lists.newArrayList(draft.getPush_server().split(",")).contains("sms")){
                 params.put("is_sms_template", "true");
+                Map<String, Object> templateMap = new HashMap<>();
+                //解析通道池,提交到通道审批
+                Map<String, Object> sms = (Map<String, Object>)draft.getConfigMap().getOrDefault("sms", new HashMap<String, Object>());
+                String channel_pool = sms.getOrDefault("channel_pool", "").toString();
+                if(!StringUtils.isEmpty(channel_pool)){
+                    PushChannelPoolInfo pushChannelPoolInfo = pushChannelPoolMapper.selectByPoolCode(channel_pool);
+                    PushChannelPoolInfo.PoolConfig poolConfig = JsonUtil.toJavaBean(pushChannelPoolInfo.getPool_config(), PushChannelPoolInfo.PoolConfig.class);
+                    if(poolConfig.getSms_config() != null && poolConfig.getSms_config().size() > 0){
+                        for (String channel_code : poolConfig.getSms_config()){
+                            String sign_name = sms.getOrDefault("sign_name", "").toString();
+                            //根据sign_code 查询 签名在通道的签名code
+                            SmsSignatureInfo smsSignatureInfo = smsSignatureMapper.selectBySignatureCode(sign_name);
+                            if(smsSignatureInfo != null){
+                                Map<String, Object> reportMap = JsonUtil.toJavaMap(smsSignatureInfo.getReport_msg());
+                                if(reportMap.containsKey(channel_code) && ((Map<String, Object>)reportMap.get(channel_code)).get("sign_code") != null){
+                                    String sign_code = ((Map<String, Object>)reportMap.get(channel_code)).get("sign_code").toString();
+                                    SmsTemplateResponse response = pushxSmsTemplateService.createTemplate(channel_code, sign_code, draft.getTemplate_name(), sms.getOrDefault("content", "").toString(), "");
+                                    if(response.isSuccess()){
+                                        templateMap.put(channel_code, response.getData().getTemplateId());
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                if(templateMap.isEmpty()){
+                    return ReturnInfo.build(RETURN_CODE.FAIL.getCode(), "所有通道均提交失败", null);
+                }
             }
-            processFlowService.createProcess(getUser().getUserName(),  getUserGroup(), sourceInfo.getProduct_code(), EventCode.PUSH_TEMPLATE_APPROVE.getCode(), "消息模版审批-"+sourceInfo.getTemplate_id(), draft.getId(),JsonUtil.formatJsonString(params));
+            processFlowService.createProcess(getUser().getUserName(),  getUserGroup(), draft.getProduct_code(), EventCode.PUSH_TEMPLATE_APPROVE.getCode(), "消息模版审批-"+draft.getTemplate_id(), draft.getId(),JsonUtil.formatJsonString(params));
             // 更新草稿状态为审批中
             draft.setStatus("2");
             draft.setUpdate_time(new Timestamp(System.currentTimeMillis()));
+            //此处需增加通道对应模版id信息
             pushTemplateDraftMapper.updateByPrimaryKeySelective(draft);
 
             return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(), "提交审批成功", draft);
