@@ -59,6 +59,12 @@ html,body{height:100%;}
     box-shadow:2px 4px 16px rgba(0,0,0,0.2);
 }
 
+/* 拖拽克隆时的固定尺寸(防止width:100%在body下被撑开) */
+.device .deviceLeft2 .deviceLeft_box .node.ui-draggable-dragging{
+    width:100px !important;
+    height:72px !important;
+}
+
 /* 左侧面板图标样式 */
 .device .deviceLeft2 .deviceLeft_box .node::before{
     font-family:FontAwesome;
@@ -178,4 +184,4 @@ html,body{height:100%;}
 /* ETL画布保持100% */
 .device #deviceRight #m1{width:100%;height:100%;}
 /* 策略画布 - 大尺寸可滚动 */
-.device #deviceRight2 #m1{width:3000px;height:2000px;position:relative;}
+.device #deviceRight2 #m1{width:3000px;height:100%;position:relative;}

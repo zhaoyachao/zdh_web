@@ -211,7 +211,11 @@
                                                 <div class="form-group">
                                                     <label class="col-sm-2 control-label">短信签名</label>
                                                     <div class="col-sm-10">
-                                                        <input id="sign_name" name="sign_name" class="form-control" type="text" value="" placeholder="短信签名">
+                                                        <select id="sign_name" name="sign_name"
+                                                                class="chosen-select form-control m-b"
+                                                                data-placeholder="选择短信签名">
+                                                            <option value=""></option>
+                                                        </select>
                                                     </div>
                                                 </div>
                                                 <div class="form-group">
@@ -1177,6 +1181,7 @@
 
 
     function product_callback(){
+        init_sms_signatures($('#product_code').val())
         init_params($('#product_code').val())
     }
 
@@ -1207,7 +1212,30 @@
             }
         });
 
-    }    
+    }
+
+    // 加载短信签名下拉
+    function init_sms_signatures(product_code){
+        $.ajax({
+            url: server_context+"/sms_signature_list",
+            type: "post",
+            async: false,
+            dataType: "json",
+            data: {"product_code":product_code},
+            success: function(data){
+                if(data.code == "200" && data.result){
+                    var str = '<option value=""></option>';
+                    for(var i=0;i<data.result.length;i++){
+                        var sig = data.result[i];
+                        str += '<option value="'+sig.signature_code+'">'+sig.signature_name+'</option>';
+                    }
+                    $('#sign_name').html(str);
+                    $('#sign_name').chosen();
+                    $('#sign_name').trigger("chosen:updated");
+                }
+            }
+        });
+    }
     (function(document, window, $) {
 
 
@@ -1470,6 +1498,7 @@
                         $("#product_code").val(product_code);
                         $("#product_code").trigger("chosen:updated");
 
+                        init_sms_signatures(product_code);
                         init_params(product_code);
 
                         var dim_group=data.result.dim_group;
@@ -1497,6 +1526,7 @@
 
                             $("#channel_template_id").val(data.result.configMap.sms.channel_template_id);
                             $("#sign_name").val(data.result.configMap.sms.sign_name);
+                            $("#sign_name").trigger("chosen:updated");
                             $("#content").val(data.result.configMap.sms.content);
                             setParamSelectValues("params", data.result.configMap.sms.params);
                         }
