@@ -495,6 +495,7 @@ public class PushTemplateController extends BaseController {
                     sourceInfo.setUpdate_context(draft.getUpdate_context());
                     sourceInfo.setUpdate_time(new Timestamp(System.currentTimeMillis()));
                     sourceInfo.setStatus(Const.TEMPLATE_STATUS_SUCCESS);
+                    sourceInfo.setTemplate_config(draft.getTemplate_config());
                     pushTemplateMapper.updateByPrimaryKeySelective(sourceInfo);
                 }
                 // 删除草稿
