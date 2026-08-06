@@ -1,5 +1,6 @@
 package com.zyc.zdh.pushx;
 
+import com.zyc.zdh.entity.SmsSignatureInfo;
 import com.zyc.zdh.pushx.entity.SmsSignatureResponse;
 
 /**
@@ -17,7 +18,7 @@ public interface PushxSmsSignatureService {
      * @return 通道商响应
      */
     SmsSignatureResponse createSign(String channel, String signatureName, String signatureSource,
-                                    String signaturePurpose, String materialsConfig);
+                                    String signaturePurpose, String materialsConfig, SmsSignatureInfo info);
 
     /**
      * 删除签名

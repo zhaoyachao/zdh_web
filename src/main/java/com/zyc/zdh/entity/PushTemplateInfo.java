@@ -84,6 +84,11 @@ public class PushTemplateInfo extends BaseProductAndDimGroupAuthInfo{
      */
     private String config;
 
+    /**
+     * 通道侧模版配置,map结构, key为通道code,value为通道侧模版id
+     */
+    private String template_config;
+
     @Transient
     private Map<String,Object> configMap;
 
@@ -365,5 +370,13 @@ public class PushTemplateInfo extends BaseProductAndDimGroupAuthInfo{
 
     public void set_draft_status(String _draft_status) {
         this._draft_status = _draft_status;
+    }
+
+    public String getTemplate_config() {
+        return template_config;
+    }
+
+    public void setTemplate_config(String template_config) {
+        this.template_config = template_config;
     }
 }

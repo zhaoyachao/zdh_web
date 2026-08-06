@@ -287,7 +287,8 @@ public class SmsSignatureController extends BaseController {
                         info.getSignature_name(),
                         info.getSignature_source(),
                         info.getSignature_purpose(),
-                        info.getMaterials_config()
+                        info.getMaterials_config(),
+                        info
                 );
 
                 if (response != null && response.isSuccess()) {

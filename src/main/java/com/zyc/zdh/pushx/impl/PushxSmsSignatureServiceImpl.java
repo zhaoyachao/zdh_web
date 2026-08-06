@@ -1,5 +1,6 @@
 package com.zyc.zdh.pushx.impl;
 
+import com.zyc.zdh.entity.SmsSignatureInfo;
 import com.zyc.zdh.pushx.PushxSmsSignatureService;
 import com.zyc.zdh.pushx.entity.SmsSignatureRequest;
 import com.zyc.zdh.pushx.entity.SmsSignatureResponse;
@@ -18,7 +19,7 @@ public class PushxSmsSignatureServiceImpl implements PushxSmsSignatureService {
 
     @Override
     public SmsSignatureResponse createSign(String channel, String signatureName, String signatureSource,
-                                           String signaturePurpose, String materialsConfig) {
+                                           String signaturePurpose, String materialsConfig, SmsSignatureInfo info) {
         try {
             SmsSignatureRequest request = new SmsSignatureRequest();
             request.setChannel(channel);
@@ -26,6 +27,12 @@ public class PushxSmsSignatureServiceImpl implements PushxSmsSignatureService {
             request.setSignature_name(signatureName);
             request.setSignature_source(signatureSource);
             request.setSignature_purpose(signaturePurpose);
+            request.setCompany(info.getCompany());
+            request.setLegal_person(info.getLegal_person());
+            request.setCredit_code(info.getCredit_code());
+            request.setCredit_username(info.getCredit_username());
+            request.setId_card(info.getId_card());
+            request.setPhone(info.getPhone());
 
             // 解析材料配置JSON
             if (StringUtils.isNotEmpty(materialsConfig)) {

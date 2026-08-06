@@ -396,41 +396,48 @@ public class PushTemplateController extends BaseController {
             params.put("is_sms_template", "false");
             if(Lists.newArrayList(draft.getPush_server().split(",")).contains("sms")){
                 params.put("is_sms_template", "true");
-                Map<String, Object> templateMap = new HashMap<>();
-                //解析通道池,提交到通道审批
+
+                //判断是否内容发生变动,无变动则不提交到通道审批
+                Map<String, Object> oldSms = (Map<String, Object>)sourceInfo.getConfigMap().getOrDefault("sms", new HashMap<String, Object>());
                 Map<String, Object> sms = (Map<String, Object>)draft.getConfigMap().getOrDefault("sms", new HashMap<String, Object>());
-                String channel_pool = sms.getOrDefault("channel_pool", "").toString();
-                if(!StringUtils.isEmpty(channel_pool)){
-                    PushChannelPoolInfo pushChannelPoolInfo = pushChannelPoolMapper.selectByPoolCode(channel_pool);
-                    PushChannelPoolInfo.PoolConfig poolConfig = JsonUtil.toJavaBean(pushChannelPoolInfo.getPool_config(), PushChannelPoolInfo.PoolConfig.class);
-                    if(poolConfig.getSms_config() != null && poolConfig.getSms_config().size() > 0){
-                        for (String channel_code : poolConfig.getSms_config()){
-                            String sign_name = sms.getOrDefault("sign_name", "").toString();
-                            //根据sign_code 查询 签名在通道的签名code
-                            SmsSignatureInfo smsSignatureInfo = smsSignatureMapper.selectBySignatureCode(sign_name);
-                            if(smsSignatureInfo != null){
-                                Map<String, Object> reportMap = JsonUtil.toJavaMap(smsSignatureInfo.getReport_msg());
-                                if(reportMap.containsKey(channel_code) && ((Map<String, Object>)reportMap.get(channel_code)).get("sign_code") != null){
-                                    String sign_code = ((Map<String, Object>)reportMap.get(channel_code)).get("sign_code").toString();
-                                    SmsTemplateResponse response = pushxSmsTemplateService.createTemplate(channel_code, sign_code, draft.getTemplate_name(), sms.getOrDefault("content", "").toString(), "");
-                                    if(response.isSuccess()){
-                                        templateMap.put(channel_code, response.getData().getTemplateId());
+                if(!oldSms.getOrDefault("content", "").toString().equals(sms.getOrDefault("content", "").toString())){
+                    Map<String, Object> templateMap = new HashMap<>();
+                    //解析通道池,提交到通道审批
+                    String channel_pool = sms.getOrDefault("channel_pool", "").toString();
+                    if(!StringUtils.isEmpty(channel_pool)){
+                        PushChannelPoolInfo pushChannelPoolInfo = pushChannelPoolMapper.selectByPoolCode(channel_pool);
+                        PushChannelPoolInfo.PoolConfig poolConfig = JsonUtil.toJavaBean(pushChannelPoolInfo.getPool_config(), PushChannelPoolInfo.PoolConfig.class);
+                        if(poolConfig.getSms_config() != null && poolConfig.getSms_config().size() > 0){
+                            for (String channel_code : poolConfig.getSms_config()){
+                                String sign_name = sms.getOrDefault("sign_name", "").toString();
+                                //根据sign_code 查询 签名在通道的签名code
+                                SmsSignatureInfo smsSignatureInfo = smsSignatureMapper.selectBySignatureCode(sign_name);
+                                if(smsSignatureInfo != null){
+                                    Map<String, Object> reportMap = JsonUtil.toJavaMap(smsSignatureInfo.getReport_msg());
+                                    if(reportMap.containsKey(channel_code) && ((Map<String, Object>)reportMap.get(channel_code)).get("sign_code") != null){
+                                        String sign_code = ((Map<String, Object>)reportMap.get(channel_code)).get("sign_code").toString();
+                                        SmsTemplateResponse response = pushxSmsTemplateService.createTemplate(channel_code, sign_code, draft.getTemplate_name(), sms.getOrDefault("content", "").toString(), "");
+                                        if(response!=null && response.isSuccess()){
+                                            templateMap.put(channel_code, response.getData().getTemplateId());
+                                        }
                                     }
                                 }
                             }
                         }
                     }
-                }
-
-                if(templateMap.isEmpty()){
-                    return ReturnInfo.build(RETURN_CODE.FAIL.getCode(), "所有通道均提交失败", null);
+                    if(templateMap.isEmpty()){
+                        return ReturnInfo.build(RETURN_CODE.FAIL.getCode(), "所有通道均提交失败", null);
+                    }
+                    draft.setTemplate_config(JsonUtil.formatJsonString(templateMap));
+                }else{
+                    //内容无变动, 继续使用旧模版id
+                    draft.setTemplate_config(sourceInfo.getTemplate_config());
                 }
             }
             processFlowService.createProcess(getUser().getUserName(),  getUserGroup(), draft.getProduct_code(), EventCode.PUSH_TEMPLATE_APPROVE.getCode(), "消息模版审批-"+draft.getTemplate_id(), draft.getId(),JsonUtil.formatJsonString(params));
             // 更新草稿状态为审批中
             draft.setStatus("2");
             draft.setUpdate_time(new Timestamp(System.currentTimeMillis()));
-            //此处需增加通道对应模版id信息
             pushTemplateDraftMapper.updateByPrimaryKeySelective(draft);
 
             return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(), "提交审批成功", draft);

@@ -33,6 +33,36 @@ public class SmsSignatureRequest {
      */
     private String materials;
 
+    /**
+     * 公司名称
+     */
+    private String company;
+
+    /**
+     * 法人姓名
+     */
+    private String legal_person;
+
+    /**
+     * 信用代码
+     */
+    private String credit_code;
+
+    /**
+     * 经办人姓名
+     */
+    private String credit_username;
+
+    /**
+     * 经办人身份证号码
+     */
+    private String id_card;
+
+    /**
+     * 经办人手机号
+     */
+    private String phone;
+
     public String getChannel() {
         return channel;
     }
@@ -87,5 +117,53 @@ public class SmsSignatureRequest {
 
     public void setMaterials(String materials) {
         this.materials = materials;
+    }
+
+    public String getCompany() {
+        return company;
+    }
+
+    public void setCompany(String company) {
+        this.company = company;
+    }
+
+    public String getLegal_person() {
+        return legal_person;
+    }
+
+    public void setLegal_person(String legal_person) {
+        this.legal_person = legal_person;
+    }
+
+    public String getCredit_code() {
+        return credit_code;
+    }
+
+    public void setCredit_code(String credit_code) {
+        this.credit_code = credit_code;
+    }
+
+    public String getCredit_username() {
+        return credit_username;
+    }
+
+    public void setCredit_username(String credit_username) {
+        this.credit_username = credit_username;
+    }
+
+    public String getId_card() {
+        return id_card;
+    }
+
+    public void setId_card(String id_card) {
+        this.id_card = id_card;
+    }
+
+    public String getPhone() {
+        return phone;
+    }
+
+    public void setPhone(String phone) {
+        this.phone = phone;
     }
 }
