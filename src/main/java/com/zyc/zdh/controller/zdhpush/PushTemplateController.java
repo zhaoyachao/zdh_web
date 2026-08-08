@@ -418,7 +418,7 @@ public class PushTemplateController extends BaseController {
                                         String sign_code = ((Map<String, Object>)reportMap.get(channel_code)).get("sign_code").toString();
                                         SmsTemplateResponse response = pushxSmsTemplateService.createTemplate(channel_code, sign_code, draft.getTemplate_name(), sms.getOrDefault("content", "").toString(), "");
                                         if(response!=null && response.isSuccess()){
-                                            templateMap.put(channel_code, response.getData().getTemplateId());
+                                            templateMap.put(channel_code, response.getData().getTemplate_id());
                                         }
                                     }
                                 }

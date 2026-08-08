@@ -294,7 +294,7 @@ public class SmsSignatureController extends BaseController {
                 if (response != null && response.isSuccess()) {
                     successCount++;
                     Map<String, Object> signMap = new HashMap<String, Object>();
-                    signMap.put("status", "success");
+                    signMap.put("status", "running");
                     signMap.put("sign_code", response.getData().getSignature_code());
                     signMap.put("msg", "success");
                     reportMap.put(channel, signMap);

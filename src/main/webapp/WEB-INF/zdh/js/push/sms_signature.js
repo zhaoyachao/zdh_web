@@ -351,13 +351,13 @@
           field: 'signature_name',
           title: '签名名称',
           sortable:true,
-      }, {
-          field: 'signature_code',
-          title: '签名编码',
-          sortable:true,
           formatter: function(value) {
               return '【' + value + '】';
           }
+      }, {
+          field: 'signature_code',
+          title: '签名编码',
+          sortable:true
       }, {
           field: 'signature_source',
           title: '签名来源',

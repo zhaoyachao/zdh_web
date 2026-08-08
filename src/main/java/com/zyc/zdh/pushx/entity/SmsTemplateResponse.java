@@ -24,7 +24,7 @@ public class SmsTemplateResponse extends PushxBaseResponse {
         /**
          * 模版ID（创建签名时返回）
          */
-        private String TemplateId;
+        private String template_id;
 
         /**
          * 返回信息
@@ -41,12 +41,12 @@ public class SmsTemplateResponse extends PushxBaseResponse {
          */
         private String status;
 
-        public String getTemplateId() {
-            return TemplateId;
+        public String getTemplate_id() {
+            return template_id;
         }
 
-        public void setTemplateId(String templateId) {
-            TemplateId = templateId;
+        public void setTemplate_id(String template_id) {
+            this.template_id = template_id;
         }
 
         public String getMessage() {
