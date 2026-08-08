@@ -12,7 +12,7 @@ import java.util.Map;
 
 /**
  * api登录服务
- *
+ * 调用方需使用 application/x‑www‑form‑urlencoded 方式请求
  * @author zyc-admin
  * @date 2018年2月5日
  * @Description: cloud.api包下的服务 不需要通过shiro验证拦截，需要自定义的token验证

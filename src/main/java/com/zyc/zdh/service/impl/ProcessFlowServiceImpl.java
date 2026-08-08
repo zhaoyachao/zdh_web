@@ -16,6 +16,7 @@ import org.springframework.stereotype.Service;
 
 import java.sql.Timestamp;
 import java.util.*;
+import java.util.stream.Collectors;
 
 /**
  * 审批流服务实现
@@ -104,6 +105,16 @@ public class ProcessFlowServiceImpl implements ProcessFlowService {
         return null;
     }
 
+    /**
+     * 审批处理
+     *
+     * @param id
+     * @param status 状态 0:未审批,1:审批完成,2:不通过,3:撤销,4:人工再次确认
+     * @param action
+     * @param actionCode
+     * @param comment
+     * @return
+     */
     @Override
     public ProcessFlowInfo approveProcess(String id, String status, String action, String actionCode, String comment) {
         ProcessFlowInfo pfi_old = processFlowMapper.selectByPrimaryKey(id);
@@ -156,6 +167,37 @@ public class ProcessFlowServiceImpl implements ProcessFlowService {
         }
 
         return pfi_old;
+    }
+
+
+    @Override
+    public ProcessFlowInfo approveProcessByFlowIdAndEvent(String flowId, String eventCode, String status, String comment) {
+
+        //根据flowId 可以获取所有流程信息, 遍历所有流程信息 匹配eventCode
+        List<ProcessFlowInfo> processFlowInfos = processFlowMapper.selectByFlowId2(flowId);
+
+        if(processFlowInfos == null || processFlowInfos.size() == 0){
+            return null;
+        }
+
+        //processFlowInfos 过滤状态0和4, 并按id 为key, 整个对象为value 放入map
+        Map<String, ProcessFlowInfo> flowMap = processFlowInfos.stream()
+                .filter(processFlowInfo -> processFlowInfo.getStatus().equals(Const.STATUS_INIT) || processFlowInfo.getStatus().equals(Const.STATUS_DOUBLE_CHECK))
+                .collect(Collectors.toMap(ProcessFlowInfo::getApproval_auditor_id, processFlowInfo -> processFlowInfo));
+
+        String defId = processFlowInfos.get(0).getDefinition_id();
+
+        Map<String, BpmNodeConfigInfo> stringBpmNodeConfigInfoMap = bpmRuntimeService.loadNodeConfigs(defId);
+
+        //遍历节点，匹配eventCode
+        for (BpmNodeConfigInfo bpmNodeConfigInfo : stringBpmNodeConfigInfoMap.values()) {
+            if(bpmNodeConfigInfo.getEvent_code().equals(eventCode) && flowMap.containsKey(bpmNodeConfigInfo.getId())){
+                String id = flowMap.get(bpmNodeConfigInfo.getId()).getId();
+                return approveProcess(id, status, "", "", comment);
+            }
+        }
+
+        return null;
     }
 
     /**

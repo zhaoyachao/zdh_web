@@ -42,6 +42,11 @@ public interface ProcessFlowService {
     ProcessFlowInfo approveProcess(String id, String status, String action, String actionCode, String comment);
 
     /**
+     * 审批操作
+     */
+    ProcessFlowInfo approveProcessByFlowIdAndEvent(String flowId, String eventCode, String status, String comment);
+
+    /**
      * 撤销申请
      */
     void revokeProcess(String flowId, String status);

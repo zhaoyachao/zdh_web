@@ -96,6 +96,14 @@ public interface ProcessFlowMapper extends BaseProcessFlowMapper<ProcessFlowInfo
     })
     public List<ProcessFlowInfo> selectByFlowId(@Param("flow_id") String flow_id, @Param("owner") String owner);
 
+    @Select({
+            "<script>",
+            "select pfi.*,pfi.auditor_id as by_person_name from process_flow_info pfi where pfi.flow_id=#{flow_id}",
+            "</script>"
+
+    })
+    public List<ProcessFlowInfo> selectByFlowId2(@Param("flow_id") String flow_id);
+
     @Update(
             {
                     "<script>",

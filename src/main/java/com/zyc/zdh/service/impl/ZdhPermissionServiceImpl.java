@@ -1,12 +1,10 @@
 package com.zyc.zdh.service.impl;
 
 import com.google.common.collect.Sets;
-import com.zyc.zdh.controller.PermissionApiController;
 import com.zyc.zdh.dao.*;
 import com.zyc.zdh.entity.*;
 import com.zyc.zdh.service.ZdhPermissionService;
 import com.zyc.zdh.util.Const;
-import com.zyc.zdh.util.MapStructMapper;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -18,9 +16,6 @@ import java.util.*;
  */
 @Service
 public class ZdhPermissionServiceImpl implements ZdhPermissionService {
-
-    @Autowired
-    private PermissionApiController permissionApiController;
 
     @Autowired
     private PermissionMapper permissionMapper;
@@ -69,57 +64,57 @@ public class ZdhPermissionServiceImpl implements ZdhPermissionService {
         return dim_value_attrs;
     }
 
-    /**
-     * 根据用户账号,获取账号及账号用户组绑定的维度信息
-     * @param user_account
-     * @param dim_code
-     */
-    private List<PermissionUserDimensionValueInfo> get_dim_value_by_user_account(String product_code, String ak, String sk, String user_account, String dim_code) throws Exception {
-        //1 根据账号获取绑定的用户组
-
-        ReturnInfo<PermissionUserInfo> user = permissionApiController.get_user_by_product(product_code, ak, sk, user_account);
-        if(!user.getCode().equalsIgnoreCase(RETURN_CODE.SUCCESS.getCode())){
-            throw user.getE();
-        }
-        String user_group = ((PermissionUserInfo)user.getResult()).getUser_group();
-        //2 获取账号邦迪的维度值
-        ReturnInfo<List<PermissionUserDimensionValueInfo>> udim = permissionApiController.get_user_dimension_value_list_by_product(user_account, product_code, ak, sk);
-        List<PermissionUserDimensionValueInfo> permissionUserDimensionValueInfos = new ArrayList<>();
-
-        if(udim.getCode().equalsIgnoreCase(RETURN_CODE.SUCCESS.getCode())){
-            if(udim.getResult() != null){
-                for(PermissionUserDimensionValueInfo permissionUserDimensionValueInfo: ((List<PermissionUserDimensionValueInfo>)udim.getResult())){
-                    if(permissionUserDimensionValueInfo.getDim_code().equalsIgnoreCase(dim_code)){
-                        permissionUserDimensionValueInfos.add(permissionUserDimensionValueInfo);
-                    }
-                }
-            }
-        }else{
-            throw udim.getE();
-        }
-
-        //3 获取用户组绑定的维度值
-        ReturnInfo<List<PermissionUserGroupDimensionValueInfo>> gdim=permissionApiController.get_usergroup_dimension_value_list_by_product(user_group, product_code, ak, sk);
-        if(gdim.getCode().equalsIgnoreCase(RETURN_CODE.SUCCESS.getCode())){
-            if(gdim.getResult() != null){
-                for( PermissionUserGroupDimensionValueInfo permissionUserGroupDimensionValueInfo: ((List<PermissionUserGroupDimensionValueInfo>)gdim.getResult())){
-                    if(permissionUserGroupDimensionValueInfo.getDim_code().equalsIgnoreCase(dim_code)){
-                        PermissionUserDimensionValueInfo permissionUserDimensionValueInfo = new PermissionUserDimensionValueInfo();
-                        //BeanUtils.copyProperties(permissionUserDimensionValueInfo, permissionUserGroupDimensionValueInfo);
-                        permissionUserDimensionValueInfo = MapStructMapper.INSTANCE.permissionUserGroupDimensionValueInfoToPermissionUserDimensionValueInfo(permissionUserGroupDimensionValueInfo);
-                        permissionUserDimensionValueInfo.setUser_account(user_account);
-                        permissionUserDimensionValueInfo.setId("group_"+permissionUserDimensionValueInfo.getId());
-                        permissionUserDimensionValueInfos.add(permissionUserDimensionValueInfo);
-                    }
-
-                }
-            }
-        }else{
-            throw gdim.getE();
-        }
-
-        return permissionUserDimensionValueInfos;
-    }
+//    /**
+//     * 根据用户账号,获取账号及账号用户组绑定的维度信息
+//     * @param user_account
+//     * @param dim_code
+//     */
+//    private List<PermissionUserDimensionValueInfo> get_dim_value_by_user_account(String product_code, String ak, String sk, String user_account, String dim_code) throws Exception {
+//        //1 根据账号获取绑定的用户组
+//
+//        ReturnInfo<PermissionUserInfo> user = permissionApiController.get_user_by_product(product_code, ak, sk, user_account);
+//        if(!user.getCode().equalsIgnoreCase(RETURN_CODE.SUCCESS.getCode())){
+//            throw user.getE();
+//        }
+//        String user_group = ((PermissionUserInfo)user.getResult()).getUser_group();
+//        //2 获取账号邦迪的维度值
+//        ReturnInfo<List<PermissionUserDimensionValueInfo>> udim = permissionApiController.get_user_dimension_value_list_by_product(user_account, product_code, ak, sk);
+//        List<PermissionUserDimensionValueInfo> permissionUserDimensionValueInfos = new ArrayList<>();
+//
+//        if(udim.getCode().equalsIgnoreCase(RETURN_CODE.SUCCESS.getCode())){
+//            if(udim.getResult() != null){
+//                for(PermissionUserDimensionValueInfo permissionUserDimensionValueInfo: ((List<PermissionUserDimensionValueInfo>)udim.getResult())){
+//                    if(permissionUserDimensionValueInfo.getDim_code().equalsIgnoreCase(dim_code)){
+//                        permissionUserDimensionValueInfos.add(permissionUserDimensionValueInfo);
+//                    }
+//                }
+//            }
+//        }else{
+//            throw udim.getE();
+//        }
+//
+//        //3 获取用户组绑定的维度值
+//        ReturnInfo<List<PermissionUserGroupDimensionValueInfo>> gdim=permissionApiController.get_usergroup_dimension_value_list_by_product(user_group, product_code, ak, sk);
+//        if(gdim.getCode().equalsIgnoreCase(RETURN_CODE.SUCCESS.getCode())){
+//            if(gdim.getResult() != null){
+//                for( PermissionUserGroupDimensionValueInfo permissionUserGroupDimensionValueInfo: ((List<PermissionUserGroupDimensionValueInfo>)gdim.getResult())){
+//                    if(permissionUserGroupDimensionValueInfo.getDim_code().equalsIgnoreCase(dim_code)){
+//                        PermissionUserDimensionValueInfo permissionUserDimensionValueInfo = new PermissionUserDimensionValueInfo();
+//                        //BeanUtils.copyProperties(permissionUserDimensionValueInfo, permissionUserGroupDimensionValueInfo);
+//                        permissionUserDimensionValueInfo = MapStructMapper.INSTANCE.permissionUserGroupDimensionValueInfoToPermissionUserDimensionValueInfo(permissionUserGroupDimensionValueInfo);
+//                        permissionUserDimensionValueInfo.setUser_account(user_account);
+//                        permissionUserDimensionValueInfo.setId("group_"+permissionUserDimensionValueInfo.getId());
+//                        permissionUserDimensionValueInfos.add(permissionUserDimensionValueInfo);
+//                    }
+//
+//                }
+//            }
+//        }else{
+//            throw gdim.getE();
+//        }
+//
+//        return permissionUserDimensionValueInfos;
+//    }
 
 
     @Override

@@ -1,7 +1,7 @@
 package com.zyc.zdh.api;
 
 import com.zyc.zdh.entity.EtlEcharts;
-import com.zyc.zdh.entity.ResultInfo;
+import com.zyc.zdh.entity.ReturnInfo;
 import com.zyc.zdh.entity.User;
 import com.zyc.zdh.shiro.MyAuthenticationToken;
 import com.zyc.zdh.shiro.MyRealm;
@@ -47,7 +47,7 @@ public class LoginService {
      */
     @RequestMapping("login")
     @ResponseBody
-    public ResultInfo login(User user) {
+    public ReturnInfo login(User user) {
 
 
         //在自己登录的rest里面写，比如UserRest里面的login方法中，user为传递过来的参数
@@ -55,9 +55,9 @@ public class LoginService {
         MyAuthenticationToken token = new MyAuthenticationToken(user.getUserName(), user.getPassword(), false, "", "", "", "", user.getProduct_code());
         // 开始进入shiro的认证流程
         currentUser.login(token);
-        ResultInfo resultInfo = new ResultInfo();
-        resultInfo.setStatus("200");
-        resultInfo.setMessage("完成认证");
+        ReturnInfo resultInfo = new ReturnInfo();
+        resultInfo.setCode("200");
+        resultInfo.setMsg("完成认证");
         resultInfo.setResult(currentUser.getSession().getId());
         sessionDao.getRedisUtil().getRedisTemplate().expire(sessionDao.getCacheKey(currentUser.getSession().getId().toString()) , 7 * 24, TimeUnit.HOURS);
 
@@ -71,12 +71,12 @@ public class LoginService {
      */
     @RequestMapping("test")
     @ResponseBody
-    public ResultInfo test(String token) {
+    public ReturnInfo test(String token) {
 
-        ResultInfo resultInfo = new ResultInfo();
+        ReturnInfo resultInfo = new ReturnInfo();
 
-        resultInfo.setStatus("404");
-        resultInfo.setMessage("请先完成认证");
+        resultInfo.setCode("404");
+        resultInfo.setMsg("请先完成认证");
         resultInfo.setResult("");
         if (valid(token)) {
 
@@ -87,8 +87,8 @@ public class LoginService {
                 User user=(User) coll.getPrimaryPrincipal();
 
                 if(user !=null) {
-                    resultInfo.setStatus("200");
-                    resultInfo.setMessage("已完成认证");
+                    resultInfo.setCode("200");
+                    resultInfo.setMsg("已完成认证");
                     resultInfo.setResult(token);
                 }
             }catch (Exception e){
@@ -106,9 +106,9 @@ public class LoginService {
      */
     @RequestMapping("logout")
     @ResponseBody
-    public ResultInfo logout(String token) {
+    public ReturnInfo logout(String token) {
 
-        ResultInfo resultInfo = new ResultInfo();
+        ReturnInfo resultInfo = new ReturnInfo();
         if (valid(token)) {
 
             Session se=sessionDao.readSession(token);
@@ -126,12 +126,12 @@ public class LoginService {
             SecurityUtils.getSubject().logout();
             sessionDao.getActiveSessionsCache().remove(token);
 
-            resultInfo.setStatus("200");
-            resultInfo.setMessage("退出成功");
+            resultInfo.setCode("200");
+            resultInfo.setMsg("退出成功");
             resultInfo.setResult(token);
         } else {
-            resultInfo.setStatus("404");
-            resultInfo.setMessage("请先完成认证");
+            resultInfo.setCode("404");
+            resultInfo.setMsg("请先完成认证");
             resultInfo.setResult("");
         }
         return resultInfo;

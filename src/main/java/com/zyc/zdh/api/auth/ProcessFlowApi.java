@@ -1,17 +1,15 @@
-package com.zyc.zdh.api;
+package com.zyc.zdh.api.auth;
 
+import com.zyc.zdh.api.ApiAuth;
 import com.zyc.zdh.dao.PermissionMapper;
-import com.zyc.zdh.dao.ProductTagMapper;
 import com.zyc.zdh.entity.*;
 import com.zyc.zdh.service.BpmRuntimeService;
 import com.zyc.zdh.service.ProcessFlowService;
 import com.zyc.zdh.shiro.SessionDao;
 import com.zyc.zdh.util.Const;
-import com.zyc.zdh.util.Encrypt;
 import com.zyc.zdh.util.JsonUtil;
 import com.zyc.zdh.util.LogUtil;
 import org.apache.commons.lang3.StringUtils;
-import org.apache.shiro.session.Session;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -25,18 +23,17 @@ import java.util.List;
 /**
  * api审批流服务
  *
+ * 调用方需使用 application/x‑www‑form‑urlencoded 方式请求
  * @author zyc-admin
  * @date 2022年6月11日
  * @Description: api包下的服务 不需要通过shiro验证拦截，需要自定义的token验证, 通过此api 提供外部平台权限验证
  */
 @Controller("processFlowApi")
-@RequestMapping("api")
-public class ProcessFlowApi {
+@RequestMapping("auth/api")
+public class ProcessFlowApi extends ApiAuth {
 
     @Autowired
     private SessionDao sessionDao;
-    @Autowired
-    private ProductTagMapper productTagMapper;
     @Autowired
     private PermissionMapper permissionMapper;
     @Autowired
@@ -65,23 +62,22 @@ public class ProcessFlowApi {
 
     /**
      * 创建审批流
+     * @param product_code 产品code
+     * @param ak 产品ak
+     * @param request_time 请求秒级时间戳
+     * @param sign 签名信息
      * @param user_account 用户账号
      * @param event_code  审批事件
      * @param event_context  审批事件内容
      * @param event_id  审批事件ID
      * @param param  参数 json格式字符串
-     * @param product_code 产品代码
-     * @param ak  ak
-     * @param sk  sk
      * @return
      */
     @RequestMapping(value = "create_process_by_user", method = RequestMethod.GET, produces = "application/json;charset=UTF-8")
     @ResponseBody
-    public ReturnInfo create_process(String user_account, String event_code,String event_context,String event_id,String param, String product_code,String ak, String sk) {
+    public ReturnInfo create_process(String product_code, String ak, String request_time, String sign, String user_account, String event_code, String event_context, String event_id, String param) {
 
         try{
-            check_aksk(product_code,ak,sk);
-
             //校验账号是否有效
             PermissionUserInfo pui=new PermissionUserInfo();
             pui.setUser_account(user_account);
@@ -104,23 +100,22 @@ public class ProcessFlowApi {
 
     /**
      * 创建审批流(指定审批流code)
+     * @param product_code 产品code
+     * @param ak 产品ak
+     * @param request_time 请求秒级时间戳
+     * @param sign 签名信息
      * @param user_account 用户账号
      * @param flow_code  审批流code
      * @param event_context  审批事件内容
      * @param event_id  审批事件ID
      * @param param  参数 json格式字符串
-     * @param product_code 产品代码
-     * @param ak  ak
-     * @param sk  sk
      * @return
      */
     @RequestMapping(value = "create_process_by_flowcode", method = RequestMethod.GET, produces = "application/json;charset=UTF-8")
     @ResponseBody
-    public ReturnInfo create_process_by_flowcode(String user_account, String flow_code,String event_context,String event_id,String param, String product_code,String ak, String sk) {
+    public ReturnInfo create_process_by_flowcode(String product_code, String ak, String request_time, String sign, String user_account, String flow_code,String event_context,String event_id,String param) {
 
         try{
-            check_aksk(product_code,ak,sk);
-
             //检查flow_code 是否合法
             BpmDefinitionInfo deployedDefinitionByFlowCode = bpmRuntimeService.findDeployedDefinitionByFlowCode(flow_code, product_code);
 
@@ -150,18 +145,18 @@ public class ProcessFlowApi {
 
     /**
      * 获取审批流信息
+     * @param product_code 产品code
+     * @param ak 产品ak
+     * @param request_time 请求秒级时间戳
+     * @param sign 签名信息
      * @param user_account 用户账号
      * @param flow_id 审批流ID
-     * @param product_code 产品代码
-     * @param ak  ak
-     * @param sk  sk
      * @return
      */
     @RequestMapping(value = "process_detail_by_flow_id", method = RequestMethod.POST, produces = "application/json;charset=UTF-8")
     @ResponseBody
-    public ReturnInfo process_detail_by_flow_id(String user_account,String flow_id,String product_code,String ak, String sk) {
+    public ReturnInfo process_detail_by_flow_id(String product_code, String ak, String request_time, String sign, String user_account,String flow_id) {
         try {
-            check_aksk(product_code,ak,sk);
             List<ProcessFlowInfo> pfis = processFlowService.getProcessDetail(flow_id, user_account);
             return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(), "获取流程进度", pfis);
         } catch (Exception e) {
@@ -173,19 +168,32 @@ public class ProcessFlowApi {
 
     /**
      * 审批流-操作,审批,不通过,撤销
+     * @param product_code 产品code
+     * @param ak 产品ak
+     * @param request_time 请求秒级时间戳
+     * @param sign 签名信息
      * @param id 流程ID
      * @param status 状态 0:未审批,1:审批完成,2:不通过,3:撤销
-     * @param product_code 产品代码
-     * @param ak  ak
-     * @param sk  sk
      * @return
      */
     @RequestMapping(value = "process_approve", method = RequestMethod.POST, produces = "application/json;charset=UTF-8")
     @ResponseBody
-    public ReturnInfo process_approve(String id, String status, String action, String action_code, String comment, String product_code,String ak, String sk) {
+    public ReturnInfo process_approve(String product_code, String ak, String request_time, String sign, String id, String status, String action, String action_code, String comment) {
         try {
-            check_aksk(product_code, ak, sk);
+
             ProcessFlowInfo pfi1 = processFlowService.approveProcess(id, status, action, action_code, comment);
+            return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(), "审批", pfi1);
+        } catch (Exception e) {
+            LogUtil.error(this.getClass(), e);
+            return ReturnInfo.build(RETURN_CODE.FAIL.getCode(), "审批失败", e);
+        }
+    }
+
+    @RequestMapping(value = "process_approve_by_flowid_event", method = RequestMethod.POST, produces = "application/json;charset=UTF-8")
+    @ResponseBody
+    public ReturnInfo process_approve_by_flowid_event(String product_code, String ak, String request_time, String sign, String flow_id, String event_code, String status, String comment) {
+        try {
+            ProcessFlowInfo pfi1 = processFlowService.approveProcessByFlowIdAndEvent(flow_id, event_code, status, comment);
             return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(), "审批", pfi1);
         } catch (Exception e) {
             LogUtil.error(this.getClass(), e);
@@ -195,99 +203,25 @@ public class ProcessFlowApi {
 
     /**
      * 审批流-撤销
+     * @param product_code 产品code
+     * @param ak 产品ak
+     * @param request_time 请求秒级时间戳
+     * @param sign 签名信息
      * @param id 流程ID
      * @param comment 意见
-     * @param product_code 产品代码
-     * @param ak  ak
-     * @param sk  sk
      * @return
      */
     @RequestMapping(value = "process_revoke", method = RequestMethod.POST, produces = "application/json;charset=UTF-8")
     @ResponseBody
-    public ReturnInfo process_revoke(String id, String comment, String product_code,String ak, String sk) {
+    public ReturnInfo process_revoke(String product_code, String ak, String request_time, String sign, String id, String comment) {
         try {
-            check_aksk(product_code, ak, sk);
+
             processFlowService.revokeProcess(id, Const.STATUS_RECALL);
             return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(), "审批", null);
         } catch (Exception e) {
             LogUtil.error(this.getClass(), e);
             return ReturnInfo.build(RETURN_CODE.FAIL.getCode(), "审批失败", e);
         }
-    }
-
-
-
-
-    private void check_user(PermissionUserInfo permissionUserInfo) throws Exception {
-        if(permissionUserInfo == null){
-            throw new Exception("用户信息为空");
-        }
-
-        if(StringUtils.isEmpty(permissionUserInfo.getUser_account())){
-            throw new Exception("用户账户为空");
-        }
-        if(StringUtils.isEmpty(permissionUserInfo.getUser_name())){
-            throw new Exception("用户名为空");
-        }
-
-    }
-
-
-    /**
-     * ak,sk 结构md5_秒级时间戳
-     * @param product_code
-     * @param ak
-     * @param sk
-     * @throws Exception
-     */
-    private void check_aksk(String product_code,String ak, String sk) throws Exception {
-        if(StringUtils.isEmpty(product_code)){
-            throw new Exception("产品为空");
-        }
-        if(StringUtils.isEmpty(ak)){
-            throw new Exception("AK为空");
-        }
-        if(StringUtils.isEmpty(sk)){
-            throw new Exception("SK为空");
-        }
-
-        //解密ak,sk ,根据时间
-        String akdec = Encrypt.AESdecrypt(ak);
-        String[] aks = akdec.split("_");
-        if(aks.length!=2 || (System.currentTimeMillis()/1000 - Integer.parseInt(aks[1])) <= 300 ){
-            throw new Exception("AK异常");
-        }
-
-        String skdec = Encrypt.AESdecrypt(ak);
-        String[] sks = skdec.split("_");
-        if(sks.length!=2 || (System.currentTimeMillis()/1000 - Integer.parseInt(sks[1])) <= 300  ){
-            throw new Exception("SK异常");
-        }
-
-        //验证ak,sk
-        ProductTagInfo productTagInfo=new ProductTagInfo();
-        productTagInfo.setProduct_code(product_code);
-        productTagInfo.setAk(aks[0]);
-        productTagInfo.setSk(sks[0]);
-        productTagInfo.setStatus(Const.PRODUCT_ENABLE);
-        ProductTagInfo pti = productTagMapper.selectOne(productTagInfo);
-        if(pti == null){
-            throw new Exception("无效的ak/sk,请确认产品与ak/sk是否匹配");
-        }
-    }
-
-    /**
-     * 验证token 是否有效
-     * @param token
-     * @return
-     */
-    private boolean valid(String token) {
-        try {
-            Session session = sessionDao.readSession(token);
-        } catch (Exception e) {
-            return false;
-        }
-        return true;
     }
 
 }

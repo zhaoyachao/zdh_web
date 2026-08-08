@@ -5,7 +5,6 @@ import com.alibaba.csp.sentinel.annotation.SentinelResource;
 import com.google.common.collect.Lists;
 import com.zyc.notscan.ExampleBuilder;
 import com.zyc.zdh.controller.BaseController;
-import com.zyc.zdh.controller.ZdhProcessFlowController;
 import com.zyc.zdh.dao.PushChannelPoolMapper;
 import com.zyc.zdh.dao.PushTemplateDraftMapper;
 import com.zyc.zdh.dao.PushTemplateMapper;
@@ -418,7 +417,10 @@ public class PushTemplateController extends BaseController {
                                         String sign_code = ((Map<String, Object>)reportMap.get(channel_code)).get("sign_code").toString();
                                         SmsTemplateResponse response = pushxSmsTemplateService.createTemplate(channel_code, sign_code, draft.getTemplate_name(), sms.getOrDefault("content", "").toString(), "");
                                         if(response!=null && response.isSuccess()){
-                                            templateMap.put(channel_code, response.getData().getTemplate_id());
+                                            Map<String, Object> responseData = new HashMap<>();
+                                            responseData.put("template_id", response.getData().getTemplate_id());
+                                            responseData.put("status", "auditing");
+                                            templateMap.put(channel_code, responseData);
                                         }
                                     }
                                 }
@@ -434,10 +436,11 @@ public class PushTemplateController extends BaseController {
                     draft.setTemplate_config(sourceInfo.getTemplate_config());
                 }
             }
-            processFlowService.createProcess(getUser().getUserName(),  getUserGroup(), draft.getProduct_code(), EventCode.PUSH_TEMPLATE_APPROVE.getCode(), "消息模版审批-"+draft.getTemplate_id(), draft.getId(),JsonUtil.formatJsonString(params));
+            String flowId = processFlowService.createProcess(getUser().getUserName(), getUserGroup(), draft.getProduct_code(), EventCode.PUSH_TEMPLATE_APPROVE.getCode(), "消息模版审批-" + draft.getTemplate_id(), draft.getId(), JsonUtil.formatJsonString(params));
             // 更新草稿状态为审批中
             draft.setStatus("2");
             draft.setUpdate_time(new Timestamp(System.currentTimeMillis()));
+            draft.setFlow_id(flowId);
             pushTemplateDraftMapper.updateByPrimaryKeySelective(draft);
 
             return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(), "提交审批成功", draft);

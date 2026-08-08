@@ -1,16 +1,14 @@
 package com.zyc.zdh.api;
 
 import com.zyc.zdh.ZdhApplication;
+import com.zyc.zdh.api.auth.PermissionApi;
 import com.zyc.zdh.entity.ReturnInfo;
-import com.zyc.zdh.monitor.Sys;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.junit4.SpringRunner;
-
-import static org.junit.Assert.*;
 
 @RunWith(SpringRunner.class)
 @SpringBootTest(classes = {ZdhApplication.class})

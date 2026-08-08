@@ -1,7 +1,8 @@
 package com.zyc.notscan;
 
-import tk.mybatis.mapper.entity.Example;
 import org.apache.commons.lang3.StringUtils;
+import tk.mybatis.mapper.entity.Example;
+
 import java.util.Arrays;
 import java.util.Collection;
 

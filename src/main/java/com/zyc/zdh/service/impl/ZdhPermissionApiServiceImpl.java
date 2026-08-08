@@ -1,15 +1,11 @@
 package com.zyc.zdh.service.impl;
 
 import cn.hutool.core.util.ReUtil;
-import cn.hutool.crypto.Mode;
-import cn.hutool.crypto.Padding;
-import cn.hutool.crypto.symmetric.AES;
 import com.google.common.collect.Lists;
 import com.zyc.zdh.dao.*;
 import com.zyc.zdh.entity.*;
 import com.zyc.zdh.service.ZdhPermissionApiService;
 import com.zyc.zdh.shiro.SessionDao;
-import com.zyc.zdh.util.ConfigUtil;
 import com.zyc.zdh.util.Const;
 import com.zyc.zdh.util.LogUtil;
 import org.apache.commons.lang3.StringUtils;
@@ -31,8 +27,6 @@ public class ZdhPermissionApiServiceImpl implements ZdhPermissionApiService {
     @Autowired
     private SessionDao sessionDao;
     @Autowired
-    private ProductTagMapper productTagMapper;
-    @Autowired
     private ResourceTreeMapper resourceTreeMapper;
     @Autowired
     private PermissionMapper permissionMapper;
@@ -53,15 +47,13 @@ public class ZdhPermissionApiServiceImpl implements ZdhPermissionApiService {
      * 申请产品 获取ak,sk, 暂未实现
      * @param user_account 用户账号
      * @param product_code 产品代码
-     * @param ak  ak
-     * @param sk  sk
      * @return
      */
     @Override
-    public ReturnInfo apply_product_by_user(String product_code, String ak, String sk, String user_account) {
+    public ReturnInfo apply_product_by_user(String product_code,  String user_account) {
 
         try{
-            check_aksk(product_code, ak, sk);
+
             //提前创建好审批流
 
 
@@ -78,19 +70,31 @@ public class ZdhPermissionApiServiceImpl implements ZdhPermissionApiService {
     /**
      * 新增用户
      * @param product_code 产品代码
-     * @param ak  ak
-     * @param sk  sk
-     * @param permissionUserInfo
+     * @param user_account 账号
+     * @param user_name 用户名
+     * @param email 邮件
+     * @param phone 手机号
+     * @param user_group 用户组
+     * @param roles 角色,多个逗号分隔组成的字符串
      * @return
      */
     @Override
-    public ReturnInfo add_user_by_product(String product_code,String ak, String sk, PermissionUserInfo permissionUserInfo) {
+    public ReturnInfo add_user_by_product(String product_code, String user_account,
+                                          String user_name, String email, String phone, String user_group, String roles) {
 
         try{
             //检查ak,sk
-            check_aksk(product_code, ak, sk);
-
+            PermissionUserInfo permissionUserInfo = new PermissionUserInfo();
             permissionUserInfo.setProduct_code(product_code);
+            permissionUserInfo.setUser_account(user_account);
+            permissionUserInfo.setEnable(Const.TRUR);
+            permissionUserInfo.setCreate_time(new Timestamp(System.currentTimeMillis()));
+            permissionUserInfo.setUpdate_time(new Timestamp(System.currentTimeMillis()));
+            permissionUserInfo.setUser_group(user_group);
+            permissionUserInfo.setUser_name(user_name);
+            permissionUserInfo.setEmail(email);
+            permissionUserInfo.setPhone(phone);
+            permissionUserInfo.setRoles(roles);
             //检查用户信息
             check_user(permissionUserInfo);
 
@@ -107,56 +111,20 @@ public class ZdhPermissionApiServiceImpl implements ZdhPermissionApiService {
         }
     }
 
-    /**
-     * 更新用户信息
-     * @param product_code 产品代码
-     * @param ak  ak
-     * @param sk  sk
-     * @param permissionUserInfo
-     * @return
-     */
-    @Override
-    public ReturnInfo update_user_by_product(String product_code,String ak, String sk, PermissionUserInfo permissionUserInfo) {
-
-        try{
-            //检查ak,sk
-            check_aksk(product_code, ak, sk);
-
-            //检查product_code 和用户信息是否一致
-
-            if(product_code != permissionUserInfo.getProduct_code()){
-                throw new Exception("存在多个产品code");
-            }
-
-            //检查用户信息
-            check_user(permissionUserInfo);
-
-            //新增用户
-            permissionMapper.updateByPrimaryKeySelective(permissionUserInfo);
-
-            //返回统一信息
-            return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(), "更新成功", null);
-        }catch (Exception e){
-            return ReturnInfo.build(RETURN_CODE.FAIL.getCode(), "更新失败", e);
-        }
-    }
-
 
     /**
      * 启用/禁用用户
      * @param product_code 产品代码
-     * @param ak  ak
-     * @param sk  sk
      * @param user_account 用户账号
      * @param enable 是否启用true/false
      * @return
      */
     @Override
-    public ReturnInfo enable_user_by_product(String product_code,String ak, String sk, String user_account, String enable) {
+    public ReturnInfo enable_user_by_product(String product_code, String user_account, String enable) {
 
         try{
             //检查ak,sk
-            check_aksk(product_code, ak, sk);
+
 
             check_enable(enable);
 
@@ -183,18 +151,16 @@ public class ZdhPermissionApiServiceImpl implements ZdhPermissionApiService {
     /**
      * 批量启用/禁用用户
      * @param product_code 产品代码
-     * @param ak  ak
-     * @param sk  sk
      * @param user_account 用户账号
      * @param enable 是否启用true/false
      * @return
      */
     @Override
-    public ReturnInfo update_batch_user_by_product(String product_code,String ak, String sk, String[] user_account, String enable) {
+    public ReturnInfo update_batch_user_by_product(String product_code, String[] user_account, String enable) {
 
         try{
             //检查ak,sk
-            check_aksk(product_code, ak, sk);
+
 
             check_enable(enable);
             for (String u: user_account){
@@ -221,26 +187,24 @@ public class ZdhPermissionApiServiceImpl implements ZdhPermissionApiService {
     /**
      * 根据用户名密码获取用户信息
      * @param product_code 产品代码
-     * @param ak  ak
-     * @param sk  sk
      * @param user_account 用户账号
      * @return
      */
     @Override
-    public ReturnInfo auth(String product_code, String ak, String sk, String user_account, String password, String auth_type,
+    public ReturnInfo auth(String product_code,  String user_account, String password, String auth_type,
                            Map<String, List<String>> in_auths, Map<String,List<String>> out_auths) {
 
         try{
             //检查ak,sk
-            check_aksk(product_code, ak, sk);
+
 
             //获取产品类型
             //检查auth_type,密码校验还是权限认证
             if(auth_type.equalsIgnoreCase("Authen")){
                 //密码验证
-                return password(product_code, ak, sk, user_account, password);
+                return ReturnInfo.build(RETURN_CODE.FAIL.getCode(), "查询失败", "不支持的权限校验");
             }else if(auth_type.equalsIgnoreCase("Author")){
-                return auth_hive(product_code, ak, sk, user_account,in_auths,out_auths);
+                return auth_hive(product_code, user_account,in_auths,out_auths);
             }
             return ReturnInfo.build(RETURN_CODE.FAIL.getCode(), "查询失败", "不支持的权限校验");
         }catch (Exception e){
@@ -248,28 +212,7 @@ public class ZdhPermissionApiServiceImpl implements ZdhPermissionApiService {
         }
     }
 
-    private ReturnInfo password(String product_code,String ak, String sk, String user_account,String password){
-        //password解密
-        String user_password = aes(password, ConfigUtil.getValue(ConfigUtil.ZDH_AUTH_PASSWORD_KEY).toString(), ConfigUtil.getValue(ConfigUtil.ZDH_AUTH_PASSWORD_IV).toString());
-
-        //更新用户
-        Example example=new Example(PermissionUserInfo.class);
-        Example.Criteria criteria = example.createCriteria();
-        criteria.andEqualTo("user_account", user_account);
-        criteria.andEqualTo("user_password", user_password);
-        criteria.andEqualTo("product_code", product_code);
-        criteria.andEqualTo("enable", Const.TRUR);
-
-        List<PermissionUserInfo> permissionUserInfos = permissionMapper.selectByExample(example);
-
-        if(permissionUserInfos!=null && permissionUserInfos.size()==1){
-            permissionUserInfos.get(0).setUser_password("");
-            return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(), "查询成功", permissionUserInfos.get(0));
-        }
-        return ReturnInfo.build(RETURN_CODE.FAIL.getCode(), "查询失败", "未找到用户信息");
-    }
-
-    private ReturnInfo auth_hive(String product_code,String ak, String sk, String user_account,
+    private ReturnInfo auth_hive(String product_code, String user_account,
                                  Map<String,List<String>> in_auths, Map<String,List<String>> out_auths){
         //验证权限
 
@@ -281,17 +224,15 @@ public class ZdhPermissionApiServiceImpl implements ZdhPermissionApiService {
     /**
      * 根据用户名密码获取用户信息
      * @param product_code 产品代码
-     * @param ak  ak
-     * @param sk  sk
      * @param user_account 用户账号
      * @return
      */
     @Override
-    public ReturnInfo<PermissionUserInfo> get_user_by_product_password(String product_code,String ak, String sk, String user_account) {
+    public ReturnInfo<PermissionUserInfo> get_user_by_product_password(String product_code, String user_account) {
 
         try{
             //检查ak,sk
-            check_aksk(product_code, ak, sk);
+
 
 
             //更新用户
@@ -317,17 +258,15 @@ public class ZdhPermissionApiServiceImpl implements ZdhPermissionApiService {
     /**
      * 获取用户信息
      * @param product_code 产品代码
-     * @param ak  ak
-     * @param sk  sk
      * @param user_account 用户账号
      * @return
      */
     @Override
-    public ReturnInfo<PermissionUserInfo> get_user_by_product(String product_code,String ak, String sk, String user_account) {
+    public ReturnInfo<PermissionUserInfo> get_user_by_product(String product_code, String user_account) {
 
         try{
             //检查ak,sk
-            check_aksk(product_code, ak, sk);
+
 
             check_user_account(user_account);
 
@@ -353,17 +292,15 @@ public class ZdhPermissionApiServiceImpl implements ZdhPermissionApiService {
     /**
      * 批量获取用户信息
      * @param product_code 产品代码
-     * @param ak  ak
-     * @param sk  sk
      * @param user_account 用户账号
      * @return
      */
     @Override
-    public ReturnInfo<List<PermissionUserInfo>> get_user_list_by_product_users(String product_code,String ak, String sk, String[] user_account) {
+    public ReturnInfo<List<PermissionUserInfo>> get_user_list_by_product_users(String product_code, String[] user_account) {
 
         try{
             //检查ak,sk
-            check_aksk(product_code, ak, sk);
+
 
             for(String u: user_account){
                 check_user_account(u);
@@ -388,16 +325,14 @@ public class ZdhPermissionApiServiceImpl implements ZdhPermissionApiService {
     /**
      * 获取产品下所有用户
      * @param product_code 产品代码
-     * @param ak  ak
-     * @param sk  sk
      * @return
      */
     @Override
-    public ReturnInfo<List<PermissionUserInfo>> get_user_by_product(String product_code,String ak, String sk) {
+    public ReturnInfo<List<PermissionUserInfo>> get_user_by_product(String product_code) {
 
         try{
             //检查ak,sk
-            check_aksk(product_code, ak, sk);
+
 
             //更新用户
             Example example=new Example(PermissionUserInfo.class);
@@ -424,17 +359,15 @@ public class ZdhPermissionApiServiceImpl implements ZdhPermissionApiService {
     /**
      * 新增用户组
      * @param product_code 产品代码
-     * @param ak  ak
-     * @param sk  sk
      * @param user_group 用户组code
      * @return
      */
     @Override
-    public ReturnInfo add_user_group_by_product(String product_code,String ak, String sk, String user_group) {
+    public ReturnInfo add_user_group_by_product(String product_code, String user_group) {
 
         try{
             //检查ak,sk
-            check_aksk(product_code, ak, sk);
+
 
             check_user_group(user_group);
 
@@ -470,17 +403,15 @@ public class ZdhPermissionApiServiceImpl implements ZdhPermissionApiService {
     /**
      * 增加角色
      * @param product_code 产品代码
-     * @param ak  ak
-     * @param sk  sk
      * @param role_info
      * @return
      */
     @Override
-    public ReturnInfo add_role_by_product(String product_code,String ak, String sk, RoleInfo role_info) {
+    public ReturnInfo add_role_by_product(String product_code, RoleInfo role_info) {
 
         try{
             //检查ak,sk
-            check_aksk(product_code, ak, sk);
+
 
             //检查角色信息
             check_role(role_info);
@@ -504,18 +435,16 @@ public class ZdhPermissionApiServiceImpl implements ZdhPermissionApiService {
     /**
      * 禁用/启用 角色
      * @param product_code 产品代码
-     * @param ak  ak
-     * @param sk  sk
      * @param role_code
      * @param enable true/false
      * @return
      */
     @Override
-    public ReturnInfo enable_role_by_product(String product_code,String ak, String sk, String role_code, String enable) {
+    public ReturnInfo enable_role_by_product(String product_code, String role_code, String enable) {
 
         try{
             //检查ak,sk
-            check_aksk(product_code, ak, sk);
+
 
             check_enable(enable);
 
@@ -539,19 +468,17 @@ public class ZdhPermissionApiServiceImpl implements ZdhPermissionApiService {
      * 角色增加资源
      * tips: 每次角色增加资源以全量方式增加,会提前删除当前角色下的资源配置
      * @param product_code 产品代码
-     * @param ak  ak
-     * @param sk  sk
      * @param role_code 角色code
      * @param resource_ids 资源ID列表
      * @return
      */
     @Override
     @Transactional(propagation= Propagation.NESTED)
-    public ReturnInfo enable_role_by_product(String product_code,String ak, String sk, String role_code, String[] resource_ids) {
+    public ReturnInfo enable_role_by_product(String product_code, String role_code, String[] resource_ids) {
 
         try{
             //检查ak,sk
-            check_aksk(product_code, ak, sk);
+
 
             List<RoleResourceInfo> rris = new ArrayList<>();
             for (String rid : resource_ids) {
@@ -577,17 +504,15 @@ public class ZdhPermissionApiServiceImpl implements ZdhPermissionApiService {
     /**
      * 根据role_code 获取角色
      * @param product_code 产品代码
-     * @param ak  ak
-     * @param sk  sk
      * @param role_code 角色code
      * @return
      */
     @Override
-    public ReturnInfo<RoleInfo> get_role_by_product(String product_code,String ak, String sk, String role_code) {
+    public ReturnInfo<RoleInfo> get_role_by_product(String product_code, String role_code) {
 
         try{
             //检查ak,sk
-            check_aksk(product_code, ak, sk);
+
 
             check_str(role_code, "角色code");
 
@@ -609,16 +534,14 @@ public class ZdhPermissionApiServiceImpl implements ZdhPermissionApiService {
     /**
      * 获取产品线下所有角色
      * @param product_code 产品代码
-     * @param ak  ak
-     * @param sk  sk
      * @return
      */
     @Override
-    public ReturnInfo<List<RoleInfo>> get_role_list_by_product(String product_code,String ak, String sk) {
+    public ReturnInfo<List<RoleInfo>> get_role_list_by_product(String product_code) {
 
         try{
             //检查ak,sk
-            check_aksk(product_code, ak, sk);
+
 
             RoleInfo roleInfo=new RoleInfo();
             roleInfo.setProduct_code(product_code);
@@ -638,16 +561,14 @@ public class ZdhPermissionApiServiceImpl implements ZdhPermissionApiService {
      * 获取角色下的用户列表
      * @param product_code 产品代码
      * @param role_code 角色code
-     * @param ak ak
-     * @param sk sk
      * @return
      */
     @Override
-    public ReturnInfo<List<PermissionUserInfo>> get_user_list_by_product_role(String product_code,String ak, String sk,String role_code) {
+    public ReturnInfo<List<PermissionUserInfo>> get_user_list_by_product_role(String product_code,String role_code) {
 
         try{
             //检查ak,sk
-            check_aksk(product_code, ak, sk);
+
 
             check_str(role_code, "角色code");
 
@@ -679,16 +600,14 @@ public class ZdhPermissionApiServiceImpl implements ZdhPermissionApiService {
     /**
      * 新增资源
      * @param product_code 产品代码
-     * @param ak  ak
-     * @param sk  sk
      * @param resource_tree_info
      * @return
      */
     @Override
-    public ReturnInfo add_resource_by_product(String product_code,String ak, String sk, ResourceTreeInfo resource_tree_info) {
+    public ReturnInfo add_resource_by_product(String product_code, ResourceTreeInfo resource_tree_info) {
 
         try{
-            check_aksk(product_code, ak, sk);
+
             resource_tree_info.setProduct_code(product_code);
 
             //检查资源信息 todo 待补充
@@ -705,17 +624,15 @@ public class ZdhPermissionApiServiceImpl implements ZdhPermissionApiService {
     /**
      * 批量增加资源
      * @param product_code 产品代码
-     * @param ak  ak
-     * @param sk  sk
      * @param resource_tree_info
      * @return
      */
     @Override
     @Transactional(propagation= Propagation.NESTED)
-    public ReturnInfo add_batch_resource_by_product(String product_code,String ak, String sk, @RequestBody List<ResourceTreeInfo> resource_tree_info) {
+    public ReturnInfo add_batch_resource_by_product(String product_code, @RequestBody List<ResourceTreeInfo> resource_tree_info) {
 
         try{
-            check_aksk(product_code, ak, sk);
+
             for (ResourceTreeInfo rti:resource_tree_info){
                 rti.setProduct_code(product_code);
                 int result = resourceTreeMapper.insertSelective(rti);
@@ -735,20 +652,18 @@ public class ZdhPermissionApiServiceImpl implements ZdhPermissionApiService {
      * 通过用户账户 获取资源信息
      * @param user_account 用户账号
      * @param product_code 产品代码
-     * @param ak  ak
-     * @param sk  sk
      * @return
      */
     @Override
-    public ReturnInfo<List<UserResourceInfo2>> resources_by_user(String product_code,String ak, String sk, String user_account) {
+    public ReturnInfo<List<UserResourceInfo2>> resources_by_user(String product_code, String user_account) {
 
         try{
-            check_aksk(product_code, ak, sk);
+
             //验证用户和产品是否匹配 todo 此处需要实现,在前端增加 用户申请产品,通过后记录用户和产品对应关系
 
             check_user_account(user_account);
 
-            ReturnInfo<PermissionUserInfo> returnInfo = get_user_by_product_password(product_code, ak, sk, user_account);
+            ReturnInfo<PermissionUserInfo> returnInfo = get_user_by_product_password(product_code, user_account);
             String roles = returnInfo.getResult().getRoles();
             if (roles == null || roles.isEmpty()){
                 return ReturnInfo.build(RETURN_CODE.FAIL.getCode(), "用户未绑定角色", null);
@@ -769,16 +684,14 @@ public class ZdhPermissionApiServiceImpl implements ZdhPermissionApiService {
     /**
      * 通过角色code获取资源
      * @param product_code 产品代码
-     * @param ak  ak
-     * @param sk  sk
      * @param role_code 角色code
      * @return
      */
     @Override
-    public ReturnInfo resources_by_role(String product_code,String ak, String sk, String role_code) {
+    public ReturnInfo resources_by_role(String product_code, String role_code) {
 
         try{
-            check_aksk(product_code, ak, sk);
+
             //验证用户和产品是否匹配 todo 此处需要实现,在前端增加 用户申请产品,通过后记录用户和产品对应关系
 
             check_str(role_code, "角色code");
@@ -800,16 +713,14 @@ public class ZdhPermissionApiServiceImpl implements ZdhPermissionApiService {
     /**
      * 获取产品线下所有维度code
      * @param product_code 产品代码
-     * @param ak  ak
-     * @param sk  sk
      * @return
      */
     @Override
-    public ReturnInfo<List<PermissionDimensionInfo>> get_dimension_list_by_product(String product_code,String ak, String sk) {
+    public ReturnInfo<List<PermissionDimensionInfo>> get_dimension_list_by_product(String product_code) {
 
         try{
             //检查ak,sk
-            check_aksk(product_code, ak, sk);
+
 
             PermissionDimensionInfo permissionDimensionInfo=new PermissionDimensionInfo();
             permissionDimensionInfo.setProduct_code(product_code);
@@ -829,16 +740,14 @@ public class ZdhPermissionApiServiceImpl implements ZdhPermissionApiService {
     /**
      * 获取产品线下所有维度值
      * @param product_code 产品代码
-     * @param ak  ak
-     * @param sk  sk
      * @return
      */
     @Override
-    public ReturnInfo<List<PermissionDimensionValueInfo>> get_dimension_value_list_by_product(String product_code,String ak, String sk) {
+    public ReturnInfo<List<PermissionDimensionValueInfo>> get_dimension_value_list_by_product(String product_code) {
 
         try{
             //检查ak,sk
-            check_aksk(product_code, ak, sk);
+
 
             PermissionDimensionValueInfo permissionDimensionValueInfo=new PermissionDimensionValueInfo();
             permissionDimensionValueInfo.setProduct_code(product_code);
@@ -858,16 +767,14 @@ public class ZdhPermissionApiServiceImpl implements ZdhPermissionApiService {
     /**
      * 获取用户在产品线下绑定的维度信息
      * @param product_code 产品代码
-     * @param ak  ak
-     * @param sk  sk
      * @return
      */
     @Override
-    public ReturnInfo<List<PermissionDimensionInfo>> get_user_dimension_list_by_product(String product_code,String ak, String sk, String user_account) {
+    public ReturnInfo<List<PermissionDimensionInfo>> get_user_dimension_list_by_product(String product_code, String user_account) {
 
         try{
             //检查ak,sk
-            check_aksk(product_code, ak, sk);
+
 
             PermissionDimensionInfo permissionDimensionInfo=new PermissionDimensionInfo();
             permissionDimensionInfo.setProduct_code(product_code);
@@ -886,17 +793,15 @@ public class ZdhPermissionApiServiceImpl implements ZdhPermissionApiService {
     /**
      * 获取用户在产品线下所有维度值
      * @param product_code 产品代码
-     * @param ak  ak
-     * @param sk  sk
      * @param user_account
      * @return
      */
     @Override
-    public ReturnInfo<List<PermissionUserDimensionValueInfo>> get_user_dimension_value_list_by_product(String product_code,String ak, String sk, String user_account) {
+    public ReturnInfo<List<PermissionUserDimensionValueInfo>> get_user_dimension_value_list_by_product(String product_code, String user_account) {
 
         try{
             //检查ak,sk
-            check_aksk(product_code, ak, sk);
+
 
             check_user_account(user_account);
 
@@ -918,17 +823,15 @@ public class ZdhPermissionApiServiceImpl implements ZdhPermissionApiService {
     /**
      * 获取用户组在产品线下绑定所有维度信息
      * @param product_code 产品代码
-     * @param ak  ak
-     * @param sk  sk
      * @param group_code 用户组code
      * @return
      */
     @Override
-    public ReturnInfo<List<PermissionDimensionInfo>> get_usergroup_dimension_list_by_product(String product_code,String ak, String sk, String group_code) {
+    public ReturnInfo<List<PermissionDimensionInfo>> get_usergroup_dimension_list_by_product(String product_code, String group_code) {
 
         try{
             //检查ak,sk
-            check_aksk(product_code, ak, sk);
+
             check_user_group(group_code);
 
             PermissionDimensionInfo permissionDimensionInfo=new PermissionDimensionInfo();
@@ -948,17 +851,15 @@ public class ZdhPermissionApiServiceImpl implements ZdhPermissionApiService {
     /**
      * 获取用户组在产品线下所有维度值信息
      * @param product_code 产品代码
-     * @param ak  ak
-     * @param sk  sk
      * @param group_code 用户组code
      * @return
      */
     @Override
-    public ReturnInfo<List<PermissionUserGroupDimensionValueInfo>> get_usergroup_dimension_value_list_by_product(String product_code,String ak, String sk, String group_code) {
+    public ReturnInfo<List<PermissionUserGroupDimensionValueInfo>> get_usergroup_dimension_value_list_by_product(String product_code, String group_code) {
 
         try{
             //检查ak,sk
-            check_aksk(product_code, ak, sk);
+
             check_user_group(group_code);
 
             PermissionUserGroupDimensionValueInfo permissionUserGroupDimensionValueInfo=new PermissionUserGroupDimensionValueInfo();
@@ -1028,60 +929,6 @@ public class ZdhPermissionApiServiceImpl implements ZdhPermissionApiService {
             throw new Exception("用户名为空");
         }
 
-    }
-
-
-    /**
-     * ak,sk 结构md5_秒级时间戳
-     * @param product_code
-     * @param ak
-     * @param sk
-     * @throws Exception
-     */
-    private void check_aksk(String product_code,String ak, String sk) throws Exception {
-        if(StringUtils.isEmpty(product_code)){
-            throw new Exception("产品为空");
-        }
-        if(StringUtils.isEmpty(ak)){
-            throw new Exception("AK为空");
-        }
-        if(StringUtils.isEmpty(sk)){
-            throw new Exception("SK为空");
-        }
-
-        check_product(product_code);
-        //解密ak,sk ,根据时间
-//        String akdec = Encrypt.AESdecrypt(ak);
-//        String[] aks = akdec.split("_");
-//        if(aks.length!=2 || (System.currentTimeMillis()/1000 - Integer.parseInt(aks[1])) <= 300 ){
-//            //throw new Exception("AK异常");
-//        }
-
-//        String skdec = Encrypt.AESdecrypt(ak);
-//        String[] sks = skdec.split("_");
-//        if(sks.length!=2 || (System.currentTimeMillis()/1000 - Integer.parseInt(sks[1])) <= 300  ){
-//           // throw new Exception("SK异常");
-//        }
-
-        //验证ak,sk
-        ProductTagInfo productTagInfo=new ProductTagInfo();
-        productTagInfo.setProduct_code(product_code);
-        productTagInfo.setAk(ak);
-        productTagInfo.setSk(sk);
-        productTagInfo.setStatus(Const.PRODUCT_ENABLE);
-        ProductTagInfo pti = productTagMapper.selectOne(productTagInfo);
-        if(pti == null){
-            throw new Exception("无效的ak/sk,请确认产品与ak/sk是否匹配");
-        }
-    }
-
-
-    private String aes(String password,String password_key,String iv){
-        AES aes = new AES(Mode.CBC, Padding.PKCS5Padding, password_key.getBytes(), iv.getBytes());
-
-        // 加密并进行Base转码
-        String encrypt = aes.decryptStr(password);
-        return encrypt;
     }
 
     /**

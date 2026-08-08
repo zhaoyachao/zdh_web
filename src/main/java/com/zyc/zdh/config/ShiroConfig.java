@@ -280,6 +280,7 @@ public class ShiroConfig {
 		filterMap.put(project_pre+"/css/**", "anon");
 		filterMap.put(project_pre+"/img/**", "anon");
 		filterMap.put(project_pre+"/api/**", "anon");
+		filterMap.put(project_pre+"/auth/api/**", "anon");
 		filterMap.put(project_pre+"/logout", "anon");
 		filterMap.put(project_pre+"/captcha", "anon");
 		filterMap.put(project_pre+"/check_captcha", "anon");
