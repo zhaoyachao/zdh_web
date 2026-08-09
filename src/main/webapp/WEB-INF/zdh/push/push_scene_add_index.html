@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>ZDH 场景推送配置</title>
+    <meta name="keywords" content="ZDH 场景推送配置">
+    <meta name="description" content="ZDH 场景推送配置">
+
+    <link rel="shortcut icon" href="img/favicon.ico">
+    <link href="css/plugins/chosen/chosen.css" rel="stylesheet">
+    <link href="css/bootstrap.min.css?v=3.3.6" rel="stylesheet">
+    <link href="css/font-awesome.css?v=4.4.0" rel="stylesheet">
+    <link href="css/animate.css" rel="stylesheet">
+    <link href="css/style.css?v=4.1.0" rel="stylesheet">
+
+    <style>
+        /* 场景选择卡片 */
+        .scene-cards { display:flex; flex-wrap:wrap; gap:24px; padding:20px 0; }
+        .scene-card {
+            width:280px; border:2px solid #e7e7e7; border-radius:8px;
+            cursor:pointer; transition:all 0.3s; overflow:hidden;
+        }
+        .scene-card:hover {
+            border-color:#1ab394; box-shadow:0 4px 20px rgba(0,0,0,0.12);
+            transform:translateY(-4px);
+        }
+        .scene-card.selected {
+            border-color:#1ab394; box-shadow:0 4px 20px rgba(26,179,148,0.25);
+        }
+        .scene-card-header {
+            height:120px; display:flex; align-items:center; justify-content:center;
+            font-size:48px; color:#fff;
+        }
+        .scene-card-header.file-push { background:linear-gradient(135deg,#1ab394,#36d7b7); }
+        .scene-card-body { padding:15px; }
+        .scene-card-body h4 { margin:0 0 8px; font-weight:600; color:#333; }
+        .scene-card-body p { margin:0; color:#888; font-size:13px; line-height:1.6; }
+
+        /* 场景标签 */
+        .scene-badge {
+            display:inline-block; padding:2px 8px; border-radius:3px;
+            font-size:12px; color:#fff; margin-top:8px;
+        }
+        .scene-badge.active { background:#1ab394; }
+        .scene-badge.coming { background:#f8ac59; }
+
+        /* 配置区域(先显示让chosen计算宽度,JS初始化后再隐藏) */
+        #scene_config_area { margin-top:20px; }
+        .config-section {
+            border:1px solid #e7e7e7; border-radius:6px;
+            padding:20px; margin-bottom:20px; background:#fafafa;
+        }
+        .config-section h4 {
+            margin:0 0 15px; padding-bottom:10px;
+            border-bottom:1px solid #e7e7e7; color:#333;
+        }
+        .file-upload-area {
+            border:2px dashed #e7e7e7; border-radius:6px; padding:30px;
+            text-align:center; cursor:pointer; transition:border-color 0.3s;
+        }
+        .file-upload-area:hover { border-color:#1ab394; }
+        .file-upload-area .fa { font-size:36px; color:#ccc; margin-bottom:10px; }
+        .file-upload-area p { color:#999; margin:5px 0; }
+        .file-info {
+            margin-top:10px; padding:10px; background:#fff;
+            border-radius:4px; border:1px solid #e7e7e7; display:none;
+        }
+        .file-info .file-name { font-weight:600; color:#333; }
+        .file-info .file-size { color:#999; font-size:12px; }
+
+        /* Cron生成器样式 */
+        #cron_generator .zhiding .block{ width:50px; margin-right:10px; display:inline-block; }
+        #cron_generator input[type=number] { height:25px; width:52px; }
+        #cron_generator .radio { margin-bottom:3px; }
+        .alert-box{display:none;position:fixed;top:30%;width:30%;left:35%;z-index:9999;text-align:center;}
+
+        /* 参数输入行 */
+        .param-row { display:flex; align-items:center; margin-bottom:8px; gap:8px; }
+        .param-row .param-label { flex:0 0 150px; font-weight:600; color:#555; text-align:right; padding-right:10px; }
+        .param-row .param-input { flex:1; }
+    </style>
+
+</head>
+
+<body class="gray-bg">
+    <div class="wrapper wrapper-content animated fadeInRight">
+        <div class="row">
+            <div class="col-sm-12">
+                <div class="ibox float-e-margins">
+                    <div class="ibox-title">
+                        <h5>场景推送配置</h5>
+                    </div>
+                    <div class="ibox-content">
+
+                        <!-- 隐藏字段 -->
+                        <input type="hidden" id="id" name="id" value="">
+                        <input type="hidden" id="scene_type" name="scene_type" value="">
+                        <input type="hidden" id="file_token" name="file_token" value="">
+                        <input type="hidden" id="file_url" name="file_url" value="">
+
+                        <!-- 场景选择区域 -->
+                        <div id="scene_select_area">
+                            <h4 style="margin-bottom:5px;">选择推送场景</h4>
+                            <p style="color:#999;margin-bottom:15px;">请选择需要配置的推送场景类型</p>
+                            <div class="scene-cards">
+                                <!-- 文件推送场景 -->
+                                <div class="scene-card" data-scene-type="file_push" onclick="selectScene(this)">
+                                    <div class="scene-card-header file-push">
+                                        <i class="fa fa-file-text-o"></i>
+                                    </div>
+                                    <div class="scene-card-body">
+                                        <h4>文件推送</h4>
+                                        <p>通过上传文件批量推送消息，支持定时任务执行，配置推送模版和参数。</p>
+                                        <span class="scene-badge active">可用</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 场景配置区域(选择场景后显示) -->
+                        <div id="scene_config_area">
+
+                            <!-- 已选场景提示 -->
+                            <div style="margin-bottom:20px;padding:10px 15px;background:#f3f9f8;border-radius:4px;border-left:3px solid #1ab394;">
+                                <span style="color:#1ab394;font-weight:600;">已选场景：</span>
+                                <span id="selected_scene_name">文件推送</span>
+                                <a href="javascript:void(0)" onclick="backToSelect()" style="margin-left:15px;color:#999;">重新选择</a>
+                            </div>
+
+                            <!-- 基本信息 -->
+                            <div class="config-section">
+                                <h4><i class="fa fa-info-circle" style="color:#1ab394;margin-right:8px;"></i>基本信息</h4>
+                                <form class="form-horizontal" id="scene_base_form">
+                                    <div class="form-group">
+                                        <label class="col-sm-2 control-label">场景编码 <span style="color:red;">*</span></label>
+                                        <div class="col-sm-8">
+                                            <input id="scene_code" name="scene_code" type="text" class="form-control" placeholder="请输入场景编码（唯一标识）">
+                                        </div>
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="col-sm-2 control-label">场景名称 <span style="color:red;">*</span></label>
+                                        <div class="col-sm-8">
+                                            <input id="scene_name" name="scene_name" type="text" class="form-control" placeholder="请输入场景名称">
+                                        </div>
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="col-sm-2 control-label">归属产品 <span style="color:red;">*</span></label>
+                                        <div class="col-sm-8">
+                                            <select id="product_code" name="product_code"
+                                                    data-placeholder="选择归属产品"
+                                                    class="chosen-select form-control m-b">
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="col-sm-2 control-label">场景描述</label>
+                                        <div class="col-sm-8">
+                                            <textarea id="description" name="description" class="form-control" rows="3" placeholder="请输入场景描述"></textarea>
+                                        </div>
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="col-sm-2 control-label">场景状态</label>
+                                        <div class="col-sm-8">
+                                            <select id="status" name="status" class="form-control">
+                                                <option value="0">草稿</option>
+                                                <option value="1">启用</option>
+                                                <option value="2">停用</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                </form>
+                            </div>
+
+                            <!-- 文件上传 -->
+                            <div class="config-section" id="file_push_section">
+                                <h4><i class="fa fa-upload" style="color:#1ab394;margin-right:8px;"></i>文件上传</h4>
+                                <div class="form-horizontal">
+                                    <div class="form-group">
+                                        <label class="col-sm-2 control-label">推送文件 <span style="color:red;">*</span></label>
+                                        <div class="col-sm-8">
+                                            <div class="file-upload-area" id="file_upload_area" onclick="$('#file_input').click()">
+                                                <i class="fa fa-cloud-upload"></i>
+                                                <p>点击上传文件</p>
+                                                <p style="font-size:12px;">支持 txt/csv/xlsx/xls 格式</p>
+                                            </div>
+                                            <input type="file" id="file_input" style="display:none" onchange="uploadFile(this)">
+                                            <div class="file-info" id="file_info">
+                                                <span class="file-name" id="file_name"></span>
+                                                <span class="file-size" id="file_size"></span>
+                                                <a href="javascript:void(0)" onclick="removeFile()" style="margin-left:10px;color:#ed5565;">
+                                                    <i class="fa fa-times"></i> 移除
+                                                </a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 任务执行配置 -->
+                            <div class="config-section">
+                                <h4><i class="fa fa-clock-o" style="color:#1ab394;margin-right:8px;"></i>任务执行配置</h4>
+                                <div class="form-horizontal">
+                                    <div class="form-group">
+                                        <label class="col-sm-2 control-label">Cron表达式 <span style="color:red;">*</span></label>
+                                        <div class="col-sm-10">
+                                            <input id="cron_expression" name="cron_expression" type="text"
+                                                   placeholder="如: 0 30 9 * * ? (每天上午9:30执行)"
+                                                   class="form-control" aria-required="true">
+                                            <span class="help-block m-b-none">格式: 秒 分 时 日 月 周 [年]，示例：0 0 8 * * ? (每天8点)</span>
+                                        </div>
+                                    </div>
+
+                                    <!-- Cron表达式生成器（内嵌） -->
+                                    <div class="form-group">
+                                        <label class="col-sm-2 control-label">Cron生成器</label>
+                                        <div class="col-sm-10">
+                                            <div id="cron_generator" style="border:1px solid #e7e7e7;border-radius:4px;padding:15px;background:#fafafa;">
+                                                <!-- Tab导航 -->
+                                                <ul class="nav nav-tabs" role="tablist" style="margin-bottom:12px;">
+                                                    <li role="presentation" class="active"><a href="#cg_second" aria-controls="second" role="tab" data-toggle="tab">秒</a></li>
+                                                    <li role="presentation"><a href="#cg_minute" aria-controls="minute" role="tab" data-toggle="tab">分钟</a></li>
+                                                    <li role="presentation"><a href="#cg_hour" aria-controls="hour" role="tab" data-toggle="tab">小时</a></li>
+                                                    <li role="presentation"><a href="#cg_day" aria-controls="day" role="tab" data-toggle="tab">日</a></li>
+                                                    <li role="presentation"><a href="#cg_month" aria-controls="month" role="tab" data-toggle="tab">月</a></li>
+                                                    <li role="presentation"><a href="#cg_week" aria-controls="week" role="tab" data-toggle="tab">周</a></li>
+                                                    <li role="presentation"><a href="#cg_year" aria-controls="year" role="tab" data-toggle="tab">年</a></li>
+                                                </ul>
+                                                <!-- Tab内容 -->
+                                                <div class="tab-content">
+                                                    <!-- 秒 -->
+                                                    <div role="tabpanel" class="tab-pane active" id="cg_second">
+                                                        <div class="radio"><label><input type="radio" name="secondType" value="All" checked>每秒</label></div>
+                                                        <div class="radio"><label><input type="radio" name="secondType" value="Cyclic">周期从
+                                                            <input type="number" maxlength="2" max="59" min="0" value="0" id="secondTypeCyclic_1" style="width:52px;height:25px;"> -
+                                                            <input type="number" maxlength="2" max="59" min="1" value="1" id="secondTypeCyclic_2" style="width:52px;height:25px;">秒
+                                                        </label></div>
+                                                        <div class="radio"><label><input type="radio" name="secondType" value="Interval">从
+                                                            <input type="number" maxlength="2" max="59" min="0" value="0" id="secondTypeInterval_1" style="width:52px;height:25px;">秒开始,每
+                                                            <input type="number" maxlength="2" max="59" min="1" value="1" id="secondTypeInterval_2" style="width:52px;height:25px;">秒执行一次
+                                                        </label></div>
+                                                        <div class="radio"><label><input type="radio" name="secondType" value="Assigned">指定</label></div>
+                                                        <div style="margin-left:20px;"><div id="secondTypeAssigned_1" class="zhiding"></div></div>
+                                                    </div>
+                                                    <!-- 分钟 -->
+                                                    <div role="tabpanel" class="tab-pane" id="cg_minute">
+                                                        <div class="radio"><label><input type="radio" name="minuteType" value="All" checked>每分钟</label></div>
+                                                        <div class="radio"><label><input type="radio" name="minuteType" value="Cyclic">周期从
+                                                            <input type="number" maxlength="2" max="59" min="0" value="0" id="minuteTypeCyclic_1" style="width:52px;height:25px;"> -
+                                                            <input type="number" maxlength="2" max="59" min="1" value="1" id="minuteTypeCyclic_2" style="width:52px;height:25px;">分钟
+                                                        </label></div>
+                                                        <div class="radio"><label><input type="radio" name="minuteType" value="Interval">从
+                                                            <input type="number" maxlength="2" max="59" min="0" value="0" id="minuteTypeInterval_1" style="width:52px;height:25px;">分钟开始,每
+                                                            <input type="number" maxlength="2" max="59" min="1" value="1" id="minuteTypeInterval_2" style="width:52px;height:25px;">分钟执行一次
+                                                        </label></div>
+                                                        <div class="radio"><label><input type="radio" name="minuteType" value="Assigned">指定</label></div>
+                                                        <div style="margin-left:20px;"><div id="minuteTypeAssigned_1" class="zhiding"></div></div>
+                                                    </div>
+                                                    <!-- 小时 -->
+                                                    <div role="tabpanel" class="tab-pane" id="cg_hour">
+                                                        <div class="radio"><label><input type="radio" name="hourType" value="All" checked>每小时</label></div>
+                                                        <div class="radio"><label><input type="radio" name="hourType" value="Cyclic">周期从
+                                                            <input type="number" maxlength="2" max="23" min="0" value="0" id="hourTypeCyclic_1" style="width:52px;height:25px;"> -
+                                                            <input type="number" maxlength="2" max="23" min="1" value="1" id="hourTypeCyclic_2" style="width:52px;height:25px;">小时
+                                                        </label></div>
+                                                        <div class="radio"><label><input type="radio" name="hourType" value="Interval">从
+                                                            <input type="number" maxlength="2" max="23" min="0" value="0" id="hourTypeInterval_1" style="width:52px;height:25px;">时开始,每
+                                                            <input type="number" maxlength="2" max="23" min="1" value="1" id="hourTypeInterval_2" style="width:52px;height:25px;">小时执行一次
+                                                        </label></div>
+                                                        <div class="radio"><label><input type="radio" name="hourType" value="Assigned">指定</label></div>
+                                                        <div style="margin-left:20px;"><div id="hourTypeAssigned_1" class="zhiding"></div></div>
+                                                    </div>
+                                                    <!-- 日 -->
+                                                    <div role="tabpanel" class="tab-pane" id="cg_day">
+                                                        <div class="radio"><label><input type="radio" name="dayType" value="All" checked>每日</label></div>
+                                                        <div class="radio"><label><input type="radio" name="dayType" value="Cyclic">周期从
+                                                            <input type="number" maxlength="2" max="31" min="1" value="1" id="dayTypeCyclic_1" style="width:52px;height:25px;"> -
+                                                            <input type="number" maxlength="2" max="31" min="2" value="2" id="dayTypeCyclic_2" style="width:52px;height:25px;">日
+                                                        </label></div>
+                                                        <div class="radio"><label><input type="radio" name="dayType" value="Interval">从
+                                                            <input type="number" maxlength="2" max="31" min="1" value="1" id="dayTypeInterval_1" style="width:52px;height:25px;">日开始,每
+                                                            <input type="number" maxlength="2" max="31" min="1" value="1" id="dayTypeInterval_2" style="width:52px;height:25px;">日执行一次
+                                                        </label></div>
+                                                        <div class="radio"><label><input type="radio" name="dayType" value="Assigned">指定</label></div>
+                                                        <div style="margin-left:20px;"><div id="dayTypeAssigned_1" class="zhiding"></div></div>
+                                                        <div class="radio"><label><input type="radio" name="dayType" value="NotAssigned">不指定</label></div>
+                                                        <div class="radio"><label><input type="radio" name="dayType" value="RecentDays">每月
+                                                            <input type="number" id="dayTypeRecentDays_1" style="width:52px;height:25px;">号最近的那个工作日
+                                                        </label></div>
+                                                        <div class="radio"><label><input type="radio" name="dayType" value="LastDayOfMonth">本月最后一天</label></div>
+                                                        <div class="radio"><label><input type="radio" name="dayType" value="LastDayOfMonthRecentDays">本月最后一个工作日</label></div>
+                                                    </div>
+                                                    <!-- 月 -->
+                                                    <div role="tabpanel" class="tab-pane" id="cg_month">
+                                                        <div class="radio"><label><input type="radio" name="monthType" value="All" checked>每月</label></div>
+                                                        <div class="radio"><label><input type="radio" name="monthType" value="Cyclic">周期从
+                                                            <input type="number" maxlength="2" max="12" min="1" value="1" id="monthTypeCyclic_1" style="width:52px;height:25px;"> -
+                                                            <input type="number" maxlength="2" max="12" min="1" value="2" id="monthTypeCyclic_2" style="width:52px;height:25px;">月
+                                                        </label></div>
+                                                        <div class="radio"><label><input type="radio" name="monthType" value="Interval">从
+                                                            <input type="number" maxlength="2" max="12" min="1" value="1" id="monthTypeInterval_1" style="width:52px;height:25px;">月开始,每
+                                                            <input type="number" maxlength="2" max="12" min="1" value="1" id="monthTypeInterval_2" style="width:52px;height:25px;">月执行一次
+                                                        </label></div>
+                                                        <div class="radio"><label><input type="radio" name="monthType" value="Assigned">指定</label></div>
+                                                        <div style="margin-left:20px;"><div id="monthTypeAssigned_1" class="zhiding"></div></div>
+                                                        <div class="radio"><label><input type="radio" name="monthType" value="NotAssigned">不指定</label></div>
+                                                    </div>
+                                                    <!-- 周 -->
+                                                    <div role="tabpanel" class="tab-pane" id="cg_week">
+                                                        <div class="radio"><label><input type="radio" name="weekType" value="All" checked>每周</label></div>
+                                                        <div class="radio"><label><input type="radio" name="weekType" value="Cyclic">周期从
+                                                            <input type="number" maxlength="2" max="7" min="1" value="1" id="weekTypeCyclic_1" style="width:52px;height:25px;"> -
+                                                            <input type="number" maxlength="2" max="7" min="1" value="1" id="weekTypeCyclic_2" style="width:52px;height:25px;">周
+                                                        </label></div>
+                                                        <div class="radio"><label><input type="radio" name="weekType" value="WeeksOfWeek">第
+                                                            <input type="number" maxlength="2" max="7" min="1" value="1" id="weekTypeWeeksOfWeek_1" style="width:52px;height:25px;">周的星期
+                                                            <input type="number" maxlength="2" max="7" min="1" value="1" id="weekTypeWeeksOfWeek_2" style="width:52px;height:25px;">
+                                                        </label></div>
+                                                        <div class="radio"><label><input type="radio" name="weekType" value="Assigned">指定</label></div>
+                                                        <div style="margin-left:20px;"><div id="weekTypeAssigned_1" class="zhiding"></div></div>
+                                                        <div class="radio"><label><input type="radio" name="weekType" value="NotAssigned">不指定</label></div>
+                                                        <div class="radio"><label><input type="radio" name="weekType" value="LastWeekOfMonth">本月最后一个星期
+                                                            <input type="number" id="weekTypeLastWeekOfMonth_1" value="1" style="width:52px;height:25px;">
+                                                        </label></div>
+                                                    </div>
+                                                    <!-- 年 -->
+                                                    <div role="tabpanel" class="tab-pane" id="cg_year">
+                                                        <div class="radio"><label><input type="radio" name="yearType" value="All" checked>每年</label></div>
+                                                        <div class="radio"><label><input type="radio" name="yearType" value="NotAssigned">不指定</label></div>
+                                                        <div class="radio"><label><input type="radio" name="yearType" value="Cyclic">周期从
+                                                            <input type="number" id="yearTypeCyclic_1" value="2015" style="width:70px;height:25px;"> -
+                                                            <input type="number" id="yearTypeCyclic_2" value="2299" style="width:70px;height:25px;">年
+                                                        </label></div>
+                                                        <div class="radio"><label><input type="radio" name="yearType" value="Assigned">指定</label></div>
+                                                        <div style="margin-left:20px;"><div id="yearTypeAssigned_1" class="zhiding"></div></div>
+                                                    </div>
+                                                </div>
+                                                <!-- 结果区域 -->
+                                                <hr style="margin:12px 0;">
+                                                <div style="background:#fff;border:1px solid #ddd;border-radius:4px;padding:12px;">
+                                                    <table style="width:100%;font-size:12px;">
+                                                        <tr>
+                                                            <td width="80">表达式字段:</td>
+                                                            <td align="center" width="60">秒</td><td align="center" width="60">分钟</td>
+                                                            <td align="center" width="60">小时</td><td align="center" width="50">日</td>
+                                                            <td align="center" width="50">月</td><td align="center" width="50">星期</td>
+                                                            <td align="center" width="50">年</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td></td>
+                                                            <td><input type="text" disabled name="v_secondType" class="form-control input-sm" value="*" readonly style="width:55px;"></td>
+                                                            <td><input type="text" disabled name="v_minuteType" class="form-control input-sm" value="*" readonly style="width:55px;"></td>
+                                                            <td><input type="text" disabled name="v_hourType" class="form-control input-sm" value="*" readonly style="width:55px;"></td>
+                                                            <td><input type="text" disabled name="v_dayType" class="form-control input-sm" value="*" readonly style="width:45px;"></td>
+                                                            <td><input type="text" disabled name="v_monthType" class="form-control input-sm" value="*" readonly style="width:45px;"></td>
+                                                            <td><input type="text" disabled name="v_weekType" class="form-control input-sm" value="?" readonly style="width:45px;"></td>
+                                                            <td><input type="text" disabled name="v_yearType" class="form-control input-sm" value="" readonly style="width:45px;"></td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td>Cron 表达式:</td>
+                                                            <td colspan="6">
+                                                                <input type="text" id="result" style="width:100%;" class="form-control input-sm"
+                                                                       onchange="syncCronToInput()" onkeyup="syncCronToInput()">
+                                                            </td>
+                                                            <td>
+                                                                <button type="button" class="btn btn-info btn-xs" onclick="analysisCron()">反解析到UI</button>
+                                                                <button type="button" class="btn btn-success btn-xs" onclick="applyCron()">应用到上方</button>
+                                                            </td>
+                                                        </tr>
+                                                        <tr><td colspan="8" style="padding-top:6px;color:#666;font-size:11px;">最近10次运行时间:</td></tr>
+                                                        <tr><td colspan="8" id="runTime" style="font-size:11px;color:#333;"></td></tr>
+                                                    </table>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 推送模版配置 -->
+                            <div class="config-section">
+                                <h4><i class="fa fa-envelope" style="color:#1ab394;margin-right:8px;"></i>推送模版配置</h4>
+                                <div class="form-horizontal">
+                                    <div class="form-group">
+                                        <label class="col-sm-2 control-label">推送模版 <span style="color:red;">*</span></label>
+                                        <div class="col-sm-8">
+                                            <select id="template_id" name="template_id"
+                                                    data-placeholder="请选择推送模板"
+                                                    class="chosen-select form-control m-b">
+                                                <option value="">请选择推送模板</option>
+                                            </select>
+                                            <span class="help-block m-b-none">选择消息推送模板，参数将自动解析</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 默认参数配置(动态生成) -->
+                            <div class="config-section" id="params_section">
+                                <h4><i class="fa fa-sliders" style="color:#1ab394;margin-right:8px;"></i>默认参数配置</h4>
+                                <div id="params_container" class="form-horizontal">
+                                    <p style="color:#999;padding:10px;">请先选择推送模版，参数将自动解析生成</p>
+                                </div>
+                            </div>
+
+                            <!-- 保存按钮 -->
+                            <div class="form-group">
+                                <div class="col-sm-8 col-sm-offset-2">
+                                    <button id="save_scene" class="btn btn-primary" type="button">保存</button>
+                                    <button id="update_scene" class="btn btn-primary" type="button">更新</button>
+                                    <button id="reset_scene" class="btn btn-white" type="reset">清空</button>
+                                </div>
+                            </div>
+
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/zdh_common.js"></script>
+    <script src="js/jquery.min.js?v=2.1.4"></script>
+    <script src="js/bootstrap.min.js?v=3.3.6"></script>
+    <script src="js/plugins/layer/layer.min.js"></script>
+    <script src="js/content.js?v=1.0.0"></script>
+    <script src="js/plugins/chosen/chosen.jquery.js"></script>
+    <script src="js/admin/dim_product_common.js"></script>
+    <!-- Cron表达式生成器 -->
+    <script type="text/javascript" src="cron/common/main.js"></script>
+    <script type="text/javascript" src="cron/common/quartz-cron.js?v=499" charset="utf-8"></script>
+    <script src="js/push/push_scene_add.js"></script>
+
+<!-- Cron生成器桥接函数(必须全局作用域，HTML onclick需要) -->
+<script>
+    function syncCronToInput() {
+        var val = $('#result').val();
+        if(val) { $('#cron_expression').val(val); }
+    }
+    function applyCron() {
+        var val = $('#result').val();
+        if(!val) { layer.msg("请先生成Cron表达式！"); return; }
+        $('#cron_expression').val(val);
+        layer.msg("已应用到Cron表达式");
+    }
+    function analysisCron() {
+        var val = $('#cron_expression').val();
+        if(!val) { layer.msg("请先填写Cron表达式！"); return; }
+        $('#result').val(val);
+        try {
+            var r = val.trim().replace(/，/g,',').replace(/\s+/g,' ').toLocaleUpperCase();
+            WEEK_DESCRIBE.forEach(function(v){r=r.replace(v.RegExp,v.WeekNum);});
+            $('#result').val(r);
+            var vr=r.split(' ');
+            if(vr.length===6){vr.push('?');}
+            var TimeObject2=[{radioName:"secondType",min:0,max:59},{radioName:"minuteType",min:0,max:59},{radioName:"hourType",min:0,max:23},{radioName:"dayType",min:1,max:31},{radioName:"monthType",min:1,max:12},{radioName:"weekType",min:1,max:7},{radioName:"yearType",min:2015,max:2100}];
+            vr.forEach(function(v,i){
+                var timeObject=TimeObject2[i];
+                var radioName=timeObject.radioName;
+                for(var o in Type){var b=Type[o].set(radioName,v);if(b){break;}}
+            });
+            layer.msg("反解析成功");
+        } catch(e) {
+            layer.msg("反解析失败："+e.message);
+        }
+    }
+</script>
+
+</body>
+
+</html>
