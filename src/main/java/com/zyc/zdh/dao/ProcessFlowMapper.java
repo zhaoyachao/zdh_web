@@ -18,7 +18,7 @@ public interface ProcessFlowMapper extends BaseProcessFlowMapper<ProcessFlowInfo
 
     @Select({
             "<script>",
-            "select pfi.*,acc.user_name as by_person_name from process_flow_info pfi left join permission_user_info acc on pfi.owner=acc.user_account and pfi.product_code=acc.product_code where is_show=#{is_show} and ( find_in_set(#{auditor_id}, auditor_id) or agent_user=#{auditor_id} )",
+            "select pfi.*,acc.user_name as by_person_name from process_flow_info pfi left join permission_user_info acc on pfi.owner=acc.user_account where is_show=#{is_show} and ( find_in_set(#{auditor_id}, auditor_id) or agent_user=#{auditor_id} )",
             "<when test='context!=null and context !=\"\"'>",
             "and context like #{context}",
             "</when>",

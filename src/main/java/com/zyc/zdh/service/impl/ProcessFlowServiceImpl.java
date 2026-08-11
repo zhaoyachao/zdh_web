@@ -33,8 +33,6 @@ public class ProcessFlowServiceImpl implements ProcessFlowService {
     @Autowired
     private ApprovalAuditorMapper approvalAuditorMapper;
     @Autowired
-    private ApprovalEventMapper approvalEventMapper;
-    @Autowired
     private PermissionApplyMapper permissionApplyMapper;
     @Autowired
     private PermissionMapper permissionMapper;
