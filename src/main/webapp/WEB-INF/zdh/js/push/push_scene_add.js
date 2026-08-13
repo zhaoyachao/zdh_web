@@ -170,14 +170,11 @@
           });
       }
 
-      // 模版选择变化时，解析参数
-      $(document).on('change', '#template_id', function() {
-          var templateId = $(this).val();
+      function reloadTemplateParams(templateId, paramValues) {
           if (!templateId) {
               $('#params_container').html('<p style="color:#999;padding:10px;">请先选择推送模版，参数将自动解析生成</p>');
               return;
           }
-          // 从templateOptions中找到对应模版，解析config中的参数
           var tpl = null;
           for (var i = 0; i < templateOptions.length; i++) {
               if (String(templateOptions[i].template_id) === String(templateId)) {
@@ -185,8 +182,19 @@
                   break;
               }
           }
-          if (!tpl) return;
+          if (!tpl) {
+              $('#params_container').html('<p style="color:#f00;padding:10px;">未找到当前推送模版的参数配置，请重新选择</p>');
+              return;
+          }
           generateParamInputs(tpl);
+          if (paramValues) {
+              fillParamValues(paramValues);
+          }
+      }
+
+      // 模版选择变化时，重新从模版加载参数
+      $(document).on('change', '#template_id', function() {
+          reloadTemplateParams($(this).val());
       });
 
       // ========== 解析模版config生成参数输入框 ==========
@@ -323,28 +331,11 @@
                               if (config.template_id) {
                                   $('#template_id').val(config.template_id);
                                   $('#template_id').trigger("chosen:updated");
-                                  // 在templateOptions中查找模版
-                                  var tpl = null;
-                                  for (var i = 0; i < templateOptions.length; i++) {
-                                      // 兼容类型差异(String vs Number)
-                                      if (String(templateOptions[i].template_id) === String(config.template_id)) {
-                                          tpl = templateOptions[i];
-                                          break;
-                                      }
-                                  }
                                   console.log("[push_scene] 编辑回填: template_id=" + config.template_id,
-                                      "找到模版:", !!tpl,
                                       "templateOptions数量:", templateOptions.length);
-                                  if (tpl) {
-                                      generateParamInputs(tpl);
-                                      // 回填参数值
-                                      if (config.template_params) {
-                                          setTimeout(function(){ fillParamValues(config.template_params); }, 300);
-                                      }
-                                  } else {
-                                      console.warn("[push_scene] 编辑回填: 未在templateOptions中找到模版", config.template_id);
-                                      $('#params_container').html('<p style="color:#f00;padding:10px;">模版信息加载失败，请重新选择模版</p>');
-                                  }
+                                  setTimeout(function(){
+                                      reloadTemplateParams(config.template_id, config.template_params);
+                                  }, 300);
                               }
 
                               // 文件信息回填
