@@ -4312,11 +4312,30 @@ CREATE TABLE IF NOT EXISTS `push_scene_info` (
   `owner` varchar(100) DEFAULT NULL COMMENT '拥有者',
   `product_code` varchar(100) DEFAULT NULL COMMENT '产品code',
   `is_delete` varchar(10) NOT NULL DEFAULT '0' COMMENT '是否删除(0:否,1:是)',
+  `next_execute_time` datetime DEFAULT null COMMENT '下次执行时间',
   `create_time` datetime DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
   `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
-
   PRIMARY KEY (`id`),
   UNIQUE KEY `uk_scene_code` (`product_code`,`scene_code`,`is_delete`),
+  KEY `idx_product_code` (`product_code`),
+  KEY `idx_scene_type` (`scene_type`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='场景推送配置表';
+
+CREATE TABLE IF NOT EXISTS `push_scene_exec_log` (
+  `id` bigint NOT NULL AUTO_INCREMENT,
+  `scene_code` varchar(200) NOT NULL COMMENT '场景编码(唯一标识)',
+  `scene_name` varchar(200) DEFAULT NULL COMMENT '场景名称',
+  `scene_type` varchar(50) DEFAULT NULL COMMENT '场景类型(file_push=文件推送)',
+  `description` varchar(500) DEFAULT NULL COMMENT '场景描述',
+  `scene_config` text COMMENT '场景配置JSON(文件推送包含file_token,cron_expression,template_code,template_params等)',
+  `status` varchar(10) DEFAULT '0' COMMENT '场景状态(0=创建任务,1=执行中,2=执行完成,3=执行失败)',
+  `owner` varchar(100) DEFAULT NULL COMMENT '拥有者',
+  `product_code` varchar(100) DEFAULT NULL COMMENT '产品code',
+  `is_delete` varchar(10) NOT NULL DEFAULT '0' COMMENT '是否删除(0:否,1:是)',
+  `create_time` datetime DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+  `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+  `execute_time` datetime DEFAULT null COMMENT '执行时间',
+  PRIMARY KEY (`id`),
   KEY `idx_product_code` (`product_code`),
   KEY `idx_scene_type` (`scene_type`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='场景推送配置表';
