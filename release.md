@@ -5092,6 +5092,9 @@
     INSERT INTO resource_tree_info
     (id, parent, `text`, `level`, owner, icon, resource_desc, `order`, is_enable, create_time, update_time, url, resource_type, notice_title, event_code, product_code, qps)
     VALUES(1534317478023270402, '1534317439536336896', '微信推送-删除', '5', 'zyc', 'fa fa-coffee', '', '7', '1', '2026-08-04 21:49:53', '2026-08-04 21:49:53', 'wechat_op_task_delete', '5', '', '', 'zdh', '');
+    INSERT INTO resource_tree_info
+    (id, parent, `text`, `level`, owner, icon, resource_desc, `order`, is_enable, create_time, update_time, url, resource_type, notice_title, event_code, product_code, qps)
+    VALUES(1537966129484402688, '987426332449181696', '权限申请-分页查询', '4', 'zyc', 'fa fa-coffee', '', '', '1', '2026-08-14 23:28:19', '2026-08-14 23:28:19', 'permission_apply_list_by_page', '5', '', '', 'zdh', '');
 
     alter table push_template_draft_info add column template_config text COMMENT '通道模版配置';
     alter table push_template_info add column template_config text COMMENT '通道模版配置';
