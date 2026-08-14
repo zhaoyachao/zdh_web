@@ -365,7 +365,7 @@
                                                             <td>Cron 表达式:</td>
                                                             <td colspan="6">
                                                                 <input type="text" id="result" style="width:100%;" class="form-control input-sm"
-                                                                       onchange="syncCronToInput()" onkeyup="syncCronToInput()">
+                                                                       onchange="syncCronToInput()" onkeyup="syncCronToInput()" onblur="loadRecentCronRunTimes()">
                                                             </td>
                                                             <td>
                                                                 <button type="button" class="btn btn-info btn-xs" onclick="analysisCron()">反解析到UI</button>
@@ -442,6 +442,29 @@
     function syncCronToInput() {
         var val = $('#result').val();
         if(val) { $('#cron_expression').val(val); }
+    }
+    function loadRecentCronRunTimes() {
+        var val = $('#result').val() || $('#cron_expression').val();
+        if(!val) {
+            $('#runTime').html('');
+            return;
+        }
+        $.ajax({
+            url: server_context + '/quartz-cron',
+            type: 'POST',
+            dataType: 'json',
+            data: { crontab: val },
+            success: function(data) {
+                if (data.code == '200' && data.result) {
+                    $('#runTime').html(data.result.join('<br/>'));
+                } else {
+                    $('#runTime').html('<span style="color:#ed5565;">执行时间解析失败</span>');
+                }
+            },
+            error: function() {
+                $('#runTime').html('<span style="color:#ed5565;">执行时间解析失败</span>');
+            }
+        });
     }
     function applyCron() {
         var val = $('#result').val();
