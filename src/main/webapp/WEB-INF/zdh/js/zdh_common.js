@@ -249,6 +249,10 @@ function download_document_customer_manager(){
     window.open(server_context+'/customer_manager_document_download');
 }
 
+function sms_auth_document_download(){
+    window.open(server_context+'/sms_auth_document_download');
+}
+
 function product_callback(){
 
 }

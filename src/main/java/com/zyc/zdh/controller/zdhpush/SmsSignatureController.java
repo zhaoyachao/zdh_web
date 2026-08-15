@@ -1,6 +1,7 @@
 package com.zyc.zdh.controller.zdhpush;
 
 import com.alibaba.csp.sentinel.annotation.SentinelResource;
+import com.zyc.zdh.annotation.White;
 import com.zyc.zdh.controller.BaseController;
 import com.zyc.zdh.dao.SmsSignatureMapper;
 import com.zyc.zdh.entity.PageResult;
@@ -16,6 +17,8 @@ import com.zyc.zdh.util.LogUtil;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.ibatis.session.RowBounds;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.io.ClassPathResource;
+import org.springframework.core.io.Resource;
 import org.springframework.stereotype.Controller;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -25,6 +28,8 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 import tk.mybatis.mapper.entity.Example;
 
+import javax.servlet.http.HttpServletResponse;
+import java.io.*;
 import java.sql.Timestamp;
 import java.util.HashMap;
 import java.util.List;
@@ -353,6 +358,59 @@ public class SmsSignatureController extends BaseController {
             LogUtil.error(this.getClass(), e);
             TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
             return ReturnInfo.build(RETURN_CODE.FAIL.getCode(), "更新失败", e);
+        }
+    }
+
+    /**
+     * 下载模板
+     * @param response
+     */
+    @RequestMapping(value = "/sms_auth_document_download", method = RequestMethod.GET, produces = "text/html;charset=UTF-8")
+    @ResponseBody
+    @White
+    public void download_file(HttpServletResponse response) {
+
+        String fileName = "授权书.docx";
+
+        Resource resource = new ClassPathResource(fileName);
+
+        File path = null;
+        response.setHeader("content-type", "text/html;charset=UTF-8");
+        response.setContentType("text/html;charset=UTF-8");
+        try {
+            response.setHeader("Content-Disposition", "attachment;filename=" + java.net.URLEncoder.encode(fileName, "UTF-8"));
+        } catch (UnsupportedEncodingException e2) {
+            e2.printStackTrace();
+        }
+        byte[] buff = new byte[]{(byte) 0xEF, (byte) 0xBB, (byte) 0xBF};
+        BufferedInputStream bis = null;
+        OutputStream os = null;
+        try {
+            //本地文件
+            path = resource.getFile();
+            os = response.getOutputStream();
+            bis = new BufferedInputStream(new FileInputStream(path));
+            int i = bis.read(buff);
+            while (i != -1) {
+                os.write(buff, 0, buff.length);
+                os.flush();
+                i = bis.read(buff);
+            }
+
+        } catch (FileNotFoundException e) {
+            LogUtil.error(this.getClass(), e);
+        } catch (IOException e) {
+            LogUtil.error(this.getClass(), e);
+        } catch (Exception e) {
+            LogUtil.error(this.getClass(), e);
+        } finally {
+            if (bis != null) {
+                try {
+                    bis.close();
+                } catch (IOException e) {
+                    LogUtil.error(this.getClass(), e);
+                }
+            }
         }
     }
 }
