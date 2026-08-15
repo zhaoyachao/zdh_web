@@ -130,7 +130,9 @@ public class AspectConfig implements Ordered {
                     userOperateLogInfo.setOperate_input(reqParam);
                     userOperateLogInfo.setTime(String.valueOf((System.currentTimeMillis() - start) / 1000.0));
                     userOperateLogInfo.setIp(ipAddr);
-                    if ((e.getMessage()).length() > 6400) {
+                    if(e.getMessage() == null){
+                        userOperateLogInfo.setOperate_output(e.toString());
+                    }else if ((e.getMessage()).length() > 6400) {
                         userOperateLogInfo.setOperate_output((e.getMessage()).substring(0, 256));
                     } else {
                         userOperateLogInfo.setOperate_output(e.getMessage());
