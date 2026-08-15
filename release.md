@@ -5094,6 +5094,30 @@
     VALUES(1534317478023270402, '1534317439536336896', '微信推送-删除', '5', 'zyc', 'fa fa-coffee', '', '7', '1', '2026-08-04 21:49:53', '2026-08-04 21:49:53', 'wechat_op_task_delete', '5', '', '', 'zdh', '');
     INSERT INTO resource_tree_info
     (id, parent, `text`, `level`, owner, icon, resource_desc, `order`, is_enable, create_time, update_time, url, resource_type, notice_title, event_code, product_code, qps)
+    VALUES(1535933325267439616, '1251925635509522432', '场景推送', '3', 'zyc', 'fa fa-coffee', '', '', '1', '2026-08-09 08:50:41', '2026-08-09 08:50:41', 'push_scene_index', '2', '', '', 'zdh', '');
+    INSERT INTO resource_tree_info
+    (id, parent, `text`, `level`, owner, icon, resource_desc, `order`, is_enable, create_time, update_time, url, resource_type, notice_title, event_code, product_code, qps)
+    VALUES(1535933395786272768, '1535933325267439616', '场景推送-列表', '4', 'zyc', 'fa fa-coffee', '', '1', '1', '2026-08-09 08:50:58', '2026-08-09 08:50:58', 'push_scene_list', '5', '', '', 'zdh', '');
+    INSERT INTO resource_tree_info
+    (id, parent, `text`, `level`, owner, icon, resource_desc, `order`, is_enable, create_time, update_time, url, resource_type, notice_title, event_code, product_code, qps)
+    VALUES(1535933395790467072, '1535933325267439616', '场景推送-分页列表', '4', 'zyc', 'fa fa-coffee', '', '2', '1', '2026-08-09 08:50:58', '2026-08-09 08:50:58', 'push_scene_list_by_page', '5', '', '', 'zdh', '');
+    INSERT INTO resource_tree_info
+    (id, parent, `text`, `level`, owner, icon, resource_desc, `order`, is_enable, create_time, update_time, url, resource_type, notice_title, event_code, product_code, qps)
+    VALUES(1535933395790467073, '1535933325267439616', '场景推送-新增页面', '4', 'zyc', 'fa fa-coffee', '', '3', '1', '2026-08-09 08:50:58', '2026-08-09 08:50:58', 'push_scene_add_index', '3', '', '', 'zdh', '');
+    INSERT INTO resource_tree_info
+    (id, parent, `text`, `level`, owner, icon, resource_desc, `order`, is_enable, create_time, update_time, url, resource_type, notice_title, event_code, product_code, qps)
+    VALUES(1535933395790467074, '1535933325267439616', '场景推送-明细', '4', 'zyc', 'fa fa-coffee', '', '4', '1', '2026-08-09 08:50:58', '2026-08-09 08:50:58', 'push_scene_detail', '5', '', '', 'zdh', '');
+    INSERT INTO resource_tree_info
+    (id, parent, `text`, `level`, owner, icon, resource_desc, `order`, is_enable, create_time, update_time, url, resource_type, notice_title, event_code, product_code, qps)
+    VALUES(1535933395794661376, '1535933325267439616', '场景推送-新增', '4', 'zyc', 'fa fa-coffee', '', '5', '1', '2026-08-09 08:50:58', '2026-08-09 08:50:58', 'push_scene_add', '5', '', '', 'zdh', '');
+    INSERT INTO resource_tree_info
+    (id, parent, `text`, `level`, owner, icon, resource_desc, `order`, is_enable, create_time, update_time, url, resource_type, notice_title, event_code, product_code, qps)
+    VALUES(1535933395794661377, '1535933325267439616', '场景推送-更新', '4', 'zyc', 'fa fa-coffee', '', '6', '1', '2026-08-09 08:50:58', '2026-08-09 08:50:58', 'push_scene_update', '5', '', '', 'zdh', '');
+    INSERT INTO resource_tree_info
+    (id, parent, `text`, `level`, owner, icon, resource_desc, `order`, is_enable, create_time, update_time, url, resource_type, notice_title, event_code, product_code, qps)
+    VALUES(1535933395794661378, '1535933325267439616', '场景推送-删除', '4', 'zyc', 'fa fa-coffee', '', '7', '1', '2026-08-09 08:50:58', '2026-08-09 08:50:58', 'push_scene_delete', '5', '', '', 'zdh', '');
+    INSERT INTO resource_tree_info
+    (id, parent, `text`, `level`, owner, icon, resource_desc, `order`, is_enable, create_time, update_time, url, resource_type, notice_title, event_code, product_code, qps)
     VALUES(1537966129484402688, '987426332449181696', '权限申请-分页查询', '4', 'zyc', 'fa fa-coffee', '', '', '1', '2026-08-14 23:28:19', '2026-08-14 23:28:19', 'permission_apply_list_by_page', '5', '', '', 'zdh', '');
 
     alter table push_template_draft_info add column template_config text COMMENT '通道模版配置';

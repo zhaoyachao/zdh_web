@@ -1,4 +1,6 @@
 {
+  "packageFilters": "com.zyc.zdh.controller.*",
   "outPath": "./src/main/webapp/WEB-INF/zdh/smart_doc",
-  "isStrict": false
+  "isStrict": false,
+  "coverOld": true
 }
