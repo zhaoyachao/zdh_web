@@ -3868,6 +3868,11 @@ CREATE TABLE `wechat_qrcode_info` (
   `qrcode_image` mediumtext COMMENT '二维码base64',
   `url` text COMMENT '二维码图片解析后的地址，开发者可根据该地址自行生成需要的二维码图片',
   `qrcode_custom_image` mediumtext COMMENT '自定义二维码base64',
+  `appid` varchar(256) NOT NULL DEFAULT '' COMMENT '小程序appid',
+  `path` varchar(256) NOT NULL DEFAULT '' COMMENT '小程序页面路径',
+  `open_version` varchar(8) NOT NULL DEFAULT '3' COMMENT '小程序版本,1:开发版 2:体验版 3:正式版',
+  `debug_url` text COMMENT '测试链接',
+  `permit_sub_rule` varchar(8) NOT NULL DEFAULT '1' COMMENT '子路径独占规则,1:不占用 2:独占',
   `wechat_app` varchar(128) DEFAULT '' COMMENT '公众号',
   `owner` varchar(100) DEFAULT '' COMMENT '拥有者',
   `status` varchar(100) DEFAULT '' COMMENT '1:新建,2:成功,3:失败,4:过期',
@@ -3878,8 +3883,61 @@ CREATE TABLE `wechat_qrcode_info` (
   PRIMARY KEY (`id`),
   KEY `idx_qrcode` (`qrcode`),
   KEY `idx_product_code` (`product_code`,`qrcode`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='微信二维码信息表';
+) ENGINE=InnoDB  DEFAULT CHARSET=utf8mb4  COMMENT='微信二维码信息表';
 
+CREATE TABLE `wechat_draft_info` (
+  `id` bigint NOT NULL AUTO_INCREMENT COMMENT '主键ID',
+  `wechat_channel` varchar(100) NOT NULL DEFAULT '' COMMENT '服务号',
+  `draft_name` varchar(128) NOT NULL DEFAULT '' COMMENT '草稿名称',
+  `article_type` varchar(128) NOT NULL DEFAULT 'news' COMMENT '文章类型，分别有图文消息（news）、图片消息（newspic），不填默认为图文消息（news）',
+  `title` varchar(32) NOT NULL DEFAULT '' COMMENT '标题',
+  `author` varchar(16) NOT NULL DEFAULT '' COMMENT '作者',
+  `digest` varchar(128) NOT NULL DEFAULT '' COMMENT '图文消息的摘要，总长度不超过128个字。仅有单图文消息才有摘要，多图文此处为空。如果本字段为没有填写，则默认抓取正文前54个字',
+  `content` text COMMENT '图文消息的具体内容',
+  `content_source_url` text COMMENT '即点击“阅读原文”后的URL',
+  `thumb_media_id` text COMMENT 'article_type为图文消息（news）时必填，图文消息的封面图片素材id（必须是永久MediaID）',
+  `need_open_comment` varchar(4) NOT NULL DEFAULT '0' COMMENT '是否打开评论，0不打开(默认)，1打开',
+  `only_fans_can_comment` varchar(4) NOT NULL DEFAULT '0' COMMENT '是否粉丝才可评论，0所有人可评论(默认)，1粉丝才可评论',
+  `pic_crop_235_1` varchar(128) NOT NULL DEFAULT '' COMMENT '图文消息封面裁剪为2.35:1规格的坐标字段。以原始图片（thumb_media_id）左上角（0,0），右下角（1,1）建立平面坐标系，经过裁剪后的图片，其左上角所在的坐标即为（X1,Y1）,右下角所在的坐标则为（X2,Y2），用分隔符_拼接为X1_Y1_X2_Y2，每个坐标值的精度为不超过小数点后6位数字。示例见下图，图中(X1,Y1) 等于（0.1945,0）,(X2,Y2)等于（1,0.5236），所以请求参数值为0.1945_0_1_0.5236。',
+  `pic_crop_1_1` varchar(128) NOT NULL DEFAULT '' COMMENT '图文消息封面裁剪为1:1规格的坐标字段，裁剪原理同pic_crop_235_1，裁剪后的图片必须符合规格要求。',
+  `image_info` text COMMENT '图片消息里的图片相关信息，图片数量最多为20张，首张图片即为封面图',
+  `cover_info` text COMMENT '图片消息的封面信息',
+  `product_info` text COMMENT '商品信息',
+  `media_id` varchar(512) NOT NULL DEFAULT '' COMMENT '草稿上传微信后生成的素材id',
+  `owner` varchar(100) DEFAULT '' COMMENT '拥有者',
+  `product_code` varchar(64) NOT NULL DEFAULT '' COMMENT '产品code',
+  `is_delete` varchar(8) DEFAULT '0' COMMENT '是否删除,0:未删除,1:删除',
+  `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+  `update_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+  PRIMARY KEY (`id`),
+  KEY `idx_wechat_channel` (`wechat_channel`),
+  KEY `idx_product_media_id` (`product_code`,`media_id`),
+  KEY `idx_draft_name` (`draft_name`),
+  KEY `idx_create_time` (`create_time`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='微信草稿表';
+
+CREATE TABLE `wechat_subscription_info` (
+  `id` bigint NOT NULL AUTO_INCREMENT COMMENT '主键ID',
+  `wechat_channel` varchar(100) NOT NULL DEFAULT '' COMMENT '服务号',
+  `wechat_id` varchar(100) NOT NULL DEFAULT '' COMMENT '服务号ID',
+  `openid` varchar(100) NOT NULL DEFAULT '' COMMENT '用户OpenID',
+  `unionid` varchar(100) NOT NULL DEFAULT '' COMMENT '用户unionid',
+  `remark` varchar(100) NOT NULL DEFAULT '' COMMENT '备注',
+  `status` tinyint(1) NOT NULL DEFAULT '1' COMMENT '关注状态:1-关注,2-取消关注',
+  `subscribe_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '关注时间',
+  `unsubscribe_time` datetime NOT NULL DEFAULT '1970-01-01 00:00:00' COMMENT '取注时间',
+  `subscribe_scene` varchar(100) NOT NULL DEFAULT '' COMMENT '关注渠道,ADD_SCENE_SEARCH 公众号搜索，ADD_SCENE_ACCOUNT_MIGRATION 公众号迁移，ADD_SCENE_PROFILE_CARD 名片分享，ADD_SCENE_QR_CODE 扫描二维码，ADD_SCENE_PROFILE_LINK 图文页内名称点击，ADD_SCENE_PROFILE_ITEM 图文页右上角菜单，ADD_SCENE_PAID 支付后关注，ADD_SCENE_WECHAT_ADVERTISEMENT 微信广告，ADD_SCENE_REPRINT 他人转载，ADD_SCENE_LIVESTREAM 视频号直播，ADD_SCENE_CHANNELS 视频号，ADD_SCENE_WXA 小程序关注，ADD_SCENE_OTHERS 其他',
+  `qr_scene_str` varchar(100) NOT NULL DEFAULT '' COMMENT '二维码扫码场景描述（开发者自定义）',
+  `is_delete` tinyint(1) NOT NULL DEFAULT '0' COMMENT '删除标志:0-未删除,1-已删除',
+  `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+  `update_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+  PRIMARY KEY (`id`),
+  KEY `idx_wechat_channel` (`wechat_channel`),
+  KEY `idx_wechat_id` (`wechat_id`),
+  KEY `idx_openid` (`openid`),
+  KEY `idx_status` (`status`),
+  KEY `idx_create_time` (`create_time`)
+) ENGINE=InnoDB AUTO_INCREMENT=5 DEFAULT CHARSET=utf8mb4 COMMENT='微信关注状态表';
 
 CREATE TABLE `wechat_qrscene_info` (
   `id` bigint NOT NULL AUTO_INCREMENT,

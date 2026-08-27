@@ -750,6 +750,9 @@ public class BaseController {
                 .build();
         List<WechatInfo> wechatInfos = wechatMapper.selectByExample(example);
         List<String> collect = wechatInfos.stream().map(wechatInfo -> wechatInfo.getWechat_channel()).collect(Collectors.toList());
+        if(collect.isEmpty()){
+            collect.add("");
+        }
         return collect;
     }
 
