@@ -43,6 +43,11 @@ public class WechatOpTask extends BaseWechatChannelAuthInfo {
     private String template_id;
 
     /**
+     * 模版参数(JSON)
+     */
+    private String template_params;
+
+    /**
      * Cron表达式
      */
     private String cron_expression;
@@ -104,6 +109,9 @@ public class WechatOpTask extends BaseWechatChannelAuthInfo {
 
     public String getTemplate_id() { return template_id; }
     public void setTemplate_id(String template_id) { this.template_id = template_id; }
+
+    public String getTemplate_params() { return template_params; }
+    public void setTemplate_params(String template_params) { this.template_params = template_params; }
 
     public String getCron_expression() { return cron_expression; }
     public void setCron_expression(String cron_expression) { this.cron_expression = cron_expression; }

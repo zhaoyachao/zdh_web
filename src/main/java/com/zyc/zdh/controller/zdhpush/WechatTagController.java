@@ -99,7 +99,7 @@ public class WechatTagController extends BaseController {
     @SentinelResource(value = "wechat_tag_list_by_page", blockHandler = "handleReturn")
     @RequestMapping(value = "/wechat_tag_list_by_page", method = RequestMethod.POST, produces = "application/json;charset=UTF-8")
     @ResponseBody
-    public ReturnInfo<PageResult<List<WechatTagInfo>>> wechat_tag_list_by_page(String context,String product_code, int limit, int offset) {
+    public ReturnInfo<PageResult<List<WechatTagInfo>>> wechat_tag_list_by_page(String context,String product_code, String wechat_channel, int limit, int offset) {
         try{
             Example example=new Example(WechatTagInfo.class);
             Example.Criteria criteria=example.createCriteria();
@@ -109,6 +109,10 @@ public class WechatTagController extends BaseController {
 
             if(!StringUtils.isEmpty(product_code)){
                 criteria.andEqualTo("product_code", product_code);
+            }
+
+            if(!StringUtils.isEmpty(wechat_channel)){
+                criteria.andEqualTo("wechat_app", wechat_channel);
             }
 
             Example.Criteria criteria2=example.createCriteria();

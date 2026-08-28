@@ -69,8 +69,11 @@
                         <div class="form-group">
                             <label class="col-sm-2 control-label">服务号<span style="color:red;">*</span></label>
                             <div class="col-sm-10">
-                                <input id="wechat_channel" name="wechat_channel" type="text"
-                                       placeholder="请输入服务号" class="form-control" aria-required="true">
+                                <select id="wechat_channel" name="wechat_channel"
+                                        class="form-control chosen-select" aria-required="true"
+                                        data-placeholder="请先选择产品Code">
+                                    <option value="">请先选择产品Code</option>
+                                </select>
                             </div>
                         </div>
 
@@ -119,6 +122,14 @@
                                     <option value="">请选择推送模板</option>
                                 </select>
                                 <span class="help-block m-b-none">请选择消息推送模板</span>
+                            </div>
+                        </div>
+
+                        <!-- 模版参数配置 -->
+                        <div class="form-group">
+                            <label class="col-sm-2 control-label">模版参数</label>
+                            <div class="col-sm-10" id="params_container">
+                                <p style="color:#999;padding:10px 0;">请先选择推送模版，参数将自动解析生成</p>
                             </div>
                         </div>
 
@@ -401,8 +412,14 @@
     // ========== 全局变量 ==========
     var attrOptions = [];   // 属性下拉选项缓存
     var tagOptions = [];    // 标签下拉选项缓存
+    var templateOptions = [];
     var attrRowIdx = 0;     // 属性行计数器
     var tagRowIdx = 0;      // 标签行计数器
+    var pendingWechatChannel = '';
+    var pendingTemplateId = '';
+    var pendingTemplateParams = null;
+    var pendingUserAttributes = '';
+    var pendingUserTags = '';
 
     // 操作符选项（HTML片段）
     var opHtml = '<option value="eq">等于(=)</option>'
@@ -419,13 +436,14 @@
     // 产品切换回调（由 dim_product_common.js 的 chosen change 触发）
     function product_callback() {
         var product_code = $('#product_code').val();
+        var keepPending = !!pendingTemplateParams;
+        resetDynamicRows();
+        resetTemplateParams(keepPending);
         if (product_code) {
-            loadSignalEnumAndTagOptions(product_code);
-            $('#user_attr_rows').empty();
-            $('#user_tag_rows').empty();
-            attrRowIdx = 0; tagRowIdx = 0;
+            loadWechatChannelSelect(product_code);
         } else {
-            resetDynamicRows();
+            resetWechatChannelSelect();
+            resetTemplateSelect();
         }
     }
 
@@ -492,15 +510,84 @@
         attrRowIdx = 0; tagRowIdx = 0;
     }
 
+    function resetWechatChannelSelect() {
+        $('#wechat_channel').empty().append('<option value="">请先选择产品Code</option>').trigger('chosen:updated');
+        pendingWechatChannel = '';
+    }
+
+    function resetTemplateSelect() {
+        templateOptions = [];
+        $('#template_id').empty().append('<option value="">请选择推送模板</option>');
+    }
+
+    function resetTemplateParams(keepPending) {
+        $('#params_container').html('<p style="color:#999;padding:10px 0;">请先选择推送模版，参数将自动解析生成</p>');
+        if (!keepPending) {
+            pendingTemplateParams = null;
+        }
+    }
+
+    function loadWechatChannelSelect(product_code) {
+        $.ajax({
+            url: server_context + "/wechat_list_by_page",
+            type: "post",
+            async: false,
+            data: { product_code: product_code, limit: 1000, offset: 0 },
+            dataType: "json",
+            success: function(data) {
+                var $sel = $('#wechat_channel');
+                $sel.empty().append('<option value="">请选择服务号</option>');
+                if (data.code == '200' && data.result && data.result.rows) {
+                    for (var i = 0; i < data.result.rows.length; i++) {
+                        var item = data.result.rows[i];
+                        var channel = item.wechat_channel || '';
+                        if (!channel) continue;
+                        var displayText = item.wechat_name || item.wechat_alias || channel;
+                        if (displayText !== channel) {
+                            displayText += ' (' + channel + ')';
+                        }
+                        $sel.append('<option value="' + channel + '">' + displayText + '</option>');
+                    }
+                }
+                if (pendingWechatChannel) {
+                    $sel.val(pendingWechatChannel);
+                }
+                $sel.trigger('chosen:updated');
+                if ($sel.val()) {
+                    wechatChannelChanged($sel.val());
+                } else {
+                    resetTemplateSelect();
+                    resetTemplateParams();
+                }
+            },
+            error: function() {
+                resetWechatChannelSelect();
+                resetTemplateSelect();
+                resetTemplateParams();
+            }
+        });
+    }
+
+    function wechatChannelChanged(wechat_channel) {
+        var product_code = $('#product_code').val();
+        var keepPending = !!pendingTemplateParams;
+        resetDynamicRows();
+        resetTemplateParams(keepPending);
+        if (!product_code || !wechat_channel) {
+            resetTemplateSelect();
+            return;
+        }
+        loadSignalEnumAndTagOptions(product_code, wechat_channel);
+        loadTemplateSelect(product_code, wechat_channel);
+    }
+
     // 加载信令枚举（属性）和标签选项到内存
-    function loadSignalEnumAndTagOptions(product_code) {
-        var wc = $('#wechat_channel').val() || '';
-        // 加载信令枚举列表（通过产品+服务号筛选）
+    function loadSignalEnumAndTagOptions(product_code, wechat_channel) {
         $.ajax({
             url: server_context+"/wechat_signal_enum_list_by_page",
             type: "post",
             async: false,
-            data: { product_code: product_code, wechat_channel: wc, limit: 1000, offset: 0 },
+            data: { product_code: product_code, wechat_channel: wechat_channel || '', limit: 1000, offset: 0 },
             dataType: "json",
             success: function(data) {
                 if(data.code == "200" && data.result && data.result.rows) {
@@ -511,12 +598,11 @@
             },
             error: function() { attrOptions = []; }
         });
-        // 加载标签列表（从 wechat_tag_info 获取，数据量小）
         $.ajax({
             url: server_context+"/wechat_tag_list_by_page",
             type: "post",
             async: false,
-            data: { limit: 1000, offset: 0 },
+            data: {product_code: product_code, wechat_channel: wechat_channel || '', limit: 1000, offset: 0 },
             dataType: "json",
             success: function(data) {
                 if(data.code == "200" && data.result && data.result.rows) {
@@ -527,23 +613,29 @@
             },
             error: function() { tagOptions = []; }
         });
-        // 加载推送模板列表（通过产品筛选）
-        loadTemplateSelect(product_code);
+
+        if (pendingUserAttributes) {
+            restoreAttrRows(pendingUserAttributes);
+            pendingUserAttributes = '';
+        }
+        if (pendingUserTags) {
+            restoreTagRows(pendingUserTags);
+            pendingUserTags = '';
+        }
     }
 
     // 加载推送模板下拉选项（从 push_template_list 接口）
-    var templateOptions = [];
-    function loadTemplateSelect(product_code) {
+    function loadTemplateSelect(product_code, wechat_channel) {
         $.ajax({
             url: server_context+"/push_template_list",
             type: "post",
             async: false,
-            data: { product_code: product_code || '' },
+            data: { product_code: product_code || '', wechat_channel: wechat_channel || '' },
             dataType: "json",
             success: function(data) {
+                var $sel = $('#template_id');
                 if(data.code == "200" && data.result) {
                     templateOptions = data.result;
-                    var $sel = $('#template_id');
                     $sel.empty().append('<option value="">请选择推送模板</option>');
                     for(var i=0;i<templateOptions.length;i++){
                         var t = templateOptions[i];
@@ -555,7 +647,16 @@
                     }
                 } else {
                     templateOptions = [];
-                    $('#template_id').empty().append('<option value="">请选择推送模板</option>');
+                    $sel.empty().append('<option value="">请选择推送模板</option>');
+                }
+
+                if (pendingTemplateId) {
+                    $sel.val(pendingTemplateId);
+                    pendingTemplateId = '';
+                }
+                if ($sel.val()) {
+                    reloadTemplateParams($sel.val(), pendingTemplateParams);
+                    pendingTemplateParams = null;
                 }
             },
             error: function() {
@@ -635,6 +736,111 @@
 
     function removeRow(rowId) { $('#'+rowId).remove(); }
     function escapeHtml(text) { return String(text).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+    function generateParamInputs(tpl) {
+        var paramNames = [];
+        var configObj = null;
+
+        if (tpl.config) {
+            try {
+                configObj = (typeof tpl.config === 'string') ? JSON.parse(tpl.config) : tpl.config;
+            } catch(e) {
+                console.error('解析模版config失败', e, tpl.config);
+            }
+        }
+
+        if (!configObj && tpl.configMap) {
+            configObj = tpl.configMap;
+        }
+
+        if (configObj) {
+            for (var key in configObj) {
+                if (!configObj.hasOwnProperty(key)) continue;
+                var channel = configObj[key];
+                if (channel && channel.params) {
+                    var pStr = channel.params;
+                    var pArr = (typeof pStr === 'string') ? pStr.split(',') : (Array.isArray(pStr) ? pStr : []);
+                    for (var p = 0; p < pArr.length; p++) {
+                        var pname = String(pArr[p]).trim();
+                        if (pname && paramNames.indexOf(pname) === -1) {
+                            paramNames.push(pname);
+                        }
+                    }
+                }
+            }
+        }
+
+        var html = '';
+        if (paramNames.length === 0) {
+            html = '<p style="color:#999;padding:10px 0;">该模版没有配置参数</p>';
+        } else {
+            for (var i = 0; i < paramNames.length; i++) {
+                html += '<div class="form-group">'
+                    + '<label class="col-sm-2 control-label">' + paramNames[i] + '</label>'
+                    + '<div class="col-sm-10">'
+                    + '<input type="text" class="form-control param-input" data-param-name="' + paramNames[i] + '" placeholder="请输入 ' + paramNames[i] + ' 的默认值">'
+                    + '</div></div>';
+            }
+        }
+        $('#params_container').html(html);
+    }
+
+    function reloadTemplateParams(templateId, paramValues) {
+        if (!templateId) {
+            resetTemplateParams();
+            return;
+        }
+        var tpl = null;
+        for (var i = 0; i < templateOptions.length; i++) {
+            if (String(templateOptions[i].template_id) === String(templateId)) {
+                tpl = templateOptions[i];
+                break;
+            }
+        }
+        if (!tpl) {
+            $('#params_container').html('<p style="color:#f00;padding:10px 0;">未找到当前推送模版的参数配置，请重新选择</p>');
+            return;
+        }
+        generateParamInputs(tpl);
+        if (paramValues) {
+            fillParamValues(paramValues);
+        }
+    }
+
+    function collectParamValues() {
+        var params = {};
+        $('.param-input').each(function() {
+            var name = $(this).data('param-name');
+            var val = $(this).val();
+            if (name) {
+                params[name] = val;
+            }
+        });
+        return JSON.stringify(params);
+    }
+
+    function fillParamValues(paramsJson) {
+        if (!paramsJson) return;
+        try {
+            var params = (typeof paramsJson === 'string') ? JSON.parse(paramsJson) : paramsJson;
+            $('.param-input').each(function() {
+                var name = $(this).data('param-name');
+                if (name && params[name] !== undefined) {
+                    $(this).val(params[name]);
+                }
+            });
+        } catch(e) {
+            console.error('解析参数值失败', e);
+        }
+    }
+
+    $(document).on('change', '#template_id', function() {
+        reloadTemplateParams($(this).val());
+    });
+
+    $(document).on('change', '#wechat_channel', function() {
+        wechatChannelChanged($(this).val());
+    });
 
     // 收集信令筛选行为JSON数组
     function collectAttrRows() {
@@ -734,23 +940,16 @@
                         success: function (data) {
                             var r = data.result;
 
-                            // 回填产品（直接赋值，dim_product_common.js 已初始化下拉）
+                            // 回填产品、服务号、模板与动态参数链路
+                            pendingWechatChannel = r.wechat_channel || '';
+                            pendingTemplateId = r.template_id || '';
+                            pendingTemplateParams = r.template_params || null;
+                            pendingUserAttributes = r.user_attributes || '';
+                            pendingUserTags = r.user_tags || '';
+
                             $("#product_code").val(r.product_code);
                             $("#product_code").trigger("chosen:updated");
-                            // 回填服务号
-                            $("#wechat_channel").val(r.wechat_channel);
-                            // 回填模板（先加载模板选项，再赋值）
-                            loadTemplateSelect(r.product_code);
-                            setTimeout(function(){
-                                $("#template_id").val(r.template_id);
-                            }, 200);
-
-                            // 加载信令枚举/标签选项后回填动态行
-                            loadSignalEnumAndTagOptions(r.product_code);
-                            setTimeout(function(){
-                                restoreAttrRows(r.user_attributes);
-                                restoreTagRows(r.user_tags);
-                            }, 300);
+                            product_callback();
 
                             $("#task_name").val(r.task_name);
                             $("#cron_expression").val(r.cron_expression);
@@ -791,12 +990,14 @@
         $('input[name="user_attributes"]').val(collectAttrRows());
         $('input[name="user_tags"]').val(collectTagRows());
 
+        var submitData = $("#wechat_op_task_form").serialize() + '&template_params=' + encodeURIComponent(collectParamValues());
+
         var index1 = layer.load(1, { shade: [0.1,'#fff'] });
         $.ajax({
             type: 'POST',
             url: server_context+"/wechat_op_task_add",
             async: false,
-            data: $("#wechat_op_task_form").serialize(),
+            data: submitData,
             dataType: 'json',
             beforeSend: function () { $("#save_etl_task").attr({disabled: "disabled"}); },
             success: function (data) {
@@ -828,11 +1029,15 @@
         $('input[name="user_attributes"]').val(collectAttrRows());
         $('input[name="user_tags"]').val(collectTagRows());
 
+        var submitData = $("#wechat_op_task_form").serialize()
+            + "&id=" + s.id
+            + '&template_params=' + encodeURIComponent(collectParamValues());
+
         $.ajax({
             type: 'POST',
             url: server_context+"/wechat_op_task_update",
             dataType: 'json',
-            data: $("#wechat_op_task_form").serialize() + "&id=" + s.id,
+            data: submitData,
             beforeSend: function () { $("#update_etl_task").attr({disabled: "disabled"}); },
             success: function (data) {
                 if(data.code != '200') { parent.layer.msg("更新失败"+data.msg); return; }

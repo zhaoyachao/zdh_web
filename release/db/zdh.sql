@@ -4529,6 +4529,7 @@ CREATE TABLE `wechat_op_task` (
   `user_attributes` text COMMENT '用户属性ID列表，逗号分隔（多选）',
   `user_tags` text COMMENT '用户标签ID列表，逗号分隔（多选）',
   `template_id` varchar(128) DEFAULT NULL COMMENT '推送模板ID',
+  `template_params` text COMMENT '模版自定义参数',
   `cron_expression` varchar(100) NOT NULL COMMENT 'Cron表达式',
   `next_exec_time` datetime DEFAULT NULL COMMENT '下次执行时间（根据cron自动计算）',
   `status` char(1) DEFAULT '0' COMMENT '状态:0-待执行,1-执行中,2-已暂停,3-已完成',
