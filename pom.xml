@@ -34,7 +34,6 @@
         <redisson.version>3.22.0</redisson.version>
         <druid.version>1.1.24</druid.version>
         <mysql.version>8.0.13</mysql.version>
-        <fastjson.version>1.2.83</fastjson.version>
         <quartz.version>2.3.2</quartz.version>
         <disruptor.version>3.3.6</disruptor.version>
         <qrcode.version>2.1</qrcode.version>
@@ -282,12 +281,7 @@
             <artifactId>mysql-connector-java</artifactId>
             <version>${mysql.version}</version>
         </dependency>
-        <!-- fastjson -->
-<!--        <dependency>-->
-<!--            <groupId>com.alibaba</groupId>-->
-<!--            <artifactId>fastjson</artifactId>-->
-<!--            <version>${fastjson.version}</version>-->
-<!--        </dependency>-->
+
         <!-- shiro -->
         <dependency>
             <groupId>org.apache.shiro</groupId>
