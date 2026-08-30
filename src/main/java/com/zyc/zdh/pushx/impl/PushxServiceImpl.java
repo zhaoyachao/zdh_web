@@ -3,14 +3,13 @@ package com.zyc.zdh.pushx.impl;
 import com.zyc.zdh.pushx.PushxService;
 import com.zyc.zdh.pushx.entity.BasePushTask;
 import com.zyc.zdh.pushx.entity.PushxSendResponse;
-import com.zyc.zdh.util.ConfigUtil;
-import com.zyc.zdh.util.HttpUtil;
-import com.zyc.zdh.util.JsonUtil;
-import com.zyc.zdh.util.MD5;
+import com.zyc.zdh.util.*;
+import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.Map;
 
+@Service
 public class PushxServiceImpl implements PushxService {
 
     private static final String SEND_URL = "/api/v1/pushx/message/send";
@@ -36,6 +35,7 @@ public class PushxServiceImpl implements PushxService {
             return pushxSendResponse;
 
         }catch (Exception e){
+            LogUtil.error(this.getClass(), "推送异常: {}", e);
             PushxSendResponse pushxSendResponse = new PushxSendResponse();
             pushxSendResponse.setCode(-1);
             pushxSendResponse.setMsg("推送失败: "+e.getMessage());
