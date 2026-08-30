@@ -4562,6 +4562,20 @@ CREATE TABLE `wechat_op_task_exec_log` (
   KEY `idx_status_planexectime` (`status`,`plan_exec_time`) COMMENT '状态和计划执行时间索引'
 ) ENGINE=InnoDB AUTO_INCREMENT=61 DEFAULT CHARSET=utf8mb4 COMMENT='微信运营任务执行记录表';
 
+CREATE TABLE `wechat_signal_enum` (
+  `id` bigint NOT NULL AUTO_INCREMENT COMMENT '主键ID',
+  `product_code` varchar(64) DEFAULT NULL COMMENT '产品Code',
+  `wechat_channel` varchar(64) DEFAULT NULL COMMENT '服务号',
+  `signal_code` varchar(128) NOT NULL COMMENT '信令Code',
+  `signal_name` varchar(256) NOT NULL COMMENT '信令名称',
+  `signal_desc` text COMMENT '信令说明',
+  `owner` varchar(64) DEFAULT NULL COMMENT '负责人/Owner',
+  `is_delete` char(1) DEFAULT '0' COMMENT '删除标志:0-未删除,1-已删除',
+  `create_time` datetime DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+  `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uk_signal_code_channel` (`signal_code`,`wechat_channel`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='信令枚举管理表';
 
 DROP TABLE IF EXISTS QRTZ_FIRED_TRIGGERS;
 DROP TABLE IF EXISTS QRTZ_PAUSED_TRIGGER_GRPS;

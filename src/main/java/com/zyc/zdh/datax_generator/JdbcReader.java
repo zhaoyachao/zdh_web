@@ -1,8 +1,8 @@
 package com.zyc.zdh.datax_generator;
 
+import com.google.common.collect.Lists;
 import com.zyc.zdh.util.JsonUtil;
 import org.apache.commons.lang3.StringUtils;
-import org.assertj.core.util.Lists;
 
 import java.util.Arrays;
 import java.util.List;

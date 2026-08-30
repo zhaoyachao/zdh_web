@@ -77,8 +77,6 @@
         <sentinel.version>1.8.6</sentinel.version>
         <groovy-all.version>2.4.17</groovy-all.version>
         <groovy-sandbox.version>1.7</groovy-sandbox.version>
-        <aliyun-java-sdk-core.version>4.6.1</aliyun-java-sdk-core.version>
-        <aliyun-java-sdk-dysmsapi.version>2.2.1</aliyun-java-sdk-dysmsapi.version>
         <kettle.version>9.4.0.1-467</kettle.version>
         <minio.version>8.5.10</minio.version>
         <commons-beanutils.version>1.9.4</commons-beanutils.version>
@@ -256,6 +254,7 @@
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
         </dependency>
         <dependency>
             <groupId>commons-beanutils</groupId>
@@ -481,6 +480,10 @@
                     <groupId>org.apache.commons</groupId>
                     <artifactId>commons-compress</artifactId>
                 </exclusion>
+                <exclusion>
+                    <groupId>jdk.tools</groupId>
+                    <artifactId>jdk.tools</artifactId>
+                </exclusion>
             </exclusions>
         </dependency>
         <dependency>
@@ -691,11 +694,11 @@
             <version>${poi.version}</version>
         </dependency>
 
-        <dependency>
-            <groupId>org.apache.poi</groupId>
-            <artifactId>ooxml-schemas</artifactId>
-            <version>${ooxml-schemas.version}</version>
-        </dependency>
+<!--        <dependency>-->
+<!--            <groupId>org.apache.poi</groupId>-->
+<!--            <artifactId>ooxml-schemas</artifactId>-->
+<!--            <version>${ooxml-schemas.version}</version>-->
+<!--        </dependency>-->
 
 <!--        <dependency>-->
 <!--            <groupId>org.apache.xmlbeans</groupId>-->
@@ -784,18 +787,12 @@
             <groupId>org.kohsuke</groupId>
             <artifactId>groovy-sandbox</artifactId>
             <version>${groovy-sandbox.version}</version>
-        </dependency>
-
-        <dependency>
-            <groupId>com.aliyun</groupId>
-            <artifactId>aliyun-java-sdk-core</artifactId>
-            <version>${aliyun-java-sdk-core.version}</version>
-        </dependency>
-
-        <dependency>
-            <groupId>com.aliyun</groupId>
-            <artifactId>aliyun-java-sdk-dysmsapi</artifactId>
-            <version>${aliyun-java-sdk-dysmsapi.version}</version>
+            <exclusions>
+                <exclusion>
+                    <groupId>org.codehaus.groovy</groupId>
+                    <artifactId>groovy</artifactId>
+                </exclusion>
+            </exclusions>
         </dependency>
 
         <dependency>
@@ -843,6 +840,12 @@
             <groupId>io.minio</groupId>
             <artifactId>minio</artifactId>
             <version>${minio.version}</version>
+            <exclusions>
+                <exclusion>
+                    <groupId>org.bouncycastle</groupId>
+                    <artifactId>bcprov-jdk18on</artifactId>
+                </exclusion>
+            </exclusions>
         </dependency>
         <!-- ZXing QRCode Library -->
         <dependency>
@@ -974,23 +977,6 @@
                             <outputDirectory>${build.name}/doc</outputDirectory>
                         </configuration>
                     </execution>
-
-                    <execution>
-                        <id>copy-api-doc</id>
-                        <phase>package</phase>
-                        <goals>
-                            <goal>copy-resources</goal>
-                        </goals>
-                        <configuration>
-                            <resources>
-                                <resource>
-                                    <directory>src/main/webapp/WEB-INF/zdh/smart_doc</directory>
-                                </resource>
-                            </resources>
-                            <outputDirectory>${build.name}/smart_doc</outputDirectory>
-                        </configuration>
-                    </execution>
-
                 </executions>
             </plugin>
             <plugin>

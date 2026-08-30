@@ -1,11 +1,11 @@
 package com.zyc.zdh.job;
 
+import com.google.common.collect.Lists;
 import com.hubspot.jinjava.Jinjava;
 import com.zyc.zdh.config.BeaconFireAlarmConfiguration;
 import com.zyc.zdh.dao.*;
 import com.zyc.zdh.entity.*;
-import com.zyc.zdh.push.impl.AliMessageParam;
-import com.zyc.zdh.push.impl.AliMessagePush;
+import com.zyc.zdh.pushx.PushxService;
 import com.zyc.zdh.service.AccountService;
 import com.zyc.zdh.service.JemailService;
 import com.zyc.zdh.shiro.RedisUtil;
@@ -585,10 +585,12 @@ public class EmailJob {
                     }
                     if(jsonObject.containsKey("sms")){
                         try{
-                            String[] phones = jsonObject.getOrDefault("sms", "").toString().split(",");
-                            AliMessageParam aliMessageParam = build(beaconFireAlarmConfiguration, phones, bfami.getId());
-                            AliMessagePush aliMessagePush = new AliMessagePush();
-                            aliMessagePush.send(aliMessageParam);
+                            String phones = jsonObject.getOrDefault("sms", "").toString();
+                            PushxService pushxService = (PushxService) SpringContext.getBean("pushxService");
+                            Map<String, Object> params = new HashMap<>();
+                            params.put("context", out.getO() != null? JsonUtil.formatJsonString(out.getO()):"未找到结果");
+                            params.put("title", "告警-"+out.getMessage());
+                            pushxService.send(Lists.newArrayList("sms"), "beacon_fire_alarm", phones, "phone", params);
                         }catch (Exception e){
                             e.printStackTrace();
                         }
@@ -605,17 +607,5 @@ public class EmailJob {
                 beaconFireAlarmMsgMapper.updateByPrimaryKey(bfami);
             }
         }
-    }
-
-    public static AliMessageParam build(BeaconFireAlarmConfiguration beaconFireAlarmConfiguration, String[] phones, String outId){
-        AliMessageParam aliMessageParam = new AliMessageParam();
-        aliMessageParam.setReginId(beaconFireAlarmConfiguration.getReginId());
-        aliMessageParam.setAk(beaconFireAlarmConfiguration.getAk());
-        aliMessageParam.setSk(beaconFireAlarmConfiguration.getSk());
-        aliMessageParam.setTemplateCode(beaconFireAlarmConfiguration.getTemplate());
-        aliMessageParam.setSignName(beaconFireAlarmConfiguration.getSign());
-        aliMessageParam.setPhoneNumbers(StringUtils.join(phones));
-        aliMessageParam.setOutId(outId);
-        return aliMessageParam;
     }
 }
