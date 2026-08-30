@@ -82,7 +82,7 @@ public class WechatSignalEnumController extends BaseController {
                 criteria2.orLike("signal_name", getLikeCondition(context));
                 example.and(criteria2);
             }
-
+            example.setOrderByClause("id desc");
             RowBounds rowBounds=new RowBounds(offset,limit);
             int total = wechatSignalEnumMapper.selectCountByExample(example);
 

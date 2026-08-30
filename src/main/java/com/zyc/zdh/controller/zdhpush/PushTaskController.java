@@ -78,7 +78,7 @@ public class PushTaskController extends BaseController {
                 criteria2.orLike("context", getLikeCondition(context));
                 example.and(criteria2);
             }
-
+            example.setOrderByClause("id desc");
             List<PushTaskLog> pushTaskLogs = pushTaskMapper.selectByExample(example);
             dynamicAuth(zdhPermissionService, pushTaskLogs);
 

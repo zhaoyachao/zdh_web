@@ -72,9 +72,9 @@ public class ZdhDataxController extends BaseController{
     public ReturnInfo<List<EtlTaskDataxInfo>> etl_task_datax_list(String datax_context, String id) {
         try{
             EtlTaskDataxInfo etlTaskDataxInfo=new EtlTaskDataxInfo();
-            Example etlTaskDataxInfoExample= new Example(etlTaskDataxInfo.getClass());
+            Example example= new Example(etlTaskDataxInfo.getClass());
             List<EtlTaskDataxInfo> etlTaskDataxInfos = new ArrayList<>();
-            Example.Criteria cri=etlTaskDataxInfoExample.createCriteria();
+            Example.Criteria cri=example.createCriteria();
             if(!StringUtils.isEmpty(datax_context)){
                 cri.andLike("datax_context", getLikeCondition(datax_context));
             }
@@ -85,8 +85,8 @@ public class ZdhDataxController extends BaseController{
             cri.andEqualTo("is_delete", Const.NOT_DELETE);
 
             dynamicPermissionByProductAndGroup(zdhPermissionService, cri);
-
-            etlTaskDataxInfos = etlTaskDataxMapper.selectByExample(etlTaskDataxInfoExample);
+            example.setOrderByClause("id desc");
+            etlTaskDataxInfos = etlTaskDataxMapper.selectByExample(example);
             dynamicAuth(zdhPermissionService, etlTaskDataxInfos);
 
             return ReturnInfo.buildSuccess(etlTaskDataxInfos);

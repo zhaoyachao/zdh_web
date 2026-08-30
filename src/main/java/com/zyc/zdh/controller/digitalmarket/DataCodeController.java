@@ -76,7 +76,7 @@ public class DataCodeController extends BaseController {
                 criteria2.orLike("context", getLikeCondition(context));
                 example.and(criteria2);
             }
-
+            example.setOrderByClause("id desc");
             List<DataCodeInfo> dataCodeInfos = dataCodeMapper.selectByExample(example);
             dynamicAuth(zdhPermissionService, dataCodeInfos);
 
@@ -123,7 +123,7 @@ public class DataCodeController extends BaseController {
                 criteria2.orLike("code", getLikeCondition(context));
                 example.and(criteria2);
             }
-
+            example.setOrderByClause("id desc");
             RowBounds rowBounds=new RowBounds(offset,limit);
             int total = dataCodeMapper.selectCountByExample(example);
 

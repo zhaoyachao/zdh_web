@@ -51,8 +51,6 @@ public class PermissionController extends BaseController {
     @Autowired
     private PermissionApplyMapper permissionApplyMapper;
     @Autowired
-    private ZdhProcessFlowController zdhProcessFlowController;
-    @Autowired
     private ProcessFlowService processFlowService;
     @Autowired
     private PermissionBigdataMapper permissionBigdataMapper;
@@ -108,7 +106,7 @@ public class PermissionController extends BaseController {
                 criteria2.orLike("tag_group_code", user_context);
                 example.and(criteria2);
             }
-
+            example.setOrderByClause("id desc");
             List<PermissionUserInfo> users = permissionMapper.selectByExample(example);
 
             return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(), "查询成功", users);
@@ -135,11 +133,6 @@ public class PermissionController extends BaseController {
             }
 
             checkPermissionByOwner(product_code);
-
-            Example example=new Example(PermissionUserInfo.class);
-            Example.Criteria criteria=example.createCriteria();
-
-            criteria.andEqualTo("product_code", product_code);
 
             List<String> users = permissionMapper.selectAccountByProduct(product_code,null);
 

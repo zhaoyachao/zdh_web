@@ -76,7 +76,7 @@ public class PushConfigController extends BaseController {
                 criteria2.orLike("config", getLikeCondition(context));
                 example.and(criteria2);
             }
-
+            example.setOrderByClause("id desc");
             List<PushConfigInfo> pushConfigInfos = pushConfigMapper.selectByExample(example);
             dynamicAuth(zdhPermissionService, pushConfigInfos);
 
@@ -120,7 +120,7 @@ public class PushConfigController extends BaseController {
                 criteria2.orLike("config", getLikeCondition(context));
                 example.and(criteria2);
             }
-
+            example.setOrderByClause("id desc");
             RowBounds rowBounds=new RowBounds(offset,limit);
             int total = pushConfigMapper.selectCountByExample(example);
 

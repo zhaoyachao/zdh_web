@@ -69,7 +69,7 @@ public class ZdhSelfServiceController extends BaseController {
             criteria2.orLike("history_context", getLikeCondition(history_context));
             example.and(criteria2);
         }
-
+        example.setOrderByClause("id desc");
         List<SelfHistory> selfHistories = selfHistoryMapper.selectByExample(example);
 
         return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(), "查询成功", selfHistories);

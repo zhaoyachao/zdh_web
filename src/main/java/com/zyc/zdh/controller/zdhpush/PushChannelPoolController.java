@@ -77,7 +77,7 @@ public class PushChannelPoolController extends BaseController {
                 criteria.orLike("pool_config", getLikeCondition(context));
                 example.and(criteria2);
             }
-
+            example.setOrderByClause("id desc");
             List<PushChannelPoolInfo> pushChannelPoolInfos = pushChannelPoolMapper.selectByExample(example);
             dynamicAuth(zdhPermissionService, pushChannelPoolInfos);
 
@@ -122,7 +122,7 @@ public class PushChannelPoolController extends BaseController {
                 criteria2.orLike("context", getLikeCondition(context));
                 example.and(criteria2);
             }
-
+            example.setOrderByClause("id desc");
             RowBounds rowBounds=new RowBounds(offset,limit);
             int total = pushChannelPoolMapper.selectCountByExample(example);
 

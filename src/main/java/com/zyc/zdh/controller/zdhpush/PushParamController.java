@@ -69,7 +69,7 @@ public class PushParamController extends BaseController {
                 criteria2.orLike("param_value", getLikeCondition(context));
                 example.and(criteria2);
             }
-
+            example.setOrderByClause("id desc");
             List<PushParamInfo> pushParamInfos = pushParamMapper.selectByExample(example);
             dynamicAuth(zdhPermissionService, pushParamInfos);
 
@@ -104,7 +104,7 @@ public class PushParamController extends BaseController {
                 criteria2.orLike("param_value", getLikeCondition(context));
                 example.and(criteria2);
             }
-
+            example.setOrderByClause("id desc");
             RowBounds rowBounds = new RowBounds(offset, limit);
             int total = pushParamMapper.selectCountByExample(example);
 

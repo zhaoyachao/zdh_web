@@ -77,7 +77,7 @@ public class GeofenceController extends BaseController {
                 criteria2.orLike("task_name", getLikeCondition(context));
                 example.and(criteria2);
             }
-
+            example.setOrderByClause("id desc");
             RowBounds rowBounds = new RowBounds(offset, limit);
             int total = geofenceTaskMapper.selectCountByExample(example);
             List<GeofenceTask> list = geofenceTaskMapper.selectByExampleAndRowBounds(example, rowBounds);

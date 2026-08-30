@@ -92,7 +92,7 @@ public class WechatMediaController extends BaseController {
 
                 example.and(criteria2);
             }
-
+            example.setOrderByClause("id desc");
             List<WechatMediaInfo> wechatMediaInfos = wechatMediaMapper.selectByExample(example);
             dynamicAuth(zdhPermissionService, wechatMediaInfos);
 
@@ -143,7 +143,7 @@ public class WechatMediaController extends BaseController {
                 criteria.orLike("title", getLikeCondition(context));
                 example.and(criteria2);
             }
-
+            example.setOrderByClause("id desc");
             RowBounds rowBounds=new RowBounds(offset,limit);
             int total = wechatMediaMapper.selectCountByExample(example);
 

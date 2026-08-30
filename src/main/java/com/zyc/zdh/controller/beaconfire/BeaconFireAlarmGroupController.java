@@ -76,7 +76,7 @@ public class BeaconFireAlarmGroupController extends BaseController {
                 criteria2.orLike("context", getLikeCondition(context));
                 example.and(criteria2);
             }
-
+            example.setOrderByClause("id desc");
             RowBounds rowBounds=new RowBounds(offset,limit);
             int total = beaconFireAlarmGroupMapper.selectCountByExample(example);
 

@@ -82,7 +82,7 @@ public class PushChannelController extends BaseController {
                 criteria.orLike("config", getLikeCondition(context));
                 example.and(criteria2);
             }
-
+            example.setOrderByClause("id desc");
             List<PushChannelInfo> pushChannelInfos = pushChannelMapper.selectByExample(example);
             dynamicAuth(zdhPermissionService, pushChannelInfos);
 
@@ -129,7 +129,7 @@ public class PushChannelController extends BaseController {
                 criteria.orLike("config", getLikeCondition(context));
                 example.and(criteria2);
             }
-
+            example.setOrderByClause("id desc");
 
             RowBounds rowBounds=new RowBounds(offset,limit);
             int total = pushChannelMapper.selectCountByExample(example);

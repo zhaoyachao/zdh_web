@@ -80,7 +80,7 @@ public class WechatRuleController extends BaseController {
                 criteria2.orLike("event_key", getLikeCondition(context));
                 example.and(criteria2);
             }
-
+            example.setOrderByClause("id desc");
             List<WechatRuleInfo> wechatRuleInfos = wechatRuleMapper.selectByExample(example);
             dynamicAuth(zdhPermissionService, wechatRuleInfos);
 
@@ -124,7 +124,7 @@ public class WechatRuleController extends BaseController {
                 criteria2.orLike("event_key", getLikeCondition(context));
                 example.and(criteria2);
             }
-
+            example.setOrderByClause("id desc");
             RowBounds rowBounds=new RowBounds(offset,limit);
             int total = wechatRuleMapper.selectCountByExample(example);
 

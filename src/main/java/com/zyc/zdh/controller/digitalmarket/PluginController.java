@@ -78,7 +78,7 @@ public class PluginController extends BaseController {
                 criteria2.orLike("plugin_json", getLikeCondition(plugin_name));
                 example.and(criteria2);
             }
-
+            example.setOrderByClause("id desc");
             List<PluginInfo> pluginInfos = pluginMapper.selectByExample(example);
             dynamicAuth(zdhPermissionService, pluginInfos);
 

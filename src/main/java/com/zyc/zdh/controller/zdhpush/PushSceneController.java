@@ -80,7 +80,7 @@ public class PushSceneController extends BaseController {
                 criteria2.orLike("description", getLikeCondition(context));
                 example.and(criteria2);
             }
-
+            example.setOrderByClause("id desc");
             List<PushSceneInfo> pushSceneInfos = pushSceneMapper.selectByExample(example);
             dynamicAuth(zdhPermissionService, pushSceneInfos);
 
@@ -118,7 +118,7 @@ public class PushSceneController extends BaseController {
                 criteria2.orLike("description", getLikeCondition(context));
                 example.and(criteria2);
             }
-
+            example.setOrderByClause("id desc");
             RowBounds rowBounds = new RowBounds(offset, limit);
             int total = pushSceneMapper.selectCountByExample(example);
 

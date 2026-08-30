@@ -77,7 +77,7 @@ public class ProjectController extends BaseController {
                 criteria2.orLike("context", getLikeCondition(context));
                 example.and(criteria2);
             }
-
+            example.setOrderByClause("id desc");
             List<ProjectInfo> projectInfos = projectMapper.selectByExample(example);
             dynamicAuth(zdhPermissionService, projectInfos);
 
@@ -122,7 +122,7 @@ public class ProjectController extends BaseController {
                 criteria2.orLike("context", getLikeCondition(context));
                 example.and(criteria2);
             }
-
+            example.setOrderByClause("id desc");
             RowBounds rowBounds=new RowBounds(offset,limit);
             int total = projectMapper.selectCountByExample(example);
 

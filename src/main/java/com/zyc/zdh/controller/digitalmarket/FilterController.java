@@ -80,7 +80,7 @@ public class FilterController extends BaseController {
                 criteria2.orLike("filter_code", getLikeCondition(filter_name));
                 example.and(criteria2);
             }
-
+            example.setOrderByClause("id desc");
 
             List<FilterInfo> filterInfos = filterMapper.selectByExample(example);
             dynamicAuth(zdhPermissionService, filterInfos);

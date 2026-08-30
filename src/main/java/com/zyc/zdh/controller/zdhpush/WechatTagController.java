@@ -75,7 +75,7 @@ public class WechatTagController extends BaseController {
                 criteria2.orLike("tname", getLikeCondition(context));
                 example.and(criteria2);
             }
-
+            example.setOrderByClause("id desc");
             List<WechatTagInfo> wechatTagInfos = wechatTagMapper.selectByExample(example);
             dynamicAuth(zdhPermissionService, wechatTagInfos);
 
@@ -120,7 +120,7 @@ public class WechatTagController extends BaseController {
                 criteria2.orLike("tname", getLikeCondition(context));
                 example.and(criteria2);
             }
-
+            example.setOrderByClause("id desc");
             RowBounds rowBounds=new RowBounds(offset,limit);
             int total = wechatTagMapper.selectCountByExample(example);
 

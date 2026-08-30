@@ -93,7 +93,7 @@ public class WechatQrcodeController extends BaseController {
                 criteria2.orLike("qrcode_name", getLikeCondition(context));
                 example.and(criteria2);
             }
-
+            example.setOrderByClause("id desc");
             List<WechatQrcodeInfo> wechatQrcodeInfos = wechatQrcodeMapper.selectByExample(example);
             dynamicAuth(zdhPermissionService, wechatQrcodeInfos);
 
@@ -135,7 +135,7 @@ public class WechatQrcodeController extends BaseController {
                 criteria2.orLike("qrcode_name", getLikeCondition(context));
                 example.and(criteria2);
             }
-
+            example.setOrderByClause("id desc");
             RowBounds rowBounds=new RowBounds(offset,limit);
             int total = wechatQrcodeMapper.selectCountByExample(example);
 

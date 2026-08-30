@@ -94,7 +94,7 @@ public class SmsSignatureController extends BaseController {
                 criteria.orLike("report_channel_server", getLikeCondition(context));
                 example.and(criteria2);
             }
-
+            example.setOrderByClause("id desc");
             List<SmsSignatureInfo> list = smsSignatureMapper.selectByExample(example);
             dynamicAuth(zdhPermissionService, list);
 
@@ -135,7 +135,7 @@ public class SmsSignatureController extends BaseController {
                 criteria.orLike("report_channel_server", getLikeCondition(context));
                 example.and(criteria2);
             }
-
+            example.setOrderByClause("id desc");
             RowBounds rowBounds = new RowBounds(offset, limit);
             int total = smsSignatureMapper.selectCountByExample(example);
             List<SmsSignatureInfo> list = smsSignatureMapper.selectByExampleAndRowBounds(example, rowBounds);

@@ -87,7 +87,7 @@ public class WechatCommentController extends BaseController {
                 criteria2.orLike("comment_id", getLikeCondition(context));
                 example.and(criteria2);
             }
-
+            example.setOrderByClause("id desc");
             RowBounds rowBounds = new RowBounds(offset, limit);
             int total = wechatCommentMapper.selectCountByExample(example);
             List<WechatCommentInfo> list = wechatCommentMapper.selectByExampleAndRowBounds(example, rowBounds);

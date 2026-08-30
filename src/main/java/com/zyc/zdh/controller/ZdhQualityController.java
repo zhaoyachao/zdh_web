@@ -94,7 +94,7 @@ public class ZdhQualityController extends BaseController {
             if(!StringUtils.isEmpty(qualityRuleInfo.getDim_group())){
                 criteria.andEqualTo("dim_group", qualityRuleInfo.getDim_group());
             }
-
+            example.setOrderByClause("id desc");
             qualityRuleInfos = qualityRuleMapper.selectByExample(example);
             dynamicAuth(zdhPermissionService, qualityRuleInfos);
 

@@ -81,7 +81,7 @@ public class LabelController extends BaseController {
                 criteria2.orLike("param_json", getLikeCondition(label_context));
                 example.and(criteria2);
             }
-
+            example.setOrderByClause("id desc");
 
             List<LabelInfo> labelInfos = labelMapper.selectByExample(example);
             dynamicAuth(zdhPermissionService, labelInfos);

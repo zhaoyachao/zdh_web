@@ -87,6 +87,8 @@ public class CustomerManagerController extends BaseController {
                 example.and(criteria2);
             }
 
+            example.setOrderByClause("id desc");
+
             List<CustomerManagerInfo> customerManagerInfos = customerManagerMapper.selectByExample(example);
             dynamicAuth(zdhPermissionService, customerManagerInfos);
 
@@ -127,6 +129,7 @@ public class CustomerManagerController extends BaseController {
                 criteria2.orLike("context", getLikeCondition(context));
                 example.and(criteria2);
             }
+            example.setOrderByClause("id desc");
 
             RowBounds rowBounds=new RowBounds(offset,limit);
             int total = customerManagerMapper.selectCountByExample(example);

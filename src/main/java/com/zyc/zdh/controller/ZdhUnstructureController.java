@@ -127,6 +127,7 @@ public class ZdhUnstructureController extends BaseController{
             if(!StringUtils.isEmpty(unstructure_context)){
                 criteria.andLike("unstructure_context", getLikeCondition(unstructure_context));
             }
+            example.setOrderByClause("id desc");
             etlTaskUnstructureInfos = etlTaskUnstructureMapper.selectByExample(example);
             dynamicAuth(zdhPermissionService, etlTaskUnstructureInfos);
 

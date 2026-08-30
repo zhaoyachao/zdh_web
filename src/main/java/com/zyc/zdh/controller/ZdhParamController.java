@@ -90,7 +90,7 @@ public class ZdhParamController extends BaseController {
                 criteria2.orLike("param_type", getLikeCondition(param_context));
                 example.and(criteria2);
             }
-
+            example.setOrderByClause("id desc");
             List<ParamInfo> paramInfos = paramMapper.selectByExample(example);
             dynamicAuth(zdhPermissionService, paramInfos);
 

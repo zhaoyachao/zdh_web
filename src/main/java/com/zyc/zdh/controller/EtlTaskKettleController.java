@@ -87,7 +87,7 @@ public class EtlTaskKettleController extends BaseController {
                 criteria2.orLike("kettle_repository_path", getLikeCondition(context));
                 example.and(criteria2);
             }
-
+            example.setOrderByClause("id desc");
             List<EtlTaskKettleInfo> etlTaskKettleInfos = etlTaskKettleMapper.selectByExample(example);
             dynamicAuth(zdhPermissionService, etlTaskKettleInfos);
 
@@ -132,7 +132,7 @@ public class EtlTaskKettleController extends BaseController {
                 criteria2.orLike("context", getLikeCondition(context));
                 example.and(criteria2);
             }
-
+            example.setOrderByClause("id desc");
             RowBounds rowBounds=new RowBounds(offset,limit);
             int total = etlTaskKettleMapper.selectCountByExample(example);
 

@@ -109,7 +109,7 @@ public class ZdhProcessFlowController extends BaseController {
     public ReturnInfo<List<ProcessFlowInfo>> process_flow_list2(String context) {
         try{
             List<ProcessFlowInfo> pfis = processFlowService.listByOwner(getUser().getUserName(), context);
-            return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(), "获取流程列表", pfis);
+            return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(), "获取流程列表成功", pfis);
         }catch (Exception e){
             LogUtil.error(this.getClass(), e);
             return ReturnInfo.build(RETURN_CODE.FAIL.getCode(), "获取流程列表", e);
@@ -128,7 +128,7 @@ public class ZdhProcessFlowController extends BaseController {
     public ReturnInfo<PageResult<List<ProcessFlowInfo>>> process_flow_list2_by_page(String context, int limit, int offset) {
         try{
             PageResult<List<ProcessFlowInfo>> pageResult = processFlowService.listByOwnerByPage(getUser().getUserName(), context, limit, offset);
-            return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(), "获取流程列表", pageResult);
+            return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(), "获取流程列表成功", pageResult);
         }catch (Exception e){
             LogUtil.error(this.getClass(), e);
             return ReturnInfo.build(RETURN_CODE.FAIL.getCode(), "获取流程列表", e);
@@ -285,7 +285,7 @@ public class ZdhProcessFlowController extends BaseController {
     public ReturnInfo<List<ProcessFlowInfo>> process_flow_detail(String flow_id) {
         try {
             List<ProcessFlowInfo> pfis = processFlowService.getProcessDetail(flow_id, getUser().getUserName());
-            return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(), "获取流程进度", pfis);
+            return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(), "获取流程进度成功", pfis);
         } catch (Exception e) {
             LogUtil.error(this.getClass(), e);
             return ReturnInfo.build(RETURN_CODE.FAIL.getCode(), "获取流程进度", e);

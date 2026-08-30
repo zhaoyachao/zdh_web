@@ -83,7 +83,7 @@ public class WechatSendNewsController extends BaseController {
                 criteria2.orLike("context", getLikeCondition(context));
                 example.and(criteria2);
             }
-
+            example.setOrderByClause("id desc");
             List<WechatSendNewsInfo> wechatSendNewsInfos = wechatSendNewsMapper.selectByExample(example);
             dynamicAuth(zdhPermissionService, wechatSendNewsInfos);
 
@@ -122,7 +122,7 @@ public class WechatSendNewsController extends BaseController {
                 criteria2.orLike("context", getLikeCondition(context));
                 example.and(criteria2);
             }
-
+            example.setOrderByClause("id desc");
             RowBounds rowBounds=new RowBounds(offset,limit);
             int total = wechatSendNewsMapper.selectCountByExample(example);
 

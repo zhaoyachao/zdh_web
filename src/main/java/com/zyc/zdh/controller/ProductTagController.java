@@ -85,7 +85,7 @@ public class ProductTagController extends BaseController {
                 criteria2.orLike("product_name", getLikeCondition(tag_context));
                 example.and(criteria2);
             }
-
+            example.setOrderByClause("id desc");
             List<ProductTagInfo> productTagInfos = productTagMapper.selectByExample(example);
 
             for (ProductTagInfo pti: productTagInfos){
@@ -120,7 +120,7 @@ public class ProductTagController extends BaseController {
                 criteria2.orLike("product_name", getLikeCondition(tag_context));
                 example.and(criteria2);
             }
-
+            example.setOrderByClause("id desc");
             List<ProductTagInfo> productTagInfos = productTagMapper.selectByExample(example);
 
             for (ProductTagInfo pti: productTagInfos){

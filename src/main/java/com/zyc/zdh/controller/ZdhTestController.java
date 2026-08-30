@@ -78,7 +78,7 @@ public class ZdhTestController extends BaseController{
                 Dsi_Info dsi_info2=new Dsi_Info();
                 dsi_info2.setDriver("com.mysql.cj.jdbc.Driver");
                 dsi_info2.setUser("zyc");
-                dsi_info2.setPassword("123456");
+                dsi_info2.setPassword("xxxxx");
                 dsi_info2.setUrl("jdbc:mysql://127.0.0.1:3306/mydb?serverTimezone=GMT%2B8&useSSL=false");
                 SqlTemplate.build(new String[]{SqlTemplate.TEMPLATE_INSERT_MYSQL}, map, dsi_info2);
             }

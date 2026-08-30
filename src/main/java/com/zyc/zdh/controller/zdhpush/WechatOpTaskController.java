@@ -80,7 +80,7 @@ public class WechatOpTaskController extends BaseController {
                 criteria2.orLike("cron_expression", getLikeCondition(context));
                 example.and(criteria2);
             }
-
+            example.setOrderByClause("id desc");
             RowBounds rowBounds = new RowBounds(offset, limit);
             int total = wechatOpTaskMapper.selectCountByExample(example);
             List<WechatOpTask> list = wechatOpTaskMapper.selectByExampleAndRowBounds(example, rowBounds);

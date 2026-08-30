@@ -117,7 +117,7 @@ public class ZdhEtlBatchController extends BaseController {
                 criteria2.orLike("etl_suffix_context", getLikeCondition(etl_context));
                 example.and(criteria2);
             }
-
+            example.setOrderByClause("id desc");
             list = etlTaskBatchMapper.selectByExample(example);
             dynamicAuth(zdhPermissionService, list);
 

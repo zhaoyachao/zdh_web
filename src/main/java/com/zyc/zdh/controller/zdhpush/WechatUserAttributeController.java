@@ -77,7 +77,7 @@ public class WechatUserAttributeController extends BaseController {
                 criteria2.orLike("context", getLikeCondition(context));
                 example.and(criteria2);
             }
-
+            example.setOrderByClause("id desc");
             List<WechatUserAttribute> wechatUserAttributes = wechatUserAttributeMapper.selectByExample(example);
             dynamicAuth(zdhPermissionService, wechatUserAttributes);
 
@@ -124,7 +124,7 @@ public class WechatUserAttributeController extends BaseController {
                 criteria2.orLike("attribute_value", getLikeCondition(context));
                 example.and(criteria2);
             }
-
+            example.setOrderByClause("id desc");
             RowBounds rowBounds=new RowBounds(offset,limit);
             int total = wechatUserAttributeMapper.selectCountByExample(example);
 

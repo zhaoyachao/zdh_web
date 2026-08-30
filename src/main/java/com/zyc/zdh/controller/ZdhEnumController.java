@@ -95,7 +95,7 @@ public class ZdhEnumController extends BaseController{
                 criteria2.orLike("enum_code", getLikeCondition(enum_context));
                 example.and(criteria2);
             }
-
+            example.setOrderByClause("id desc");
             list = enumMapper.selectByExample(example);
             dynamicAuth(zdhPermissionService, list);
 

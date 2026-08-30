@@ -81,7 +81,7 @@ public class PushAppController extends BaseController {
                 criteria.orLike("config", getLikeCondition(context));
                 example.and(criteria2);
             }
-
+            example.setOrderByClause("id desc");
             List<PushAppInfo> pushAppInfos = pushAppMapper.selectByExample(example);
             dynamicAuth(zdhPermissionService, pushAppInfos);
 
@@ -128,7 +128,7 @@ public class PushAppController extends BaseController {
                 criteria.orLike("config", getLikeCondition(context));
                 example.and(criteria2);
             }
-
+            example.setOrderByClause("id desc");
             RowBounds rowBounds=new RowBounds(offset,limit);
             int total = pushAppMapper.selectCountByExample(example);
 

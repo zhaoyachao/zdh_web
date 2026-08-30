@@ -85,7 +85,7 @@ public class FunctionController extends BaseController {
                 criteria2.orLike("context", getLikeCondition(context));
                 example.and(criteria2);
             }
-
+            example.setOrderByClause("id desc");
             List<FunctionInfo> functionInfos = functionMapper.selectByExample(example);
             dynamicAuth(zdhPermissionService, functionInfos);
 
@@ -126,7 +126,7 @@ public class FunctionController extends BaseController {
                 criteria2.orLike("context", getLikeCondition(context));
                 example.and(criteria2);
             }
-
+            example.setOrderByClause("id desc");
             RowBounds rowBounds=new RowBounds(offset,limit);
             int total = functionMapper.selectCountByExample(example);
 

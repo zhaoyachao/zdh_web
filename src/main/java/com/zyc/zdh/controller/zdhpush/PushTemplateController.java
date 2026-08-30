@@ -111,7 +111,7 @@ public class PushTemplateController extends BaseController {
                 criteria2.orLike("config", getLikeCondition(context));
                 example.and(criteria2);
             }
-
+            example.setOrderByClause("id desc");
             List<PushTemplateInfo> pushTemplateInfos = pushTemplateMapper.selectByExample(example);
             dynamicAuth(zdhPermissionService, pushTemplateInfos);
 
@@ -159,7 +159,7 @@ public class PushTemplateController extends BaseController {
                 criteria2.orLike("config", getLikeCondition(context));
                 example.and(criteria2);
             }
-
+            example.setOrderByClause("id desc");
             RowBounds rowBounds=new RowBounds(offset,limit);
             int total = pushTemplateMapper.selectCountByExample(example);
 

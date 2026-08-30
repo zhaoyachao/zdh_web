@@ -78,7 +78,7 @@ public class WechatQrsceneController extends BaseController {
                 criteria2.orLike("qrscene_name", getLikeCondition(context));
                 example.and(criteria2);
             }
-
+            example.setOrderByClause("id desc");
             List<WechatQrsceneInfo> wechatQrsceneInfos = wechatQrsceneMapper.selectByExample(example);
             dynamicAuth(zdhPermissionService, wechatQrsceneInfos);
 
@@ -124,7 +124,7 @@ public class WechatQrsceneController extends BaseController {
                 criteria2.orLike("qrscene_name", getLikeCondition(context));
                 example.and(criteria2);
             }
-
+            example.setOrderByClause("id desc");
             RowBounds rowBounds=new RowBounds(offset,limit);
             int total = wechatQrsceneMapper.selectCountByExample(example);
 

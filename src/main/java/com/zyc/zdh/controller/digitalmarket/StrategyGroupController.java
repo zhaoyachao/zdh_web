@@ -114,7 +114,7 @@ public class StrategyGroupController extends BaseController {
                 criteria2.orLike("jsmind_data", getLikeCondition(group_context));
                 example.and(criteria2);
             }
-
+            example.setOrderByClause("id desc");
             RowBounds rowBounds=new RowBounds(offset,limit);
             int total = strategyGroupMapper.selectCountByExample(example);
 

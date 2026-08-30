@@ -94,7 +94,6 @@ public class TouchController extends BaseController {
                 cri2.orLike("touch_config", getLikeCondition(touch_context));
             }
 
-
             example.setOrderByClause("id asc");
             RowBounds rowBounds=new RowBounds(offset,limit);
             int total = touchConfigMapper.selectCountByExample(example);

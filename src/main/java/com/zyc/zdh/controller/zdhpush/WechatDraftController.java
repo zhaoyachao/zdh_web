@@ -80,7 +80,7 @@ public class WechatDraftController extends BaseController {
                 criteria2.orLike("content", getLikeCondition(context));
                 example.and(criteria2);
             }
-
+            example.setOrderByClause("id desc");
             List<WechatDraftInfo> wechatDraftInfos = wechatDraftMapper.selectByExample(example);
             dynamicAuth(zdhPermissionService, wechatDraftInfos);
 
@@ -124,7 +124,7 @@ public class WechatDraftController extends BaseController {
                 criteria2.orLike("content", getLikeCondition(context));
                 example.and(criteria2);
             }
-
+            example.setOrderByClause("id desc");
             RowBounds rowBounds=new RowBounds(offset,limit);
             int total = wechatDraftMapper.selectCountByExample(example);
 

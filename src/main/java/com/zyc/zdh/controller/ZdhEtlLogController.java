@@ -94,7 +94,7 @@ public class ZdhEtlLogController extends BaseController{
                 criteria2.orLike("data_sources_output", getLikeCondition(log_context));
                 example.and(criteria2);
             }
-
+            example.setOrderByClause("id desc");
             list = etlTaskLogMapper.selectByExample(example);
             dynamicAuth(zdhPermissionService, list);
 

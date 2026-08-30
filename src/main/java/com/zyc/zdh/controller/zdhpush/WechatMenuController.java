@@ -84,7 +84,7 @@ public class WechatMenuController extends BaseController {
                 criteria2.orLike("config", getLikeCondition(context));
                 example.and(criteria2);
             }
-
+            example.setOrderByClause("id desc");
             List<WechatMenuInfo> wechatMenuInfos = wechatMenuMapper.selectByExample(example);
             dynamicAuth(zdhPermissionService, wechatMenuInfos);
 
@@ -126,7 +126,7 @@ public class WechatMenuController extends BaseController {
                 criteria2.orLike("config", getLikeCondition(context));
                 example.and(criteria2);
             }
-
+            example.setOrderByClause("id desc");
             RowBounds rowBounds=new RowBounds(offset,limit);
             int total = wechatMenuMapper.selectCountByExample(example);
 
