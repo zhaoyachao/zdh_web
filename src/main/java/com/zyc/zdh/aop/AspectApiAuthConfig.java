@@ -6,9 +6,6 @@ import com.zyc.zdh.api.BaseApiAuthInfo;
 import com.zyc.zdh.config.SystemConfig;
 import com.zyc.zdh.entity.ReturnInfo;
 import com.zyc.zdh.entity.SystemFilterParam;
-import com.zyc.zdh.entity.User;
-import com.zyc.zdh.monitor.Sys;
-import com.zyc.zdh.shiro.RedisOtherDb;
 import com.zyc.zdh.util.IpUtil;
 import com.zyc.zdh.util.JsonUtil;
 import com.zyc.zdh.util.LogUtil;
@@ -17,7 +14,6 @@ import org.aspectj.lang.annotation.Around;
 import org.aspectj.lang.annotation.Aspect;
 import org.aspectj.lang.annotation.Pointcut;
 import org.aspectj.lang.reflect.MethodSignature;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.Ordered;
 import org.springframework.stereotype.Service;
 import org.springframework.web.context.request.RequestContextHolder;
@@ -73,10 +69,19 @@ public class AspectApiAuthConfig implements Ordered {
 						}
 					}
 				}
+				String product_code = request.getHeader("product_code");
+				String ak = request.getHeader("ak");
+				String request_time = request.getHeader("request_time");
+				String sign = request.getHeader("sign");
+				BaseApiAuthInfo auth = new BaseApiAuthInfo();
+				auth.setProduct_code(product_code);
+				auth.setAk(ak);
+				auth.setSign(sign);
+				auth.setRequest_time(request_time);
+
 				String reqParam = JsonUtil.formatJsonString(paramMap);
-				BaseApiAuthInfo auth = JsonUtil.toJavaBean(reqParam, BaseApiAuthInfo.class);
 				String city = IpUtil.getCityByIp(ipAddr);
-				LogUtil.debug(this.getClass(), "请求源IP:【{}】【{}】,用户:【{}】,请求URL:【{}】,类型:【{}】,请求参数:【{}】", ipAddr, city, auth.getAk(), url, request.getMethod(), reqParam);
+				LogUtil.debug(this.getClass(), "请求源IP:【{}】【{}】,用户:【{}】,请求URL:【{}】,类型:【{}】,请求鉴权：【{}】,请求参数:【{}】", ipAddr, city, auth.getAk(), url, request.getMethod(), JsonUtil.formatJsonString(auth),reqParam);
 				demoService.check_aksk(auth);
 			}catch (Exception e){
 				return returnExceptionValue(signature.getReturnType(), e.getMessage());

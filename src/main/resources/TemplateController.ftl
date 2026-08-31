@@ -86,7 +86,7 @@ public class ${ControllerName} extends BaseController {
                 criteria2.orLike("context", getLikeCondition(context));
                 example.and(criteria2);
             }
-
+            example.setOrderByClause("id desc");
             List<${EntityName}> ${entityName}s = ${mapperName}.selectByExample(example);
             dynamicAuth(zdhPermissionService, ${entityName}s);
 
@@ -133,7 +133,7 @@ public class ${ControllerName} extends BaseController {
                 criteria2.orLike("context", getLikeCondition(context));
                 example.and(criteria2);
             }
-
+            example.setOrderByClause("id desc");
             RowBounds rowBounds=new RowBounds(offset,limit);
             int total = ${mapperName}.selectCountByExample(example);
 

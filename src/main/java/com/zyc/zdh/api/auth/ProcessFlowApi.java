@@ -22,7 +22,7 @@ import java.util.List;
 
 /**
  * api审批流服务
- *
+ * 需要在header中有product_code, ak, request_time, sign 认证参数
  * 调用方需使用 application/x‑www‑form‑urlencoded 方式请求
  * @author zyc-admin
  * @date 2022年6月11日
@@ -63,9 +63,6 @@ public class ProcessFlowApi extends ApiAuth {
     /**
      * 创建审批流
      * @param product_code 产品code
-     * @param ak 产品ak
-     * @param request_time 请求秒级时间戳
-     * @param sign 签名信息
      * @param user_account 用户账号
      * @param event_code  审批事件
      * @param event_context  审批事件内容
@@ -75,7 +72,7 @@ public class ProcessFlowApi extends ApiAuth {
      */
     @RequestMapping(value = "create_process_by_user", method = RequestMethod.GET, produces = "application/json;charset=UTF-8")
     @ResponseBody
-    public ReturnInfo create_process(String product_code, String ak, String request_time, String sign, String user_account, String event_code, String event_context, String event_id, String param) {
+    public ReturnInfo create_process(String product_code, String user_account, String event_code, String event_context, String event_id, String param) {
 
         try{
             //校验账号是否有效
@@ -101,9 +98,6 @@ public class ProcessFlowApi extends ApiAuth {
     /**
      * 创建审批流(指定审批流code)
      * @param product_code 产品code
-     * @param ak 产品ak
-     * @param request_time 请求秒级时间戳
-     * @param sign 签名信息
      * @param user_account 用户账号
      * @param flow_code  审批流code
      * @param event_context  审批事件内容
@@ -113,7 +107,7 @@ public class ProcessFlowApi extends ApiAuth {
      */
     @RequestMapping(value = "create_process_by_flowcode", method = RequestMethod.GET, produces = "application/json;charset=UTF-8")
     @ResponseBody
-    public ReturnInfo create_process_by_flowcode(String product_code, String ak, String request_time, String sign, String user_account, String flow_code,String event_context,String event_id,String param) {
+    public ReturnInfo create_process_by_flowcode(String product_code, String user_account, String flow_code,String event_context,String event_id,String param) {
 
         try{
             //检查flow_code 是否合法
@@ -146,16 +140,13 @@ public class ProcessFlowApi extends ApiAuth {
     /**
      * 获取审批流信息
      * @param product_code 产品code
-     * @param ak 产品ak
-     * @param request_time 请求秒级时间戳
-     * @param sign 签名信息
      * @param user_account 用户账号
      * @param flow_id 审批流ID
      * @return
      */
     @RequestMapping(value = "process_detail_by_flow_id", method = RequestMethod.POST, produces = "application/json;charset=UTF-8")
     @ResponseBody
-    public ReturnInfo process_detail_by_flow_id(String product_code, String ak, String request_time, String sign, String user_account,String flow_id) {
+    public ReturnInfo process_detail_by_flow_id(String product_code, String user_account,String flow_id) {
         try {
             List<ProcessFlowInfo> pfis = processFlowService.getProcessDetail(flow_id, user_account);
             return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(), "获取流程进度", pfis);
@@ -169,16 +160,13 @@ public class ProcessFlowApi extends ApiAuth {
     /**
      * 审批流-操作,审批,不通过,撤销
      * @param product_code 产品code
-     * @param ak 产品ak
-     * @param request_time 请求秒级时间戳
-     * @param sign 签名信息
      * @param id 流程ID
      * @param status 状态 0:未审批,1:审批完成,2:不通过,3:撤销
      * @return
      */
     @RequestMapping(value = "process_approve", method = RequestMethod.POST, produces = "application/json;charset=UTF-8")
     @ResponseBody
-    public ReturnInfo process_approve(String product_code, String ak, String request_time, String sign, String id, String status, String action, String action_code, String comment) {
+    public ReturnInfo process_approve(String product_code, String id, String status, String action, String action_code, String comment) {
         try {
 
             ProcessFlowInfo pfi1 = processFlowService.approveProcess(id, status, action, action_code, comment);
@@ -191,7 +179,7 @@ public class ProcessFlowApi extends ApiAuth {
 
     @RequestMapping(value = "process_approve_by_flowid_event", method = RequestMethod.POST, produces = "application/json;charset=UTF-8")
     @ResponseBody
-    public ReturnInfo process_approve_by_flowid_event(String product_code, String ak, String request_time, String sign, String flow_id, String event_code, String status, String comment) {
+    public ReturnInfo process_approve_by_flowid_event(String product_code, String flow_id, String event_code, String status, String comment) {
         try {
             ProcessFlowInfo pfi1 = processFlowService.approveProcessByFlowIdAndEvent(flow_id, event_code, status, comment);
             return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(), "审批", pfi1);
@@ -204,16 +192,13 @@ public class ProcessFlowApi extends ApiAuth {
     /**
      * 审批流-撤销
      * @param product_code 产品code
-     * @param ak 产品ak
-     * @param request_time 请求秒级时间戳
-     * @param sign 签名信息
      * @param id 流程ID
      * @param comment 意见
      * @return
      */
     @RequestMapping(value = "process_revoke", method = RequestMethod.POST, produces = "application/json;charset=UTF-8")
     @ResponseBody
-    public ReturnInfo process_revoke(String product_code, String ak, String request_time, String sign, String id, String comment) {
+    public ReturnInfo process_revoke(String product_code, String id, String comment) {
         try {
 
             processFlowService.revokeProcess(id, Const.STATUS_RECALL);

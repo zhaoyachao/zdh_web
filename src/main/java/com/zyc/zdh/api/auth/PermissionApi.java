@@ -1,7 +1,6 @@
 package com.zyc.zdh.api.auth;
 
 import com.zyc.zdh.api.ApiAuth;
-import com.zyc.zdh.api.BaseApiAuthInfo;
 import com.zyc.zdh.entity.*;
 import com.zyc.zdh.service.ZdhPermissionApiService;
 import com.zyc.zdh.util.LogUtil;
@@ -15,13 +14,12 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 
-import javax.persistence.Column;
 import java.util.List;
 import java.util.Map;
 
 /**
  * api权限服务
- * ak,sk都是加密后的,接收到ak,sk需要提前解密验证
+ * 需要在header中有product_code, ak, request_time, sign 认证参数
  * 调用方需使用 application/x‑www‑form‑urlencoded 方式请求
  * @author zyc-admin
  * @date 2018年2月5日
@@ -38,9 +36,6 @@ public class PermissionApi extends ApiAuth {
     /**
      * 新增用户
      * @param product_code 产品code
-     * @param ak 产品ak
-     * @param request_time 请求秒级时间戳
-     * @param sign 签名信息
      * @param user_account 账号
      * @param user_name 用户名
      * @param email 邮件
@@ -51,7 +46,7 @@ public class PermissionApi extends ApiAuth {
      */
     @RequestMapping(value = "add_user_by_product", method = RequestMethod.POST, produces = "application/json;charset=UTF-8")
     @ResponseBody
-    public ReturnInfo add_user_by_product(String product_code, String ak, String request_time, String sign, String user_account,
+    public ReturnInfo add_user_by_product(String product_code, String user_account,
                                           String user_name, String email, String phone, String user_group, String roles) {
 
         try{
@@ -64,16 +59,13 @@ public class PermissionApi extends ApiAuth {
     /**
      * 启用/禁用用户
      * @param product_code 产品code
-     * @param ak 产品ak
-     * @param request_time 请求秒级时间戳
-     * @param sign 签名信息
      * @param user_account 用户账号
      * @param enable 是否启用true/false
      * @return
      */
     @RequestMapping(value = "enable_user_by_product", method = RequestMethod.POST, produces = "application/json;charset=UTF-8")
     @ResponseBody
-    public ReturnInfo enable_user_by_product(String product_code, String ak, String request_time, String sign, String user_account, String enable) {
+    public ReturnInfo enable_user_by_product(String product_code, String user_account, String enable) {
 
         try{
             //返回统一信息
@@ -86,16 +78,13 @@ public class PermissionApi extends ApiAuth {
     /**
      * 批量启用/禁用用户
      * @param product_code 产品code
-     * @param ak 产品ak
-     * @param request_time 请求秒级时间戳
-     * @param sign 签名信息
      * @param user_account 用户账号
      * @param enable 是否启用true/false
      * @return
      */
     @RequestMapping(value = "update_batch_user_by_product", method = RequestMethod.POST, produces = "application/json;charset=UTF-8")
     @ResponseBody
-    public ReturnInfo update_batch_user_by_product(String product_code, String ak, String request_time, String sign, String[] user_account, String enable) {
+    public ReturnInfo update_batch_user_by_product(String product_code, String[] user_account, String enable) {
 
         try{
             return zdhPermissionApiService.update_batch_user_by_product(product_code, user_account, enable);
@@ -108,15 +97,12 @@ public class PermissionApi extends ApiAuth {
     /**
      * 根据用户名密码获取用户信息
      * @param product_code 产品code
-     * @param ak 产品ak
-     * @param request_time 请求秒级时间戳
-     * @param sign 签名信息
      * @param user_account 用户账号
      * @return
      */
     @RequestMapping(value = "auth", method = RequestMethod.POST, produces = "application/json;charset=UTF-8")
     @ResponseBody
-    public ReturnInfo auth(String product_code, String ak, String request_time, String sign, String user_account,String password, String auth_type,
+    public ReturnInfo auth(String product_code, String user_account,String password, String auth_type,
                            Map<String,List<String>> in_auths, Map<String,List<String>> out_auths) {
 
         try{
@@ -129,15 +115,12 @@ public class PermissionApi extends ApiAuth {
     /**
      * 获取用户信息
      * @param product_code 产品code
-     * @param ak 产品ak
-     * @param request_time 请求秒级时间戳
-     * @param sign 签名信息
      * @param user_account 用户账号
      * @return
      */
     @RequestMapping(value = "get_user_by_product", method = RequestMethod.POST, produces = "application/json;charset=UTF-8")
     @ResponseBody
-    public ReturnInfo<PermissionUserInfo> get_user_by_product(String product_code, String ak, String request_time, String sign, String user_account) {
+    public ReturnInfo<PermissionUserInfo> get_user_by_product(String product_code, String user_account) {
 
         try{
             return zdhPermissionApiService.get_user_by_product(product_code, user_account);
@@ -150,15 +133,12 @@ public class PermissionApi extends ApiAuth {
     /**
      * 批量获取用户信息
      * @param product_code 产品code
-     * @param ak 产品ak
-     * @param request_time 请求秒级时间戳
-     * @param sign 签名信息
      * @param user_account 用户账号
      * @return
      */
     @RequestMapping(value = "get_user_by_product_user", method = RequestMethod.POST, produces = "application/json;charset=UTF-8")
     @ResponseBody
-    public ReturnInfo<List<PermissionUserInfo>> get_user_list_by_product_users(String product_code, String ak, String request_time, String sign, String[] user_account) {
+    public ReturnInfo<List<PermissionUserInfo>> get_user_list_by_product_users(String product_code, String[] user_account) {
 
         try{
             return zdhPermissionApiService.get_user_list_by_product_users(product_code, user_account);
@@ -170,14 +150,11 @@ public class PermissionApi extends ApiAuth {
     /**
      * 获取产品下所有用户
      * @param product_code 产品code
-     * @param ak 产品ak
-     * @param request_time 请求秒级时间戳
-     * @param sign 签名信息
      * @return
      */
     @RequestMapping(value = "get_user_list_by_product", method = RequestMethod.POST, produces = "application/json;charset=UTF-8")
     @ResponseBody
-    public ReturnInfo<List<PermissionUserInfo>> get_user_by_product(String product_code, String ak, String request_time, String sign) {
+    public ReturnInfo<List<PermissionUserInfo>> get_user_by_product(String product_code) {
 
         try{
             return zdhPermissionApiService.get_user_by_product(product_code);
@@ -190,15 +167,12 @@ public class PermissionApi extends ApiAuth {
     /**
      * 新增用户组
      * @param product_code 产品code
-     * @param ak 产品ak
-     * @param request_time 请求秒级时间戳
-     * @param sign 签名信息
      * @param user_group 用户组code
      * @return
      */
     @RequestMapping(value = "add_user_group_by_product", method = RequestMethod.POST, produces = "application/json;charset=UTF-8")
     @ResponseBody
-    public ReturnInfo add_user_group_by_product(String product_code, String ak, String request_time, String sign, String user_group) {
+    public ReturnInfo add_user_group_by_product(String product_code, String user_group) {
 
         try{
             return zdhPermissionApiService.add_user_group_by_product(product_code, user_group);
@@ -211,15 +185,12 @@ public class PermissionApi extends ApiAuth {
     /**
      * 增加角色
      * @param product_code 产品code
-     * @param ak 产品ak
-     * @param request_time 请求秒级时间戳
-     * @param sign 签名信息
      * @param role_info
      * @return
      */
     @RequestMapping(value = "add_role_by_product", method = RequestMethod.POST, produces = "application/json;charset=UTF-8")
     @ResponseBody
-    public ReturnInfo add_role_by_product(String product_code, String ak, String request_time, String sign, RoleInfo role_info) {
+    public ReturnInfo add_role_by_product(String product_code, RoleInfo role_info) {
 
         try{
             return zdhPermissionApiService.add_role_by_product(product_code, role_info);
@@ -231,16 +202,13 @@ public class PermissionApi extends ApiAuth {
     /**
      * 禁用/启用 角色
      * @param product_code 产品code
-     * @param ak 产品ak
-     * @param request_time 请求秒级时间戳
-     * @param sign 签名信息
      * @param role_code 角色code
      * @param enable true/false
      * @return
      */
     @RequestMapping(value = "enable_role_by_product", method = RequestMethod.POST, produces = "application/json;charset=UTF-8")
     @ResponseBody
-    public ReturnInfo enable_role_by_product(String product_code, String ak, String request_time, String sign, String role_code, String enable) {
+    public ReturnInfo enable_role_by_product(String product_code, String role_code, String enable) {
 
         try{
             //返回统一信息
@@ -254,9 +222,6 @@ public class PermissionApi extends ApiAuth {
      * 角色增加资源
      * tips: 每次角色增加资源以全量方式增加,会提前删除当前角色下的资源配置
      * @param product_code 产品code
-     * @param ak 产品ak
-     * @param request_time 请求秒级时间戳
-     * @param sign 签名信息
      * @param role_code 角色code
      * @param resource_ids 资源ID列表
      * @return
@@ -264,7 +229,7 @@ public class PermissionApi extends ApiAuth {
     @RequestMapping(value = "add_resource_in_role_by_product", method = RequestMethod.POST, produces = "application/json;charset=UTF-8")
     @ResponseBody
     @Transactional(propagation= Propagation.NESTED)
-    public ReturnInfo enable_role_by_product(String product_code, String ak, String request_time, String sign, String role_code, String[] resource_ids) {
+    public ReturnInfo enable_role_by_product(String product_code, String role_code, String[] resource_ids) {
 
         try{
             return zdhPermissionApiService.enable_role_by_product(product_code, role_code, resource_ids);
@@ -278,15 +243,12 @@ public class PermissionApi extends ApiAuth {
     /**
      * 根据role_code 获取角色
      * @param product_code 产品code
-     * @param ak 产品ak
-     * @param request_time 请求秒级时间戳
-     * @param sign 签名信息
      * @param role_code 角色code
      * @return
      */
     @RequestMapping(value = "get_role_by_product", method = RequestMethod.POST, produces = "application/json;charset=UTF-8")
     @ResponseBody
-    public ReturnInfo<RoleInfo> get_role_by_product(String product_code, String ak, String request_time, String sign, String role_code) {
+    public ReturnInfo<RoleInfo> get_role_by_product(String product_code, String role_code) {
 
         try{
             return zdhPermissionApiService.get_role_by_product(product_code, role_code);
@@ -300,14 +262,11 @@ public class PermissionApi extends ApiAuth {
     /**
      * 获取产品线下所有角色
      * @param product_code 产品code
-     * @param ak 产品ak
-     * @param request_time 请求秒级时间戳
-     * @param sign 签名信息
      * @return
      */
     @RequestMapping(value = "get_role_list_by_product", method = RequestMethod.POST, produces = "application/json;charset=UTF-8")
     @ResponseBody
-    public ReturnInfo<List<RoleInfo>> get_role_list_by_product(String product_code, String ak, String request_time, String sign) {
+    public ReturnInfo<List<RoleInfo>> get_role_list_by_product(String product_code) {
 
         try{
             return zdhPermissionApiService.get_role_list_by_product(product_code);
@@ -320,15 +279,12 @@ public class PermissionApi extends ApiAuth {
     /**
      * 获取角色下的用户列表
      * @param product_code 产品code
-     * @param ak 产品ak
-     * @param request_time 请求秒级时间戳
-     * @param sign 签名信息
      * @param role_code 角色code
      * @return
      */
     @RequestMapping(value = "get_user_list_by_product_role", method = RequestMethod.POST, produces = "application/json;charset=UTF-8")
     @ResponseBody
-    public ReturnInfo<List<PermissionUserInfo>> get_user_list_by_product_role(String product_code, String ak, String request_time, String sign,String role_code) {
+    public ReturnInfo<List<PermissionUserInfo>> get_user_list_by_product_role(String product_code,String role_code) {
 
         try{
             return zdhPermissionApiService.get_user_list_by_product_role(product_code, role_code);
@@ -342,15 +298,12 @@ public class PermissionApi extends ApiAuth {
     /**
      * 新增资源
      * @param product_code 产品code
-     * @param ak 产品ak
-     * @param request_time 请求秒级时间戳
-     * @param sign 签名信息
      * @param resource_tree_info
      * @return
      */
     @RequestMapping(value = "add_resource_by_product", method = RequestMethod.POST, produces = "application/json;charset=UTF-8")
     @ResponseBody
-    public ReturnInfo add_resource_by_product(String product_code, String ak, String request_time, String sign, ResourceTreeInfo resource_tree_info) {
+    public ReturnInfo add_resource_by_product(String product_code, ResourceTreeInfo resource_tree_info) {
 
         try{
             return zdhPermissionApiService.add_resource_by_product(product_code, resource_tree_info);
@@ -362,16 +315,13 @@ public class PermissionApi extends ApiAuth {
     /**
      * 批量增加资源
      * @param product_code 产品code
-     * @param ak 产品ak
-     * @param request_time 请求秒级时间戳
-     * @param sign 签名信息
      * @param resource_tree_info
      * @return
      */
     @RequestMapping(value = "add_batch_resource_by_product", method = RequestMethod.POST, produces = "application/json;charset=UTF-8")
     @ResponseBody
     @Transactional(propagation= Propagation.NESTED)
-    public ReturnInfo add_batch_resource_by_product(String product_code, String ak, String request_time, String sign, @RequestBody List<ResourceTreeInfo> resource_tree_info) {
+    public ReturnInfo add_batch_resource_by_product(String product_code, @RequestBody List<ResourceTreeInfo> resource_tree_info) {
 
         try{
             return zdhPermissionApiService.add_batch_resource_by_product(product_code, resource_tree_info);
@@ -387,15 +337,12 @@ public class PermissionApi extends ApiAuth {
      * 通过用户账户 获取资源信息
      *
      * @param product_code 产品code
-     * @param ak 产品ak
-     * @param request_time 请求秒级时间戳
-     * @param sign 签名信息
      * @param user_account 用户账号
      * @return
      */
     @RequestMapping(value = "resources_by_user", method = RequestMethod.POST, produces = "application/json;charset=UTF-8")
     @ResponseBody
-    public ReturnInfo<List<UserResourceInfo2>> resources_by_user(String product_code, String ak, String request_time, String sign, String user_account) {
+    public ReturnInfo<List<UserResourceInfo2>> resources_by_user(String product_code, String user_account) {
         try{
             return zdhPermissionApiService.resources_by_user(product_code, user_account);
         }catch (Exception e){
@@ -406,15 +353,12 @@ public class PermissionApi extends ApiAuth {
     /**
      * 通过角色code获取资源
      * @param product_code 产品code
-     * @param ak 产品ak
-     * @param request_time 请求秒级时间戳
-     * @param sign 签名信息
      * @param role_code 角色code
      * @return
      */
     @RequestMapping(value = "resources_by_role", method = RequestMethod.POST, produces = "application/json;charset=UTF-8")
     @ResponseBody
-    public ReturnInfo resources_by_role(String product_code, String ak, String request_time, String sign, String role_code) {
+    public ReturnInfo resources_by_role(String product_code, String role_code) {
 
         try{
             return zdhPermissionApiService.resources_by_user(product_code, role_code);
@@ -427,14 +371,11 @@ public class PermissionApi extends ApiAuth {
     /**
      * 获取产品线下所有维度code
      * @param product_code 产品code
-     * @param ak 产品ak
-     * @param request_time 请求秒级时间戳
-     * @param sign 签名信息
      * @return
      */
     @RequestMapping(value = "get_dimension_list_by_product", method = RequestMethod.POST, produces = "application/json;charset=UTF-8")
     @ResponseBody
-    public ReturnInfo<List<PermissionDimensionInfo>> get_dimension_list_by_product(String product_code, String ak, String request_time, String sign) {
+    public ReturnInfo<List<PermissionDimensionInfo>> get_dimension_list_by_product(String product_code) {
 
         try{
             return zdhPermissionApiService.get_dimension_list_by_product(product_code);
@@ -448,14 +389,11 @@ public class PermissionApi extends ApiAuth {
     /**
      * 获取产品线下所有维度值
      * @param product_code 产品code
-     * @param ak 产品ak
-     * @param request_time 请求秒级时间戳
-     * @param sign 签名信息
      * @return
      */
     @RequestMapping(value = "get_dimension_value_list_by_product", method = RequestMethod.POST, produces = "application/json;charset=UTF-8")
     @ResponseBody
-    public ReturnInfo<List<PermissionDimensionValueInfo>> get_dimension_value_list_by_product(String product_code, String ak, String request_time, String sign) {
+    public ReturnInfo<List<PermissionDimensionValueInfo>> get_dimension_value_list_by_product(String product_code) {
 
         try{
             return zdhPermissionApiService.get_dimension_value_list_by_product(product_code);
@@ -470,15 +408,12 @@ public class PermissionApi extends ApiAuth {
      * 获取用户在产品线下绑定的维度信息
      *
      * @param product_code 产品code
-     * @param ak 产品ak
-     * @param request_time 请求秒级时间戳
-     * @param sign 签名信息
      * @param user_account 用户账号
      * @return
      */
     @RequestMapping(value = "get_user_dimension_list_by_product", method = RequestMethod.POST, produces = "application/json;charset=UTF-8")
     @ResponseBody
-    public ReturnInfo<List<PermissionDimensionInfo>> get_user_dimension_list_by_product(String product_code, String ak, String request_time, String sign, String user_account) {
+    public ReturnInfo<List<PermissionDimensionInfo>> get_user_dimension_list_by_product(String product_code, String user_account) {
 
         try{
             return zdhPermissionApiService.get_user_dimension_list_by_product(product_code, user_account);
@@ -491,15 +426,12 @@ public class PermissionApi extends ApiAuth {
     /**
      * 获取用户在产品线下所有维度值
      * @param product_code 产品code
-     * @param ak 产品ak
-     * @param request_time 请求秒级时间戳
-     * @param sign 签名信息
      * @param user_account
      * @return
      */
     @RequestMapping(value = "get_user_dimension_value_list_by_product", method = RequestMethod.POST, produces = "application/json;charset=UTF-8")
     @ResponseBody
-    public ReturnInfo<List<PermissionUserDimensionValueInfo>> get_user_dimension_value_list_by_product(String product_code, String ak, String request_time, String sign, String user_account) {
+    public ReturnInfo<List<PermissionUserDimensionValueInfo>> get_user_dimension_value_list_by_product(String product_code, String user_account) {
 
         try{
             return zdhPermissionApiService.get_user_dimension_value_list_by_product(product_code, user_account);
@@ -513,15 +445,12 @@ public class PermissionApi extends ApiAuth {
      * 获取用户组在产品线下绑定所有维度信息
      *
      * @param product_code 产品code
-     * @param ak 产品ak
-     * @param request_time 请求秒级时间戳
-     * @param sign 签名信息
      * @param group_code 用户组code
      * @return
      */
     @RequestMapping(value = "get_usergroup_dimension_list_by_product", method = RequestMethod.POST, produces = "application/json;charset=UTF-8")
     @ResponseBody
-    public ReturnInfo<List<PermissionDimensionInfo>> get_usergroup_dimension_list_by_product(String product_code, String ak, String request_time, String sign, String group_code) {
+    public ReturnInfo<List<PermissionDimensionInfo>> get_usergroup_dimension_list_by_product(String product_code, String group_code) {
 
         try{
             return zdhPermissionApiService.get_usergroup_dimension_list_by_product(product_code, group_code);
@@ -535,15 +464,12 @@ public class PermissionApi extends ApiAuth {
      * 获取用户组在产品线下所有维度值信息
      *
      * @param product_code 产品code
-     * @param ak 产品ak
-     * @param request_time 请求秒级时间戳
-     * @param sign 签名信息
      * @param group_code 用户组code
      * @return
      */
     @RequestMapping(value = "get_usergroup_dimension_value_list_by_product", method = RequestMethod.POST, produces = "application/json;charset=UTF-8")
     @ResponseBody
-    public ReturnInfo<List<PermissionUserGroupDimensionValueInfo>> get_usergroup_dimension_value_list_by_product(String product_code, String ak, String request_time, String sign, String group_code) {
+    public ReturnInfo<List<PermissionUserGroupDimensionValueInfo>> get_usergroup_dimension_value_list_by_product(String product_code, String group_code) {
 
         try{
             return zdhPermissionApiService.get_usergroup_dimension_value_list_by_product(product_code, group_code);
