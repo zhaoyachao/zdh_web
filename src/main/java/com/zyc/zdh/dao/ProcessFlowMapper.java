@@ -75,7 +75,7 @@ public interface ProcessFlowMapper extends BaseProcessFlowMapper<ProcessFlowInfo
             "<script>",
             "select  min(create_time) as create_time,owner,flow_id as id, min(context) as context,  case when max(status) > 1 then max(status)  when min(status) = 0 then min(status) when max(status) = 1 then '1' end as status from process_flow_info pfi  where pfi.owner=#{owner} ",
             "<when test='context!=null and context !=\"\"'>",
-            "and context like #{context}",
+            "and (context like #{context} or flow_id like  #{context})",
             "</when>",
 //            " and product_code in ",
 //            "<foreach collection='product_codes' item='product_code' open='(' separator=',' close=')'>",

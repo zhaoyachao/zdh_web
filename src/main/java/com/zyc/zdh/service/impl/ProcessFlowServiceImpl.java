@@ -183,6 +183,11 @@ public class ProcessFlowServiceImpl implements ProcessFlowService {
                 .filter(processFlowInfo -> processFlowInfo.getStatus().equals(Const.STATUS_INIT) || processFlowInfo.getStatus().equals(Const.STATUS_DOUBLE_CHECK))
                 .collect(Collectors.toMap(ProcessFlowInfo::getApproval_auditor_id, processFlowInfo -> processFlowInfo));
 
+        if(flowMap == null || flowMap.size() == 0){
+            LogUtil.error(ProcessFlowServiceImpl.class, "没有可处理的流程,审批流ID: {}", flowId);
+            return null;
+        }
+
         String defId = processFlowInfos.get(0).getDefinition_id();
 
         Map<String, BpmNodeConfigInfo> stringBpmNodeConfigInfoMap = bpmRuntimeService.loadNodeConfigs(defId);

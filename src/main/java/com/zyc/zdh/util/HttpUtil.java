@@ -48,6 +48,11 @@ public class HttpUtil {
 
     }
 
+    public HttpUtil(Map<String, String> headersCustom, Map<String, String> cookieCustom) {
+        this.headersCustom = headersCustom;
+        this.cookieCustom = cookieCustom;
+    }
+
     public HttpUtil(CloseableHttpClient httpClientCustom, Map<String, String> headersCustom, Map<String, String> cookieCustom) {
         this.httpClientCustom = httpClientCustom;
         this.headersCustom = headersCustom;
@@ -542,7 +547,7 @@ public class HttpUtil {
         public HttpUtil build(){
 
             if(isDefault){
-                return new HttpUtil();
+                return new HttpUtil(headers, cookies);
             }
 
             String cacheKey = String.format("retryCount:%s_retryInterval:%s_connectionTimeout:%s_socketTimeout:%s_connectionRequestTimeout:%s_proxy:%s", retryCount, retryInterval, connectionTimeout, socketTimeout, connectionRequestTimeout, proxy!=null?proxy.toString():"");
