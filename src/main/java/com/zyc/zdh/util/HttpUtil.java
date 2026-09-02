@@ -128,6 +128,20 @@ public class HttpUtil {
         HttpEntity entity = new UrlEncodedFormEntity(parametersBody, StandardCharsets.UTF_8);
         return postRequest(path, "application/x-www-form-urlencoded", entity);
     }
+
+    /**
+     * 发送POST请求（表单形式）
+     * 默认不重试
+     */
+    public String postForm(String path, List<NameValuePair> parametersBody, Map<String, String> header,
+                           Map<String, String> cookie) throws Exception {
+        HttpEntity entity = new UrlEncodedFormEntity(parametersBody, StandardCharsets.UTF_8);
+        if(!header.containsKey("Content-Type")){
+            header.put("Content-Type", "application/x-www-form-urlencoded");
+        }
+        return postRequest(path, entity, header, cookie);
+    }
+
     /**
      * 发送POST请求（JSON形式）
      * 默认不重试
