@@ -1,6 +1,5 @@
 package com.zyc.zdh;
 
-
 import com.zyc.zdh.annotation.MyMark;
 import com.zyc.zdh.controller.LoginController;
 import com.zyc.zdh.run.SystemCommandLineRunner;
@@ -25,7 +24,6 @@ import java.util.Enumeration;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.regex.Pattern;
-
 
 @ComponentScan(basePackages = {"com.zyc.zdh"}, includeFilters = {@Filter(type = FilterType.ANNOTATION, value = MyMark.class)})
 @SpringBootApplication()
