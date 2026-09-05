@@ -165,7 +165,6 @@ public class PushAppController extends BaseController {
     @SentinelResource(value = "push_app_detail", blockHandler = "handleReturn")
     @RequestMapping(value = "/push_app_detail", method = RequestMethod.POST, produces = "application/json;charset=UTF-8")
     @ResponseBody
-    @White
     public ReturnInfo<PushAppInfo> push_app_detail(String id) {
         try {
             PushAppInfo pushAppInfo = pushAppMapper.selectByPrimaryKey(id);

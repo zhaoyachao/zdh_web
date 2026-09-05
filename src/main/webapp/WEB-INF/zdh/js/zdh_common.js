@@ -217,9 +217,9 @@ function get_edit_class(row){
     if(is_empty(row.auth)){
         return "";
     }
-    // if(row.auth.is_manager == 'true'){
-    //     return "";
-    // }
+    if(row.auth.is_manager == 'true'){
+        return "";
+    }
     if(row.auth.actions.edit == 'true'){
         return "";
     }
@@ -231,9 +231,9 @@ function get_del_class(row){
         return "";
     }
 
-    // if(row.auth.is_manager == 'true'){
-    //     return "";
-    // }
+    if(row.auth.is_manager == 'true'){
+        return "";
+    }
 
     if(row.auth.actions.del == 'true'){
         return "";
