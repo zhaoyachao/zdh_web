@@ -2,7 +2,7 @@
 var server_context='';
 
 function is_empty(data){
-    if (data == "" || typeof(data)=="undefined") {
+    if (data == "" || typeof(data)=="undefined" || data === null) {
         return true;
     }
     return false;

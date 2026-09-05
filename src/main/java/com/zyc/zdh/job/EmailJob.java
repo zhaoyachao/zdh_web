@@ -590,7 +590,7 @@ public class EmailJob {
                             Map<String, Object> params = new HashMap<>();
                             params.put("context", out.getO() != null? JsonUtil.formatJsonString(out.getO()):"未找到结果");
                             params.put("title", "告警-"+out.getMessage());
-                            pushxService.send(Lists.newArrayList("sms"), "beacon_fire_alarm", phones, "phone", params);
+                            pushxService.send(Lists.newArrayList("sms"), beaconFireAlarmConfiguration.getTemplate(), phones, "phone", params);
                         }catch (Exception e){
                             e.printStackTrace();
                         }
