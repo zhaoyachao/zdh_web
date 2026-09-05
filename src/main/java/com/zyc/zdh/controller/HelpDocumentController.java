@@ -2,7 +2,7 @@ package com.zyc.zdh.controller;
 
 import com.alibaba.csp.sentinel.annotation.SentinelResource;
 import com.zyc.zdh.annotation.White;
-import com.zyc.zdh.dao.HelpDocumentMapper;
+import com.zyc.zdh.dao.primary.HelpDocumentMapper;
 import com.zyc.zdh.entity.HelpDocumentInfo;
 import com.zyc.zdh.entity.RETURN_CODE;
 import com.zyc.zdh.entity.ReturnInfo;

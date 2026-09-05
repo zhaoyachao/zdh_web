@@ -1,8 +1,8 @@
 package com.zyc.zdh.service.impl;
 
-import com.zyc.zdh.dao.BpmDefinitionMapper;
-import com.zyc.zdh.dao.BpmNodeConfigMapper;
-import com.zyc.zdh.dao.ProcessFlowMapper;
+import com.zyc.zdh.dao.primary.BpmDefinitionMapper;
+import com.zyc.zdh.dao.primary.BpmNodeConfigMapper;
+import com.zyc.zdh.dao.primary.ProcessFlowMapper;
 import com.zyc.zdh.entity.BpmDefinitionInfo;
 import com.zyc.zdh.entity.BpmNodeConfigInfo;
 import com.zyc.zdh.entity.ProcessFlowInfo;

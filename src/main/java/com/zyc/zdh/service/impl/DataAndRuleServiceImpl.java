@@ -1,6 +1,6 @@
 package com.zyc.zdh.service.impl;
 
-import com.zyc.zdh.dao.DataAndRuleDao;
+import com.zyc.zdh.dao.primary.DataAndRuleDao;
 import com.zyc.zdh.service.DataAndRuleService;
 import com.zyc.zdh.util.SqlResultConstant;
 import org.springframework.stereotype.Service;

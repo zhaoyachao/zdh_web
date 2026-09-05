@@ -4,7 +4,7 @@ import cn.hutool.core.io.FileUtil;
 import com.alibaba.csp.sentinel.annotation.SentinelResource;
 import com.google.common.collect.Lists;
 import com.zyc.zdh.controller.BaseController;
-import com.zyc.zdh.dao.CrowdFileMapper;
+import com.zyc.zdh.dao.primary.CrowdFileMapper;
 import com.zyc.zdh.entity.CrowdFileInfo;
 import com.zyc.zdh.entity.PageResult;
 import com.zyc.zdh.entity.RETURN_CODE;

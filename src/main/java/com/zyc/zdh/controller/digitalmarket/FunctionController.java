@@ -5,7 +5,7 @@ import cn.hutool.core.util.ArrayUtil;
 import cn.hutool.core.util.ClassLoaderUtil;
 import com.alibaba.csp.sentinel.annotation.SentinelResource;
 import com.zyc.zdh.controller.BaseController;
-import com.zyc.zdh.dao.FunctionMapper;
+import com.zyc.zdh.dao.primary.FunctionMapper;
 import com.zyc.zdh.entity.FunctionInfo;
 import com.zyc.zdh.entity.PageResult;
 import com.zyc.zdh.entity.RETURN_CODE;

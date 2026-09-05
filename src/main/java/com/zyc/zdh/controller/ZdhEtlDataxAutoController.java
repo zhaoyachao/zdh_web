@@ -1,7 +1,7 @@
 package com.zyc.zdh.controller;
 
 import com.alibaba.csp.sentinel.annotation.SentinelResource;
-import com.zyc.zdh.dao.EtlTaskDataxAutoMapper;
+import com.zyc.zdh.dao.primary.EtlTaskDataxAutoMapper;
 import com.zyc.zdh.entity.EtlTaskDataxAutoInfo;
 import com.zyc.zdh.entity.PageResult;
 import com.zyc.zdh.entity.RETURN_CODE;

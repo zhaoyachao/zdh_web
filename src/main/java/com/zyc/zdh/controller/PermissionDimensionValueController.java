@@ -1,7 +1,7 @@
 package com.zyc.zdh.controller;
 
 import com.alibaba.csp.sentinel.annotation.SentinelResource;
-import com.zyc.zdh.dao.PermissionDimensionValueMapper;
+import com.zyc.zdh.dao.primary.PermissionDimensionValueMapper;
 import com.zyc.zdh.entity.PermissionDimensionValueInfo;
 import com.zyc.zdh.entity.PermissionDimensionValueNodeInfo;
 import com.zyc.zdh.entity.RETURN_CODE;

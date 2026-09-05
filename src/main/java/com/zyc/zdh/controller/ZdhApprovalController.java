@@ -1,10 +1,10 @@
 package com.zyc.zdh.controller;
 
 import com.alibaba.csp.sentinel.annotation.SentinelResource;
-import com.zyc.zdh.dao.ApprovalAuditorFlowMapper;
-import com.zyc.zdh.dao.ApprovalAuditorMapper;
-import com.zyc.zdh.dao.ApprovalConfigMapper;
-import com.zyc.zdh.dao.ApprovalEventMapper;
+import com.zyc.zdh.dao.primary.ApprovalAuditorFlowMapper;
+import com.zyc.zdh.dao.primary.ApprovalAuditorMapper;
+import com.zyc.zdh.dao.primary.ApprovalConfigMapper;
+import com.zyc.zdh.dao.primary.ApprovalEventMapper;
 import com.zyc.zdh.entity.*;
 import com.zyc.zdh.job.SnowflakeIdWorker;
 import com.zyc.zdh.service.ZdhPermissionService;

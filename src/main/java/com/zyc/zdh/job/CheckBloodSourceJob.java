@@ -6,7 +6,7 @@ import com.alibaba.druid.sql.visitor.SchemaStatVisitor;
 import com.alibaba.druid.stat.TableStat;
 import com.alibaba.druid.util.JdbcUtils;
 import com.hubspot.jinjava.Jinjava;
-import com.zyc.zdh.dao.*;
+import com.zyc.zdh.dao.primary.*;
 import com.zyc.zdh.entity.*;
 import com.zyc.zdh.util.DateUtil;
 import com.zyc.zdh.util.JsonUtil;

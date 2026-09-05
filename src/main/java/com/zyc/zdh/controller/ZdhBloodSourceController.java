@@ -2,7 +2,7 @@ package com.zyc.zdh.controller;
 
 import com.alibaba.csp.sentinel.annotation.SentinelResource;
 import com.google.common.collect.Lists;
-import com.zyc.zdh.dao.BloodSourceMapper;
+import com.zyc.zdh.dao.primary.BloodSourceMapper;
 import com.zyc.zdh.entity.BloodSourceInfo;
 import com.zyc.zdh.entity.RETURN_CODE;
 import com.zyc.zdh.entity.ReturnInfo;

@@ -2,10 +2,10 @@ package com.zyc.zdh.controller;
 
 import com.alibaba.csp.sentinel.annotation.SentinelResource;
 import com.jcraft.jsch.SftpException;
-import com.zyc.zdh.dao.EtlTaskUpdateLogsMapper;
-import com.zyc.zdh.dao.JarFileMapper;
-import com.zyc.zdh.dao.SshTaskMapper;
-import com.zyc.zdh.dao.ZdhNginxMapper;
+import com.zyc.zdh.dao.primary.EtlTaskUpdateLogsMapper;
+import com.zyc.zdh.dao.primary.JarFileMapper;
+import com.zyc.zdh.dao.primary.SshTaskMapper;
+import com.zyc.zdh.dao.primary.ZdhNginxMapper;
 import com.zyc.zdh.entity.*;
 import com.zyc.zdh.job.SnowflakeIdWorker;
 import com.zyc.zdh.service.ZdhPermissionService;

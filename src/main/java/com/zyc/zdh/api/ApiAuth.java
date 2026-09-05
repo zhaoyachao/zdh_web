@@ -1,6 +1,6 @@
 package com.zyc.zdh.api;
 
-import com.zyc.zdh.dao.ProductTagMapper;
+import com.zyc.zdh.dao.primary.ProductTagMapper;
 import com.zyc.zdh.entity.ProductTagInfo;
 import com.zyc.zdh.util.Const;
 import org.apache.commons.lang3.StringUtils;

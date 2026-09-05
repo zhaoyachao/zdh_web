@@ -1,6 +1,6 @@
 package com.zyc.zdh.service.impl;
 
-import com.zyc.zdh.dao.ZdhLogsMapper;
+import com.zyc.zdh.dao.primary.ZdhLogsMapper;
 import com.zyc.zdh.entity.ZdhLogs;
 import com.zyc.zdh.service.ZdhLogsService;
 import org.springframework.beans.factory.annotation.Autowired;

@@ -2,9 +2,9 @@ package com.zyc.zdh.controller.digitalmarket;
 
 import com.alibaba.csp.sentinel.annotation.SentinelResource;
 import com.zyc.zdh.controller.BaseController;
-import com.zyc.zdh.dao.RiskEventMapper;
-import com.zyc.zdh.dao.StrategyGroupInstanceMapper;
-import com.zyc.zdh.dao.ZdhLogsMapper;
+import com.zyc.zdh.dao.primary.RiskEventMapper;
+import com.zyc.zdh.dao.primary.StrategyGroupInstanceMapper;
+import com.zyc.zdh.dao.primary.ZdhLogsMapper;
 import com.zyc.zdh.entity.*;
 import com.zyc.zdh.job.SnowflakeIdWorker;
 import com.zyc.zdh.service.ZdhPermissionService;

@@ -1,8 +1,8 @@
 package com.zyc.zdh.job;
 
-import com.zyc.zdh.dao.BeaconFireMapper;
-import com.zyc.zdh.dao.QuartzJobMapper;
-import com.zyc.zdh.dao.StrategyGroupMapper;
+import com.zyc.zdh.dao.primary.BeaconFireMapper;
+import com.zyc.zdh.dao.primary.QuartzJobMapper;
+import com.zyc.zdh.dao.primary.StrategyGroupMapper;
 import com.zyc.zdh.entity.BeaconFireInfo;
 import com.zyc.zdh.entity.BeaconFireTask;
 import com.zyc.zdh.entity.QuartzJobInfo;

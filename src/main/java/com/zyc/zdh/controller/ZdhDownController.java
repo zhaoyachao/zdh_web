@@ -1,8 +1,8 @@
 package com.zyc.zdh.controller;
 
 import com.alibaba.csp.sentinel.annotation.SentinelResource;
-import com.zyc.zdh.dao.ZdhDownloadMapper;
-import com.zyc.zdh.dao.ZdhNginxMapper;
+import com.zyc.zdh.dao.primary.ZdhDownloadMapper;
+import com.zyc.zdh.dao.primary.ZdhNginxMapper;
 import com.zyc.zdh.entity.RETURN_CODE;
 import com.zyc.zdh.entity.ReturnInfo;
 import com.zyc.zdh.entity.ZdhDownloadInfo;

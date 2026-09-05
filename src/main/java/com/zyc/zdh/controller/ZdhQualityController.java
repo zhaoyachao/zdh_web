@@ -1,10 +1,10 @@
 package com.zyc.zdh.controller;
 
 import com.alibaba.csp.sentinel.annotation.SentinelResource;
-import com.zyc.zdh.dao.EtlTaskMapper;
-import com.zyc.zdh.dao.QualityMapper;
-import com.zyc.zdh.dao.QualityRuleMapper;
-import com.zyc.zdh.dao.QualityTaskMapper;
+import com.zyc.zdh.dao.primary.EtlTaskMapper;
+import com.zyc.zdh.dao.primary.QualityMapper;
+import com.zyc.zdh.dao.primary.QualityRuleMapper;
+import com.zyc.zdh.dao.primary.QualityTaskMapper;
 import com.zyc.zdh.entity.*;
 import com.zyc.zdh.job.SnowflakeIdWorker;
 import com.zyc.zdh.service.ZdhPermissionService;

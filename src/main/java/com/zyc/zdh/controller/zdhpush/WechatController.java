@@ -2,8 +2,8 @@ package com.zyc.zdh.controller.zdhpush;
 
 import com.alibaba.csp.sentinel.annotation.SentinelResource;
 import com.zyc.zdh.controller.BaseController;
-import com.zyc.zdh.dao.WechatMapper;
-import com.zyc.zdh.dao.WechatSubscriptionMapper;
+import com.zyc.zdh.dao.primary.WechatMapper;
+import com.zyc.zdh.dao.primary.WechatSubscriptionMapper;
 import com.zyc.zdh.entity.*;
 import com.zyc.zdh.job.SnowflakeIdWorker;
 import com.zyc.zdh.pushx.PushxWechatAuthService;

@@ -1,8 +1,8 @@
 package com.zyc.zdh.shiro;
 
 import com.google.common.collect.Lists;
-import com.zyc.zdh.dao.PermissionMapper;
-import com.zyc.zdh.dao.ResourceTreeMapper;
+import com.zyc.zdh.dao.primary.PermissionMapper;
+import com.zyc.zdh.dao.primary.ResourceTreeMapper;
 import com.zyc.zdh.entity.PermissionUserInfo;
 import com.zyc.zdh.entity.User;
 import com.zyc.zdh.entity.UserResourceInfo2;

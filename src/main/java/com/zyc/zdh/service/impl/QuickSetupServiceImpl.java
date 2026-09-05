@@ -1,6 +1,6 @@
 package com.zyc.zdh.service.impl;
 
-import com.zyc.zdh.dao.*;
+import com.zyc.zdh.dao.primary.*;
 import com.zyc.zdh.entity.*;
 import com.zyc.zdh.job.SnowflakeIdWorker;
 import com.zyc.zdh.service.AccountService;

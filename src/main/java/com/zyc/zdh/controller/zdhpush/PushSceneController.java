@@ -2,7 +2,7 @@ package com.zyc.zdh.controller.zdhpush;
 
 import com.alibaba.csp.sentinel.annotation.SentinelResource;
 import com.zyc.zdh.controller.BaseController;
-import com.zyc.zdh.dao.PushSceneMapper;
+import com.zyc.zdh.dao.primary.PushSceneMapper;
 import com.zyc.zdh.entity.PageResult;
 import com.zyc.zdh.entity.PushSceneInfo;
 import com.zyc.zdh.entity.RETURN_CODE;

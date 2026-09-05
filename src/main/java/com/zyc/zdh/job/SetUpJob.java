@@ -1,7 +1,7 @@
 package com.zyc.zdh.job;
 
 import com.jcraft.jsch.JSchException;
-import com.zyc.zdh.dao.ServerTaskInstanceMappeer;
+import com.zyc.zdh.dao.primary.ServerTaskInstanceMappeer;
 import com.zyc.zdh.entity.ServerTaskInstance;
 import com.zyc.zdh.util.LogUtil;
 import com.zyc.zdh.util.SSHUtil;

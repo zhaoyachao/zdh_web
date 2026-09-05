@@ -2,8 +2,8 @@ package com.zyc.zdh.controller;
 
 import com.alibaba.csp.sentinel.annotation.SentinelResource;
 import com.google.common.collect.Sets;
-import com.zyc.zdh.dao.PermissionDimensionMapper;
-import com.zyc.zdh.dao.PermissionUserGroupDimensionValueMapper;
+import com.zyc.zdh.dao.primary.PermissionDimensionMapper;
+import com.zyc.zdh.dao.primary.PermissionUserGroupDimensionValueMapper;
 import com.zyc.zdh.entity.*;
 import com.zyc.zdh.util.Const;
 import com.zyc.zdh.util.JsonUtil;

@@ -2,8 +2,8 @@ package com.zyc.zdh.controller.geofence;
 
 import com.alibaba.csp.sentinel.annotation.SentinelResource;
 import com.zyc.zdh.controller.BaseController;
-import com.zyc.zdh.dao.GeofenceTaskMapper;
-import com.zyc.zdh.dao.WechatMapper;
+import com.zyc.zdh.dao.primary.GeofenceTaskMapper;
+import com.zyc.zdh.dao.primary.WechatMapper;
 import com.zyc.zdh.entity.GeofenceTask;
 import com.zyc.zdh.entity.PageResult;
 import com.zyc.zdh.entity.RETURN_CODE;

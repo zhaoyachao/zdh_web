@@ -26,7 +26,6 @@ import java.sql.SQLException;
 @Configuration
 @MapperScan(
     basePackages = "com.zyc.zdh.dao.secondary",
-    sqlSessionFactoryRef = "sqlSessionFactory2",
     sqlSessionTemplateRef = "sqlSessionTemplate2"
 )
 @EnableTransactionManagement

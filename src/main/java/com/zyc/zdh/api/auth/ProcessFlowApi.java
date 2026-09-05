@@ -1,7 +1,7 @@
 package com.zyc.zdh.api.auth;
 
 import com.zyc.zdh.api.ApiAuth;
-import com.zyc.zdh.dao.PermissionMapper;
+import com.zyc.zdh.dao.primary.PermissionMapper;
 import com.zyc.zdh.entity.*;
 import com.zyc.zdh.service.BpmRuntimeService;
 import com.zyc.zdh.service.ProcessFlowService;

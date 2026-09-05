@@ -2,8 +2,8 @@ package com.zyc.zdh.controller;
 
 import com.alibaba.csp.sentinel.annotation.SentinelResource;
 import com.google.common.collect.Lists;
-import com.zyc.zdh.dao.PermissionMapper;
-import com.zyc.zdh.dao.ProductTagMapper;
+import com.zyc.zdh.dao.primary.PermissionMapper;
+import com.zyc.zdh.dao.primary.ProductTagMapper;
 import com.zyc.zdh.entity.*;
 import com.zyc.zdh.service.AccountService;
 import com.zyc.zdh.service.JemailService;

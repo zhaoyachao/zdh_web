@@ -24,7 +24,7 @@ import java.sql.SQLException;
 
 @Configuration
 @EnableTransactionManagement
-@MapperScan(basePackages = {"com.zyc.zdh.dao"},    sqlSessionFactoryRef = "sqlSessionFactory",  sqlSessionTemplateRef = "sqlSessionTemplate")
+@MapperScan(basePackages = {"com.zyc.zdh.dao.primary"},  sqlSessionTemplateRef = "sqlSessionTemplate")
 public class DruidDataSourceConfig {
 
 	@Value("${spring.datasource.name}")

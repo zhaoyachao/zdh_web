@@ -3,7 +3,7 @@ package com.zyc.zdh.controller.zdhpush;
 import com.alibaba.csp.sentinel.annotation.SentinelResource;
 import com.google.common.collect.Lists;
 import com.zyc.zdh.controller.BaseController;
-import com.zyc.zdh.dao.WechatMenuMapper;
+import com.zyc.zdh.dao.primary.WechatMenuMapper;
 import com.zyc.zdh.entity.PageResult;
 import com.zyc.zdh.entity.RETURN_CODE;
 import com.zyc.zdh.entity.ReturnInfo;

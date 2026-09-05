@@ -1,7 +1,7 @@
 package com.zyc.zdh.controller;
 
 import com.alibaba.csp.sentinel.annotation.SentinelResource;
-import com.zyc.zdh.dao.DataTagGroupMapper;
+import com.zyc.zdh.dao.primary.DataTagGroupMapper;
 import com.zyc.zdh.entity.DataTagGroupInfo;
 import com.zyc.zdh.entity.RETURN_CODE;
 import com.zyc.zdh.entity.ReturnInfo;

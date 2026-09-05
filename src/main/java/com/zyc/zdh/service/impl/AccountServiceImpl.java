@@ -1,6 +1,6 @@
 package com.zyc.zdh.service.impl;
 
-import com.zyc.zdh.dao.AccountDao;
+import com.zyc.zdh.dao.primary.AccountDao;
 import com.zyc.zdh.entity.User;
 import com.zyc.zdh.service.AccountService;
 import org.springframework.beans.factory.annotation.Autowired;

@@ -1,8 +1,9 @@
 package com.zyc.zdh.controller;
 
 import com.alibaba.csp.sentinel.annotation.SentinelResource;
-import com.zyc.zdh.dao.BpmDefinitionMapper;
-import com.zyc.zdh.dao.BpmNodeConfigMapper;
+import com.zyc.zdh.dao.primary.BpmDefinitionMapper;
+import com.zyc.zdh.dao.primary.BpmNodeConfigMapper;
+import com.zyc.zdh.dao.primary.ProcessFlowMapper;
 import com.zyc.zdh.entity.*;
 import com.zyc.zdh.job.SnowflakeIdWorker;
 import com.zyc.zdh.service.BpmCompiler;
@@ -50,7 +51,7 @@ public class ZdhBpmController extends BaseController {
     private BpmRuntimeService bpmRuntimeService;
 
     @Autowired
-    private com.zyc.zdh.dao.ProcessFlowMapper processFlowMapper;
+    private ProcessFlowMapper processFlowMapper;
 
     /**
      * BPMN 设计器页面

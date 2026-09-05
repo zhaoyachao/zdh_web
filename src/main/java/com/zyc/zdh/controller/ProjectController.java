@@ -2,7 +2,7 @@ package com.zyc.zdh.controller;
 
 
 import com.alibaba.csp.sentinel.annotation.SentinelResource;
-import com.zyc.zdh.dao.ProjectMapper;
+import com.zyc.zdh.dao.primary.ProjectMapper;
 import com.zyc.zdh.entity.PageResult;
 import com.zyc.zdh.entity.ProjectInfo;
 import com.zyc.zdh.entity.RETURN_CODE;

@@ -2,7 +2,7 @@ package com.zyc.zdh.controller.digitalmarket;
 
 import com.alibaba.csp.sentinel.annotation.SentinelResource;
 import com.zyc.zdh.controller.BaseController;
-import com.zyc.zdh.dao.LabelMapper;
+import com.zyc.zdh.dao.primary.LabelMapper;
 import com.zyc.zdh.entity.LabelInfo;
 import com.zyc.zdh.entity.ReturnInfo;
 import com.zyc.zdh.service.ZdhPermissionService;

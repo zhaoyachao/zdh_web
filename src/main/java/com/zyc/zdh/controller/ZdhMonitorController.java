@@ -2,10 +2,10 @@ package com.zyc.zdh.controller;
 
 import com.alibaba.csp.sentinel.annotation.SentinelResource;
 import com.zyc.zdh.annotation.White;
-import com.zyc.zdh.dao.QuartzJobMapper;
-import com.zyc.zdh.dao.TaskGroupLogInstanceMapper;
-import com.zyc.zdh.dao.TaskLogInstanceMapper;
-import com.zyc.zdh.dao.ZdhHaInfoMapper;
+import com.zyc.zdh.dao.primary.QuartzJobMapper;
+import com.zyc.zdh.dao.primary.TaskGroupLogInstanceMapper;
+import com.zyc.zdh.dao.primary.TaskLogInstanceMapper;
+import com.zyc.zdh.dao.primary.ZdhHaInfoMapper;
 import com.zyc.zdh.entity.*;
 import com.zyc.zdh.job.JobCommon2;
 import com.zyc.zdh.job.JobStatus;

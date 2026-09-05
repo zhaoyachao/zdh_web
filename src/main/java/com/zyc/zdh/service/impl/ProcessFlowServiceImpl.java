@@ -3,7 +3,7 @@ package com.zyc.zdh.service.impl;
 import com.google.common.collect.Sets;
 import com.zyc.zdh.controller.PermissionController;
 import com.zyc.zdh.controller.zdhpush.PushTemplateController;
-import com.zyc.zdh.dao.*;
+import com.zyc.zdh.dao.primary.*;
 import com.zyc.zdh.entity.*;
 import com.zyc.zdh.job.EmailJob;
 import com.zyc.zdh.job.SnowflakeIdWorker;

@@ -3,7 +3,7 @@ package com.zyc.zdh.job;
 import com.google.common.collect.Lists;
 import com.hubspot.jinjava.Jinjava;
 import com.zyc.zdh.config.BeaconFireAlarmConfiguration;
-import com.zyc.zdh.dao.*;
+import com.zyc.zdh.dao.primary.*;
 import com.zyc.zdh.entity.*;
 import com.zyc.zdh.pushx.PushxService;
 import com.zyc.zdh.service.AccountService;

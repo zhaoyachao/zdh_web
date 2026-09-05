@@ -1,7 +1,7 @@
 package com.zyc.zdh.service.impl;
 
 import com.google.common.collect.Sets;
-import com.zyc.zdh.dao.*;
+import com.zyc.zdh.dao.primary.*;
 import com.zyc.zdh.entity.*;
 import com.zyc.zdh.service.ZdhPermissionService;
 import com.zyc.zdh.util.Const;

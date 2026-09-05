@@ -1,7 +1,7 @@
 package com.zyc.zdh.quartz;
 
-import com.zyc.zdh.dao.QuartzJobMapper;
-import com.zyc.zdh.dao.StrategyGroupMapper;
+import com.zyc.zdh.dao.primary.QuartzJobMapper;
+import com.zyc.zdh.dao.primary.StrategyGroupMapper;
 import com.zyc.zdh.entity.QuartzJobInfo;
 import com.zyc.zdh.entity.StrategyGroupInfo;
 import com.zyc.zdh.entity.TaskGroupLogInstance;

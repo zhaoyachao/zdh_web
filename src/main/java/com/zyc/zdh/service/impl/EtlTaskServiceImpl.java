@@ -1,6 +1,6 @@
 package com.zyc.zdh.service.impl;
 
-import com.zyc.zdh.dao.EtlTaskMapper;
+import com.zyc.zdh.dao.primary.EtlTaskMapper;
 import com.zyc.zdh.entity.EtlTaskInfo;
 import com.zyc.zdh.entity.QuotaInfo;
 import com.zyc.zdh.service.EtlTaskService;

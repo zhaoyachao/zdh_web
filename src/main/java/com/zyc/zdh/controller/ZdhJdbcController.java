@@ -1,8 +1,8 @@
 package com.zyc.zdh.controller;
 
 import com.alibaba.csp.sentinel.annotation.SentinelResource;
-import com.zyc.zdh.dao.EtlTaskJdbcMapper;
-import com.zyc.zdh.dao.EtlTaskUpdateLogsMapper;
+import com.zyc.zdh.dao.primary.EtlTaskJdbcMapper;
+import com.zyc.zdh.dao.primary.EtlTaskUpdateLogsMapper;
 import com.zyc.zdh.entity.EtlTaskJdbcInfo;
 import com.zyc.zdh.entity.EtlTaskUpdateLogs;
 import com.zyc.zdh.entity.RETURN_CODE;

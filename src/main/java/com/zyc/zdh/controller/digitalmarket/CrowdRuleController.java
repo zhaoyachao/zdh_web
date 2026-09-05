@@ -2,7 +2,7 @@ package com.zyc.zdh.controller.digitalmarket;
 
 import com.alibaba.csp.sentinel.annotation.SentinelResource;
 import com.zyc.zdh.controller.BaseController;
-import com.zyc.zdh.dao.CrowdRuleMapper;
+import com.zyc.zdh.dao.primary.CrowdRuleMapper;
 import com.zyc.zdh.entity.CrowdRuleInfo;
 import com.zyc.zdh.entity.RETURN_CODE;
 import com.zyc.zdh.entity.ReturnInfo;

@@ -1,7 +1,7 @@
 package com.zyc.zdh.controller.beaconfire;
 
 import com.zyc.zdh.controller.BaseController;
-import com.zyc.zdh.dao.BeaconFireAlarmGroupMapper;
+import com.zyc.zdh.dao.primary.BeaconFireAlarmGroupMapper;
 import com.zyc.zdh.entity.BeaconFireAlarmGroupInfo;
 import com.zyc.zdh.entity.PageResult;
 import com.zyc.zdh.entity.RETURN_CODE;

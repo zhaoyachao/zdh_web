@@ -1,8 +1,8 @@
 package com.zyc.zdh.controller;
 
 import com.alibaba.csp.sentinel.annotation.SentinelResource;
-import com.zyc.zdh.dao.WeMockDataMapper;
-import com.zyc.zdh.dao.WeMockTreeMapper;
+import com.zyc.zdh.dao.primary.WeMockDataMapper;
+import com.zyc.zdh.dao.primary.WeMockTreeMapper;
 import com.zyc.zdh.entity.*;
 import com.zyc.zdh.job.SnowflakeIdWorker;
 import com.zyc.zdh.service.ZdhPermissionService;

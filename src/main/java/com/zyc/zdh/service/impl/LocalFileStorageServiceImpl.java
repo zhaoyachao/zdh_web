@@ -1,6 +1,6 @@
 package com.zyc.zdh.service.impl;
 
-import com.zyc.zdh.dao.FileStorageMapper;
+import com.zyc.zdh.dao.primary.FileStorageMapper;
 import com.zyc.zdh.entity.FileStorageInfo;
 import com.zyc.zdh.job.SnowflakeIdWorker;
 import com.zyc.zdh.service.FileStorageService;

@@ -1,9 +1,9 @@
 package com.zyc.zdh.controller;
 
 import com.alibaba.csp.sentinel.annotation.SentinelResource;
-import com.zyc.zdh.dao.DataSourcesMapper;
-import com.zyc.zdh.dao.EtlTaskBatchMapper;
-import com.zyc.zdh.dao.EtlTaskUpdateLogsMapper;
+import com.zyc.zdh.dao.primary.DataSourcesMapper;
+import com.zyc.zdh.dao.primary.EtlTaskBatchMapper;
+import com.zyc.zdh.dao.primary.EtlTaskUpdateLogsMapper;
 import com.zyc.zdh.entity.*;
 import com.zyc.zdh.job.SnowflakeIdWorker;
 import com.zyc.zdh.service.EtlTaskService;

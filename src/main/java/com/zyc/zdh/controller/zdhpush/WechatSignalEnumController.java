@@ -2,8 +2,8 @@ package com.zyc.zdh.controller.zdhpush;
 
 import com.alibaba.csp.sentinel.annotation.SentinelResource;
 import com.zyc.zdh.controller.BaseController;
-import com.zyc.zdh.dao.WechatMapper;
-import com.zyc.zdh.dao.WechatSignalEnumMapper;
+import com.zyc.zdh.dao.primary.WechatMapper;
+import com.zyc.zdh.dao.primary.WechatSignalEnumMapper;
 import com.zyc.zdh.entity.PageResult;
 import com.zyc.zdh.entity.RETURN_CODE;
 import com.zyc.zdh.entity.ReturnInfo;

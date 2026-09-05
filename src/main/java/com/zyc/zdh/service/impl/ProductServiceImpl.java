@@ -3,7 +3,7 @@
 //import com.github.pagehelper.Page;
 //import com.github.pagehelper.PageHelper;
 //import com.zyc.zdh.annotation.SortMark;
-//import com.zyc.zdh.dao.ProductDao;
+//import com.zyc.zdh.dao.primary.ProductDao;
 //import com.zyc.zdh.entity.PageBase;
 //import com.zyc.zdh.entity.ProductInfo;
 //import com.zyc.zdh.entity.TreeData;

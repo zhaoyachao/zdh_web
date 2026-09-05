@@ -2,9 +2,9 @@ package com.zyc.zdh.controller.zdhpush;
 
 import com.alibaba.csp.sentinel.annotation.SentinelResource;
 import com.zyc.zdh.controller.BaseController;
-import com.zyc.zdh.dao.WechatCommentMapper;
-import com.zyc.zdh.dao.WechatMapper;
-import com.zyc.zdh.dao.WechatSendNewsMapper;
+import com.zyc.zdh.dao.primary.WechatCommentMapper;
+import com.zyc.zdh.dao.primary.WechatMapper;
+import com.zyc.zdh.dao.primary.WechatSendNewsMapper;
 import com.zyc.zdh.entity.*;
 import com.zyc.zdh.pushx.PushxWechatCommentService;
 import com.zyc.zdh.pushx.entity.WechatCommentRequest;

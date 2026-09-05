@@ -1,8 +1,8 @@
 package com.zyc.zdh.job;
 
 import com.google.common.collect.Lists;
-import com.zyc.zdh.dao.TaskGroupLogInstanceMapper;
-import com.zyc.zdh.dao.TaskLogInstanceMapper;
+import com.zyc.zdh.dao.primary.TaskGroupLogInstanceMapper;
+import com.zyc.zdh.dao.primary.TaskLogInstanceMapper;
 import com.zyc.zdh.entity.*;
 import com.zyc.zdh.run.SystemCommandLineRunner;
 import com.zyc.zdh.shiro.RedisUtil;

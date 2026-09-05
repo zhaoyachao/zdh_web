@@ -1,9 +1,9 @@
 package com.zyc.zdh.controller;
 
 import com.alibaba.csp.sentinel.annotation.SentinelResource;
-import com.zyc.zdh.dao.ServerTaskInstanceMappeer;
-import com.zyc.zdh.dao.ServerTaskMappeer;
-import com.zyc.zdh.dao.ZdhHaInfoMapper;
+import com.zyc.zdh.dao.primary.ServerTaskInstanceMappeer;
+import com.zyc.zdh.dao.primary.ServerTaskMappeer;
+import com.zyc.zdh.dao.primary.ZdhHaInfoMapper;
 import com.zyc.zdh.entity.*;
 import com.zyc.zdh.job.SetUpJob;
 import com.zyc.zdh.job.SnowflakeIdWorker;

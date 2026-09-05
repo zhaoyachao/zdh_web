@@ -1,9 +1,9 @@
 package com.zyc.zdh.controller;
 
 import com.alibaba.csp.sentinel.annotation.SentinelResource;
-import com.zyc.zdh.dao.ApplyMapper;
-import com.zyc.zdh.dao.IssueDataMapper;
-import com.zyc.zdh.dao.PermissionApplyMapper;
+import com.zyc.zdh.dao.primary.ApplyMapper;
+import com.zyc.zdh.dao.primary.IssueDataMapper;
+import com.zyc.zdh.dao.primary.PermissionApplyMapper;
 import com.zyc.zdh.entity.*;
 import com.zyc.zdh.service.ProcessFlowService;
 import com.zyc.zdh.util.LogUtil;

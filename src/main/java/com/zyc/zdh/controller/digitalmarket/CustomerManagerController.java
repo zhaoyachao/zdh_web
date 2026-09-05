@@ -4,7 +4,7 @@ import cn.hutool.core.util.StrUtil;
 import com.alibaba.csp.sentinel.annotation.SentinelResource;
 import com.google.common.collect.Lists;
 import com.zyc.zdh.controller.BaseController;
-import com.zyc.zdh.dao.CustomerManagerMapper;
+import com.zyc.zdh.dao.primary.CustomerManagerMapper;
 import com.zyc.zdh.entity.CustomerManagerInfo;
 import com.zyc.zdh.entity.PageResult;
 import com.zyc.zdh.entity.RETURN_CODE;

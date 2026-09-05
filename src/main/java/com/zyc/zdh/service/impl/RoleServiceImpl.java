@@ -3,7 +3,7 @@
 //import com.github.pagehelper.Page;
 //import com.github.pagehelper.PageHelper;
 //import com.zyc.zdh.annotation.SortMark;
-//import com.zyc.zdh.dao.RoleDao;
+//import com.zyc.zdh.dao.primary.RoleDao;
 //import com.zyc.zdh.entity.PageBase;
 //import com.zyc.zdh.entity.RoleInfo;
 //import com.zyc.zdh.service.RoleService;

@@ -1,6 +1,6 @@
 package com.zyc.zdh.service.impl;
 
-import com.zyc.zdh.dao.DataSourcesMapper;
+import com.zyc.zdh.dao.primary.DataSourcesMapper;
 import com.zyc.zdh.entity.DataSourcesInfo;
 import com.zyc.zdh.service.DataSourcesService;
 import org.springframework.beans.factory.annotation.Autowired;

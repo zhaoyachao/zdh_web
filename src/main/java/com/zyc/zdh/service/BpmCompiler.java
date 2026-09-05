@@ -1,6 +1,6 @@
 package com.zyc.zdh.service;
 
-import com.zyc.zdh.dao.BpmNodeConfigMapper;
+import com.zyc.zdh.dao.primary.BpmNodeConfigMapper;
 import com.zyc.zdh.entity.BpmDefinitionInfo;
 import com.zyc.zdh.entity.BpmNodeConfigInfo;
 import com.zyc.zdh.util.LogUtil;

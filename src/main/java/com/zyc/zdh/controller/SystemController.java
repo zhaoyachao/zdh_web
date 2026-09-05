@@ -2,9 +2,9 @@ package com.zyc.zdh.controller;
 
 import com.alibaba.csp.sentinel.annotation.SentinelResource;
 import com.zyc.zdh.annotation.White;
-import com.zyc.zdh.dao.EveryDayNoticeMapper;
-import com.zyc.zdh.dao.NoticeMapper;
-import com.zyc.zdh.dao.ZdhNginxMapper;
+import com.zyc.zdh.dao.primary.EveryDayNoticeMapper;
+import com.zyc.zdh.dao.primary.NoticeMapper;
+import com.zyc.zdh.dao.primary.ZdhNginxMapper;
 import com.zyc.zdh.entity.*;
 import com.zyc.zdh.job.SnowflakeIdWorker;
 import com.zyc.zdh.util.ConfigUtil;

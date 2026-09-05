@@ -2,8 +2,8 @@ package com.zyc.zdh.controller.zdhcar;
 
 import com.alibaba.csp.sentinel.annotation.SentinelResource;
 import com.zyc.zdh.controller.BaseController;
-import com.zyc.zdh.dao.ParkingSpotMapper;
-import com.zyc.zdh.dao.ParkingUserMapper;
+import com.zyc.zdh.dao.primary.ParkingSpotMapper;
+import com.zyc.zdh.dao.primary.ParkingUserMapper;
 import com.zyc.zdh.entity.ParkingSpot;
 import com.zyc.zdh.entity.ParkingUser;
 import com.zyc.zdh.entity.ReturnInfo;

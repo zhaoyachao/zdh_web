@@ -15,7 +15,7 @@
             <property name="entityPackage" value="com.zyc.zdh.entity"/>
             <!--自定义代码生成插件-生成baseMapper包路径,basemapper的作用,继承注解方式实现代码逻辑,basemapper 和dao层mapper分离可以防止代码覆盖自定义的逻辑 -->
             <property name="baseMapperPackage" value="com.zyc.notscan.base"/>
-            <property name="mapperPackage" value="com.zyc.zdh.dao"/>
+            <property name="mapperPackage" value="com.zyc.zdh.dao.primary"/>
             <property name="htmlPackage" value="src/main/webapp/WEB-INF/zdh/push"/>
             <property name="jsPackage" value="src/main/webapp/WEB-INF/zdh/js/push"/>
 

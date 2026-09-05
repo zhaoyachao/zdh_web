@@ -2,8 +2,8 @@ package com.zyc.zdh.controller.digitalmarket;
 
 import com.alibaba.csp.sentinel.annotation.SentinelResource;
 import com.zyc.zdh.controller.BaseController;
-import com.zyc.zdh.dao.CrowdFileMapper;
-import com.zyc.zdh.dao.CrowdRuleMapper;
+import com.zyc.zdh.dao.primary.CrowdFileMapper;
+import com.zyc.zdh.dao.primary.CrowdRuleMapper;
 import com.zyc.zdh.entity.*;
 import com.zyc.zdh.service.ZdhPermissionService;
 import com.zyc.zdh.util.Const;

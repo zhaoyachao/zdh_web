@@ -2,7 +2,7 @@ package com.zyc.zdh.controller.beaconfire;
 
 import com.alibaba.csp.sentinel.annotation.SentinelResource;
 import com.zyc.zdh.controller.BaseController;
-import com.zyc.zdh.dao.BeaconFireMapper;
+import com.zyc.zdh.dao.primary.BeaconFireMapper;
 import com.zyc.zdh.entity.*;
 import com.zyc.zdh.job.JobModel;
 import com.zyc.zdh.job.JobType;

@@ -1,9 +1,9 @@
 package com.zyc.zdh.controller;
 
 import com.alibaba.csp.sentinel.annotation.SentinelResource;
-import com.zyc.zdh.dao.SurveyAnswerMapper;
-import com.zyc.zdh.dao.SurveyMapper;
-import com.zyc.zdh.dao.SurveyQuestionMapper;
+import com.zyc.zdh.dao.primary.SurveyAnswerMapper;
+import com.zyc.zdh.dao.primary.SurveyMapper;
+import com.zyc.zdh.dao.primary.SurveyQuestionMapper;
 import com.zyc.zdh.entity.*;
 import com.zyc.zdh.job.SnowflakeIdWorker;
 import com.zyc.zdh.survey.SurveyService;

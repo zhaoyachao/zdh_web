@@ -3,7 +3,7 @@ package com.zyc.zdh.controller.digitalmarket;
 
 import com.alibaba.csp.sentinel.annotation.SentinelResource;
 import com.zyc.zdh.controller.BaseController;
-import com.zyc.zdh.dao.DataCodeMapper;
+import com.zyc.zdh.dao.primary.DataCodeMapper;
 import com.zyc.zdh.entity.DataCodeInfo;
 import com.zyc.zdh.entity.PageResult;
 import com.zyc.zdh.entity.RETURN_CODE;

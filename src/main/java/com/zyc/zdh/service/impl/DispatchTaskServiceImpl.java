@@ -1,6 +1,6 @@
 package com.zyc.zdh.service.impl;
 
-import com.zyc.zdh.dao.DispatchTaskMapper;
+import com.zyc.zdh.dao.primary.DispatchTaskMapper;
 import com.zyc.zdh.entity.DispatchTaskInfo;
 import com.zyc.zdh.service.DispatchTaskService;
 import org.springframework.beans.factory.annotation.Autowired;

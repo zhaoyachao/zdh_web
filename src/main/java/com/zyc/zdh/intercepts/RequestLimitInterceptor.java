@@ -1,7 +1,7 @@
 package com.zyc.zdh.intercepts;
 
 import com.zyc.zdh.config.SystemConfig;
-import com.zyc.zdh.dao.UserOperateLogMapper;
+import com.zyc.zdh.dao.primary.UserOperateLogMapper;
 import com.zyc.zdh.entity.*;
 import com.zyc.zdh.util.ConfigUtil;
 import com.zyc.zdh.util.Const;
