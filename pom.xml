@@ -32,7 +32,7 @@
         <jsqlparser.version>0.9.1</jsqlparser.version>
         <tk.mapper.spring.version>1.1.7</tk.mapper.spring.version>
         <redisson.version>3.22.0</redisson.version>
-        <druid.version>1.1.24</druid.version>
+        <druid.version>1.2.20</druid.version>
         <mysql.version>8.0.13</mysql.version>
         <quartz.version>2.3.2</quartz.version>
         <disruptor.version>3.3.6</disruptor.version>

@@ -1,5 +1,6 @@
 package com.zyc.zdh.job;
 
+import com.alibaba.druid.DbType;
 import com.alibaba.druid.sql.SQLUtils;
 import com.alibaba.druid.sql.ast.SQLStatement;
 import com.alibaba.druid.sql.visitor.SchemaStatVisitor;
@@ -178,7 +179,7 @@ public class CheckBloodSourceJob {
                 try {
                     List<SQLStatement> sqlStatementList = SQLUtils.parseStatements(sql, dbType);
                     SQLStatement stmt = sqlStatementList.get(0);
-                    SchemaStatVisitor ssv = SQLUtils.createSchemaStatVisitor(dbType);
+                    SchemaStatVisitor ssv = SQLUtils.createSchemaStatVisitor(DbType.of(dbType));
                     stmt.accept(ssv);
                     for (Map.Entry<TableStat.Name, TableStat> entry : ssv.getTables().entrySet()) {
 
@@ -244,7 +245,7 @@ public class CheckBloodSourceJob {
             for (String sql : sqls) {
                 List<SQLStatement> sqlStatementList = SQLUtils.parseStatements(sql, dbType);
                 SQLStatement stmt = sqlStatementList.get(0);
-                SchemaStatVisitor ssv = SQLUtils.createSchemaStatVisitor(dbType);
+                SchemaStatVisitor ssv = SQLUtils.createSchemaStatVisitor(DbType.of(dbType));
                 stmt.accept(ssv);
                 for (Map.Entry<TableStat.Name, TableStat> entry : ssv.getTables().entrySet()) {
 
