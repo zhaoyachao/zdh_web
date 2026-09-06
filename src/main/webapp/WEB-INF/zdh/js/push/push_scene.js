@@ -98,6 +98,9 @@
 
               });
           },
+          'click #view': function (e, value, row, index) {
+              openTabPage(server_context+"/push_scene_exec_log_index?id="+row.id, "场景推送记录-"+row.scene_name+"-"+row.id);
+          }
       };
 
       function operateFormatter(value, row, index) {
@@ -109,6 +112,9 @@
               '                                    </button>',
               ' <button id="del" name="del" type="button" class="'+del_class+'" title="删除">\n' +
               '                                        <i class="glyphicon glyphicon-trash" aria-hidden="true"></i>\n' +
+              '                                    </button>',
+              ' <button id="view" name="view" type="button" class="btn btn-outline btn-sm" title="历史记录">\n' +
+              '                                        <i class="glyphicon glyphicon-eye-open" aria-hidden="true"></i>\n' +
               '                                    </button>'
                +
               '</div>'
