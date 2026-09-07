@@ -396,6 +396,9 @@
                 if(value == "wechatofficialaccount"){
                     context = "公众号";
                 }
+                if(value == "qywechatrobot"){
+                    context = "企微机器人";
+                }
 
                 return [
                     '<div style="text-align:center" >'+
