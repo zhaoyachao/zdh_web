@@ -461,6 +461,7 @@ public class PushTemplateController extends BaseController {
         Example example = new Example(PushTemplateDraftInfo.class);
         Example.Criteria criteria = example.createCriteria();
         criteria.andEqualTo("source_id", source_id);
+        criteria.andEqualTo("is_delete", Const.NOT_DELETE);
         // 只查活跃状态：0=编辑中, 2=审批中, 3=审批失败
 
         example.setOrderByClause("update_time desc");

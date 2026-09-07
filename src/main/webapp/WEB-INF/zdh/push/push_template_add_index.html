@@ -1877,6 +1877,7 @@
 
                             $("#qywechatrobot_channel_msgtype").val(data.result.configMap.qywechatrobot.channel_msgtype);
                             $("#qywechatrobot_channel_msgtype").trigger("chosen:updated");
+                            qywechatrobot_channel_msgtype_change($("#qywechatrobot_channel_msgtype").val());
 
                             $("#qywechatrobot_title").val(data.result.configMap.qywechatrobot.title);
                             $("#qywechatrobot_content").val(data.result.configMap.qywechatrobot.content);
