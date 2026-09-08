@@ -1099,6 +1099,20 @@
                                                         </select>
                                                     </div>
                                                 </div>
+
+                                                <div class="form-group">
+                                                    <label class="col-sm-2 control-label">webhook插件</label>
+                                                    <div class="col-sm-10">
+                                                        <select id="webhook_plugin" name="webhook_plugin"
+                                                                data-placeholder="选择插件...."
+                                                                class="chosen-select form-control m-b" >
+                                                            <option value="">默认</option>
+                                                            <option value="bark">Bark</option>
+                                                            <option value="wxpusher">WxPusher</option>
+                                                        </select>
+                                                    </div>
+                                                </div>
+
                                                 <div class="form-group">
                                                     <label class="col-sm-2 control-label">主题</label>
                                                     <div class="col-sm-10">
@@ -1113,6 +1127,15 @@
                                                         <textarea id="webhook_content" name="webhook_content" class="form-control" rows="5" placeholder="这里输入内容" ></textarea>
                                                     </div>
                                                 </div>
+
+                                                <div class="form-group webhook_div webhook_bark_div">
+                                                    <label class="col-sm-2 control-label">跳转链接</label>
+                                                    <div class="col-sm-10">
+                                                        <textarea id="webhook_url" name="webhook_url" class="form-control" rows="3" placeholder="这里输入内容" ></textarea>
+                                                    </div>
+                                                </div>
+
+
                                                 <div class="form-group">
                                                     <label class="col-sm-2 control-label">webhook参数</label>
                                                     <div class="col-sm-8">
@@ -1386,15 +1409,28 @@
                 }
             }
 
+            //webhook插件
+            function webhook_plugin_change(plugin){
+                $('.webhook_div').hide();
+                if(plugin=="bark" || plugin == "wxpusher"){
+                    $('.webhook_bark_div').show();
+                }
+            }
+
             $('#email_content_type').chosen();
             $('#wechatcustommessage_channel_msgtype').chosen().on("change", function (evt, params) {
-                wechatcustomemessage_channel_msgtype_change($('#wechatcustommessage_channel_msgtype').val())
+                wechatcustomemessage_channel_msgtype_change($('#wechatcustommessage_channel_msgtype').val());
             });
-            wechatcustomemessage_channel_msgtype_change($('#wechatcustommessage_channel_msgtype').val())
+            wechatcustomemessage_channel_msgtype_change($('#wechatcustommessage_channel_msgtype').val());
             $('#qywechatrobot_channel_msgtype').chosen().on("change", function (evt, params) {
-                qywechatrobot_channel_msgtype_change($('#qywechatrobot_channel_msgtype').val())
+                qywechatrobot_channel_msgtype_change($('#qywechatrobot_channel_msgtype').val());
             });
-            qywechatrobot_channel_msgtype_change($('#qywechatrobot_channel_msgtype').val())
+            qywechatrobot_channel_msgtype_change($('#qywechatrobot_channel_msgtype').val());
+            $('#webhook_plugin').chosen().on("change", function (evt, params) {
+                webhook_plugin_change($('#webhook_plugin').val());
+            });
+            webhook_plugin_change($('#webhook_plugin').val());
+
             //s.source_id=-1 表示新增,否则表示更新
             if(s.source_id==-1){
                 $('#update_dispatch_task').hide();
@@ -1887,8 +1923,14 @@
                             $("#webhook_channel_pool").val(data.result.configMap.webhook.channel_pool);
                             $("#webhook_channel_pool").trigger("chosen:updated");
 
+                            $("#webhook_plugin").val(data.result.configMap.webhook.plugin);
+                            $("#webhook_plugin").trigger("chosen:updated");
+
+                            webhook_plugin_change($("#webhook_plugin").val());
+
                             $("#webhook_title").val(data.result.configMap.webhook.title);
                             $("#webhook_content").val(data.result.configMap.webhook.content);
+                            $("#webhook_url").val(data.result.configMap.webhook.url);
                             setParamSelectValues("webhook_params", data.result.configMap.webhook.params);
 
                         }
@@ -2335,8 +2377,10 @@
 
         var webhook_config = {
             "channel_pool": $("#webhook_channel_pool").val(),
+            "plugin": $("#webhook_plugin").val(),
             "title": $("#webhook_title").val(),
             "content": $("#webhook_content").val(),
+            "url": $("#webhook_url").val(),
             "params": getParamSelectValues("webhook_params")
         };
 
