@@ -5148,3 +5148,4 @@
 
     alter table push_template_draft_info add column template_config text COMMENT '通道模版配置';
     alter table push_template_info add column template_config text COMMENT '通道模版配置';
+    ALTER TABLE wechat_info ADD COLUMN prompt text COMMENT 'AI提示词' AFTER wechat_id;

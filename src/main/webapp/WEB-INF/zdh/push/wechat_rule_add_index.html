@@ -144,6 +144,8 @@
                                         <option value="music" mytype="">音乐</option>
                                         <option value="news" mytype="">图文</option>
                                         <option value="signaling" mytype="">信令</option>
+                                        <option value="aiopen" mytype="">AI客服接入</option>
+                                        <option value="aiquit" mytype="">AI客服退出</option>
                                     </select>
                                 </div>
                             </div>
@@ -347,6 +349,24 @@
                     $('#div_thumbmediaid').hide();
                     $('#div_picurl').show();
                     $('#div_url').show();
+                } else if(msg_type == "aiopen" || msg_type == "aiquit"){
+                    $('#div_content').show();
+                    $('#div_title').hide();
+                    $('#div_description').hide();
+                    $('#div_musicurl').hide();
+                    $('#div_hqmusicurl').hide();
+                    $('#div_thumbmediaid').hide();
+                    $('#div_picurl').hide();
+                    $('#div_url').hide();
+                } else if(msg_type == "signaling"){
+                    $('#div_content').hide();
+                    $('#div_title').hide();
+                    $('#div_description').hide();
+                    $('#div_musicurl').hide();
+                    $('#div_hqmusicurl').hide();
+                    $('#div_thumbmediaid').hide();
+                    $('#div_picurl').hide();
+                    $('#div_url').hide();
                 }
             }
 

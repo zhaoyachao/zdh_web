@@ -200,7 +200,7 @@ public class WechatController extends BaseController {
             checkAttrPermissionByProduct(zdhPermissionService, oldWechatInfo.getProduct_code(), getAttrEdit());
 
             //检查wechat_channel 是否存在
-            if(checkWechatChannel(wechatInfo.getWechat_channel())){
+            if(checkWechatChannel(wechatInfo.getWechat_channel(), oldWechatInfo.getId())){
                 return ReturnInfo.build(RETURN_CODE.FAIL.getCode(), "微信服务号已经存在", null);
             }
 
@@ -239,7 +239,7 @@ public class WechatController extends BaseController {
             checkAttrPermissionByProduct(zdhPermissionService, wechatInfo.getProduct_code(), getAttrAdd());
 
             //检查wechat_channel 是否存在
-            if(checkWechatChannel(wechatInfo.getWechat_channel())){
+            if(checkWechatChannel(wechatInfo.getWechat_channel(), null)){
                 return ReturnInfo.build(RETURN_CODE.FAIL.getCode(), "微信服务号已经存在", null);
             }
 
@@ -255,11 +255,14 @@ public class WechatController extends BaseController {
     /***
      * 检查服务号是否存在
      */
-    private boolean checkWechatChannel(String wechat_channel) {
+    private boolean checkWechatChannel(String wechat_channel, String id) {
         Example example = new Example(WechatInfo.class);
         Example.Criteria criteria = example.createCriteria();
         criteria.andEqualTo("wechat_channel", wechat_channel);
         criteria.andEqualTo("is_delete", Const.NOT_DELETE);
+        if(!StringUtils.isEmpty(id)){
+            criteria.andNotEqualTo("id", id);
+        }
         int count = wechatMapper.selectCountByExample(example);
         if (count > 0) {
             return true;

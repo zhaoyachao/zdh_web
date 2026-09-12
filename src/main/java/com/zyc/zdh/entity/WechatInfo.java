@@ -20,6 +20,11 @@ public class WechatInfo extends BaseProductAuthInfo{
     private String wechat_id;
 
     /**
+     * AI提示词
+     */
+    private String prompt;
+
+    /**
      * 拥有者
      */
     private String owner;
@@ -92,6 +97,15 @@ public class WechatInfo extends BaseProductAuthInfo{
      */
     public void setWechat_id(String wechat_id) {
         this.wechat_id = wechat_id;
+    }
+
+
+    public String getPrompt() {
+        return prompt;
+    }
+
+    public void setPrompt(String prompt) {
+        this.prompt = prompt;
     }
 
     /**

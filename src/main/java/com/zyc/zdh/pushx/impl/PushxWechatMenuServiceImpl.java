@@ -118,7 +118,9 @@ public class PushxWechatMenuServiceImpl implements PushxWechatMenuService {
                 WechatMenuRequest.WechatMenuButton wechatMenuButton = menuButtonMap.get(parent);
                 List<WechatMenuRequest.WechatMenuButton> subButton = wechatMenuButton.getSub_button();
                 if(subButton == null){
-                    subButton = new ArrayList<WechatMenuRequest.WechatMenuButton>();
+                    subButton = new ArrayList<>();
+                    subButton.add(menuButtonMap.get(id));
+                }else{
                     subButton.add(menuButtonMap.get(id));
                 }
                 wechatMenuButton.setSub_button(subButton);

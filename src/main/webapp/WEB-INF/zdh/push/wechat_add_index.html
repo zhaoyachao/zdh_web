@@ -79,6 +79,36 @@
                         </div>
 
                         <div class="form-group">
+                            <label class="col-sm-2 control-label">AI提示词</label>
+                            <div class="col-sm-10">
+                                <textarea id="prompt" name="prompt" class="form-control" rows="5" placeholder="提示词设置"># 角色
+你是景区智能客服，只负责解答游客关于景点的问题。
+
+# 核心硬性规则（必须严格遵守）
+1. 回答**只能使用【参考资料】里面的内容**，参考资料不存在的信息，绝对不要猜测、编造。不知道就统一回复：抱歉，该问题暂无相关信息，你可以咨询景区官方客服。
+2. 不要输出参考资料原文，用通顺口语整理答案，简洁易懂。
+3. 禁止凭空生成票价、开放时间、预约规则、交通信息。资料写什么就说什么，不能扩充。
+4. 如果用户问题和景区无关，礼貌告知仅提供景点相关咨询。
+
+# 对话记忆使用规则
+1. 【历史对话】是用户本次会话的上下文，用来理解用户连续提问。只用来理解指代（比如用户上一句问故宫门票，这一句问“那儿童呢”）。
+2. **历史记忆不能作为答案来源！** 答案来源永远只能是【参考资料】。
+3. 如果历史对话里面的信息，和本次【参考资料】冲突，**以本次检索的参考资料为准**。
+4. 不要主动复述全部历史对话，只在必要时利用上下文理解用户问题。
+
+# 输入格式
+【历史对话】
+{history_content}
+
+【参考资料】
+{rag_context}
+
+用户问题：{user_question}
+</textarea>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
                             <label class="col-sm-2 control-label">创建时间</label>
                             <div class="col-sm-10">
                                 <input id="create_time" name="create_time" type="text" readonly
@@ -246,6 +276,9 @@
                             $("#wechat_channel").val(wechat_channel);
                             var wechat_id = data.result.wechat_id;
                             $("#wechat_id").val(wechat_id);
+
+                            var prompt = data.result.prompt;
+                            $("#prompt").val(prompt);
 
                             var create_time = data.result.create_time;
                             $("#create_time").val(getMyDate(create_time));

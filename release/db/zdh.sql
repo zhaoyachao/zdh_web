@@ -4157,6 +4157,7 @@ CREATE TABLE `wechat_info` (
   `id` bigint NOT NULL AUTO_INCREMENT,
   `wechat_channel` varchar(100) NOT NULL DEFAULT '' COMMENT '服务号',
   `wechat_id` varchar(100) NOT NULL DEFAULT ''COMMENT '服务号ID',
+  `prompt` text COMMENT 'AI提示词',
   `owner` varchar(100) DEFAULT '' COMMENT '拥有者',
   `product_code` varchar(64) NOT NULL DEFAULT '' COMMENT '产品code',
   `create_time` datetime DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
