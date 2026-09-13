@@ -212,9 +212,9 @@ public class WechatUserTagController extends BaseController {
             checkAttrPermissionByProduct(zdhPermissionService,  getBaseWechatChannelAuthInfoByChannel(zdhPermissionService,wechatUserTagInfo.getWechat_channel()).getProduct_code(), getAttrAdd());
             //checkAttrPermissionByProductAndDimGroup(zdhPermissionService, wechatUserTagInfo.getProduct_code(), wechatUserTagInfo.getDim_group(), getAttrAdd());
             //checkAttrPermissionByProduct(zdhPermissionService, wechatUserTagInfo.getProduct_code(), getAttrAdd());
-            WechatTagResponse batchuntagging = pushxWechatTagService.batchuntagging(wechatUserTagInfo, Lists.newArrayList(wechatUserTagInfo.getOpenid()));
-            if(!batchuntagging.isSuccess()){
-                throw new Exception(batchuntagging.getMsg());
+            WechatTagResponse tagResponse = pushxWechatTagService.batchtagging(wechatUserTagInfo, Lists.newArrayList(wechatUserTagInfo.getOpenid()));
+            if(!tagResponse.isSuccess()){
+                throw new Exception(tagResponse.getMsg());
             }
             wechatUserTagMapper.insertSelective(wechatUserTagInfo);
             return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(), "新增成功", wechatUserTagInfo);
