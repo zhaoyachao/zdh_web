@@ -82,8 +82,10 @@
                         <div class="form-group">
                             <label class="col-sm-2 control-label">公众号</label>
                             <div class="col-sm-10">
-                                <input id="wechat_app" name="wechat_app" type="text"
-                                       placeholder="公众号" class="form-control" aria-required="true"> </span>
+                                <select id="wechat_app" name="wechat_app"
+                                        data-placeholder="公众号...."
+                                        class="chosen-select form-control m-b" >
+                                </select>
                             </div>
                         </div>
 
@@ -158,6 +160,8 @@
 
 <script src="js/admin/dim_product_common.js"></script>
 
+<script src="js/push/push_common.js"></script>
+
 <script>
     $(document).ready(function () {
         $('.i-checks').iCheck({
@@ -165,6 +169,17 @@
             radioClass: 'iradio_square-green',
         });
     });
+
+    $('#wechat_app').chosen();
+
+    function product_callback() {
+        var product_code = $('#product_code').val();
+        if (product_code) {
+            initWechatChannel(product_code, 'wechat_app');
+        } else {
+
+        }
+    }
 
 
     (function (document, window, $) {
@@ -249,6 +264,11 @@
                             $("#product_code").val(product_code);
                             $("#product_code").trigger("chosen:updated");
 
+                            product_callback();
+
+                            var wechat_app = data.result.wechat_app;
+                            $("#wechat_app").val(wechat_app);
+                            $("#wechat_app").trigger("chosen:updated");
 
                             var tid = data.result.tid;
                             if(s.is_copy != "true"){
@@ -256,8 +276,6 @@
                             }
                             var tname = data.result.tname;
                             $("#tname").val(tname);
-                            var wechat_app = data.result.wechat_app;
-                            $("#wechat_app").val(wechat_app);
 
                             var create_time = data.result.create_time;
                             $("#create_time").val(getMyDate(create_time));
