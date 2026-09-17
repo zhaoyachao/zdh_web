@@ -112,10 +112,10 @@
         function operateFormatter(value, row, index) {
             return [
                 ' <div class="btn-group" id="exampleTableEventsToolbar" role="group">' +
-                ' <button id="edit" name="edit" type="button" class="btn btn-outline btn-sm" title="更新"><i class="glyphicon glyphicon-edit" aria-hidden="true"></i>\n' +
+                ' <button id="edit" name="edit" type="button" class="btn btn-outline btn-sm" title="更新"><i class="glyphicon glyphicon-edit" aria-hidden="true"></i>编辑\n' +
                 '                                    </button>',
                 ' <button id="del" name="del" type="button" class="btn btn-outline btn-sm" title="删除">\n' +
-                '                                        <i class="glyphicon glyphicon-trash" aria-hidden="true"></i>\n' +
+                '                                        <i class="glyphicon glyphicon-trash" aria-hidden="true"></i>删除\n' +
                 '                                    </button>'
                 +
                 '</div>'

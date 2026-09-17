@@ -86,7 +86,7 @@
       function operateFormatter(value, row, index) {
           return [
               ' <div class="btn-group" id="exampleTableEventsToolbar" role="group">' +
-              ' <button id="edit" name="edit" type="button" class="btn btn-outline btn-sm" title="优先级"><i class="glyphicon glyphicon-edit" aria-hidden="true"></i>\n' +
+              ' <button id="edit" name="edit" type="button" class="btn btn-outline btn-sm" title="优先级"><i class="glyphicon glyphicon-edit" aria-hidden="true"></i>编辑\n' +
               '                                    </button>',
               '</div>'
 
@@ -195,7 +195,7 @@
             field: 'operate',
             title: '常用操作按钮事件',
             events: operateEvents,//给按钮注册事件
-            width:150,
+            width:250,
             formatter: operateFormatter //表格中增加按钮
         }]
     });

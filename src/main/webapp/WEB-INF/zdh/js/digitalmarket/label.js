@@ -215,22 +215,22 @@
       };
 
       function operateFormatter(value, row, index) {
-          var edit_class = "btn btn-outline btn-sm "+ get_edit_class(row);
-          var copy_class = "btn btn-outline btn-sm "+ get_edit_class(row);
-          var del_class = "btn btn-outline btn-sm "+ get_del_class(row);
+          var edit_class = "btn btn-primary btn-xs "+ get_edit_class(row);
+          var copy_class = "btn btn-info btn-xs "+ get_edit_class(row);
+          var del_class = "btn btn-danger btn-xs "+ get_del_class(row);
           return [
               ' <div class="btn-group">' +
-              ' <button id="edit" name="edit" type="button" class="'+edit_class+'" title="更新"><i class="glyphicon glyphicon-edit" aria-hidden="true"></i>\n' +
+              ' <button id="edit" name="edit" type="button" class="'+edit_class+'" title="更新"><i class="glyphicon glyphicon-edit" aria-hidden="true"></i>编辑\n' +
               '                                    </button>',
-              ' <button id="copy" name="copy" type="button" class="'+copy_class+'" title="复制"><i class="glyphicon glyphicon-copyright-mark" aria-hidden="true"></i>\n' +
+              ' <button id="copy" name="copy" type="button" class="'+copy_class+'" title="复制"><i class="glyphicon glyphicon-copyright-mark" aria-hidden="true"></i>复制\n' +
               '                                    </button>',
               ' <button id="del" name="del" type="button" class="'+del_class+'" title="删除">\n' +
-              '                                        <i class="glyphicon glyphicon-trash" aria-hidden="true"></i>\n' +
+              '                                        <i class="glyphicon glyphicon-trash" aria-hidden="true"></i>删除\n' +
               '                                    </button>',
-              ' <button id="tasks" name="tasks" type="button" class="'+edit_class+'" title="标签加工任务">\n' +
+              ' <button id="tasks" name="tasks" type="button" class="'+edit_class+'" title="标签加工任务">任务\n' +
               '                                        <i class="glyphicon glyphicon-tasks" aria-hidden="true"></i>\n' +
               '                                    </button>',
-              ' <button id="edit_value" name="edit_value" type="button" class="'+edit_class+'" title="标签值更新">\n' +
+              ' <button id="edit_value" name="edit_value" type="button" class="'+edit_class+'" title="标签值更新">更新标签值\n' +
               '                                        <i class="glyphicon glyphicon-camera" aria-hidden="true"></i>\n' +
               '                                    </button>'
                +
@@ -360,7 +360,7 @@
             field: 'status',
             title: '状态',
             sortable: true,
-            width:150,
+            width:250,
             events: operateEvents3,//给按钮注册事件
             formatter: function (value, row, index) {
                 var context = "未启用";

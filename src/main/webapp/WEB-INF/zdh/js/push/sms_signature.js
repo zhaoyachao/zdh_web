@@ -197,9 +197,9 @@
       };
 
       function operateFormatter(value, row, index) {
-          var edit_class = "btn btn-outline btn-sm "+ get_edit_class(row);
-          var copy_class = "btn btn-outline btn-sm "+ get_edit_class(row);
-          var del_class = "btn btn-outline btn-sm "+ get_del_class(row);
+          var edit_class = "btn btn-primary btn-xs "+ get_edit_class(row);
+          var copy_class = "btn btn-info btn-xs "+ get_edit_class(row);
+          var del_class = "btn btn-danger btn-xs "+ get_del_class(row);
           var report_class = "btn btn-outline btn-sm "+ get_edit_class(row);
           // 报备中的不允许再次报备
           if(row.report_status == '1'){

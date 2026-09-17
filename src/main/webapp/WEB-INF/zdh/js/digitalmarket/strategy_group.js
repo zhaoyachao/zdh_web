@@ -243,19 +243,19 @@
       };
 
       function operateFormatter(value, row, index) {
-          var edit_class = "btn btn-outline btn-sm "+ get_edit_class(row);
-          var copy_class = "btn btn-outline btn-sm "+ get_edit_class(row);
-          var del_class = "btn btn-outline btn-sm "+ get_del_class(row);
+          var edit_class = "btn btn-primary btn-xs "+ get_edit_class(row);
+          var copy_class = "btn btn-info btn-xs "+ get_edit_class(row);
+          var del_class = "btn btn-danger btn-xs "+ get_del_class(row);
           return [
               ' <div class="btn-group" id="exampleTableEventsToolbar" role="group">' +
-              ' <button id="edit" name="edit" type="button" class="'+edit_class+'" title="更新"><i class="glyphicon glyphicon-edit" aria-hidden="true"></i>\n' +
+              ' <button id="edit" name="edit" type="button" class="'+edit_class+'" title="更新"><i class="glyphicon glyphicon-edit" aria-hidden="true"></i>编辑\n' +
               '                                    </button>',
-              ' <button id="copy" name="copy" type="button" class="'+copy_class+'" title="复制"><i class="glyphicon glyphicon-copyright-mark" aria-hidden="true"></i>\n' +
+              ' <button id="copy" name="copy" type="button" class="'+copy_class+'" title="复制"><i class="glyphicon glyphicon-copyright-mark" aria-hidden="true"></i>复制\n' +
               '                                    </button>',
               ' <button id="del" name="del" type="button" class="'+del_class+'" title="删除">\n' +
-              '                                        <i class="glyphicon glyphicon-trash" aria-hidden="true"></i>\n' +
+              '                                        <i class="glyphicon glyphicon-trash" aria-hidden="true"></i>删除\n' +
               '                                    </button>',
-              ' <button id="strategy_group_execute" name="strategy_group_execute" type="button" class="'+edit_class+'" title="执行策略"><i class="glyphicon glyphicon-refresh" aria-hidden="true"></i>\n' +
+              ' <button id="strategy_group_execute" name="strategy_group_execute" type="button" class="'+edit_class+'" title="执行策略"><i class="glyphicon glyphicon-refresh" aria-hidden="true"></i>手动执行\n' +
               '                                    </button>'
                +
               '</div>'
@@ -265,9 +265,9 @@
       }
 
       function operateFormatter2(value, row, index) {
-          var edit_class = "btn btn-outline btn-sm "+ get_edit_class(row);
-          var copy_class = "btn btn-outline btn-sm "+ get_edit_class(row);
-          var del_class = "btn btn-outline btn-sm "+ get_del_class(row);
+          var edit_class = "btn btn-primary btn-xs "+ get_edit_class(row);
+          var copy_class = "btn btn-info btn-xs "+ get_edit_class(row);
+          var del_class = "btn btn-danger btn-xs "+ get_edit_class(row);
 
           var status_context = "暂停";
           if (row.status == "pause") {
@@ -281,9 +281,9 @@
 
               '                                        <i class="glyphicon glyphicon-retweet" aria-hidden="true"></i>\n' +
               '                                    </button>',
-              ' <button id="pause" name="pause" type="button" class="'+edit_class+'">' + status_context + '<i class="glyphicon glyphicon-pause" aria-hidden="true"></i>\n' +
+              ' <button id="pause" name="pause" type="button" class="'+copy_class+'">' + status_context + '<i class="glyphicon glyphicon-pause" aria-hidden="true"></i>\n' +
               '                                    </button>',
-              ' <button id="minus_sign" name="minus_sign" type="button" class="'+edit_class+'">停用\n' +
+              ' <button id="minus_sign" name="minus_sign" type="button" class="'+del_class+'">停用\n' +
               '                                        <i class="glyphicon glyphicon-minus-sign" aria-hidden="true"></i>\n' +
               '                                    </button>'
               +
@@ -541,7 +541,7 @@
             field: 'status',
             title: '状态及执行记录',
             sortable: true,
-            width:150,
+            width:250,
             events: operateEvents3,//给按钮注册事件
             formatter: function (value, row, index) {
                 var context = "未启用";
@@ -581,7 +581,7 @@
             field: 'operate',
             title: '常用操作按钮事件',
             events: operateEvents,//给按钮注册事件
-            width:150,
+            width:250,
             formatter: operateFormatter //表格中增加按钮
         }, {
             field: 'operate2',

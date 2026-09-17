@@ -313,7 +313,7 @@
                 align : "center",
                 valign : "middle",
                 sortable: true,
-                width:150,
+                width:250,
                 events: operateEvents3,//给按钮注册事件
                 formatter: function (value, row, index) {
                     return [
@@ -392,7 +392,7 @@
                 align : "center",
                 valign : "middle",
                 sortable: true,
-                width:150,
+                width:250,
                 formatter: function (value, row, index) {
                     var context = "离线"
                     var class_str = "btn-danger btn-xs"

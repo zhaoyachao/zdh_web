@@ -127,9 +127,9 @@
 
       // 操作列格式化
       function operateFormatter(value, row, index) {
-          var edit_class = "btn btn-outline btn-sm "+ get_edit_class(row);
-          var copy_class = "btn btn-outline btn-sm "+ get_edit_class(row);
-          var del_class = "btn btn-outline btn-sm "+ get_del_class(row);
+          var edit_class = "btn btn-primary btn-xs "+ get_edit_class(row);
+          var copy_class = "btn btn-info btn-xs "+ get_edit_class(row);
+          var del_class = "btn btn-danger btn-xs "+ get_del_class(row);
           return [
               '<div class="btn-group" id="exampleTableEventsToolbar" role="group">',
               ' <button id="edit" name="edit" type="button" class="'+edit_class+'" title="更新"><i class="glyphicon glyphicon-edit" aria-hidden="true"></i></button>',
@@ -221,7 +221,7 @@
                 formatter: function(v){ return getMyDate(v); } },
               { field: 'update_time', title: '更新时间', sortable:false,
                 formatter: function(v){ return getMyDate(v); } },
-              { field: 'operate', title: '操作', events: operateEvents, width:150,
+              { field: 'operate', title: '操作', events: operateEvents, width:250,
                 formatter: operateFormatter }
           ]
       });

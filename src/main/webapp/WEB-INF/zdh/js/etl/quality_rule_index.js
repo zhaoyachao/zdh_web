@@ -201,12 +201,12 @@ function buildTable($el, cells, rows) {
       };
 
       function operateFormatter(value, row, index) {
-          var edit_class = "btn btn-outline btn-sm "+ get_edit_class(row);
-          var copy_class = "btn btn-outline btn-sm "+ get_edit_class(row);
-          var del_class = "btn btn-outline btn-sm "+ get_del_class(row);
+          var edit_class = "btn btn-primary btn-xs "+ get_edit_class(row);
+          var copy_class = "btn btn-info btn-xs "+ get_edit_class(row);
+          var del_class = "btn btn-danger btn-xs "+ get_del_class(row);
           return [
               ' <div style="text-align:center" >' +
-              ' <button id="edit" name="edit" type="button" class="'+edit_class+'" title="更新"><i class="glyphicon glyphicon-edit" aria-hidden="true"></i>\n' +
+              ' <button id="edit" name="edit" type="button" class="'+edit_class+'" title="更新"><i class="glyphicon glyphicon-edit" aria-hidden="true"></i>编辑\n' +
               '                                    </button>' +
               '</div>'
           ].join('');
@@ -272,7 +272,7 @@ function buildTable($el, cells, rows) {
             field: 'operate',
             title: '常用操作按钮事件',
             events: operateEvents,//给按钮注册事件
-            width:150,
+            width:250,
             formatter: operateFormatter //表格中增加按钮
         }]
     });

@@ -261,24 +261,24 @@
       };
 
       function operateFormatter(value, row, index) {
-          var edit_class = "btn btn-outline btn-sm "+ get_edit_class(row);
-          var copy_class = "btn btn-outline btn-sm "+ get_edit_class(row);
-          var del_class = "btn btn-outline btn-sm "+ get_del_class(row);
+          var edit_class = "btn btn-primary btn-xs "+ get_edit_class(row);
+          var copy_class = "btn btn-info btn-xs "+ get_edit_class(row);
+          var del_class = "btn btn-danger btn-xs "+ get_del_class(row);
           // 有草稿时显示查看草稿按钮
           var draft_btn = '';
           if(row._draft_status == '0' || row._draft_status == '2' || row._draft_status == '3'){
-              draft_btn = ' <button id="view_draft" name="view_draft" type="button" class="btn btn-outline btn-sm btn-info" title="查看草稿"><i class="glyphicon glyphicon-file" aria-hidden="true"></i>\n</button>';
+              draft_btn = ' <button id="view_draft" name="view_draft" type="button" class="btn btn-warn btn-xs btn-info" title="查看草稿"><i class="glyphicon glyphicon-file" aria-hidden="true"></i>草稿\n</button>';
           }
           return [
               ' <div class="btn-group" id="exampleTableEventsToolbar" role="group">' +
-              ' <button id="edit" name="edit" type="button" class="'+edit_class+'" title="更新"><i class="glyphicon glyphicon-edit" aria-hidden="true"></i>\n' +
+              ' <button id="edit" name="edit" type="button" class="'+edit_class+'" title="更新"><i class="glyphicon glyphicon-edit" aria-hidden="true"></i>编辑\n' +
               '                                    </button>',
-              ' <button id="copy" name="copy" type="button" class="'+copy_class+'" title="复制"><i class="glyphicon glyphicon-copyright-mark" aria-hidden="true"></i>\n' +
+              ' <button id="copy" name="copy" type="button" class="'+copy_class+'" title="复制"><i class="glyphicon glyphicon-copyright-mark" aria-hidden="true"></i>复制\n' +
               '                                    </button>',
               ' <button id="del" name="del" type="button" class="'+del_class+'" title="删除">\n' +
-              '                                        <i class="glyphicon glyphicon-trash" aria-hidden="true"></i>\n' +
+              '                                        <i class="glyphicon glyphicon-trash" aria-hidden="true"></i>删除\n' +
               '                                    </button>',
-              ' <button id="push_template_add_version" name="push_template_add_version" type="button" class="'+edit_class+'" title="发布新版本"><i class="glyphicon glyphicon-refresh" aria-hidden="true"></i>\n' +
+              ' <button id="push_template_add_version" name="push_template_add_version" type="button" class="'+edit_class+'" title="发布新版本"><i class="glyphicon glyphicon-refresh" aria-hidden="true"></i>发布新版本\n' +
               '                                    </button>',
               draft_btn +
               '</div>'
@@ -430,7 +430,7 @@
             field: 'status',
             title: '状态及执行记录',
             sortable: true,
-            width:150,
+            width:250,
             formatter: function (value, row, index) {
                 var context = "未启用";
                 var class_str = "btn-danger btn-xs";
@@ -477,7 +477,7 @@
             field: 'operate',
             title: '常用操作按钮事件',
             events: operateEvents,//给按钮注册事件
-            width:150,
+            width:250,
             formatter: operateFormatter //表格中增加按钮
         }]
     });

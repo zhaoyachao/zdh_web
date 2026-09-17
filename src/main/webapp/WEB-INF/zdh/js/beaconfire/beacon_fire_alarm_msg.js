@@ -177,7 +177,7 @@
         },{
             field: 'status',
             title: '状态',
-            width:150,
+            width:250,
             formatter: function (value, row, index) {
                 var context = "失败";
                 var class_str = "btn-danger btn-xs";

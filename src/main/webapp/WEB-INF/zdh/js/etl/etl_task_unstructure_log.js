@@ -101,15 +101,15 @@
       };
 
       function operateFormatter(value, row, index) {
-          var edit_class = "btn btn-outline btn-sm "+ get_edit_class(row);
-          var copy_class = "btn btn-outline btn-sm "+ get_edit_class(row);
-          var del_class = "btn btn-outline btn-sm "+ get_del_class(row);
+          var edit_class = "btn btn-primary btn-xs "+ get_edit_class(row);
+          var copy_class = "btn btn-info btn-xs "+ get_edit_class(row);
+          var del_class = "btn btn-danger btn-xs "+ get_del_class(row);
           return [
               ' <div class="btn-group" id="exampleTableEventsToolbar" role="group">' +
               ' <button id="log" name="log" type="button" class="btn btn-outline btn-sm" title="日志"><i class="glyphicon glyphicon-file" aria-hidden="true"></i>\n' +
               '                                    </button>',
               ' <button id="del" name="del" type="button" class="'+del_class+'" title="删除">\n' +
-              '                                        <i class="glyphicon glyphicon-trash" aria-hidden="true"></i>\n' +
+              '                                        <i class="glyphicon glyphicon-trash" aria-hidden="true"></i>删除\n' +
               '                                    </button>'
                +
               '</div>'
@@ -219,7 +219,7 @@
             field: 'status',
             title: '执行状态',
             sortable: true,
-            width:150,
+            width:250,
             formatter: function (value, row, index) {
                 var context = "失败";
                 var class_str = "btn-danger btn-xs";
@@ -251,7 +251,7 @@
             field: 'operate',
             title: '常用操作按钮事件',
             events: operateEvents,//给按钮注册事件
-            width:150,
+            width:250,
             formatter: operateFormatter //表格中增加按钮
         }]
     });

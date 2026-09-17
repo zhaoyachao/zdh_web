@@ -147,15 +147,15 @@
       };
 
       function operateFormatter(value, row, index) {
-          var edit_class = "btn btn-outline btn-sm ";
-          var del_class = "btn btn-outline btn-sm ";
+          var edit_class = "btn btn-primary btn-xs ";
+          var del_class = "btn btn-danger btn-xs ";
           return [
               ' <div class="btn-group" id="exampleTableEventsToolbar" role="group">' +
-              ' <button id="edit" name="edit" type="button" class="'+edit_class+'" title="更新"><i class="glyphicon glyphicon-edit" aria-hidden="true"></i>\n' +
+              ' <button id="edit" name="edit" type="button" class="'+edit_class+'" title="更新"><i class="glyphicon glyphicon-edit" aria-hidden="true"></i>编辑\n' +
               '                                    </button>\n'+
-              ' <button id="del" name="del" type="button" class="'+del_class+'" title="删除"><i class="glyphicon glyphicon-trash" aria-hidden="true"></i>\n' +
+              ' <button id="del" name="del" type="button" class="'+del_class+'" title="删除"><i class="glyphicon glyphicon-trash" aria-hidden="true"></i>删除\n' +
               '                                    </button>\n'+
-              ' <button id="async" name="async" type="button" class="'+edit_class+'" title="同步"><i class="glyphicon glyphicon-refresh" aria-hidden="true"></i>\n' +
+              ' <button id="async" name="async" type="button" class="'+edit_class+'" title="同步"><i class="glyphicon glyphicon-refresh" aria-hidden="true"></i>同步\n' +
               '                                    </button>\n'+
               '</div>'
 
@@ -246,7 +246,7 @@
             field: 'operate',
             title: '操作',
             events: operateEvents,//给按钮注册事件
-            width:150,
+            width:250,
             formatter: operateFormatter //表格中增加按钮
         }]
     });

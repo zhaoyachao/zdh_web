@@ -117,17 +117,17 @@
       };
 
       function operateFormatter(value, row, index) {
-          var edit_class = "btn btn-outline btn-sm ";
+          var edit_class = "btn btn-primary btn-sm ";
           return [
               ' <div class="btn-group" id="exampleTableEventsToolbar" role="group">' +
-              ' <button id="edit" name="edit" type="button" class="'+edit_class+'" title="编辑"><i class="glyphicon glyphicon-edit" aria-hidden="true"></i>\n' +
+              ' <button id="edit" name="edit" type="button" class="'+edit_class+'" title="编辑"><i class="glyphicon glyphicon-edit" aria-hidden="true"></i>编辑\n' +
               '                                    </button>',
-              ' <button id="edit_dim" name="edit_dim" type="button" class="'+edit_class+'" title="绑定维度"><i class="glyphicon glyphicon-book" aria-hidden="true"></i>\n' +
+              ' <button id="edit_dim" name="edit_dim" type="button" class="'+edit_class+'" title="绑定维度"><i class="glyphicon glyphicon-book" aria-hidden="true"></i>绑定维度\n' +
               '                                    </button>'
-              // ' <button id="copy" name="copy" type="button" class="btn btn-outline btn-sm" title="复制"><i class="glyphicon glyphicon-copyright-mark" aria-hidden="true"></i>\n' +
+              // ' <button id="copy" name="copy" type="button" class="btn btn-outline btn-sm" title="复制"><i class="glyphicon glyphicon-copyright-mark" aria-hidden="true"></i>复制\n' +
               // '                                    </button>',
               // ' <button id="del" name="del" type="button" class="btn btn-outline btn-sm" title="删除">\n' +
-              // '                                        <i class="glyphicon glyphicon-trash" aria-hidden="true"></i>\n' +
+              // '                                        <i class="glyphicon glyphicon-trash" aria-hidden="true"></i>删除\n' +
               // '                                    </button>'
                +
               '</div>'
@@ -304,7 +304,7 @@
                 field: 'operate',
                 title: '操作',
                 events: operateEvents,//给按钮注册事件
-                width:150,
+                width:250,
                 formatter: operateFormatter //表格中增加按钮
             }]
     });
