@@ -157,51 +157,27 @@
       }
 
       // 初始化表格
-      $('#exampleTableEvents').bootstrapTable('destroy').bootstrapTable({
-          method: "POST",
-          dataType: 'json',
-          url: "",
-          search: true,
-          pagination: true,
-          showRefresh: true,
-          showToggle: true,
-          showColumns: true,
-          sidePagination: "server",
-          pageNumber: 1,
-          pageSize: 10,
-          iconSize: 'outline',
-          toolbar: '#exampleTableEventsToolbar',
-          icons: {
-              refresh: 'glyphicon-repeat',
-              toggle: 'glyphicon-list-alt',
-              columns: 'glyphicon-list'
-          },
-          queryParams: function (params) {
-              loadIndex = layer.load(1);
-              return { limit: params.limit, offset: params.offset };
-          },
-          responseHandler: res => {
-              layer.close(loadIndex);
-              layer.msg(res.msg);
-              return { "total": res.result.total, "rows": res.result.rows };
-          },
-          columns: [
-              { checkbox: true, field:'state', sortable:false },
-              { field: 'task_name', title: '任务名称', sortable:false },
-              { field: 'product_code', title: '产品Code', sortable:false },
-              { field: 'fence_type', title: '围栏类型', sortable:false,
-                formatter: fenceTypeFormatter },
-              { field: 'status', title: '状态', sortable:false,
-                formatter: statusFormatter },
-              { field: 'owner', title: 'Owner', sortable:false },
-              { field: 'create_time', title: '创建时间', sortable:true,
-                formatter: function(v){ return getMyDate(v); } },
-              { field: 'update_time', title: '更新时间', sortable:false,
-                formatter: function(v){ return getMyDate(v); } },
-              { field: 'operate', title: '操作', events: operateEvents, width:150,
-                formatter: operateFormatter }
-          ]
-      });
+      var columns = [
+          { checkbox: true, field:'state', sortable:false },
+          { field: 'task_name', title: '任务名称', sortable:false },
+          { field: 'product_code', title: '产品Code', sortable:false },
+          { field: 'fence_type', title: '围栏类型', sortable:false,
+              formatter: fenceTypeFormatter },
+          { field: 'status', title: '状态', sortable:false,
+              formatter: statusFormatter },
+          { field: 'owner', title: 'Owner', sortable:false },
+          { field: 'create_time', title: '创建时间', sortable:true,
+              formatter: function(v){ return getMyDate(v); } },
+          { field: 'update_time', title: '更新时间', sortable:false,
+              formatter: function(v){ return getMyDate(v); } },
+          { field: 'operate', title: '操作', events: operateEvents, width:250,
+              formatter: operateFormatter }
+      ];
+
+      var url = '';
+      var bootstrapTableConf = getTablePageCommon(url);
+      bootstrapTableConf['columns'] = columns;
+      $('#exampleTableEvents').bootstrapTable('destroy').bootstrapTable(bootstrapTableConf);
 
   })();
 })(document, window, jQuery);

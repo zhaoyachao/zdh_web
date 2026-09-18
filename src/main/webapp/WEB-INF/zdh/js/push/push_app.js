@@ -225,7 +225,8 @@
           events: operateEvents,//给按钮注册事件
           width:250,
           formatter: operateFormatter //表格中增加按钮
-      }]
+      }];
+
       var url = server_context+"/push_app_list_by_page?"+$("#push_app_form").serialize();
       var bootstrapTableConf = getTablePageCommon(url);
       bootstrapTableConf['columns'] = columns;
