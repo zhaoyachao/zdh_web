@@ -66,45 +66,6 @@
 
 
 
-      //表格超出宽度鼠标悬停显示td内容
-      function paramsMatter(value, row, index) {
-          var span = document.createElement("span");
-          span.setAttribute("title", value);
-          span.innerHTML = value;
-          return span.outerHTML;
-      }
-      //td宽度以及内容超过宽度隐藏
-      function formatTableUnit(value, row, index) {
-          return {
-              css: {
-                  "white-space": "nowrap",
-                  "text-overflow": "ellipsis",
-                  "overflow": "hidden",
-                  "max-width": "40px"
-              }
-          }
-      }
-
-      function getMyDate(str){
-          var oDate = new Date(str),
-              oYear = oDate.getFullYear(),
-              oMonth = oDate.getMonth()+1,
-              oDay = oDate.getDate(),
-              oHour = oDate.getHours(),
-              oMin = oDate.getMinutes(),
-              oSen = oDate.getSeconds(),
-              oTime = oYear +'-'+ getzf(oMonth) +'-'+ getzf(oDay) +" "+getzf(oHour)+":"+getzf(oMin)+":"+getzf(oSen);//最后拼接时间
-          return oTime;
-      };
-      //补0操作
-      function getzf(num){
-          if(parseInt(num) < 10){
-              num = '0'+num;
-          }
-          return num;
-      }
-
-
       $('#exampleTableEvents').bootstrapTable({
       method: "POST",
       url: server_context+"/beacon_fire_alarm_msg_list",

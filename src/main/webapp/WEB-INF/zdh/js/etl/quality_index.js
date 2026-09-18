@@ -93,25 +93,6 @@ function buildTable($el, cells, rows) {
           height=$(document.body).height()*0.8
       }
       $('#exampleTableEvents').attr("data-height",height);
-      function getMyDate(str){
-          var oDate = new Date(str),
-              oYear = oDate.getFullYear(),
-              oMonth = oDate.getMonth()+1,
-              oDay = oDate.getDate(),
-              oHour = oDate.getHours(),
-              oMin = oDate.getMinutes(),
-              oSen = oDate.getSeconds(),
-              oTime = oYear +'-'+ getzf(oMonth) +'-'+ getzf(oDay) +" "+getzf(oHour)+":"+getzf(oMin)+":"+getzf(oSen);//最后拼接时间
-          return oTime;
-      };
-      //补0操作
-      function getzf(num){
-          if(parseInt(num) < 10){
-              num = '0'+num;
-          }
-          return num;
-      }
-
       window.operateEvents = {
 
           'click #search': function (e, value, row, index) {
@@ -136,12 +117,9 @@ function buildTable($el, cells, rows) {
 
       function operateFormatter(value, row, index) {
           return [
-              ' <div class="btn-group" id="exampleTableEventsToolbar" role="group">' +
-              ' <button id="search" name="search" type="button" class="btn btn-outline btn-sm" title="查看"><i class="glyphicon glyphicon-search" aria-hidden="true"></i>\n' +
-              '                                    </button>'
-              +
+              '<div role="group">',
+              '<button id="search" name="search" type="button" class="btn btn-outline btn-sm" title="查看"><i class="glyphicon glyphicon-search" aria-hidden="true"></i>查看</button>',
               '</div>'
-
           ].join('');
 
       }

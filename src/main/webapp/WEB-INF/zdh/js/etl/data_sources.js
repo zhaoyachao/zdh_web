@@ -201,15 +201,10 @@ function buildTable($el, cells, rows) {
           var del_class = "btn btn-danger btn-xs "+ get_del_class(row);
 
           return [
-              ' <div class="btn-group" id="exampleTableEventsToolbar" role="group">' +
-              ' <button id="edit" name="edit" type="button" class="'+edit_class+'"><i class="glyphicon glyphicon-edit" aria-hidden="true"></i>编辑\n' +
-              '                                    </button>',
-              ' <button id="del" name="del" type="button" class="'+del_class+'">\n' +
-              '                                        <i class="glyphicon glyphicon-trash" aria-hidden="true"></i>删除\n' +
-              '                                    </button>'
-               +
+              '<div role="group">',
+              '<button id="edit" name="edit" type="button" class="'+edit_class+'" style="margin-right:4px;"><i class="glyphicon glyphicon-edit" aria-hidden="true"></i>编辑</button>',
+              '<button id="del" name="del" type="button" class="'+del_class+'"><i class="glyphicon glyphicon-trash" aria-hidden="true"></i>删除</button>',
               '</div>'
-
           ].join('');
 
       }
@@ -273,7 +268,7 @@ function buildTable($el, cells, rows) {
             field: 'operate',
             title: '操作按钮事件',
             events: operateEvents,//给按钮注册事件
-            width:90,
+            width:150,
             formatter: operateFormatter //表格中增加按钮
         }]
     });

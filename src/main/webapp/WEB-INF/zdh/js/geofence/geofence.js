@@ -131,10 +131,10 @@
           var copy_class = "btn btn-info btn-xs "+ get_edit_class(row);
           var del_class = "btn btn-danger btn-xs "+ get_del_class(row);
           return [
-              '<div class="btn-group" id="exampleTableEventsToolbar" role="group">',
-              ' <button id="edit" name="edit" type="button" class="'+edit_class+'" title="编辑"><i class="glyphicon glyphicon-edit" aria-hidden="true"></i></button>',
-              ' <button id="copy" name="copy" type="button" class="'+copy_class+'" title="复制"><i class="glyphicon glyphicon-copyright-mark" aria-hidden="true"></i></button>',
-              ' <button id="del" name="del" type="button" class="'+del_class+'" title="删除"><i class="glyphicon glyphicon-trash" aria-hidden="true"></i></button>',
+              '<div role="group">',
+              '<button id="edit" name="edit" type="button" class="'+edit_class+'" title="编辑" style="margin-right:4px;"><i class="glyphicon glyphicon-edit" aria-hidden="true"></i>编辑</button>',
+              '<button id="copy" name="copy" type="button" class="'+copy_class+'" title="复制" style="margin-right:4px;"><i class="glyphicon glyphicon-copyright-mark" aria-hidden="true"></i>复制</button>',
+              '<button id="del" name="del" type="button" class="'+del_class+'" title="删除"><i class="glyphicon glyphicon-trash" aria-hidden="true"></i>删除</button>',
               '</div>'
           ].join('');
       }
@@ -154,24 +154,6 @@
           return value === '0'
               ? '<span class="label label-primary">启用</span>'
               : '<span class="label label-default">停用</span>';
-      }
-
-      // 时间通用格式化
-      function getMyDate(str){
-          var oDate = new Date(str),
-              oYear = oDate.getFullYear(),
-              oMonth = oDate.getMonth()+1,
-              oDay = oDate.getDate(),
-              oHour = oDate.getHours(),
-              oMin = oDate.getMinutes(),
-              oSen = oDate.getSeconds(),
-              oTime = oYear+'-'+getzf(oMonth)+'-'+getzf(oDay)+" "+getzf(oHour)+":"+getzf(oMin)+":"+getzf(oSen);
-          return oTime;
-      };
-
-      function getzf(num){
-          if(parseInt(num)<10){ num='0'+num; }
-          return num;
       }
 
       // 初始化表格

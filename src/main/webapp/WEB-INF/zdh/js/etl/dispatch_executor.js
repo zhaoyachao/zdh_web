@@ -100,16 +100,10 @@
         function operateFormatter2(value, row, index) {
 
             return [
-                ' <div class="btn-group" id="exampleTableEventsToolbar" role="group">' +
-
-                ' <button id="offline" name="offline" type="button" class="btn btn-outline btn-sm">' + '下线' + '<i class="glyphicon glyphicon-circle-arrow-down" aria-hidden="true"></i>\n' +
-                '                                    </button>',
-                ' <button id="online" name="online" type="button" class="btn btn-outline btn-sm">上线\n' +
-                '                                        <i class="glyphicon glyphicon-circle-arrow-up" aria-hidden="true"></i>\n' +
-                '                                    </button>'
-                +
+                '<div role="group">',
+                '<button id="offline" name="offline" type="button" class="btn btn-outline btn-sm" style="margin-right:4px;">' + '下线' + '<i class="glyphicon glyphicon-circle-arrow-down" aria-hidden="true"></i></button>',
+                '<button id="online" name="online" type="button" class="btn btn-outline btn-sm">上线<i class="glyphicon glyphicon-circle-arrow-up" aria-hidden="true"></i></button>',
                 '</div>'
-
             ].join('');
 
         }
@@ -177,25 +171,6 @@
                 });
             },
         };
-
-        function getMyDate(str){
-            var oDate = new Date(str),
-                oYear = oDate.getFullYear(),
-                oMonth = oDate.getMonth()+1,
-                oDay = oDate.getDate(),
-                oHour = oDate.getHours(),
-                oMin = oDate.getMinutes(),
-                oSen = oDate.getSeconds(),
-                oTime = oYear +'-'+ getzf(oMonth) +'-'+ getzf(oDay) +" "+getzf(oHour)+":"+getzf(oMin)+":"+getzf(oSen);//最后拼接时间
-            return oTime;
-        };
-        //补0操作
-        function getzf(num){
-            if(parseInt(num) < 10){
-                num = '0'+num;
-            }
-            return num;
-        }
 
         $('#exampleTableEvents').bootstrapTable({
             method: "POST",

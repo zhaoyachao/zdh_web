@@ -144,100 +144,21 @@
           var copy_class = "btn btn-info btn-xs "+ get_edit_class(row);
           var del_class = "btn btn-danger btn-xs "+ get_del_class(row);
           return [
-              ' <div class="btn-group" id="exampleTableEventsToolbar" role="group">' +
-              ' <button id="edit" name="edit" type="button" class="'+edit_class+'" title="更新"><i class="glyphicon glyphicon-edit" aria-hidden="true"></i>编辑\n' +
-              '                                    </button>',
-              ' <button id="copy" name="copy" type="button" class="'+copy_class+'" title="复制"><i class="glyphicon glyphicon-copyright-mark" aria-hidden="true"></i>复制\n' +
-              '                                    </button>',
-              ' <button id="del" name="del" type="button" class="'+del_class+'" title="删除">\n' +
-              '                                        <i class="glyphicon glyphicon-trash" aria-hidden="true"></i>删除\n' +
-              '                                    </button>'
-               +
+              '<div role="group">',
+              '<button id="edit" name="edit" type="button" class="'+edit_class+'" title="更新" style="margin-right:4px;"><i class="glyphicon glyphicon-edit" aria-hidden="true"></i>编辑</button>',
+              '<button id="copy" name="copy" type="button" class="'+copy_class+'" title="复制" style="margin-right:4px;"><i class="glyphicon glyphicon-copyright-mark" aria-hidden="true"></i>复制</button>',
+              '<button id="del" name="del" type="button" class="'+del_class+'" title="删除"><i class="glyphicon glyphicon-trash" aria-hidden="true"></i>删除</button>',
               '</div>'
-
           ].join('');
 
       }
 
-      function paramsMatter(value, row, index) {
-          var span = document.createElement("span");
-          span.setAttribute("title", value);
-          span.innerHTML = value;
-          return span.outerHTML;
-      }
-
-      function formatTableUnit(value, row, index) {
-          return {
-              css: {
-                  "white-space": "nowrap",
-                  "text-overflow": "ellipsis",
-                  "overflow": "hidden",
-                  "max-width": "40px"
-              }
-          }
-      }
-
-      function getMyDate(str){
-          var oDate = new Date(str),
-              oYear = oDate.getFullYear(),
-              oMonth = oDate.getMonth()+1,
-              oDay = oDate.getDate(),
-              oHour = oDate.getHours(),
-              oMin = oDate.getMinutes(),
-              oSen = oDate.getSeconds(),
-              oTime = oYear +'-'+ getzf(oMonth) +'-'+ getzf(oDay) +" "+getzf(oHour)+":"+getzf(oMin)+":"+getzf(oSen);
-          return oTime;
-      };
-
-      function getzf(num){
-          if(parseInt(num) < 10){
-              num = '0'+num;
-          }
-          return num;
-      }
-
-
-      $('#exampleTableEvents').bootstrapTable('destroy').bootstrapTable({
-      method: "POST",
-      dataType: 'json',
-      url: "",
-          search: true,
-          pagination: true,
-          showRefresh: true,
-          showToggle: true,
-          showColumns: true,
-          sidePagination: "server",
-          pageNumber: 1,
-          pageSize: 10,
-          iconSize: 'outline',
-          toolbar: '#exampleTableEventsToolbar',
-          icons: {
-              refresh: 'glyphicon-repeat',
-              toggle: 'glyphicon-list-alt',
-              columns: 'glyphicon-list'
+      var columns = [
+          {
+              checkbox: true,
+              field:'state',
+              sortable:false
           },
-          queryParams: function (params) {
-              loadIndex = layer.load(1);
-              let resRepor = {
-                  limit: params.limit,
-                  offset: params.offset
-              };
-              return resRepor;
-          },
-          responseHandler: res => {
-              layer.close(loadIndex);
-              layer.msg(res.msg);
-              return {
-                  "total":res.result.total,
-                  "rows": res.result.rows
-              }
-          },
-        columns: [
-            {
-                checkbox: true,
-                field:'state',
-                sortable:false
-            },
           {
               field: 'id',
               title: '主键ID',
@@ -274,27 +195,31 @@
               sortable:false
           },
           {
-            field: 'create_time',
-            title: '创建时间',
-            sortable:true,
-            formatter: function (value, row, index) {
-                return getMyDate(value);
-            }
-        },  {
-                field: 'update_time',
-                title: '更新时间',
-                sortable:false,
-                formatter: function (value, row, index) {
-                    return getMyDate(value);
-                }
-            },{
-            field: 'operate',
-            title: '操作',
-            events: operateEvents,
-            width:250,
-            formatter: operateFormatter
-        }]
-    });
+              field: 'create_time',
+              title: '创建时间',
+              sortable:true,
+              formatter: function (value, row, index) {
+                  return getMyDate(value);
+              }
+          },  {
+              field: 'update_time',
+              title: '更新时间',
+              sortable:false,
+              formatter: function (value, row, index) {
+                  return getMyDate(value);
+              }
+          },{
+              field: 'operate',
+              title: '操作',
+              events: operateEvents,
+              width:250,
+              formatter: operateFormatter
+          }];
+
+      var url = '';
+      var bootstrapTableConf = getTablePageCommon(url);
+      bootstrapTableConf['columns'] = columns;
+      $('#exampleTableEvents').bootstrapTable('destroy').bootstrapTable(bootstrapTableConf);
 
   })();
 })(document, window, jQuery);

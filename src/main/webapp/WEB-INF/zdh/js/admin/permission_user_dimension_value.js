@@ -126,11 +126,9 @@
           var copy_class = "btn btn-info btn-xs "+ get_edit_class(row);
           var del_class = "btn btn-danger btn-xs "+ get_del_class(row);
           return [
-              ' <div class="btn-group" id="exampleTableEventsToolbar" role="group">' +
-              ' <button id="edit_value" name="edit_value" type="button" class="'+edit_class+'" title="更新维度值"><i class="glyphicon glyphicon-edit" aria-hidden="true"></i>编辑\n' +
-              '                                    </button>\n'+
+              '<div role="group">',
+              '<button id="edit_value" name="edit_value" type="button" class="'+edit_class+'" title="更新维度值"><i class="glyphicon glyphicon-edit" aria-hidden="true"></i>编辑</button>',
               '</div>'
-
           ].join('');
 
       }

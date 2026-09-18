@@ -125,162 +125,87 @@
           var copy_class = "btn btn-info btn-xs "+ get_edit_class(row);
           var del_class = "btn btn-danger btn-xs "+ get_del_class(row);
           return [
-              ' <div class="btn-group" id="exampleTableEventsToolbar" role="group">' +
-              ' <button id="edit" name="edit" type="button" class="'+edit_class+'" title="更新"><i class="glyphicon glyphicon-edit" aria-hidden="true"></i>编辑\n' +
-              '                                    </button>\n'+
-              ' <button id="del" name="del" type="button" class="'+del_class+'" title="删除"><i class="glyphicon glyphicon-trash" aria-hidden="true"></i>删除\n' +
-              '                                    </button>\n'+
+              '<div role="group">',
+              '<button id="edit" name="edit" type="button" class="'+edit_class+'" title="更新" style="margin-right:4px;"><i class="glyphicon glyphicon-edit" aria-hidden="true"></i>编辑</button>',
+              '<button id="del" name="del" type="button" class="'+del_class+'" title="删除"><i class="glyphicon glyphicon-trash" aria-hidden="true"></i>删除</button>',
               '</div>'
-
           ].join('');
 
       }
 
-      //表格超出宽度鼠标悬停显示td内容
-      function paramsMatter(value, row, index) {
-          var span = document.createElement("span");
-          span.setAttribute("title", value);
-          span.innerHTML = value;
-          return span.outerHTML;
-      }
-      //td宽度以及内容超过宽度隐藏
-      function formatTableUnit(value, row, index) {
-          return {
-              css: {
-                  "white-space": "nowrap",
-                  "text-overflow": "ellipsis",
-                  "overflow": "hidden",
-                  "max-width": "40px"
+      var columns = [{
+          checkbox: true,
+          field:'state',
+          sortable:false
+      }, {
+          field: 'id',
+          title: 'ID',
+          sortable:false
+      }, {
+          field: 'product_code',
+          title: '产品code',
+          sortable:false
+      },{
+          field: 'owner',
+          title: '申请人',
+          sortable:false
+      },{
+          field: 'apply_type',
+          title: '申请类型',
+          sortable:false
+      },{
+          field: 'product_code',
+          title: '申请对象',
+          sortable:false
+      },{
+          field: 'reason',
+          title: '申请原因',
+          sortable:false
+      },{
+          field: 'status_name',
+          title: '状态',
+          sortable:false,
+          formatter: function (value, row, index){
+              var context = value;
+              var class_str = "btn-danger btn-xs";
+
+              if (row.status == "0") {
+                  class_str = "btn-warning  btn-xs"
               }
+              if (row.status == "1") {
+                  class_str = "btn-default  btn-xs"
+              }
+              if (row.status == "2") {
+                  class_str = "btn-danger  btn-xs"
+              }
+              if (row.status == "3") {
+                  class_str = "btn-primary  btn-xs"
+              }
+              if (row.status == "4") {
+                  class_str = "btn-danger  btn-xs"
+              }
+              return [
+                  '<div style="text-align:center" >'+
+                  '<div class="btn-group">'+
+                  '<button type="button" class="btn '+class_str+'">'+context+'</button>'+
+                  '</div>'+
+                  '</div>'
+              ].join('');
           }
-      }
+      },{
+          field: 'operate',
+          title: '操作',
+          events: operateEvents,//给按钮注册事件
+          width:250,
+          formatter: operateFormatter //表格中增加按钮
 
-      function getMyDate(str){
-          var oDate = new Date(str),
-              oYear = oDate.getFullYear(),
-              oMonth = oDate.getMonth()+1,
-              oDay = oDate.getDate(),
-              oHour = oDate.getHours(),
-              oMin = oDate.getMinutes(),
-              oSen = oDate.getSeconds(),
-              oTime = oYear +'-'+ getzf(oMonth) +'-'+ getzf(oDay) +" "+getzf(oHour)+":"+getzf(oMin)+":"+getzf(oSen);//最后拼接时间
-          return oTime;
-      };
-      //补0操作
-      function getzf(num){
-          if(parseInt(num) < 10){
-              num = '0'+num;
-          }
-          return num;
-      }
+      }];
+
+      var url = server_context+"/permission_apply_list_by_page?"+$("#permission_apply_form").serialize();
+      var bootstrapTableConf = getTablePageCommon(url);
+      bootstrapTableConf['columns'] = columns;
+      $('#exampleTableEvents').bootstrapTable(bootstrapTableConf);
 
 
-      $('#exampleTableEvents').bootstrapTable({
-          method: "POST",
-          url: server_context+"/permission_apply_list_by_page?"+$("#permission_apply_form").serialize(),
-          search: true,
-          pagination: true,
-          showRefresh: true,
-          showToggle: true,
-          showColumns: true,
-          iconSize: 'outline',
-          toolbar: '#exampleTableEventsToolbar',
-          sidePagination: "server",           //分页方式：client客户端分页，server服务端分页（*）
-          pageNumber: 1,                       //初始化加载第一页，默认第一页
-          pageSize: 10,                       //每页的记录行数（*）
-          queryParams: function (params) {
-              // 此处使用了LayUi组件 是为加载层
-              loadIndex = layer.load(1);
-              let resRepor = {
-                  //服务端分页所需要的参数
-                  limit: params.limit,
-                  offset: params.offset
-              };
-              return resRepor;
-          },
-          responseHandler:function (res) {
-              // 关闭加载层
-              layer.close(loadIndex);
-              layer.msg(res.msg);
-              return {
-                  "total":res.result.total,
-                  "rows": res.result.rows
-              }
-          },
-          icons: {
-              refresh: 'glyphicon-repeat',
-              toggle: 'glyphicon-list-alt',
-              columns: 'glyphicon-list'
-            },
-          columns: [{
-                  checkbox: true,
-                  field:'state',
-              sortable:false
-              }, {
-                  field: 'id',
-                  title: 'ID',
-                  sortable:false
-              }, {
-                  field: 'product_code',
-                  title: '产品code',
-                  sortable:false
-              },{
-                  field: 'owner',
-                  title: '申请人',
-                  sortable:false
-              },{
-                  field: 'apply_type',
-                  title: '申请类型',
-                  sortable:false
-              },{
-                  field: 'product_code',
-                  title: '申请对象',
-                  sortable:false
-              },{
-                  field: 'reason',
-                  title: '申请原因',
-                  sortable:false
-              },{
-              field: 'status_name',
-              title: '状态',
-              sortable:false,
-              formatter: function (value, row, index){
-                  var context = value;
-                  var class_str = "btn-danger btn-xs";
-
-                  if (row.status == "0") {
-                      class_str = "btn-warning  btn-xs"
-                  }
-                  if (row.status == "1") {
-                      class_str = "btn-default  btn-xs"
-                  }
-                  if (row.status == "2") {
-                      class_str = "btn-danger  btn-xs"
-                  }
-                  if (row.status == "3") {
-                      class_str = "btn-primary  btn-xs"
-                  }
-                  if (row.status == "4") {
-                      class_str = "btn-danger  btn-xs"
-                  }
-                  return [
-                      '<div style="text-align:center" >'+
-                      '<div class="btn-group">'+
-                      '<button type="button" class="btn '+class_str+'">'+context+'</button>'+
-                      '</div>'+
-                      '</div>'
-                  ].join('');
-              }
-              },{
-                  field: 'operate',
-                  title: '操作',
-                  events: operateEvents,//给按钮注册事件
-                  width:250,
-                  formatter: operateFormatter //表格中增加按钮
-
-        }]
-    });
-
-    var $result = $('#examplebtTableEventsResult');
   })();
 })(document, window, jQuery);

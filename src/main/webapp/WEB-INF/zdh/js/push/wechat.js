@@ -261,109 +261,23 @@
           var auth_class = "btn btn-outline btn-sm" + get_edit_class(row);
           var callback_class = "btn btn-outline btn-sm" + get_edit_class(row);
           return [
-              ' <div class="btn-group" id="exampleTableEventsToolbar" role="group">' +
-              ' <button id="edit" name="edit" type="button" class="'+edit_class+'" title="更新"><i class="glyphicon glyphicon-edit" aria-hidden="true"></i>编辑\n' +
-              '                                    </button>',
-              ' <button id="refresh" name="refresh" type="button" class="'+copy_class+'" title="刷新粉丝"><i class="glyphicon glyphicon-refresh" aria-hidden="true"></i>\n' +
-              '                                    </button>',
-              ' <button id="auth_url" name="auth_url" type="button" class="'+auth_class+'" title="生成授权链接"><i class="glyphicon glyphicon-link" aria-hidden="true"></i>\n' +
-              '                                    </button>',
-              ' <button id="callback_url" name="callback_url" type="button" class="'+callback_class+'" title="生成回调链接"><i class="glyphicon glyphicon-share-alt" aria-hidden="true"></i>\n' +
-              '                                    </button>',
-              ' <button id="del" name="del" type="button" class="'+del_class+'" title="删除">\n' +
-              '                                        <i class="glyphicon glyphicon-trash" aria-hidden="true"></i>删除\n' +
-              '                                    </button>'
-               +
+              '<div role="group">',
+              '<button id="edit" name="edit" type="button" class="'+edit_class+'" title="更新" style="margin-right:4px;"><i class="glyphicon glyphicon-edit" aria-hidden="true"></i>编辑</button>',
+              '<button id="refresh" name="refresh" type="button" class="'+copy_class+'" title="刷新粉丝" style="margin-right:4px;"><i class="glyphicon glyphicon-refresh" aria-hidden="true"></i>刷新粉丝</button>',
+              '<button id="auth_url" name="auth_url" type="button" class="'+auth_class+'" title="生成授权链接" style="margin-right:4px;"><i class="glyphicon glyphicon-link" aria-hidden="true"></i>生成授权链接</button>',
+              '<button id="callback_url" name="callback_url" type="button" class="'+callback_class+'" title="生成回调链接" style="margin-right:4px;"><i class="glyphicon glyphicon-share-alt" aria-hidden="true"></i>生成回调链接</button>',
+              '<button id="del" name="del" type="button" class="'+del_class+'" title="删除"><i class="glyphicon glyphicon-trash" aria-hidden="true"></i>删除</button>',
               '</div>'
-
           ].join('');
 
       }
 
-      //表格超出宽度鼠标悬停显示td内容
-      function paramsMatter(value, row, index) {
-          var span = document.createElement("span");
-          span.setAttribute("title", value);
-          span.innerHTML = value;
-          return span.outerHTML;
-      }
-      //td宽度以及内容超过宽度隐藏
-      function formatTableUnit(value, row, index) {
-          return {
-              css: {
-                  "white-space": "nowrap",
-                  "text-overflow": "ellipsis",
-                  "overflow": "hidden",
-                  "max-width": "40px"
-              }
-          }
-      }
-
-      function getMyDate(str){
-          var oDate = new Date(str),
-              oYear = oDate.getFullYear(),
-              oMonth = oDate.getMonth()+1,
-              oDay = oDate.getDate(),
-              oHour = oDate.getHours(),
-              oMin = oDate.getMinutes(),
-              oSen = oDate.getSeconds(),
-              oTime = oYear +'-'+ getzf(oMonth) +'-'+ getzf(oDay) +" "+getzf(oHour)+":"+getzf(oMin)+":"+getzf(oSen);//最后拼接时间
-          return oTime;
-      };
-      //补0操作
-      function getzf(num){
-          if(parseInt(num) < 10){
-              num = '0'+num;
-          }
-          return num;
-      }
-
-
-      $('#exampleTableEvents').bootstrapTable('destroy').bootstrapTable({
-      method: "POST",
-      dataType: 'json',
-      url: server_context+"/wechat_list_by_page?"+$("#wechat_form").serialize(),
-          search: true,
-          pagination: true,
-          showRefresh: true,
-          showToggle: true,
-          showColumns: true,
-          sidePagination: "server",           //分页方式：client客户端分页，server服务端分页（*）
-          pageNumber: 1,                       //初始化加载第一页，默认第一页
-          pageSize: 10,                       //每页的记录行数（*）
-          iconSize: 'outline',
-          toolbar: '#exampleTableEventsToolbar',
-          icons: {
-              refresh: 'glyphicon-repeat',
-              toggle: 'glyphicon-list-alt',
-              columns: 'glyphicon-list'
+      var columns = [
+          {
+              checkbox: true,
+              field:'state',
+              sortable:false
           },
-          queryParams: function (params) {
-              // 此处使用了LayUi组件 是为加载层
-              loadIndex = layer.load(1);
-              let resRepor = {
-                  //服务端分页所需要的参数
-                  limit: params.limit,
-                  offset: params.offset
-              };
-              return resRepor;
-          },
-          // 请求完成回调 可处理请求到的数据
-          responseHandler: res => {
-              // 关闭加载层
-              layer.close(loadIndex);
-              layer.msg(res.msg);
-              return {
-                  "total":res.result.total,
-                  "rows": res.result.rows
-              }
-          },
-        columns: [
-            {
-                checkbox: true,
-                field:'state',
-                sortable:false
-            },
           {
               field: 'id',
               title: 'ID',
@@ -384,26 +298,30 @@
               title: '拥有者',
               sortable:false
           },
-            {
-                field: 'product_code',
-                title: '产品code',
-                sortable:false
-            },
           {
-            field: 'create_time',
-            title: '任 务 创 建 时 间',
-            sortable:true,
-            formatter: function (value, row, index) {
-                return getMyDate(value);
-            }
-        },{
-            field: 'operate',
-            title: '常用操作按钮事件',
-            events: operateEvents,//给按钮注册事件
-            width:200,
-            formatter: operateFormatter //表格中增加按钮
-        }]
-    });
+              field: 'product_code',
+              title: '产品code',
+              sortable:false
+          },
+          {
+              field: 'create_time',
+              title: '任 务 创 建 时 间',
+              sortable:true,
+              formatter: function (value, row, index) {
+                  return getMyDate(value);
+              }
+          },{
+              field: 'operate',
+              title: '常用操作按钮事件',
+              events: operateEvents,//给按钮注册事件
+              width:200,
+              formatter: operateFormatter //表格中增加按钮
+          }];
+
+      var url = server_context+"/wechat_list_by_page?"+$("#wechat_form").serialize();
+      var bootstrapTableConf = getTablePageCommon(url);
+      bootstrapTableConf['columns'] = columns;
+      $('#exampleTableEvents').bootstrapTable('destroy').bootstrapTable(bootstrapTableConf);
 
   })();
 })(document, window, jQuery);

@@ -107,55 +107,12 @@
           var edit_class = "btn btn-primary btn-xs "+ get_edit_class(row);
           var del_class = "btn btn-danger btn-xs "+ get_del_class(row);
           return [
-              ' <div class="btn-group" id="exampleTableEventsToolbar" role="group">' +
-              ' <button id="edit" name="edit" type="button" class="'+edit_class+'" title="编辑"><i class="glyphicon glyphicon-edit" aria-hidden="true"></i>编辑\n' +
-              '                                    </button>',
-              ' <button id="del" name="del" type="button" class="'+del_class+'" title="删除">\n' +
-              '                                        <i class="glyphicon glyphicon-trash" aria-hidden="true"></i>删除\n' +
-              '                                    </button>',
-              ' <button id="view" name="view" type="button" class="btn btn-outline btn-sm" title="历史记录">\n' +
-              '                                        <i class="glyphicon glyphicon-eye-open" aria-hidden="true"></i>\n' +
-              '                                    </button>'
-               +
+              '<div role="group">',
+              '<button id="edit" name="edit" type="button" class="'+edit_class+'" title="编辑" style="margin-right:4px;"><i class="glyphicon glyphicon-edit" aria-hidden="true"></i>编辑</button>',
+              '<button id="del" name="del" type="button" class="'+del_class+'" title="删除" style="margin-right:4px;"><i class="glyphicon glyphicon-trash" aria-hidden="true"></i>删除</button>',
+              '<button id="view" name="view" type="button" class="btn btn-outline btn-sm" title="历史记录"><i class="glyphicon glyphicon-eye-open" aria-hidden="true"></i>历史记录</button>',
               '</div>'
           ].join('');
-      }
-
-      function paramsMatter(value, row, index) {
-          var span = document.createElement("span");
-          span.setAttribute("title", value);
-          span.innerHTML = value;
-          return span.outerHTML;
-      }
-
-      function formatTableUnit(value, row, index) {
-          return {
-              css: {
-                  "white-space": "nowrap",
-                  "text-overflow": "ellipsis",
-                  "overflow": "hidden",
-                  "max-width": "40px"
-              }
-          }
-      }
-
-      function getMyDate(str){
-          var oDate = new Date(str),
-              oYear = oDate.getFullYear(),
-              oMonth = oDate.getMonth()+1,
-              oDay = oDate.getDate(),
-              oHour = oDate.getHours(),
-              oMin = oDate.getMinutes(),
-              oSen = oDate.getSeconds(),
-              oTime = oYear +'-'+ getzf(oMonth) +'-'+ getzf(oDay) +" "+getzf(oHour)+":"+getzf(oMin)+":"+getzf(oSen);
-          return oTime;
-      };
-
-      function getzf(num){
-          if(parseInt(num) < 10){
-              num = '0'+num;
-          }
-          return num;
       }
 
       function sceneTypeFormatter(value, row, index) {
@@ -204,96 +161,67 @@
           }
       }
 
-      $('#exampleTableEvents').bootstrapTable('destroy').bootstrapTable({
-      method: "POST",
-      url: server_context+"/push_scene_list_by_page?"+$("#push_scene_form").serialize(),
-          dataType: 'json',
-          search: true,
-          pagination: true,
-          showRefresh: true,
-          showToggle: true,
-          showColumns: true,
-          showLoading: true,
-          sidePagination: "server",
-          pageNumber: 1,
-          pageSize: 10,
-          iconSize: 'outline',
-          toolbar: '#exampleTableEventsToolbar',
-          icons: {
-              refresh: 'glyphicon-repeat',
-              toggle: 'glyphicon-list-alt',
-              columns: 'glyphicon-list'
-          },
-      queryParams: function (params) {
-          let resRepor = {
-              limit: params.limit,
-              offset: params.offset
-          };
-          return resRepor;
-      },
-     responseHandler: res => {
-              return {
-                  "total":res.result.total,
-                  "rows": res.result.rows
-              }
-          },
-      columns: [{
-            checkbox: true,
-            field:'state',
-            sortable:false
-        }, {
-            field: 'id',
-            title: 'ID',
-            sortable:true
-        }, {
-            field: 'scene_code',
-            title: '场景编码',
-            sortable:true,
-            formatter: paramsMatter,
-            cellStyle: formatTableUnit
-        }, {
-            field: 'scene_name',
-            title: '场景名称',
-            sortable:true,
-            formatter: paramsMatter,
-            cellStyle: formatTableUnit
-        }, {
-            field: 'scene_type',
-            title: '场景类型',
-            sortable:true,
-            formatter: sceneTypeFormatter
-        }, {
-            field: 'product_code',
-            title: '归属产品',
-            sortable:true,
-            formatter: paramsMatter,
-            cellStyle: formatTableUnit
-        }, {
-            field: 'status',
-            title: '状态',
-            sortable:true,
-            formatter: statusFormatter
-        }, {
-            field: 'description',
-            title: '描述',
-            sortable:true,
-            formatter: paramsMatter,
-            cellStyle: formatTableUnit
-        }, {
-            field: 'create_time',
-            title: '创建时间',
-            sortable:true,
-            formatter: function (value, row, index) {
-                return getMyDate(value);
-            }
-        },{
-            field: 'operate',
-            title: '操作',
-            events: operateEvents,
-            width:250,
-            formatter: operateFormatter
-        }]
-    });
+      var columns = [{
+          checkbox: true,
+          field:'state',
+          sortable:false
+      }, {
+          field: 'id',
+          title: 'ID',
+          sortable:true
+      }, {
+          field: 'scene_code',
+          title: '场景编码',
+          sortable:true,
+          formatter: paramsMatter,
+          cellStyle: formatTableUnit
+      }, {
+          field: 'scene_name',
+          title: '场景名称',
+          sortable:true,
+          formatter: paramsMatter,
+          cellStyle: formatTableUnit
+      }, {
+          field: 'scene_type',
+          title: '场景类型',
+          sortable:true,
+          formatter: sceneTypeFormatter
+      }, {
+          field: 'product_code',
+          title: '归属产品',
+          sortable:true,
+          formatter: paramsMatter,
+          cellStyle: formatTableUnit
+      }, {
+          field: 'status',
+          title: '状态',
+          sortable:true,
+          formatter: statusFormatter
+      }, {
+          field: 'description',
+          title: '描述',
+          sortable:true,
+          formatter: paramsMatter,
+          cellStyle: formatTableUnit
+      }, {
+          field: 'create_time',
+          title: '创建时间',
+          sortable:true,
+          formatter: function (value, row, index) {
+          return getMyDate(value);
+      }
+      },{
+          field: 'operate',
+              title: '操作',
+              events: operateEvents,
+              width:250,
+              formatter: operateFormatter
+      }];
+
+      var url = server_context+"/push_scene_list_by_page?"+$("#push_scene_form").serialize();
+      var bootstrapTableConf = getTablePageCommon(url);
+      bootstrapTableConf['columns'] = columns;
+      $('#exampleTableEvents').bootstrapTable('destroy').bootstrapTable(bootstrapTableConf);
 
   })();
 })(document, window, jQuery);

@@ -131,31 +131,13 @@
             var del_class = "btn btn-outline btn-sm " + get_del_class(row);
 
             return [
-                '<div class="btn-group" id="exampleTableEventsToolbar" role="group">',
-                '<button id="edit" name="edit" type="button" class="' + edit_class + '" title="设计"><i class="glyphicon glyphicon-edit" aria-hidden="true"></i></button>',
-                '<button id="preview" name="preview" type="button" class="' + preview_class + '" title="预览"><i class="glyphicon glyphicon-eye-open" aria-hidden="true"></i></button>',
-                '<button id="statistics" name="statistics" type="button" class="' + statistics_class + '" title="统计"><i class="glyphicon glyphicon-stats" aria-hidden="true"></i></button>',
-                '<button id="del" name="del" type="button" class="' + del_class + '" title="删除"><i class="glyphicon glyphicon-trash" aria-hidden="true"></i></button>',
+                '<div role="group">',
+                '<button id="edit" name="edit" type="button" class="' + edit_class + '" title="设计" style="margin-right:4px;"><i class="glyphicon glyphicon-edit" aria-hidden="true"></i>设计</button>',
+                '<button id="preview" name="preview" type="button" class="' + preview_class + '" title="预览" style="margin-right:4px;"><i class="glyphicon glyphicon-eye-open" aria-hidden="true"></i>预览</button>',
+                '<button id="statistics" name="statistics" type="button" class="' + statistics_class + '" title="统计" style="margin-right:4px;"><i class="glyphicon glyphicon-stats" aria-hidden="true"></i>统计</button>',
+                '<button id="del" name="del" type="button" class="' + del_class + '" title="删除"><i class="glyphicon glyphicon-trash" aria-hidden="true"></i>删除</button>',
                 '</div>'
             ].join('');
-        }
-
-        function paramsMatter(value, row, index) {
-            var span = document.createElement("span");
-            span.setAttribute("title", value);
-            span.innerHTML = value;
-            return span.outerHTML;
-        }
-
-        function formatTableUnit(value, row, index) {
-            return {
-                css: {
-                    "white-space": "nowrap",
-                    "text-overflow": "ellipsis",
-                    "overflow": "hidden",
-                    "max-width": "40px"
-                }
-            }
         }
 
         function statusFormatter(value, row, index) {
@@ -163,26 +145,6 @@
                              '1': '<span class="label label-success">已发布</span>',
                              '2': '<span class="label label-default">已关闭</span>'};
             return statusMap[value] || value;
-        }
-
-        function getMyDate(str) {
-            if (!str) return '';
-            var oDate = new Date(str),
-                oYear = oDate.getFullYear(),
-                oMonth = oDate.getMonth() + 1,
-                oDay = oDate.getDate(),
-                oHour = oDate.getHours(),
-                oMin = oDate.getMinutes(),
-                oSen = oDate.getSeconds(),
-                oTime = oYear + '-' + getzf(oMonth) + '-' + getzf(oDay) + " " + getzf(oHour) + ":" + getzf(oMin) + ":" + getzf(oSen);
-            return oTime;
-        };
-
-        function getzf(num) {
-            if (parseInt(num) < 10) {
-                num = '0' + num;
-            }
-            return num;
         }
 
         function previewSurveyById(id) {

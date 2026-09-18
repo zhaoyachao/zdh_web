@@ -125,6 +125,8 @@
             s[pa[i].split("=")[0]] = unescape(pa[i].split("=")[1]);
         }
         $('#user_account').val(s.user_account);
+        $('#product_code').val(s.product_code);
+        $('#product_code').trigger("chosen:updated");
 
         $('#search').click(function () {
             $('#exampleTableEvents').bootstrapTable('refresh', {

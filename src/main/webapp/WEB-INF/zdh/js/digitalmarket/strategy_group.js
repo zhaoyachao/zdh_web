@@ -247,19 +247,12 @@
           var copy_class = "btn btn-info btn-xs "+ get_edit_class(row);
           var del_class = "btn btn-danger btn-xs "+ get_del_class(row);
           return [
-              ' <div class="btn-group" id="exampleTableEventsToolbar" role="group">' +
-              ' <button id="edit" name="edit" type="button" class="'+edit_class+'" title="更新"><i class="glyphicon glyphicon-edit" aria-hidden="true"></i>编辑\n' +
-              '                                    </button>',
-              ' <button id="copy" name="copy" type="button" class="'+copy_class+'" title="复制"><i class="glyphicon glyphicon-copyright-mark" aria-hidden="true"></i>复制\n' +
-              '                                    </button>',
-              ' <button id="del" name="del" type="button" class="'+del_class+'" title="删除">\n' +
-              '                                        <i class="glyphicon glyphicon-trash" aria-hidden="true"></i>删除\n' +
-              '                                    </button>',
-              ' <button id="strategy_group_execute" name="strategy_group_execute" type="button" class="'+edit_class+'" title="执行策略"><i class="glyphicon glyphicon-refresh" aria-hidden="true"></i>手动执行\n' +
-              '                                    </button>'
-               +
+              '<div role="group">',
+              '<button id="edit" name="edit" type="button" class="'+edit_class+'" title="更新" style="margin-right:4px;"><i class="glyphicon glyphicon-edit" aria-hidden="true"></i>编辑</button>',
+              '<button id="copy" name="copy" type="button" class="'+copy_class+'" title="复制" style="margin-right:4px;"><i class="glyphicon glyphicon-copyright-mark" aria-hidden="true"></i>复制</button>',
+              '<button id="del" name="del" type="button" class="'+del_class+'" title="删除" style="margin-right:4px;"><i class="glyphicon glyphicon-trash" aria-hidden="true"></i>删除</button>',
+              '<button id="strategy_group_execute" name="strategy_group_execute" type="button" class="'+edit_class+'" title="执行策略"><i class="glyphicon glyphicon-refresh" aria-hidden="true"></i>手动执行</button>',
               '</div>'
-
           ].join('');
 
       }
@@ -275,20 +268,11 @@
           }
 
           return [
-              ' <div class="btn-group" id="exampleTableEventsToolbar" role="group">' +
-
-              ' <button id="execute_quartz" name="execute_quartz" type="button" class="'+edit_class+'">调度\n' +
-
-              '                                        <i class="glyphicon glyphicon-retweet" aria-hidden="true"></i>\n' +
-              '                                    </button>',
-              ' <button id="pause" name="pause" type="button" class="'+copy_class+'">' + status_context + '<i class="glyphicon glyphicon-pause" aria-hidden="true"></i>\n' +
-              '                                    </button>',
-              ' <button id="minus_sign" name="minus_sign" type="button" class="'+del_class+'">停用\n' +
-              '                                        <i class="glyphicon glyphicon-minus-sign" aria-hidden="true"></i>\n' +
-              '                                    </button>'
-              +
+              '<div role="group">',
+              '<button id="execute_quartz" name="execute_quartz" type="button" class="'+edit_class+'" style="margin-right:4px;">调度<i class="glyphicon glyphicon-retweet" aria-hidden="true"></i></button>',
+              '<button id="pause" name="pause" type="button" class="'+copy_class+'" style="margin-right:4px;">' + status_context + '<i class="glyphicon glyphicon-pause" aria-hidden="true"></i></button>',
+              '<button id="minus_sign" name="minus_sign" type="button" class="'+del_class+'">停用<i class="glyphicon glyphicon-minus-sign" aria-hidden="true"></i></button>',
               '</div>'
-
           ].join('');
 
       }
@@ -411,187 +395,107 @@
           });
       }
 
-      //表格超出宽度鼠标悬停显示td内容
-      function paramsMatter(value, row, index) {
-          var span = document.createElement("span");
-          span.setAttribute("title", value);
-          span.innerHTML = value;
-          return span.outerHTML;
-      }
-      //td宽度以及内容超过宽度隐藏
-      function formatTableUnit(value, row, index) {
-          return {
-              css: {
-                  "white-space": "nowrap",
-                  "text-overflow": "ellipsis",
-                  "overflow": "hidden",
-                  "max-width": "40px"
+      var columns = [{
+          checkbox: true,
+          field:'state',
+          sortable:false
+      }, {
+          field: 'id',
+          title: 'ID',
+          sortable:true
+      }, {
+          field: 'group_type',
+          title: '策略组类型',
+          sortable:true,
+          formatter: function (value, row, index) {
+              var context = value;
+              var class_str = "btn-primary btn-xs";
+              if(value == "offline"){
+                  context = "离线策略组";
               }
-          }
-      }
-
-      function getMyDate(str){
-          var oDate = new Date(str),
-              oYear = oDate.getFullYear(),
-              oMonth = oDate.getMonth()+1,
-              oDay = oDate.getDate(),
-              oHour = oDate.getHours(),
-              oMin = oDate.getMinutes(),
-              oSen = oDate.getSeconds(),
-              oTime = oYear +'-'+ getzf(oMonth) +'-'+ getzf(oDay) +" "+getzf(oHour)+":"+getzf(oMin)+":"+getzf(oSen);//最后拼接时间
-          return oTime;
-      };
-      //补0操作
-      function getzf(num){
-          if(parseInt(num) < 10){
-              num = '0'+num;
-          }
-          return num;
-      }
-
-
-      $('#exampleTableEvents').bootstrapTable('destroy').bootstrapTable({
-      method: "POST",
-      url: server_context+"/strategy_group_list?"+$("#strategy_group_form").serialize(),
-          dataType: 'json',
-          search: true,
-          pagination: true,
-          showRefresh: true,
-          showToggle: true,
-          showColumns: true,
-          showLoading: true,
-          sidePagination: "server",           //分页方式：client客户端分页，server服务端分页（*）
-          pageNumber: 1,                       //初始化加载第一页，默认第一页
-          pageSize: 10,                       //每页的记录行数（*）
-          iconSize: 'outline',
-          toolbar: '#exampleTableEventsToolbar',
-          icons: {
-              refresh: 'glyphicon-repeat',
-              toggle: 'glyphicon-list-alt',
-              columns: 'glyphicon-list'
-          },
-      queryParams: function (params) {
-          // 此处使用了LayUi组件 是为加载层
-          //loadIndex = layer.load(1);
-          let resRepor = {
-              //服务端分页所需要的参数
-              limit: params.limit,
-              offset: params.offset
-          };
-          return resRepor;
-      },
-     responseHandler: res => {
-              // 关闭加载层
-              //layer.close(loadIndex);
-              layer.msg(res.msg);
-              return {
-                  "total":res.result.total,
-                  "rows": res.result.rows
+              if(value == "online"){
+                  class_str = "btn-danger btn-xs";
+                  context = "实时策略组";
               }
-          },
-      toolbar: '#exampleTableEventsToolbar',
-      icons: {
-        refresh: 'glyphicon-repeat',
-        toggle: 'glyphicon-list-alt',
-        columns: 'glyphicon-list'
-      },
-        columns: [{
-            checkbox: true,
-            field:'state',
-            sortable:false
-        }, {
-            field: 'id',
-            title: 'ID',
-            sortable:true
-        }, {
-            field: 'group_type',
-            title: '策略组类型',
-            sortable:true,
-            formatter: function (value, row, index) {
-                var context = value;
-                var class_str = "btn-primary btn-xs";
-                if(value == "offline"){
-                    context = "离线策略组";
-                }
-                if(value == "online"){
-                    class_str = "btn-danger btn-xs";
-                    context = "实时策略组";
-                }
 
-                return [
-                    '<div style="text-align:center" >'+
-                    '<div class="btn-group">'+
-                    '<button type="button" class="btn '+class_str+'">'+context+'</button>'+
-                    '</div>'+
-                    '</div>'
-                ].join('');
-            }
-        },  {
-            field: 'group_context',
-            title: '策略组说明',
-            sortable:false
-        }, {
-            field: 'create_time',
-            title: '任 务 创 建 时 间',
-            sortable:true,
-            formatter: function (value, row, index) {
-                return getMyDate(value);
-            }
-        }, {
-            field: 'status',
-            title: '状态及执行记录',
-            sortable: true,
-            width:250,
-            events: operateEvents3,//给按钮注册事件
-            formatter: function (value, row, index) {
-                var context = "未启用";
-                var class_str = "btn-danger btn-xs";
-                if (value == "create") {
-                    context = "未启用";
-                    class_str = "btn-danger  btn-xs"
-                }
-                if (value == "finish") {
-                    context = "已完成";
-                    class_str = "btn-primary  btn-xs"
-                }
-                if (value == "running") {
-                    context = "运行中";
-                    class_str = "btn-primary  btn-xs"
-                }
-                if (value == "remove") {
-                    context = "未启用";
-                    class_str = "btn-danger  btn-xs"
-                }
-                if (value == "pause") {
-                    context = "暂停中";
-                    class_str = "btn-warning btn-xs"
+              return [
+                  '<div style="text-align:center" >'+
+                  '<div class="btn-group">'+
+                  '<button type="button" class="btn '+class_str+'">'+context+'</button>'+
+                  '</div>'+
+                  '</div>'
+              ].join('');
+          }
+      },  {
+          field: 'group_context',
+          title: '策略组说明',
+          sortable:false
+      }, {
+          field: 'create_time',
+          title: '任 务 创 建 时 间',
+          sortable:true,
+          formatter: function (value, row, index) {
+              return getMyDate(value);
+          }
+      }, {
+          field: 'status',
+          title: '状态及执行记录',
+          sortable: true,
+          width:250,
+          events: operateEvents3,//给按钮注册事件
+          formatter: function (value, row, index) {
+              var context = "未启用";
+              var class_str = "btn-danger btn-xs";
+              if (value == "create") {
+                  context = "未启用";
+                  class_str = "btn-danger  btn-xs"
+              }
+              if (value == "finish") {
+                  context = "已完成";
+                  class_str = "btn-primary  btn-xs"
+              }
+              if (value == "running") {
+                  context = "运行中";
+                  class_str = "btn-primary  btn-xs"
+              }
+              if (value == "remove") {
+                  context = "未启用";
+                  class_str = "btn-danger  btn-xs"
+              }
+              if (value == "pause") {
+                  context = "暂停中";
+                  class_str = "btn-warning btn-xs"
 
-                }
-                return [
-                    '<div style="text-align:center" >'+
-                    '<div class="btn-group">'+
-                    '<button type="button" class="btn '+class_str+'">'+context+'</button>'+
-                    '<button type="button" id="strategy_group_instance" class="btn btn-warning btn-xs">执行记录</button>'+
-                    '</div>'+
-                    '</div>'
-                ].join('');
-            }
+              }
+              return [
+                  '<div style="text-align:center" >'+
+                  '<div class="btn-group">'+
+                  '<button type="button" class="btn '+class_str+'">'+context+'</button>'+
+                  '<button type="button" id="strategy_group_instance" class="btn btn-warning btn-xs">执行记录</button>'+
+                  '</div>'+
+                  '</div>'
+              ].join('');
+          }
 
-        },{
-            field: 'operate',
-            title: '常用操作按钮事件',
-            events: operateEvents,//给按钮注册事件
-            width:250,
-            formatter: operateFormatter //表格中增加按钮
-        }, {
-            field: 'operate2',
-            title: ' 调 度 器 相 关 及 调 度 任 务 操 作 ',
-            events: operateEvents2,//给按钮注册事件
-            align : "center",
-            valign : "middle",
-            formatter: operateFormatter2 //表格中增加按钮
-        }]
-    });
+      },{
+          field: 'operate',
+          title: '常用操作按钮事件',
+          events: operateEvents,//给按钮注册事件
+          width:250,
+          formatter: operateFormatter //表格中增加按钮
+      }, {
+          field: 'operate2',
+          title: ' 调 度 器 相 关 及 调 度 任 务 操 作 ',
+          events: operateEvents2,//给按钮注册事件
+          align : "center",
+          valign : "middle",
+          formatter: operateFormatter2 //表格中增加按钮
+      }];
+
+      var url = server_context+"/strategy_group_list?"+$("#strategy_group_form").serialize();
+      var bootstrapTableConf = getTablePageCommon(url);
+      bootstrapTableConf['columns'] = columns;
+      $('#exampleTableEvents').bootstrapTable('destroy').bootstrapTable(bootstrapTableConf);
 
   })();
 })(document, window, jQuery);

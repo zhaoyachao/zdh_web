@@ -350,20 +350,12 @@
             var del_class = "btn btn-danger btn-xs "+ get_del_class(row);
 
             return [
-                ' <div class="btn-group" id="exampleTableEventsToolbar" role="group">' +
-                ' <button id="execute" name="execute" type="button" class="'+edit_class+'" title="手动执行">\n' +
-                '                                        <i class="glyphicon glyphicon-play" aria-hidden="true"></i>手动执行\n' +
-                '                                    </button>',
-                ' <button id="edit" name="edit" type="button" class="'+edit_class+'" title="更新"><i class="glyphicon glyphicon-edit" aria-hidden="true"></i>编辑\n' +
-                '                                    </button>',
-                ' <button id="del" name="del" type="button" class="'+del_class+'" title="删除">\n' +
-                '                                        <i class="glyphicon glyphicon-trash" aria-hidden="true"></i>删除\n' +
-                '                                    </button>',
-                ' <button id="copy" name="copy" type="button" class="'+copy_class+'" title="复制"><i class="glyphicon glyphicon-copyright-mark" aria-hidden="true"></i>复制\n' +
-                '                                    </button>'
-                +
+                '<div role="group">',
+                '<button id="execute" name="execute" type="button" class="'+edit_class+'" title="手动执行" style="margin-right:4px;"><i class="glyphicon glyphicon-play" aria-hidden="true"></i>手动执行</button>',
+                '<button id="edit" name="edit" type="button" class="'+edit_class+'" title="更新" style="margin-right:4px;"><i class="glyphicon glyphicon-edit" aria-hidden="true"></i>编辑</button>',
+                '<button id="del" name="del" type="button" class="'+del_class+'" title="删除" style="margin-right:4px;"><i class="glyphicon glyphicon-trash" aria-hidden="true"></i>删除</button>',
+                '<button id="copy" name="copy" type="button" class="'+copy_class+'" title="复制"><i class="glyphicon glyphicon-copyright-mark" aria-hidden="true"></i>复制</button>',
                 '</div>'
-
             ].join('');
 
         }
@@ -375,41 +367,13 @@
             }
 
             return [
-                ' <div class="btn-group" id="exampleTableEventsToolbar" role="group">' +
-
-                ' <button id="execute_quartz" name="execute_quartz" type="button" class="btn btn-outline btn-sm">调度\n' +
-
-                '                                        <i class="glyphicon glyphicon-retweet" aria-hidden="true"></i>\n' +
-                '                                    </button>',
-                ' <button id="pause" name="pause" type="button" class="btn btn-outline btn-sm">' + status_context + '<i class="glyphicon glyphicon-pause" aria-hidden="true"></i>\n' +
-                '                                    </button>',
-                ' <button id="minus_sign" name="minus_sign" type="button" class="btn btn-outline btn-sm">停用\n' +
-                '                                        <i class="glyphicon glyphicon-minus-sign" aria-hidden="true"></i>\n' +
-                '                                    </button>'
-                +
+                '<div role="group">',
+                '<button id="execute_quartz" name="execute_quartz" type="button" class="btn btn-outline btn-sm" style="margin-right:4px;">调度<i class="glyphicon glyphicon-retweet" aria-hidden="true"></i></button>',
+                '<button id="pause" name="pause" type="button" class="btn btn-outline btn-sm" style="margin-right:4px;">' + status_context + '<i class="glyphicon glyphicon-pause" aria-hidden="true"></i></button>',
+                '<button id="minus_sign" name="minus_sign" type="button" class="btn btn-outline btn-sm">停用<i class="glyphicon glyphicon-minus-sign" aria-hidden="true"></i></button>',
                 '</div>'
-
             ].join('');
 
-        }
-
-        function getMyDate(str){
-            var oDate = new Date(str),
-                oYear = oDate.getFullYear(),
-                oMonth = oDate.getMonth()+1,
-                oDay = oDate.getDate(),
-                oHour = oDate.getHours(),
-                oMin = oDate.getMinutes(),
-                oSen = oDate.getSeconds(),
-                oTime = oYear +'-'+ getzf(oMonth) +'-'+ getzf(oDay) +" "+getzf(oHour)+":"+getzf(oMin)+":"+getzf(oSen);//最后拼接时间
-            return oTime;
-        };
-        //补0操作
-        function getzf(num){
-            if(parseInt(num) < 10){
-                num = '0'+num;
-            }
-            return num;
         }
 
         $('#exampleTableEvents').bootstrapTable({

@@ -241,59 +241,14 @@
 
       function operateFormatter(value, row, index) {
           return [
-              ' <div class="btn-group" id="exampleTableEventsToolbar" role="group">' +
-              ' <button id="edit" name="edit" type="button" class="btn btn-outline btn-sm" title="更新"><i class="glyphicon glyphicon-edit" aria-hidden="true"></i>编辑\n' +
-              '                                    </button>',
-              ' <button id="copy" name="copy" type="button" class="btn btn-outline btn-sm" title="复制"><i class="glyphicon glyphicon-copyright-mark" aria-hidden="true"></i>复制\n' +
-              '                                    </button>',
-              ' <button id="del" name="del" type="button" class="btn btn-outline btn-sm" title="删除">\n' +
-              '                                        <i class="glyphicon glyphicon-trash" aria-hidden="true"></i>删除\n' +
-              '                                    </button>',
-              ' <button id="strategy_group_execute" name="strategy_group_execute" type="button" class="btn btn-outline btn-sm" title="执行策略"><i class="glyphicon glyphicon-refresh" aria-hidden="true"></i>\n' +
-              '                                    </button>'
-               +
+              '<div role="group">',
+              '<button id="edit" name="edit" type="button" class="btn btn-outline btn-sm" title="更新" style="margin-right:4px;"><i class="glyphicon glyphicon-edit" aria-hidden="true"></i>编辑</button>',
+              '<button id="copy" name="copy" type="button" class="btn btn-outline btn-sm" title="复制" style="margin-right:4px;"><i class="glyphicon glyphicon-copyright-mark" aria-hidden="true"></i>复制</button>',
+              '<button id="del" name="del" type="button" class="btn btn-outline btn-sm" title="删除" style="margin-right:4px;"><i class="glyphicon glyphicon-trash" aria-hidden="true"></i>删除</button>',
+              '<button id="strategy_group_execute" name="strategy_group_execute" type="button" class="btn btn-outline btn-sm" title="执行策略"><i class="glyphicon glyphicon-refresh" aria-hidden="true"></i>执行策略</button>',
               '</div>'
-
           ].join('');
 
-      }
-
-      //表格超出宽度鼠标悬停显示td内容
-      function paramsMatter(value, row, index) {
-          var span = document.createElement("span");
-          span.setAttribute("title", value);
-          span.innerHTML = value;
-          return span.outerHTML;
-      }
-      //td宽度以及内容超过宽度隐藏
-      function formatTableUnit(value, row, index) {
-          return {
-              css: {
-                  "white-space": "nowrap",
-                  "text-overflow": "ellipsis",
-                  "overflow": "hidden",
-                  "max-width": "40px"
-              }
-          }
-      }
-
-      function getMyDate(str){
-          var oDate = new Date(str),
-              oYear = oDate.getFullYear(),
-              oMonth = oDate.getMonth()+1,
-              oDay = oDate.getDate(),
-              oHour = oDate.getHours(),
-              oMin = oDate.getMinutes(),
-              oSen = oDate.getSeconds(),
-              oTime = oYear +'-'+ getzf(oMonth) +'-'+ getzf(oDay) +" "+getzf(oHour)+":"+getzf(oMin)+":"+getzf(oSen);//最后拼接时间
-          return oTime;
-      };
-      //补0操作
-      function getzf(num){
-          if(parseInt(num) < 10){
-              num = '0'+num;
-          }
-          return num;
       }
 
       var url = location.search; //这一条语句获取了包括问号开始到参数的最后，不包括前面的路径
@@ -306,259 +261,224 @@
 
       $('#group_id').val(s.id);
 
-      $('#exampleTableEvents').bootstrapTable('destroy').bootstrapTable({
-      method: "POST",
-      dataType: 'json',
-      url: server_context+"/strategy_group_instance_list?"+$("#strategy_group_form").serialize(),
-      search: true,
-      pagination: true,
-      showRefresh: true,
-      showToggle: true,
-      showColumns: true,
-      sidePagination: "server",           //分页方式：client客户端分页，server服务端分页（*）
-      pageNumber: 1,                       //初始化加载第一页，默认第一页
-      pageSize: 10,                       //每页的记录行数（*）
-      iconSize: 'outline',
-      toolbar: '#exampleTableEventsToolbar',
-      icons: {
-          refresh: 'glyphicon-repeat',
-          toggle: 'glyphicon-list-alt',
-          columns: 'glyphicon-list'
-      },
-      queryParams: function (params) {
-          // 此处使用了LayUi组件 是为加载层
-          loadIndex = layer.load(1);
-          let resRepor = {
-              //服务端分页所需要的参数
-              limit: params.limit,
-              offset: params.offset
-          };
-          return resRepor;
-      },
-      // 请求完成回调 可处理请求到的数据
-      responseHandler: res => {
-          // 关闭加载层
-          layer.close(loadIndex);
-          layer.msg(res.msg);
-          return {
-              "total":res.result.total,
-              "rows": res.result.rows
+      var columns = [{
+          checkbox: true,
+          field:'state',
+          sortable:false
+      }, {
+          field: 'id',
+          title: 'ID',
+          sortable:false
+      }, {
+          field: 'group_context',
+          title: '策略组说明',
+          sortable:false
+      },  {
+          field: 'start_time',
+          title: '调 度 开 始 时 间',
+          sortable:true,
+          formatter: function (value, row, index) {
+              return getMyDate(value);
           }
-      },
-        columns: [{
-            checkbox: true,
-            field:'state',
-            sortable:false
-        }, {
-            field: 'id',
-            title: 'ID',
-            sortable:false
-        }, {
-            field: 'group_context',
-            title: '策略组说明',
-            sortable:false
-        },  {
-            field: 'start_time',
-            title: '调 度 开 始 时 间',
-            sortable:true,
-            formatter: function (value, row, index) {
-                return getMyDate(value);
-            }
-        },  {
-            field: 'end_time',
-            title: '调 度 截 止 时 间',
-            sortable:true,
-            formatter: function (value, row, index) {
-                return getMyDate(value);
-            }
-        }, {
-            field: 'cur_time',
-            title: '逻 辑 时 间',
-            sortable:true,
-            formatter: function (value, row, index) {
-                return getMyDate(value);
-            }
-        },  {
-            field: 'create_time',
-            title: '任 务 创 建 时 间',
-            sortable:true,
-            formatter: function (value, row, index) {
-                return getMyDate(value);
-            }
-        }, {
-            field: 'update_time',
-            title: '任 务 更 新 时 间',
-            sortable:true,
-            formatter: function (value, row, index) {
-                return getMyDate(value);
-            }
-        }, {
-            field: 'small_flow_rate',
-            title: '小流量比例',
-            sortable:true,
-            formatter: function (value, row, index) {
-                var context = "小流量";
-                if(is_empty(value)){
-                    value = '0,0';
-                }
-                var start = value.split(",")[0];
-                var end = value.split(",")[1];
-                var process = end - start;
-                var process2 = 100 - end;
-                var class_str = "progress-bar progress-bar-success";
-                var div_1 = "";
-                var div_2 =   '<div title="'+start+ '%-'+ end + '%" style="width: '+ process + '%"  role="progressbar" class="' + class_str + '">' + '</div>';
-                var div_3 = "";
-                if(start > 1 ){
-                    div_1 =  '<div title="'+0+ '%-'+ (start-1) + '%" style="width: '+ start + '%"  role="progressbar" class="progress-bar progress-bar-warning">' + '</div>';
-                }
-                if(end < 100 && start > 0){
-                    div_3 =  '<div title="'+(end-1+2)+ '%-'+ 100 + '%" style="width: '+ process2 + '%" role="progressbar" class="progress-bar progress-bar-warning">'  + '</div>';
-                }
-                if(value == '0,0'){
-                    div_2 =   '<div title="'+start+ '%-'+ end + '%" style="width: '+ 100 + '%"  role="progressbar" class="progress-bar progress-bar-warning">' + '</div>';
-                }
-                return [
-                    '<small>' + context + start+ '%-'+ end + '%</small>' +
-                    '<div class="progress progress-mini progress-striped">' +
-                    div_1 +
-                    div_2 +
-                    div_3 +
-                    '</div>'
-                ].join('');
-            }
-        }, {
-            field: 'small_flow_status',
-            title: '小流量状态',
-            sortable:true,
-            formatter: function (value, row, index) {
-                var context = value;
-                var class_str = "btn-primary btn-xs";
-                if(value == "on"){
-                    context = "开启";
-                }
-                if(value == "off"){
-                    class_str = "btn-danger btn-xs";
-                    context = "关闭";
-                }
+      },  {
+          field: 'end_time',
+          title: '调 度 截 止 时 间',
+          sortable:true,
+          formatter: function (value, row, index) {
+              return getMyDate(value);
+          }
+      }, {
+          field: 'cur_time',
+          title: '逻 辑 时 间',
+          sortable:true,
+          formatter: function (value, row, index) {
+              return getMyDate(value);
+          }
+      },  {
+          field: 'create_time',
+          title: '任 务 创 建 时 间',
+          sortable:true,
+          formatter: function (value, row, index) {
+              return getMyDate(value);
+          }
+      }, {
+          field: 'update_time',
+          title: '任 务 更 新 时 间',
+          sortable:true,
+          formatter: function (value, row, index) {
+              return getMyDate(value);
+          }
+      }, {
+          field: 'small_flow_rate',
+          title: '小流量比例',
+          sortable:true,
+          formatter: function (value, row, index) {
+              var context = "小流量";
+              if(is_empty(value)){
+                  value = '0,0';
+              }
+              var start = value.split(",")[0];
+              var end = value.split(",")[1];
+              var process = end - start;
+              var process2 = 100 - end;
+              var class_str = "progress-bar progress-bar-success";
+              var div_1 = "";
+              var div_2 =   '<div title="'+start+ '%-'+ end + '%" style="width: '+ process + '%"  role="progressbar" class="' + class_str + '">' + '</div>';
+              var div_3 = "";
+              if(start > 1 ){
+                  div_1 =  '<div title="'+0+ '%-'+ (start-1) + '%" style="width: '+ start + '%"  role="progressbar" class="progress-bar progress-bar-warning">' + '</div>';
+              }
+              if(end < 100 && start > 0){
+                  div_3 =  '<div title="'+(end-1+2)+ '%-'+ 100 + '%" style="width: '+ process2 + '%" role="progressbar" class="progress-bar progress-bar-warning">'  + '</div>';
+              }
+              if(value == '0,0'){
+                  div_2 =   '<div title="'+start+ '%-'+ end + '%" style="width: '+ 100 + '%"  role="progressbar" class="progress-bar progress-bar-warning">' + '</div>';
+              }
+              return [
+                  '<small>' + context + start+ '%-'+ end + '%</small>' +
+                  '<div class="progress progress-mini progress-striped">' +
+                  div_1 +
+                  div_2 +
+                  div_3 +
+                  '</div>'
+              ].join('');
+          }
+      }, {
+          field: 'small_flow_status',
+          title: '小流量状态',
+          sortable:true,
+          formatter: function (value, row, index) {
+              var context = value;
+              var class_str = "btn-primary btn-xs";
+              if(value == "on"){
+                  context = "开启";
+              }
+              if(value == "off"){
+                  class_str = "btn-danger btn-xs";
+                  context = "关闭";
+              }
 
-                return [
-                    '<div style="text-align:center" >'+
-                    '<div class="btn-group">'+
-                    '<button type="button" class="btn '+class_str+'">'+context+'</button>'+
-                    '</div>'+
-                    '</div>'
-                ].join('');
-            }
-        }, {
-            field: 'process',
-            title: '进度',
-            sortable: true,
-            formatter: function (value, row, index) {
-                var context = "执行中";
-                var process = 10;
-                var class_str = "progress-bar progress-bar-success";
-                if (row.status == "error" || row.status == "killed") {
-                    class_str = "progress-bar progress-bar-danger";
-                    process = 100;
-                    context = "失败"
-                }
-                if (row.status == "finish") {
-                    class_str = "progress-bar progress-bar-success";
-                    process = 100;
-                    context = "完成"
-                }
-                return [
-                    '<small>' + context + process + '%</small>' +
-                    '<div class="progress progress-mini">' +
-                    '<div style="width: ' + process + '%" aria-valuemax="100" aria-valuemin="0" aria-valuenow="35" role="progressbar" class="' + class_str + '">' +
-                    '</div>' +
-                    '</div>'
-                ].join('');
-            }
-        }, {
-            field: 'status',
-            title: '任务执行状态',
-            sortable: true,
-            width:260,
-            events: operateEvents,//给按钮注册事件
-            formatter: function (value, row, index) {
-                var class_str = "btn-primary  btn-xs";
-                var class_str2 = "btn-primary  ";
-                var context = "未运行";
-                var btn_restart_str='';
-                var btn_retry_str='<button id="retry" type="button" class="btn btn-primary btn-xs">重试</button>';
-                var btn_kill_str='<button id="kill" type="button" class="btn btn-danger btn-xs">杀死</button>';
-                if(row.is_retryed==1){
-                    btn_retry_str='<button disabled="disabled" id="retry" type="button" class="btn btn-primary btn-xs">重试</button>'
-                }
+              return [
+                  '<div style="text-align:center" >'+
+                  '<div class="btn-group">'+
+                  '<button type="button" class="btn '+class_str+'">'+context+'</button>'+
+                  '</div>'+
+                  '</div>'
+              ].join('');
+          }
+      }, {
+          field: 'process',
+          title: '进度',
+          sortable: true,
+          formatter: function (value, row, index) {
+              var context = "执行中";
+              var process = 10;
+              var class_str = "progress-bar progress-bar-success";
+              if (row.status == "error" || row.status == "killed") {
+                  class_str = "progress-bar progress-bar-danger";
+                  process = 100;
+                  context = "失败"
+              }
+              if (row.status == "finish") {
+                  class_str = "progress-bar progress-bar-success";
+                  process = 100;
+                  context = "完成"
+              }
+              return [
+                  '<small>' + context + process + '%</small>' +
+                  '<div class="progress progress-mini">' +
+                  '<div style="width: ' + process + '%" aria-valuemax="100" aria-valuemin="0" aria-valuenow="35" role="progressbar" class="' + class_str + '">' +
+                  '</div>' +
+                  '</div>'
+              ].join('');
+          }
+      }, {
+          field: 'status',
+          title: '任务执行状态',
+          sortable: true,
+          width:260,
+          events: operateEvents,//给按钮注册事件
+          formatter: function (value, row, index) {
+              var class_str = "btn-primary  btn-xs";
+              var class_str2 = "btn-primary  ";
+              var context = "未运行";
+              var btn_restart_str='';
+              var btn_retry_str='<button id="retry" type="button" class="btn btn-primary btn-xs">重试</button>';
+              var btn_kill_str='<button id="kill" type="button" class="btn btn-danger btn-xs">杀死</button>';
+              if(row.is_retryed==1){
+                  btn_retry_str='<button disabled="disabled" id="retry" type="button" class="btn btn-primary btn-xs">重试</button>'
+              }
 
-                var process=100;
+              var process=100;
 
-                if (value == "finish") {
-                    context = "完成";
-                    class_str = "btn-primary btn-xs";
-                    btn_retry_str='';
-                    btn_kill_str='';
-                    btn_restart_str='<button id="restart" type="button" class="btn btn-warning btn-xs">重启</button>';
-                }
-                if (value == "etl" || value == "dispatch" || value == "wait_retry" || value=="check_dep" || value=="check_dep_finish" || value=="sub_task_dispatch") {
-                    context = "运行中";
-                    class_str = "btn-primary  btn-xs";
-                    btn_retry_str='';
-                }
-                if (value == "error") {
-                    context = "失败";
-                    class_str = "btn-danger btn-xs";
-                    btn_kill_str='';
-                    btn_restart_str='<button id="restart" type="button" class="btn btn-warning btn-xs">重启</button>';
+              if (value == "finish") {
+                  context = "完成";
+                  class_str = "btn-primary btn-xs";
+                  btn_retry_str='';
+                  btn_kill_str='';
+                  btn_restart_str='<button id="restart" type="button" class="btn btn-warning btn-xs">重启</button>';
+              }
+              if (value == "etl" || value == "dispatch" || value == "wait_retry" || value=="check_dep" || value=="check_dep_finish" || value=="sub_task_dispatch") {
+                  context = "运行中";
+                  class_str = "btn-primary  btn-xs";
+                  btn_retry_str='';
+              }
+              if (value == "error") {
+                  context = "失败";
+                  class_str = "btn-danger btn-xs";
+                  btn_kill_str='';
+                  btn_restart_str='<button id="restart" type="button" class="btn btn-warning btn-xs">重启</button>';
 
-                }
-                if (value == "retry") {
-                    context = "重试";
-                    class_str = "btn-danger btn-xs"
-                }
-                if (value == "kill" ){
-                    context = "杀死中";
-                    class_str = "btn-danger btn-xs";
-                    btn_kill_str='';
-                    btn_retry_str='';
-                }
-                if (value=="killed" ){
-                    context = "已杀死";
-                    class_str = "btn-danger btn-xs";
-                    btn_kill_str='';
-                    btn_restart_str='<button id="restart" type="button" class="btn btn-warning btn-xs">重启</button>';
-                }
-                if (value == "create") {
-                    context = "创建成功";
-                    class_str = "btn-primary  btn-xs";
-                    btn_retry_str='';
-                }
+              }
+              if (value == "retry") {
+                  context = "重试";
+                  class_str = "btn-danger btn-xs"
+              }
+              if (value == "kill" ){
+                  context = "杀死中";
+                  class_str = "btn-danger btn-xs";
+                  btn_kill_str='';
+                  btn_retry_str='';
+              }
+              if (value=="killed" ){
+                  context = "已杀死";
+                  class_str = "btn-danger btn-xs";
+                  btn_kill_str='';
+                  btn_restart_str='<button id="restart" type="button" class="btn btn-warning btn-xs">重启</button>';
+              }
+              if (value == "create") {
+                  context = "创建成功";
+                  class_str = "btn-primary  btn-xs";
+                  btn_retry_str='';
+              }
 
-                if(context=="未运行"){
-                    btn_retry_str='';
-                    btn_kill_str='';
-                }
-                var url=server_context+"/log_txt.html?job_id=" + row.job_id+"&task_log_id="+row.id + "&run_time=" + row.run_time + "&update_time=" + row.update_time;
-                var title=row.job_context + "日志";
-                return [
-                    '<div style="text-align:center" >'+
-                    '<div class="btn-group">'+
-                    '<button type="button" class="btn '+class_str+'" >'+context+'</button>'+
-                    btn_restart_str +
-                    btn_retry_str +
-                    btn_kill_str +
-                    '<button type="button" id="log_txt" class="btn btn-warning btn-xs">组日志</button>'+
-                    '<button type="button" id="strategy_instance" class="btn btn-info btn-xs">子任务</button>'+
-                    '<button type="button" id="small_flow_rate" class="btn btn-primary btn-xs">小流量</button>'+
-                    '<button type="button" id="update_srategy_group_instance" class="btn btn-primary btn-xs">修改配置</button>'+
-                    '</div>'+
-                    '</div>'
-                ].join('');
-            }
-        }]
-    });
+              if(context=="未运行"){
+                  btn_retry_str='';
+                  btn_kill_str='';
+              }
+              var url=server_context+"/log_txt.html?job_id=" + row.job_id+"&task_log_id="+row.id + "&run_time=" + row.run_time + "&update_time=" + row.update_time;
+              var title=row.job_context + "日志";
+              return [
+                  '<div style="text-align:center" >'+
+                  '<div class="btn-group">'+
+                  '<button type="button" class="btn '+class_str+'" >'+context+'</button>'+
+                  btn_restart_str +
+                  btn_retry_str +
+                  btn_kill_str +
+                  '<button type="button" id="log_txt" class="btn btn-warning btn-xs">组日志</button>'+
+                  '<button type="button" id="strategy_instance" class="btn btn-info btn-xs">子任务</button>'+
+                  '<button type="button" id="small_flow_rate" class="btn btn-primary btn-xs">小流量</button>'+
+                  '<button type="button" id="update_srategy_group_instance" class="btn btn-primary btn-xs">修改配置</button>'+
+                  '</div>'+
+                  '</div>'
+              ].join('');
+          }
+      }];
+
+      var url = server_context+"/strategy_group_instance_list?"+$("#strategy_group_form").serialize();
+      var bootstrapTableConf = getTablePageCommon(url);
+      bootstrapTableConf['columns'] = columns;
+      $('#exampleTableEvents').bootstrapTable('destroy').bootstrapTable(bootstrapTableConf);
 
   })();
 })(document, window, jQuery);

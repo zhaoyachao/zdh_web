@@ -131,10 +131,10 @@
           var copy_class = "btn btn-info btn-xs "+ get_edit_class(row);
           var del_class = "btn btn-danger btn-xs "+ get_del_class(row);
           return [
-              '<div class="btn-group" id="exampleTableEventsToolbar" role="group">',
-              ' <button id="edit" name="edit" type="button" class="'+edit_class+'" title="更新"><i class="glyphicon glyphicon-edit" aria-hidden="true"></i></button>',
-              ' <button id="copy" name="copy" type="button" class="'+copy_class+'" title="复制"><i class="glyphicon glyphicon-copyright-mark" aria-hidden="true"></i></button>',
-              ' <button id="del" name="del" type="button" class="'+del_class+'" title="删除"><i class="glyphicon glyphicon-trash" aria-hidden="true"></i></button>',
+              '<div role="group">',
+              '<button id="edit" name="edit" type="button" class="'+edit_class+'" title="更新" style="margin-right:4px;"><i class="glyphicon glyphicon-edit" aria-hidden="true"></i>更新</button>',
+              '<button id="copy" name="copy" type="button" class="'+copy_class+'" title="复制" style="margin-right:4px;"><i class="glyphicon glyphicon-copyright-mark" aria-hidden="true"></i>复制</button>',
+              '<button id="del" name="del" type="button" class="'+del_class+'" title="删除"><i class="glyphicon glyphicon-trash" aria-hidden="true"></i>删除</button>',
               '</div>'
           ].join('');
       }
@@ -157,74 +157,31 @@
           return y+'-'+m+'-'+day+' '+h+':'+min+':'+sec;
       }
 
-      // 时间通用格式化
-      function getMyDate(str){
-          var oDate = new Date(str),
-              oYear = oDate.getFullYear(),
-              oMonth = oDate.getMonth()+1,
-              oDay = oDate.getDate(),
-              oHour = oDate.getHours(),
-              oMin = oDate.getMinutes(),
-              oSen = oDate.getSeconds(),
-              oTime = oYear +'-'+ getzf(oMonth) +'-'+ getzf(oDay) +" "+getzf(oHour)+":"+getzf(oMin)+":"+getzf(oSen);
-          return oTime;
-      };
+      var columns = [
+          { checkbox: true, field:'state', sortable:false },
+          { field: 'task_name', title: '任务名称', sortable:false },
+          { field: 'product_code', title: '产品Code', sortable:false },
+          { field: 'wechat_channel', title: '服务号', sortable:false },
+          { field: 'template_id', title: '推送模板', sortable:false },
+          { field: 'cron_expression', title: 'Cron表达式', sortable:false,
+              formatter: function(v,r,i){ return '<code>'+v+'</code>'; } },
+          { field: 'next_exec_time', title: '下次执行时间', sortable:true,
+              formatter: nextExecFormatter },
+          { field: 'status', title: '状态', sortable:false,
+              formatter: statusFormatter },
+          { field: 'owner', title: 'Owner', sortable:false },
+          { field: 'create_time', title: '创建时间', sortable:true,
+              formatter: function(v){ return getMyDate(v); } },
+          { field: 'update_time', title: '更新时间', sortable:false,
+              formatter: function(v){ return getMyDate(v); } },
+          { field: 'operate', title: '操作', events: operateEvents, width:250,
+              formatter: operateFormatter }
+      ];
 
-      function getzf(num){
-          if(parseInt(num) < 10){ num = '0' + num; }
-          return num;
-      }
-
-      // 初始化表格
-      $('#exampleTableEvents').bootstrapTable('destroy').bootstrapTable({
-          method: "POST",
-          dataType: 'json',
-          url: "",
-          search: true,
-          pagination: true,
-          showRefresh: true,
-          showToggle: true,
-          showColumns: true,
-          sidePagination: "server",
-          pageNumber: 1,
-          pageSize: 10,
-          iconSize: 'outline',
-          toolbar: '#exampleTableEventsToolbar',
-          icons: {
-              refresh: 'glyphicon-repeat',
-              toggle: 'glyphicon-list-alt',
-              columns: 'glyphicon-list'
-          },
-          queryParams: function (params) {
-              loadIndex = layer.load(1);
-              return { limit: params.limit, offset: params.offset };
-          },
-          responseHandler: res => {
-              layer.close(loadIndex);
-              layer.msg(res.msg);
-              return { "total": res.result.total, "rows": res.result.rows };
-          },
-          columns: [
-              { checkbox: true, field:'state', sortable:false },
-              { field: 'task_name', title: '任务名称', sortable:false },
-              { field: 'product_code', title: '产品Code', sortable:false },
-              { field: 'wechat_channel', title: '服务号', sortable:false },
-              { field: 'template_id', title: '推送模板', sortable:false },
-              { field: 'cron_expression', title: 'Cron表达式', sortable:false,
-                formatter: function(v,r,i){ return '<code>'+v+'</code>'; } },
-              { field: 'next_exec_time', title: '下次执行时间', sortable:true,
-                formatter: nextExecFormatter },
-              { field: 'status', title: '状态', sortable:false,
-                formatter: statusFormatter },
-              { field: 'owner', title: 'Owner', sortable:false },
-              { field: 'create_time', title: '创建时间', sortable:true,
-                formatter: function(v){ return getMyDate(v); } },
-              { field: 'update_time', title: '更新时间', sortable:false,
-                formatter: function(v){ return getMyDate(v); } },
-              { field: 'operate', title: '操作', events: operateEvents, width:250,
-                formatter: operateFormatter }
-          ]
-      });
+      var url = '';
+      var bootstrapTableConf = getTablePageCommon(url);
+      bootstrapTableConf['columns'] = columns;
+      $('#exampleTableEvents').bootstrapTable('destroy').bootstrapTable(bootstrapTableConf);
 
   })();
 })(document, window, jQuery);

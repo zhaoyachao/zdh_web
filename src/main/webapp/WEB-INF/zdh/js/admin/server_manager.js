@@ -146,14 +146,10 @@
         function operateFormatter(value, row, index) {
 
             return [
-                ' <div class="btn-group" id="exampleTableEventsToolbar" role="group">' +
-                ' <button id="edit" name="edit" type="button" class="btn btn-outline btn-sm">更新\n' +
-                '                                    </button>',
-                ' <button id="setup" name="setup" type="button" class="btn btn-outline btn-sm">一键部署\n' +
-                '                                    </button>'
-                +
+                '<div role="group">',
+                '<button id="edit" name="edit" type="button" class="btn btn-outline btn-sm" style="margin-right:4px;">更新</button>',
+                '<button id="setup" name="setup" type="button" class="btn btn-outline btn-sm">一键部署</button>',
                 '</div>'
-
             ].join('');
 
         }
@@ -212,43 +208,15 @@
         function operateFormatter2(value, row, index) {
 
             return [
-                ' <div class="btn-group" id="exampleTableEventsToolbar" role="group">' +
-
-                ' <button id="online" name="online" type="button" class="btn btn-outline btn-sm">逻辑上线\n' +
-
-                '                                        <i class="glyphicon glyphicon-arrow-up" aria-hidden="true"></i>\n' +
-                '                                    </button>',
-                ' <button id="offline" name="offline" type="button" class="btn btn-outline btn-sm">逻辑下线\n' +
-                '                                        <i class="glyphicon glyphicon-arrow-down" aria-hidden="true"></i>\n' +
-                '                                    </button>',
-                ' <button id="offline2" name="offline2" type="button" class="btn btn-outline btn-sm">物理下线\n' +
-                '                                        <i class="glyphicon glyphicon-arrow-down" aria-hidden="true"></i>\n' +
-                '                                    </button>'
-                +
+                '<div role="group">',
+                '<button id="online" name="online" type="button" class="btn btn-outline btn-sm" style="margin-right:4px;">逻辑上线<i class="glyphicon glyphicon-arrow-up" aria-hidden="true"></i></button>',
+                '<button id="offline" name="offline" type="button" class="btn btn-outline btn-sm" style="margin-right:4px;">逻辑下线<i class="glyphicon glyphicon-arrow-down" aria-hidden="true"></i></button>',
+                '<button id="offline2" name="offline2" type="button" class="btn btn-outline btn-sm">物理下线<i class="glyphicon glyphicon-arrow-down" aria-hidden="true"></i></button>',
                 '</div>'
-
             ].join('');
 
         }
 
-        function getMyDate(str){
-            var oDate = new Date(str),
-                oYear = oDate.getFullYear(),
-                oMonth = oDate.getMonth()+1,
-                oDay = oDate.getDate(),
-                oHour = oDate.getHours(),
-                oMin = oDate.getMinutes(),
-                oSen = oDate.getSeconds(),
-                oTime = oYear +'-'+ getzf(oMonth) +'-'+ getzf(oDay) +" "+getzf(oHour)+":"+getzf(oMin)+":"+getzf(oSen);//最后拼接时间
-            return oTime;
-        };
-        //补0操作
-        function getzf(num){
-            if(parseInt(num) < 10){
-                num = '0'+num;
-            }
-            return num;
-        }
         $('#exampleTableEvents').bootstrapTable({
             method: "POST",
             url: server_context+"/server_manager_list",

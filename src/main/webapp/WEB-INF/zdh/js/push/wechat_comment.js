@@ -6,31 +6,6 @@
         }
         $('#exampleTableEvents').attr("data-height", height);
 
-        function getMyDate(str) {
-            if (!str) {
-                return "";
-            }
-            var num = Number(str);
-            if (String(str).length === 10) {
-                num = num * 1000;
-            }
-            var oDate = new Date(num);
-            var oYear = oDate.getFullYear();
-            var oMonth = oDate.getMonth() + 1;
-            var oDay = oDate.getDate();
-            var oHour = oDate.getHours();
-            var oMin = oDate.getMinutes();
-            var oSen = oDate.getSeconds();
-            return oYear + '-' + getzf(oMonth) + '-' + getzf(oDay) + " " + getzf(oHour) + ":" + getzf(oMin) + ":" + getzf(oSen);
-        }
-
-        function getzf(num) {
-            if (parseInt(num) < 10) {
-                num = '0' + num;
-            }
-            return num;
-        }
-
         function refreshTable() {
             $('#exampleTableEvents').bootstrapTable('refresh', {
                 url: server_context + "/wechat_comment_list_by_page?" + $("#wechat_comment_form").serialize(),
@@ -169,10 +144,10 @@
             var replyClass = "btn btn-outline btn-sm " + get_edit_class(row);
             var delClass = "btn btn-outline btn-sm " + get_del_class(row);
             return [
-                '<div class="btn-group" role="group">',
-                '<button id="reply" type="button" class="' + replyClass + '" title="回复"><i class="glyphicon glyphicon-comment" aria-hidden="true"></i></button>',
-                '<button id="del" type="button" class="' + delClass + '" title="删除评论"><i class="glyphicon glyphicon-trash" aria-hidden="true"></i></button>',
-                '<button id="del_reply" type="button" class="' + delClass + '" title="删除回复"><i class="glyphicon glyphicon-trash" aria-hidden="true"></i></button>',
+                '<div role="group">',
+                '<button id="reply" type="button" class="' + replyClass + '" title="回复" style="margin-right:4px;"><i class="glyphicon glyphicon-comment" aria-hidden="true"></i>回复</button>',
+                '<button id="del" type="button" class="' + delClass + '" title="删除评论" style="margin-right:4px;"><i class="glyphicon glyphicon-trash" aria-hidden="true"></i>删除评论</button>',
+                '<button id="del_reply" type="button" class="' + delClass + '" title="删除回复"><i class="glyphicon glyphicon-trash" aria-hidden="true"></i>删除回复</button>',
                 '</div>'
             ].join('');
         }

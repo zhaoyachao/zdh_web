@@ -19,141 +19,58 @@
 
       function operateFormatter(value, row, index) {
           return [
-              ' <div class="btn-group" id="exampleTableEventsToolbar" role="group">' +
-              ' <button id="edit" name="edit" type="button" class="btn btn-outline btn-sm" title="更新"><i class="glyphicon glyphicon-edit" aria-hidden="true"></i>编辑\n' +
-              '                                    </button>'
-              // ' <button id="copy" name="copy" type="button" class="btn btn-outline btn-sm" title="复制"><i class="glyphicon glyphicon-copyright-mark" aria-hidden="true"></i>复制\n' +
-              // '                                    </button>',
-              // ' <button id="del" name="del" type="button" class="btn btn-outline btn-sm" title="删除">\n' +
-              // '                                        <i class="glyphicon glyphicon-trash" aria-hidden="true"></i>删除\n' +
-              // '                                    </button>'
-               +
+              '<div role="group">',
+              '<button id="edit" name="edit" type="button" class="btn btn-outline btn-sm" title="更新"><i class="glyphicon glyphicon-edit" aria-hidden="true"></i>编辑</button>',
               '</div>'
-
           ].join('');
 
       }
 
-      //表格超出宽度鼠标悬停显示td内容
-      function paramsMatter(value, row, index) {
-          var span = document.createElement("span");
-          span.setAttribute("title", value);
-          span.innerHTML = value;
-          return span.outerHTML;
-      }
-      //td宽度以及内容超过宽度隐藏
-      function formatTableUnit(value, row, index) {
-          return {
-              css: {
-                  "white-space": "nowrap",
-                  "text-overflow": "ellipsis",
-                  "overflow": "hidden",
-                  "max-width": "40px"
-              }
-          }
-      }
+      var columns = [{
+          checkbox: true,
+          field:'state',
+          sortable:false
+      }, {
+          field: 'id',
+          title: 'ID',
+          sortable:true
+      }, {
+          field: 'user_name',
+          title: '用户名',
+          sortable:true
+      },{
+          field: 'operate_url',
+          title: '操作url',
+          sortable:false
+      },{
+          field: 'operate_context',
+          title: '操作说明',
+          sortable:false
+      },{
+          field: 'create_time',
+          title: '操作时间',
+          formatter: getMyDate,
+          sortable:false
+      },{
+          field: 'time',
+          title: '响应时间(秒)',
+          sortable:false
+      },{
+          field: 'operate_input',
+          title: '输入参数',
+          sortable:false,
+          formatter: paramsMatter
+      },{
+          field: 'operate_output',
+          title: '输出参数',
+          sortable:false,
+          formatter: paramsMatter
+      }];
 
-      function getMyDate(str){
-          var oDate = new Date(str),
-              oYear = oDate.getFullYear(),
-              oMonth = oDate.getMonth()+1,
-              oDay = oDate.getDate(),
-              oHour = oDate.getHours(),
-              oMin = oDate.getMinutes(),
-              oSen = oDate.getSeconds(),
-              oTime = oYear +'-'+ getzf(oMonth) +'-'+ getzf(oDay) +" "+getzf(oHour)+":"+getzf(oMin)+":"+getzf(oSen);//最后拼接时间
-          return oTime;
-      };
-      //补0操作
-      function getzf(num){
-          if(parseInt(num) < 10){
-              num = '0'+num;
-          }
-          return num;
-      }
-
-
-      $('#exampleTableEvents').bootstrapTable({
-          method: "POST",
-          url: server_context+"/user_operate_log_list?random="+new Date().getTime(),
-          dataType: 'json',
-          search: true,
-          pagination: true,
-          showRefresh: true,
-          showToggle: true,
-          showColumns: true,
-          iconSize: 'outline',
-          toolbar: '#exampleTableEventsToolbar',
-          icons: {
-            refresh: 'glyphicon-repeat',
-            toggle: 'glyphicon-list-alt',
-            columns: 'glyphicon-list'
-          },
-          sidePagination: "server",           //分页方式：client客户端分页，server服务端分页（*）
-          pageNumber: 1,                       //初始化加载第一页，默认第一页
-          pageSize: 10,                       //每页的记录行数（*）
-          queryParams: function (params) {
-              // 此处使用了LayUi组件 是为加载层
-              loadIndex = layer.load(1);
-              let resRepor = {
-                  //服务端分页所需要的参数
-                  limit: params.limit,
-                  offset: params.offset
-              };
-              return resRepor;
-          },
-          // 请求完成回调 可处理请求到的数据
-          responseHandler: res => {
-              // 关闭加载层
-              layer.close(loadIndex);
-              layer.msg(res.msg);
-              return {
-                  "total":res.result.total,
-                  "rows": res.result.rows
-              }
-          },
-          columns: [{
-              checkbox: true,
-              field:'state',
-              sortable:false
-          }, {
-              field: 'id',
-              title: 'ID',
-              sortable:true
-          }, {
-              field: 'user_name',
-              title: '用户名',
-              sortable:true
-          },{
-              field: 'operate_url',
-              title: '操作url',
-              sortable:false
-          },{
-              field: 'operate_context',
-              title: '操作说明',
-              sortable:false
-          },{
-              field: 'create_time',
-              title: '操作时间',
-              formatter: getMyDate,
-              sortable:false
-          },{
-              field: 'time',
-              title: '响应时间(秒)',
-              sortable:false
-          },{
-              field: 'operate_input',
-              title: '输入参数',
-              sortable:false,
-              formatter: paramsMatter
-          },{
-              field: 'operate_output',
-              title: '输出参数',
-              sortable:false,
-              formatter: paramsMatter
-          }]
-    });
-
+      var url = server_context+"/user_operate_log_list?random="+new Date().getTime();
+      var bootstrapTableConf = getTablePageCommon(url);
+      bootstrapTableConf['columns'] = columns;
+      $('#exampleTableEvents').bootstrapTable(bootstrapTableConf);
     function openTabPage(url, title) {
           var wpd = $(window.parent.document);
           var mainContent = wpd.find('.J_mainContent');
@@ -183,6 +100,5 @@
 
       }
 
-    var $result = $('#examplebtTableEventsResult');
   })();
 })(document, window, jQuery);

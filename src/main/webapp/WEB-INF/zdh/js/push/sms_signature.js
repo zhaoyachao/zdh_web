@@ -200,17 +200,17 @@
           var edit_class = "btn btn-primary btn-xs "+ get_edit_class(row);
           var copy_class = "btn btn-info btn-xs "+ get_edit_class(row);
           var del_class = "btn btn-danger btn-xs "+ get_del_class(row);
-          var report_class = "btn btn-outline btn-sm "+ get_edit_class(row);
+          var report_class = "btn btn-warning btn-xs "+ get_edit_class(row);
           // 报备中的不允许再次报备
           if(row.report_status == '1'){
               report_class = "btn btn-outline btn-sm disabled";
           }
           return [
-              ' <div class="btn-group" id="exampleTableEventsToolbar" role="group">' +
-              ' <button id="edit" name="edit" type="button" class="'+edit_class+'" title="编辑"><i class="glyphicon glyphicon-edit" aria-hidden="true"></i></button>',
-              ' <button id="copy" name="copy" type="button" class="'+copy_class+'" title="复制"><i class="glyphicon glyphicon-copyright-mark" aria-hidden="true"></i></button>',
-              ' <button id="del" name="del" type="button" class="'+del_class+'" title="删除"><i class="glyphicon glyphicon-trash" aria-hidden="true"></i></button>',
-              ' <button id="report" name="report" type="button" class="'+report_class+'" title="提交报备"><i class="glyphicon glyphicon-upload" aria-hidden="true"></i></button>',
+              '<div role="group">',
+              '<button id="edit" name="edit" type="button" class="'+edit_class+'" title="编辑" style="margin-right:4px;"><i class="glyphicon glyphicon-edit" aria-hidden="true"></i>编辑</button>',
+              '<button id="copy" name="copy" type="button" class="'+copy_class+'" title="复制" style="margin-right:4px;"><i class="glyphicon glyphicon-copyright-mark" aria-hidden="true"></i>复制</button>',
+              '<button id="del" name="del" type="button" class="'+del_class+'" title="删除" style="margin-right:4px;"><i class="glyphicon glyphicon-trash" aria-hidden="true"></i>删除</button>',
+              '<button id="report" name="report" type="button" class="'+report_class+'" title="提交报备"><i class="glyphicon glyphicon-upload" aria-hidden="true"></i>提交报备</button>',
               '</div>'
           ].join('');
       }
@@ -261,31 +261,6 @@
           },
       };
 
-      function paramsMatter(value, row, index) {
-          var span = document.createElement("span");
-          span.setAttribute("title", value);
-          span.innerHTML = value;
-          return span.outerHTML;
-      }
-
-      function getMyDate(str){
-          var oDate = new Date(str),
-              oYear = oDate.getFullYear(),
-              oMonth = oDate.getMonth()+1,
-              oDay = oDate.getDate(),
-              oHour = oDate.getHours(),
-              oMin = oDate.getMinutes(),
-              oSen = oDate.getSeconds(),
-              oTime = oYear +'-'+ getzf(oMonth) +'-'+ getzf(oDay) +" "+getzf(oHour)+":"+getzf(oMin)+":"+getzf(oSen);
-          return oTime;
-      };
-      function getzf(num){
-          if(parseInt(num) < 10){
-              num = '0'+num;
-          }
-          return num;
-      }
-
       // 签名来源格式化
       function signatureSourceFormatter(value) {
           var map = {
@@ -305,41 +280,7 @@
           return map[value] || value;
       }
 
-      $('#exampleTableEvents').bootstrapTable('destroy').bootstrapTable({
-      method: "POST",
-      url: server_context+"/sms_signature_list_by_page?"+$("#sms_signature_form").serialize(),
-          dataType: 'json',
-          search: true,
-          pagination: true,
-          showRefresh: true,
-          showToggle: true,
-          showColumns: true,
-          showLoading: true,
-          sidePagination: "server",
-          pageNumber: 1,
-          pageSize: 10,
-          iconSize: 'outline',
-          toolbar: '#exampleTableEventsToolbar',
-          icons: {
-              refresh: 'glyphicon-repeat',
-              toggle: 'glyphicon-list-alt',
-              columns: 'glyphicon-list'
-          },
-      queryParams: function (params) {
-          let resRepor = {
-              limit: params.limit,
-              offset: params.offset
-          };
-          return resRepor;
-      },
-     responseHandler: res => {
-              layer.msg(res.msg);
-              return {
-                  "total":res.result.total,
-                  "rows": res.result.rows
-              }
-          },
-      columns: [{
+      var columns = [{
           checkbox: true,
           field:'state',
           sortable:false
@@ -412,10 +353,14 @@
           field: 'operate',
           title: '操作',
           events: operateEvents,
-          width:180,
+          width:250,
           formatter: operateFormatter
-      }]
-    });
+      }];
+
+      var url = server_context+"/sms_signature_list_by_page?"+$("#sms_signature_form").serialize();
+      var bootstrapTableConf = getTablePageCommon(url);
+      bootstrapTableConf['columns'] = columns;
+      $('#exampleTableEvents').bootstrapTable('destroy').bootstrapTable(bootstrapTableConf);
 
   })();
 })(document, window, jQuery);
