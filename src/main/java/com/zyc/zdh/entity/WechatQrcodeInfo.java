@@ -97,6 +97,11 @@ public class WechatQrcodeInfo extends BaseProductAuthInfo{
     private String permit_sub_rule;
 
     /**
+     *  二维码过期时间
+     */
+    private Timestamp expire_time;
+
+    /**
      * @return id
      */
     public String getId() {
@@ -416,5 +421,13 @@ public class WechatQrcodeInfo extends BaseProductAuthInfo{
 
     public void setPermit_sub_rule(String permit_sub_rule) {
         this.permit_sub_rule = permit_sub_rule;
+    }
+
+    public Timestamp getExpire_time() {
+        return expire_time;
+    }
+
+    public void setExpire_time(Timestamp expire_time) {
+        this.expire_time = expire_time;
     }
 }

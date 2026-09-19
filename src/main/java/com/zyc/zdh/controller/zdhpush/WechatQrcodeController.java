@@ -12,6 +12,7 @@ import com.zyc.zdh.pushx.PushxWechatQrcodeService;
 import com.zyc.zdh.pushx.entity.WechatQrcodeResponse;
 import com.zyc.zdh.service.ZdhPermissionService;
 import com.zyc.zdh.util.Const;
+import com.zyc.zdh.util.DateUtil;
 import com.zyc.zdh.util.ImageUtils;
 import com.zyc.zdh.util.LogUtil;
 import org.apache.commons.lang3.StringUtils;
@@ -321,13 +322,13 @@ public class WechatQrcodeController extends BaseController {
             if(qrcodeResponse.isSuccess()){
                 if(qrcodeResponse.getData().getExpire_seconds() != null){
                     wechatQrcodeInfo.setExpire_seconds(String.valueOf(qrcodeResponse.getData().getExpire_seconds()));
+                    wechatQrcodeInfo.setExpire_time(new Timestamp(System.currentTimeMillis() + qrcodeResponse.getData().getExpire_seconds() * 1000));
                 }
                 wechatQrcodeInfo.setTicket(qrcodeResponse.getData().getTicket());
                 wechatQrcodeInfo.setUrl(qrcodeResponse.getData().getUrl());
                 String encodedTicket = URLEncoder.encode(qrcodeResponse.getData().getTicket(), "UTF-8").replaceAll("\\+", "%20");
                 String imageUrl = "https://mp.weixin.qq.com/cgi-bin/showqrcode?ticket=" + encodedTicket;
                 String image = ImageUtils.urlToBase64(imageUrl);
-                System.out.println("image: " + image);
                 wechatQrcodeInfo.setQrcode_image(image);
                 wechatQrcodeInfo.setUpdate_time(new Timestamp(System.currentTimeMillis()));
                 wechatQrcodeMapper.updateByPrimaryKeySelective(wechatQrcodeInfo);

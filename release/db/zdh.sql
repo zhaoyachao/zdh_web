@@ -3862,6 +3862,7 @@ CREATE TABLE `wechat_qrcode_info` (
   `qrcode` varchar(128) DEFAULT '' COMMENT '二维码code',
   `qrcode_name` varchar(128) DEFAULT '' COMMENT '二维码名称',
   `expire_seconds` varchar(128) DEFAULT '' COMMENT '有效时间（秒），最大2592000',
+  `expire_time` datetime DEFAULT '2099-12-31 00:00:00' COMMENT '过期时间',
   `action_name` varchar(128) DEFAULT '' COMMENT '二维码类型：QR_SCENE(临时整型)/QR_STR_SCENE(临时字符串)/QR_LIMIT_SCENE(永久整型)/QR_LIMIT_STR_SCENE(永久字符串)',
   `action_info` mediumtext COMMENT '二维码详细信息',
   `ticket` text COMMENT '获取的二维码ticket，凭借此ticket可以在有效时间内换取二维码。',

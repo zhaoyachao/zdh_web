@@ -336,6 +336,14 @@
               sortable:false
           },
           {
+              field: 'expire_time',
+              title: '过期时间',
+              sortable:true,
+              formatter: function (value, row, index) {
+                  return getMyDate(value);
+              }
+          },
+          {
               field: 'action_name',
               title: '二维码类型',
               sortable:false,
