@@ -103,6 +103,41 @@ public class ZdhEtlApplyController extends BaseController{
     }
 
     /**
+     * 根据条件模糊查询申请源ETL任务信息
+     * @param etl_context
+     * @param file_name
+     * @return
+     */
+    @SentinelResource(value = "etl_task_apply_list_by_page", blockHandler = "handleReturn")
+    @RequestMapping(value = "/etl_task_apply_list_by_page", method = RequestMethod.POST, produces = "application/json;charset=UTF-8")
+    @ResponseBody
+    public ReturnInfo<PageResult<List<EtlTaskInfo>>> etl_task_apply_list_by_page(String etl_context, String file_name, String product_code, String dim_group, Integer limit, Integer offset) {
+        try{
+            List<EtlTaskInfo> list = new ArrayList<>();
+            if(!StringUtils.isEmpty(etl_context)){
+                etl_context=getLikeCondition(etl_context);
+            }
+            if(!StringUtils.isEmpty(file_name)){
+                file_name=getLikeCondition(file_name);
+            }
+            Map<String,List<String>> dimMap = dynamicPermissionByProductAndGroup(zdhPermissionService);
+            Integer total = etlApplyTaskMapper.selectCountByParams(getOwner(), etl_context, file_name, product_code, dim_group, dimMap.get("product_codes"), dimMap.get("dim_groups"));
+            list = etlApplyTaskMapper.selectByParamsAndByPage(getOwner(), etl_context, file_name, product_code, dim_group, dimMap.get("product_codes"), dimMap.get("dim_groups"), limit, offset);
+            dynamicAuth(zdhPermissionService, list);
+
+            PageResult<List<EtlTaskInfo>> pageResult = new PageResult<>();
+            pageResult.setTotal(total);
+            pageResult.setRows(list);
+
+            return ReturnInfo.buildSuccess(pageResult);
+        }catch (Exception e){
+            LogUtil.error(this.getClass(), e);
+            return ReturnInfo.buildError("申请源ETL查询失败", e);
+        }
+
+    }
+
+    /**
      * 批量删除申请源ETL任务
      * @param ids
      * @return

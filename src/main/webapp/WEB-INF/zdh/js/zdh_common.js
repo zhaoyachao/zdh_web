@@ -58,6 +58,7 @@ function getTablePageCommon(url){
         "sidePagination": "server",
         "pageNumber": 1,
         "pageSize": 10,
+        "pageList": [10, 20, 50, 100],
         "responseHandler": res => {
             // 关闭加载层
             layer.close(loadIndex);

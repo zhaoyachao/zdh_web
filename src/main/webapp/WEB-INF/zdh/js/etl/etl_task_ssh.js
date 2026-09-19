@@ -156,76 +156,56 @@
 
       }
 
-      $('#exampleTableEvents').bootstrapTable({
-      method: "POST",
-      url: server_context+"/etl_task_ssh_list?"+$("#etl_task_ssh_from").serialize(),
-      search: true,
-      pagination: true,
-      showRefresh: true,
-      showToggle: true,
-      showColumns: true,
-      iconSize: 'outline',
-      responseHandler:function (res) {
-          if(res.code != "200"){
-              layer.msg(res.msg);
-              return ;
-          }
-          return res.result;
-      },
-      toolbar: '#exampleTableEventsToolbar',
-      icons: {
-        refresh: 'glyphicon-repeat',
-        toggle: 'glyphicon-list-alt',
-        columns: 'glyphicon-list'
-      },
-        columns: [{
-            checkbox: true,
-            field:'state',
-            sortable:false
-        }, {
-            field: 'id',
-            title: 'ID',
-            sortable:false
-        }, {
-            field: 'ssh_context',
-            title: 'ssh 中 文 描 述 及 说 明',
-            sortable:false
-        },{
-            field: 'host',
-            title: '主机',
-            sortable:false
-        }, {
-            field: 'port',
-            title: '端口',
-            sortable:false
-        }, {
-            field: 'ssh_cmd',
-            title: 'SSH命令',
-            sortable:false,
-            cellStyle: formatTableUnit,
-            formatter: paramsMatter
-        }, {
+      var columns = [{
+          checkbox: true,
+          field:'state',
+          sortable:false
+      }, {
+          field: 'id',
+          title: 'ID',
+          sortable:false
+      }, {
+          field: 'ssh_context',
+          title: 'ssh 中 文 描 述 及 说 明',
+          sortable:false
+      },{
+          field: 'host',
+          title: '主机',
+          sortable:false
+      }, {
+          field: 'port',
+          title: '端口',
+          sortable:false
+      }, {
+          field: 'ssh_cmd',
+          title: 'SSH命令',
+          sortable:false,
+          cellStyle: formatTableUnit,
+          formatter: paramsMatter
+      }, {
           field: 'ssh_params_input',
           title: '参数',
           sortable:false,
-            cellStyle: formatTableUnit,
-            formatter: paramsMatter
+          cellStyle: formatTableUnit,
+          formatter: paramsMatter
       },{
-            field: 'create_time',
-            title: '任 务 创 建 时 间',
-            sortable:true,
-            formatter: function (value, row, index) {
-                return getMyDate(value);
-            }
-        },{
-            field: 'operate',
-            title: '常用操作按钮事件',
-            events: operateEvents,//给按钮注册事件
-            width:250,
-            formatter: operateFormatter //表格中增加按钮
-        }]
-    });
+          field: 'create_time',
+          title: '任 务 创 建 时 间',
+          sortable:true,
+          formatter: function (value, row, index) {
+              return getMyDate(value);
+          }
+      },{
+          field: 'operate',
+          title: '常用操作按钮事件',
+          events: operateEvents,//给按钮注册事件
+          width:250,
+          formatter: operateFormatter //表格中增加按钮
+      }];
 
-    var $result = $('#examplebtTableEventsResult');
+      var url = server_context+"/etl_task_ssh_list_by_page?"+$("#etl_task_ssh_from").serialize();
+      var bootstrapTableConf = getTablePageCommon(url);
+      bootstrapTableConf['columns'] = columns;
+      $('#exampleTableEvents').bootstrapTable('destroy').bootstrapTable(bootstrapTableConf);
   })();
 })(document, window, jQuery);

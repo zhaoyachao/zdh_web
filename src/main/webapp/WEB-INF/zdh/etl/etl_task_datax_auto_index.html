@@ -138,7 +138,7 @@
         $('#search').click(function () {
             loadIndex = layer.load(1);
             $('#exampleTableEvents').bootstrapTable('refresh', {
-                url: server_context+"/etl_task_datax_auto_list?"+$("#etl_task_datax_auto_form").serialize(),
+                url: server_context+"/etl_task_datax_auto_list_by_page?"+$("#etl_task_datax_auto_form").serialize(),
                 contentType: "application/json;charset=utf-8",
                 dataType: "json",
                 queryParams: function (params) {

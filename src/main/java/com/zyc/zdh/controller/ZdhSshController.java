@@ -97,6 +97,40 @@ public class ZdhSshController extends BaseController{
     }
 
     /**
+     * ssh任务明细
+     * @param ssh_context 关键字
+     * @param id 主键ID
+     * @return
+     */
+    @SentinelResource(value = "etl_task_ssh_list_by_page", blockHandler = "handleReturn")
+    @RequestMapping(value = "/etl_task_ssh_list_by_page", method = RequestMethod.POST, produces = "application/json;charset=UTF-8")
+    @ResponseBody
+    public ReturnInfo<PageResult<List<SshTaskInfo>>> etl_task_ssh_list_by_page(String ssh_context, String id, String product_code, String dim_group,  Integer limit, Integer offset) {
+        try{
+            List<SshTaskInfo> sshTaskInfos = new ArrayList<>();
+            if(!StringUtils.isEmpty(ssh_context)){
+                ssh_context=getLikeCondition(ssh_context);
+            }
+            Map<String,List<String>> dimMap = dynamicPermissionByProductAndGroup(zdhPermissionService);
+
+            Integer total = sshTaskMapper.selectCountByParams(getOwner(), ssh_context, id, product_code, dim_group, dimMap.get("product_codes"), dimMap.get("dim_groups"));
+
+            sshTaskInfos = sshTaskMapper.selectByParamsAndByPage(getOwner(), ssh_context, id, product_code, dim_group, dimMap.get("product_codes"), dimMap.get("dim_groups"), limit, offset);
+            dynamicAuth(zdhPermissionService, sshTaskInfos);
+
+            PageResult<List<SshTaskInfo>> pageResult = new PageResult<>();
+            pageResult.setTotal(total);
+            pageResult.setRows(sshTaskInfos);
+
+            return ReturnInfo.buildSuccess(pageResult);
+        }catch (Exception e){
+            LogUtil.error(this.getClass(), e);
+            return ReturnInfo.buildError("ssh任务列表查询失败", e);
+        }
+
+    }
+
+    /**
      * 删除ssh任务
      * @param ids id数组
      * @return

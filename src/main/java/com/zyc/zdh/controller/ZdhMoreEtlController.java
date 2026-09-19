@@ -3,6 +3,7 @@ package com.zyc.zdh.controller;
 import com.alibaba.csp.sentinel.annotation.SentinelResource;
 import com.zyc.zdh.dao.primary.EtlMoreTaskMapper;
 import com.zyc.zdh.entity.EtlMoreTaskInfo;
+import com.zyc.zdh.entity.PageResult;
 import com.zyc.zdh.entity.RETURN_CODE;
 import com.zyc.zdh.entity.ReturnInfo;
 import com.zyc.zdh.job.SnowflakeIdWorker;
@@ -93,6 +94,37 @@ public class ZdhMoreEtlController extends BaseController {
         }catch (Exception e){
             LogUtil.error(this.getClass(), e);
             return ReturnInfo.buildError("多源ETL任务查询失败", e);
+        }
+
+    }
+
+    @SentinelResource(value = "etl_task_more_list_by_page", blockHandler = "handleReturn")
+    @RequestMapping(value = "/etl_task_more_list_by_page", method = RequestMethod.POST, produces = "application/json;charset=UTF-8")
+    @ResponseBody
+    public ReturnInfo<PageResult<List<EtlMoreTaskInfo>>> etl_task_more_list_by_page(String etl_context, String file_name, String product_code, String dim_group, Integer limit, Integer offset) {
+        try{
+            List<EtlMoreTaskInfo> etlMoreTaskInfos = new ArrayList<EtlMoreTaskInfo>();
+            if(!StringUtils.isEmpty(etl_context)){
+                etl_context=getLikeCondition(etl_context);
+            }
+            if(!StringUtils.isEmpty(file_name)){
+                file_name=getLikeCondition(file_name);
+            }
+            Map<String,List<String>> dimMap = dynamicPermissionByProductAndGroup(zdhPermissionService);
+
+            Integer total = etlMoreTaskMapper.selectCountByParams(getOwner(),etl_context,file_name, product_code, dim_group, dimMap.get("product_codes"), dimMap.get("dim_groups"));
+
+            etlMoreTaskInfos = etlMoreTaskMapper.selectByParamsAndByPage(getOwner(), etl_context, file_name, product_code, dim_group, dimMap.get("product_codes"), dimMap.get("dim_groups"), limit, offset);
+            dynamicAuth(zdhPermissionService, etlMoreTaskInfos);
+
+            PageResult<List<EtlMoreTaskInfo>> pageResult=new PageResult<>();
+            pageResult.setTotal(total);
+            pageResult.setRows(etlMoreTaskInfos);
+
+            return ReturnInfo.buildSuccess(pageResult);
+        }catch (Exception e){
+            LogUtil.error(this.getClass(), e);
+            return ReturnInfo.buildError("单源ETL任务列表查询失败", e);
         }
 
     }

@@ -156,52 +156,30 @@
 
       }
 
-      $('#exampleTableEvents').bootstrapTable({
-      method: "POST",
-      url: server_context+"/sql_task_list?"+$("#sql_task_form").serialize(),
-      search: true,
-      pagination: true,
-      showRefresh: true,
-      showToggle: true,
-      showColumns: true,
-      iconSize: 'outline',
-      responseHandler:function (res) {
-          if(res.code != "200"){
-              layer.msg(res.msg);
-              return ;
-          }
-          return res.result;
-      },
-      toolbar: '#exampleTableEventsToolbar',
-      icons: {
-        refresh: 'glyphicon-repeat',
-        toggle: 'glyphicon-list-alt',
-        columns: 'glyphicon-list'
-      },
-        columns: [{
-            checkbox: true,
-            field:'state',
-            sortable:false
-        }, {
-            field: 'id',
-            title: 'ID',
-            sortable:false
-        }, {
-            field: 'sql_context',
-            title: 'sql 中 文 描 述 及 说 明',
-            sortable:false
-        }, {
-            field: 'etl_sql',
-            title: 'SQL处理逻辑',
-            sortable:false,
-            cellStyle: formatTableUnit,
-            formatter: paramsMatter
-        }, {
+      var columns = [{
+          checkbox: true,
+          field:'state',
+          sortable:false
+      }, {
+          field: 'id',
+          title: 'ID',
+          sortable:false
+      }, {
+          field: 'sql_context',
+          title: 'sql 中 文 描 述 及 说 明',
+          sortable:false
+      }, {
+          field: 'etl_sql',
+          title: 'SQL处理逻辑',
+          sortable:false,
+          cellStyle: formatTableUnit,
+          formatter: paramsMatter
+      }, {
           field: 'data_sources_params_input',
           title: '输入数据源参数',
           sortable:false,
-            cellStyle: formatTableUnit,
-            formatter: paramsMatter
+          cellStyle: formatTableUnit,
+          formatter: paramsMatter
       },{
           field: 'data_sources_choose_output',
           title: '输出数据源ID',
@@ -222,30 +200,32 @@
           field: 'data_sources_params_output',
           title: '输出数据源参数',
           sortable:false,
-            cellStyle: formatTableUnit,
-            formatter: paramsMatter
+          cellStyle: formatTableUnit,
+          formatter: paramsMatter
       },{
-            field: 'create_time',
-            title: '任 务 创 建 时 间',
-            sortable:true,
-            formatter: function (value, row, index) {
-                return getMyDate(value);
-            }
-        },{
-            field: 'data_sources_clear_output',
-            title: '输出数据删除条件',
-            sortable:false,
-            cellStyle: formatTableUnit,
-            formatter: paramsMatter
-        },{
-            field: 'operate',
-            title: '常用操作按钮事件',
-            events: operateEvents,//给按钮注册事件
-            width:250,
-            formatter: operateFormatter //表格中增加按钮
-        }]
-    });
+          field: 'create_time',
+          title: '任 务 创 建 时 间',
+          sortable:true,
+          formatter: function (value, row, index) {
+              return getMyDate(value);
+          }
+      },{
+          field: 'data_sources_clear_output',
+          title: '输出数据删除条件',
+          sortable:false,
+          cellStyle: formatTableUnit,
+          formatter: paramsMatter
+      },{
+          field: 'operate',
+          title: '常用操作按钮事件',
+          events: operateEvents,//给按钮注册事件
+          width:250,
+          formatter: operateFormatter //表格中增加按钮
+      }];
 
-    var $result = $('#examplebtTableEventsResult');
+      var url = server_context+"/sql_task_list_by_page?"+$("#sql_task_form").serialize();
+      var bootstrapTableConf = getTablePageCommon(url);
+      bootstrapTableConf['columns'] = columns;
+      $('#exampleTableEvents').bootstrapTable('destroy').bootstrapTable(bootstrapTableConf);
   })();
 })(document, window, jQuery);

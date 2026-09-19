@@ -186,108 +186,88 @@
           }
       };
 
-      $('#exampleTableEvents').bootstrapTable({
-      method: "POST",
-      url: server_context+"/etl_task_unstructure_list?"+$("#etl_task_unstructure_from").serialize(),
-      search: true,
-      pagination: true,
-      showRefresh: true,
-      showToggle: true,
-      showColumns: true,
-      iconSize: 'outline',
-      responseHandler:function (res) {
-          if(res.code != "200"){
-              layer.msg(res.msg);
-              return ;
-          }
-          return res.result;
-      },
-      toolbar: '#exampleTableEventsToolbar',
-      icons: {
-        refresh: 'glyphicon-repeat',
-        toggle: 'glyphicon-list-alt',
-        columns: 'glyphicon-list'
-      },
-        columns: [{
-            checkbox: true,
-            field:'state',
-            sortable:false
-        }, {
-            field: 'id',
-            title: 'ID',
-            sortable:false
-        }, {
-            field: 'unstructure_context',
-            title: '非结构化 中 文 描 述 及 说 明',
-            sortable:false
-        },{
-            field: 'project_id',
-            title: '项目名',
-            sortable:false
-        }, {
-            field: 'data_sources_choose_file_input',
-            title: '文件读取源',
-            sortable:false
-        }, {
-            field: 'input_path',
-            title: '文件读取路径',
-            sortable:false
-        }, {
-            field: 'data_sources_choose_file_output',
-            title: '文件输出源',
-            sortable:false
-        },{
-            field: 'output_path',
-            title: '文件输出路径',
-            sortable:false
-        }, {
-            field: 'data_sources_choose_jdbc_output',
-            title: '元数据输出源',
-            sortable:false
-        },{
-            field: 'etl_sql',
-            title: '数据处理逻辑',
-            sortable:false,
-            cellStyle: formatTableUnit,
-            formatter: paramsMatter
-        }, {
+      var columns = [{
+          checkbox: true,
+          field:'state',
+          sortable:false
+      }, {
+          field: 'id',
+          title: 'ID',
+          sortable:false
+      }, {
+          field: 'unstructure_context',
+          title: '非结构化 中 文 描 述 及 说 明',
+          sortable:false
+      },{
+          field: 'project_id',
+          title: '项目名',
+          sortable:false
+      }, {
+          field: 'data_sources_choose_file_input',
+          title: '文件读取源',
+          sortable:false
+      }, {
+          field: 'input_path',
+          title: '文件读取路径',
+          sortable:false
+      }, {
+          field: 'data_sources_choose_file_output',
+          title: '文件输出源',
+          sortable:false
+      },{
+          field: 'output_path',
+          title: '文件输出路径',
+          sortable:false
+      }, {
+          field: 'data_sources_choose_jdbc_output',
+          title: '元数据输出源',
+          sortable:false
+      },{
+          field: 'etl_sql',
+          title: '数据处理逻辑',
+          sortable:false,
+          cellStyle: formatTableUnit,
+          formatter: paramsMatter
+      }, {
           field: 'unstructure_params_output',
           title: '参数',
           sortable:false,
-            cellStyle: formatTableUnit,
-            formatter: paramsMatter
+          cellStyle: formatTableUnit,
+          formatter: paramsMatter
       }, {
-            field: 'status',
-            title: '执行记录',
-            sortable: true,
-            width:250,
-            events: operateEvents3,//给按钮注册事件
-            formatter: function (value, row, index) {
-                return [
-                    '<div style="text-align:center" >'+
-                    '<div class="btn-group">'+
-                    '<button type="button" id="unstructure_log" class="btn btn-warning btn-xs">执行记录</button>'+
-                    '</div>'+
-                    '</div>'
-                ].join('');
-            }
+          field: 'status',
+          title: '执行记录',
+          sortable: true,
+          width:250,
+          events: operateEvents3,//给按钮注册事件
+          formatter: function (value, row, index) {
+              return [
+                  '<div style="text-align:center" >'+
+                  '<div class="btn-group">'+
+                  '<button type="button" id="unstructure_log" class="btn btn-warning btn-xs">执行记录</button>'+
+                  '</div>'+
+                  '</div>'
+              ].join('');
+          }
 
-        },{
-            field: 'create_time',
-            title: '任 务 创 建 时 间',
-            sortable:true,
-            formatter: function (value, row, index) {
-                return getMyDate(value);
-            }
-        },{
-            field: 'operate',
-            title: '常用操作按钮事件',
-            events: operateEvents,//给按钮注册事件
-            width:250,
-            formatter: operateFormatter //表格中增加按钮
-        }]
-    });
+      },{
+          field: 'create_time',
+          title: '任 务 创 建 时 间',
+          sortable:true,
+          formatter: function (value, row, index) {
+              return getMyDate(value);
+          }
+      },{
+          field: 'operate',
+          title: '常用操作按钮事件',
+          events: operateEvents,//给按钮注册事件
+          width:250,
+          formatter: operateFormatter //表格中增加按钮
+      }];
 
-    var $result = $('#examplebtTableEventsResult');
+      var url = server_context+"/etl_task_unstructure_list_by_page?"+$("#etl_task_unstructure_from").serialize();
+      var bootstrapTableConf = getTablePageCommon(url);
+      bootstrapTableConf['columns'] = columns;
+      $('#exampleTableEvents').bootstrapTable('destroy').bootstrapTable(bootstrapTableConf);
   })();
 })(document, window, jQuery);

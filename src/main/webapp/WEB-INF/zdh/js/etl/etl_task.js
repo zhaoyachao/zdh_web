@@ -161,80 +161,59 @@
 
       }
 
-      $('#exampleTableEvents').bootstrapTable({
-      method: "POST",
-      url: server_context+"/etl_task_list2?"+$("#etl_task_form").serialize(),
-      search: true,
-      pagination: true,
-      showRefresh: true,
-      showToggle: true,
-      showColumns: true,
-      iconSize: 'outline',
-          responseHandler:function (res) {
-              if(res.code != "200"){
-                  layer.msg(res.msg);
-              }
-              return res.result;
-          },
-      toolbar: '#exampleTableEventsToolbar',
-      icons: {
-        refresh: 'glyphicon-repeat',
-        toggle: 'glyphicon-list-alt',
-        columns: 'glyphicon-list'
-      },
-        columns: [{
-            checkbox: true,
-            field:'state',
-            sortable:false
-        }, {
-            field: 'id',
-            title: 'ID',
-            sortable:false
-        }, {
-            field: 'etl_context',
-            title: 'etl 中 文 描 述 及 说 明',
-            sortable:false
-        },{
-            field: 'data_sources_choose_input',
-            title: '输入数据源ID',
-            sortable:false
-        }, {
-            field: 'data_source_type_input',
-            title: '输入数据源类型',
-            sortable:false
-        }, {
-            field: 'data_sources_table_name_input',
-            title: '输入数据源表',
-            sortable:false
-        }, {
+      var columns = [{
+          checkbox: true,
+          field:'state',
+          sortable:false
+      }, {
+          field: 'id',
+          title: 'ID',
+          sortable:false
+      }, {
+          field: 'etl_context',
+          title: 'etl 中 文 描 述 及 说 明',
+          sortable:false
+      },{
+          field: 'data_sources_choose_input',
+          title: '输入数据源ID',
+          sortable:false
+      }, {
+          field: 'data_source_type_input',
+          title: '输入数据源类型',
+          sortable:false
+      }, {
+          field: 'data_sources_table_name_input',
+          title: '输入数据源表',
+          sortable:false
+      }, {
           field: 'data_sources_table_columns',
           title: '输入数据源表字段',
           sortable:false,
           cellStyle: formatTableUnit,
           formatter: paramsMatter
       }, {
-            field: 'data_sources_file_name_input',
-            title: '输入数据源文件',
-            sortable:false
-        }, {
-            field: 'data_sources_file_columns',
-            title: '输入数据源文件SCHEMA',
-            sortable:false,
-            cellStyle: formatTableUnit,
-            formatter: paramsMatter
-        }, {
+          field: 'data_sources_file_name_input',
+          title: '输入数据源文件',
+          sortable:false
+      }, {
+          field: 'data_sources_file_columns',
+          title: '输入数据源文件SCHEMA',
+          sortable:false,
+          cellStyle: formatTableUnit,
+          formatter: paramsMatter
+      }, {
           field: 'data_sources_params_input',
           title: '输入数据源参数',
           sortable:false,
-            cellStyle: formatTableUnit,
-            formatter: paramsMatter
+          cellStyle: formatTableUnit,
+          formatter: paramsMatter
       }, {
-            field: 'data_sources_filter_input',
-            title: '输入数据源过滤条件',
-            sortable:false,
-            cellStyle: formatTableUnit,
-            formatter: paramsMatter
-        },{
+          field: 'data_sources_filter_input',
+          title: '输入数据源过滤条件',
+          sortable:false,
+          cellStyle: formatTableUnit,
+          formatter: paramsMatter
+      },{
           field: 'data_sources_choose_output',
           title: '输出数据源ID',
           sortable:false
@@ -254,35 +233,40 @@
           field: 'data_sources_params_output',
           title: '输出数据源参数',
           sortable:false,
-            cellStyle: formatTableUnit,
-            formatter: paramsMatter
+          cellStyle: formatTableUnit,
+          formatter: paramsMatter
       },{
-            field: 'create_time',
-            title: '任 务 创 建 时 间',
-            sortable:true,
-            formatter: function (value, row, index) {
-                return getMyDate(value);
-            }
-        },{
-            field: 'data_sources_clear_output',
-            title: '输出数据删除条件',
-            sortable:false,
-            cellStyle: formatTableUnit,
-            formatter: paramsMatter
-        },{
+          field: 'create_time',
+          title: '任 务 创 建 时 间',
+          sortable:true,
+          formatter: function (value, row, index) {
+              return getMyDate(value);
+          }
+      },{
+          field: 'data_sources_clear_output',
+          title: '输出数据删除条件',
+          sortable:false,
+          cellStyle: formatTableUnit,
+          formatter: paramsMatter
+      },{
           field: 'column_datas',
           title: '输入输出字段映射',
           sortable:false,
           cellStyle: formatTableUnit,
           formatter: paramsMatter
       },{
-            field: 'operate',
-            title: '常用操作按钮事件',
-            events: operateEvents,//给按钮注册事件
-            width:250,
-            formatter: operateFormatter //表格中增加按钮
-        }]
-    });
+          field: 'operate',
+          title: '常用操作按钮事件',
+          events: operateEvents,//给按钮注册事件
+          width:250,
+          formatter: operateFormatter //表格中增加按钮
+      }];
+
+      var url = server_context+"/etl_task_list_by_page?"+$("#etl_task_form").serialize();
+      var bootstrapTableConf = getTablePageCommon(url);
+      bootstrapTableConf['columns'] = columns;
+      $('#exampleTableEvents').bootstrapTable('destroy').bootstrapTable(bootstrapTableConf);
+
 
   })();
 })(document, window, jQuery);

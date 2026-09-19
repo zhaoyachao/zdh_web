@@ -10,6 +10,7 @@ import com.zyc.zdh.service.ZdhPermissionService;
 import com.zyc.zdh.util.*;
 import org.apache.commons.io.IOUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.ibatis.session.RowBounds;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.transaction.annotation.Propagation;
@@ -132,6 +133,59 @@ public class ZdhUnstructureController extends BaseController{
             dynamicAuth(zdhPermissionService, etlTaskUnstructureInfos);
 
             return ReturnInfo.buildSuccess(etlTaskUnstructureInfos);
+        }catch (Exception e){
+            LogUtil.error(this.getClass(), e);
+            return ReturnInfo.buildError("查询失败", e);
+        }
+
+    }
+
+
+    /**
+     *  非结构化任务列表
+     * @param unstructure_context 关键字
+     * @param id id
+     * @return
+     */
+    @SentinelResource(value = "etl_task_unstructure_list_by_page", blockHandler = "handleReturn")
+    @RequestMapping(value = "/etl_task_unstructure_list_by_page", method = RequestMethod.POST, produces = "application/json;charset=UTF-8")
+    @ResponseBody
+    public ReturnInfo<PageResult<List<EtlTaskUnstructureInfo>>> etl_task_unstructure_list_by_page(String unstructure_context, String id, String product_code, String dim_group, Integer limit, Integer offset) {
+
+        try{
+            List<EtlTaskUnstructureInfo> etlTaskUnstructureInfos = new ArrayList<>();
+
+            Example example=new Example(EtlTaskUnstructureInfo.class);
+            Example.Criteria criteria=example.createCriteria();
+            //criteria.andEqualTo("owner",getOwner());
+            criteria.andEqualTo("is_delete", Const.NOT_DELETE);
+            //动态增加数据权限控制
+            dynamicPermissionByProductAndGroup(zdhPermissionService, criteria);
+
+            if(!StringUtils.isEmpty(product_code)){
+                criteria.andEqualTo("product_code", product_code);
+            }
+            if(!StringUtils.isEmpty(dim_group)){
+                criteria.andEqualTo("dim_group", dim_group);
+            }
+
+            if(!StringUtils.isEmpty(id)){
+                criteria.andEqualTo("id", id);
+            }
+            if(!StringUtils.isEmpty(unstructure_context)){
+                criteria.andLike("unstructure_context", getLikeCondition(unstructure_context));
+            }
+            example.setOrderByClause("id desc");
+
+            Integer total = etlTaskUnstructureMapper.selectCountByExample(example);
+            etlTaskUnstructureInfos = etlTaskUnstructureMapper.selectByExampleAndRowBounds(example, new RowBounds(offset,limit));
+            dynamicAuth(zdhPermissionService, etlTaskUnstructureInfos);
+
+            PageResult<List<EtlTaskUnstructureInfo>> pageResult = new PageResult<>();
+            pageResult.setTotal(total);
+            pageResult.setRows(etlTaskUnstructureInfos);
+
+            return ReturnInfo.buildSuccess(pageResult);
         }catch (Exception e){
             LogUtil.error(this.getClass(), e);
             return ReturnInfo.buildError("查询失败", e);

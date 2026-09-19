@@ -5145,6 +5145,37 @@
     INSERT INTO resource_tree_info
     (id, parent, `text`, `level`, owner, icon, resource_desc, `order`, is_enable, create_time, update_time, url, resource_type, notice_title, event_code, product_code, qps)
     VALUES(1546181206243020803, '1546181173334511616', '场景推送记录列表页面-删除', '5', 'zyc', 'fa fa-coffee', '', '7', '1', '2026-09-06 15:32:06', '2026-09-06 15:32:06', 'push_scene_exec_log_delete', '5', '', '', 'zdh', '');
+    INSERT INTO resource_tree_info
+    (id, parent, `text`, `level`, owner, icon, resource_desc, `order`, is_enable, create_time, update_time, url, resource_type, notice_title, event_code, product_code, qps)
+    VALUES(1550899852357931008, '916107476942721024', '分页查询', '4', 'zyc', 'fa fa-coffee', '', '1', '1', '2026-09-19 16:02:19', '2026-09-19 16:02:19', 'etl_task_datax_list_by_page', '5', '', '', 'zdh', '');
+    INSERT INTO resource_tree_info
+    (id, parent, `text`, `level`, owner, icon, resource_desc, `order`, is_enable, create_time, update_time, url, resource_type, notice_title, event_code, product_code, qps)
+    VALUES(1550900327765512192, '839152432125579264', '发布原ETL-分页查询列表', '4', 'zyc', 'fa fa-coffee', '', '1', '1', '2026-09-19 16:04:12', '2026-09-19 16:04:12', 'etl_task_apply_list_by_page', '5', '', '', 'zdh', '');
+    INSERT INTO resource_tree_info
+    (id, parent, `text`, `level`, owner, icon, resource_desc, `order`, is_enable, create_time, update_time, url, resource_type, notice_title, event_code, product_code, qps)
+    VALUES(1550900508598734848, '802931116691427328', 'SSH任务-分页查询', '4', 'zyc', 'fa fa-coffee', '', '1', '1', '2026-09-19 16:04:56', '2026-09-19 16:04:56', 'etl_task_ssh_list_by_page', '5', '', '', 'zdh', '');
+    INSERT into resource_tree_info
+    (id, parent, `text`, `level`, owner, icon, resource_desc, `order`, is_enable, create_time, update_time, url, resource_type, notice_title, event_code, product_code, qps)
+    VALUES(1550900670528229376, '802919157430489088', 'SparkSql任务-分页查询列表', '4', 'zyc', 'fa fa-coffee', '', '1', '1', '2026-09-19 16:05:34', '2026-09-19 16:05:34', 'sql_task_list_by_page', '5', '', '', 'zdh', '');
+    INSERT INTO resource_tree_info
+    (id, parent, `text`, `level`, owner, icon, resource_desc, `order`, is_enable, create_time, update_time, url, resource_type, notice_title, event_code, product_code, qps)
+    VALUES(1550900830381543424, '802919044364636160', '多源ETL-分页查询列表', '4', 'zyc', 'fa fa-coffee', '', '1', '1', '2026-09-19 16:06:12', '2026-09-19 16:06:12', 'etl_task_more_list_by_page', '5', '', '', 'zdh', '');
+    INSERT INTO resource_tree_info
+    (id, parent, `text`, `level`, owner, icon, resource_desc, `order`, is_enable, create_time, update_time, url, resource_type, notice_title, event_code, product_code, qps)
+    VALUES(1550900956353269760, '802918760057933824', 'ETL任务-分页查询列表', '4', 'zyc', 'fa fa-coffee', '', '1', '1', '2026-09-19 16:06:42', '2026-09-19 16:06:42', 'etl_task_list_by_page', '5', '', '', 'zdh', '');
+    INSERT INTO resource_tree_info
+    (id, parent, `text`, `level`, owner, icon, resource_desc, `order`, is_enable, create_time, update_time, url, resource_type, notice_title, event_code, product_code, qps)
+    VALUES(1550901178974343168, '858320387178500096', 'FlinkSql任务-分页查询列表', '4', 'zyc', 'fa fa-coffee', '', '1', '1', '2026-09-19 16:07:35', '2026-09-19 16:07:35', 'etl_task_flink_list_by_page', '5', '', '', 'zdh', '');
+    INSERT INTO resource_tree_info
+    (id, parent, `text`, `level`, owner, icon, resource_desc, `order`, is_enable, create_time, update_time, url, resource_type, notice_title, event_code, product_code, qps)
+    VALUES(1550901331714117632, '913940784099627008', 'jdbc任务-分页查询列表', '4', 'zyc', 'fa fa-coffee', '', '1', '1', '2026-09-19 16:08:12', '2026-09-19 16:08:12', 'etl_task_jdbc_list_by_page', '5', '', '', 'zdh', '');
+    INSERT INTO resource_tree_info
+    (id, parent, `text`, `level`, owner, icon, resource_desc, `order`, is_enable, create_time, update_time, url, resource_type, notice_title, event_code, product_code, qps)
+    VALUES(1550901593275109376, '943266657919307776', '非结构化采集-分页列表', '4', 'zyc', 'fa fa-coffee', '', '1', '1', '2026-09-19 16:09:14', '2026-09-19 16:09:14', 'etl_task_unstructure_list_by_page', '5', '', '', 'zdh', '');
+    INSERT INTO resource_tree_info
+    (id, parent, `text`, `level`, owner, icon, resource_desc, `order`, is_enable, create_time, update_time, url, resource_type, notice_title, event_code, product_code, qps)
+    VALUES(1550901752688021504, '967380640318099456', '日志采集-分页查询列表', '4', 'zyc', 'fa fa-coffee', '', '1', '1', '2026-09-19 16:09:52', '2026-09-19 16:09:52', 'etl_task_log_list_by_page', '5', '', '', 'zdh', '');
+
 
     alter table push_template_draft_info add column template_config text COMMENT '通道模版配置';
     alter table push_template_info add column template_config text COMMENT '通道模版配置';

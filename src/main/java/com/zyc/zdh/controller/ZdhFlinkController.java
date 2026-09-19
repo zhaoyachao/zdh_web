@@ -3,10 +3,7 @@ package com.zyc.zdh.controller;
 import com.alibaba.csp.sentinel.annotation.SentinelResource;
 import com.zyc.zdh.dao.primary.EtlTaskFlinkMapper;
 import com.zyc.zdh.dao.primary.EtlTaskUpdateLogsMapper;
-import com.zyc.zdh.entity.EtlTaskFlinkInfo;
-import com.zyc.zdh.entity.EtlTaskUpdateLogs;
-import com.zyc.zdh.entity.RETURN_CODE;
-import com.zyc.zdh.entity.ReturnInfo;
+import com.zyc.zdh.entity.*;
 import com.zyc.zdh.job.SnowflakeIdWorker;
 import com.zyc.zdh.service.ZdhPermissionService;
 import com.zyc.zdh.util.Const;
@@ -80,6 +77,42 @@ public class ZdhFlinkController extends BaseController {
             dynamicAuth(zdhPermissionService, sqlTaskInfos);
 
             return ReturnInfo.buildSuccess(sqlTaskInfos);
+        }catch (Exception e){
+            LogUtil.error(this.getClass(), e);
+            return ReturnInfo.buildError("flink任务列表查询失败", e);
+        }
+
+    }
+
+    /**
+     * 模糊查询flink任务
+     *
+     * @param sql_context sql任务说明
+     * @param id          sql任务id
+     * @return
+     */
+    @SentinelResource(value = "etl_task_flink_list_by_page", blockHandler = "handleReturn")
+    @RequestMapping(value = "/etl_task_flink_list_by_page", method = RequestMethod.POST, produces = "application/json;charset=UTF-8")
+    @ResponseBody
+    public ReturnInfo<PageResult<List<EtlTaskFlinkInfo>>> etl_task_flink_list_by_page(String sql_context, String id, String product_code, String dim_group, Integer limit, Integer offset) {
+
+        try{
+            List<EtlTaskFlinkInfo> sqlTaskInfos = new ArrayList<>();
+            if(!StringUtils.isEmpty(sql_context)){
+                sql_context=getLikeCondition(sql_context);
+            }
+            Map<String,List<String>> dimMap = dynamicPermissionByProductAndGroup(zdhPermissionService);
+
+            Integer total = etlTaskFlinkMapper.selectCountByParams(getOwner(), sql_context, id, product_code, dim_group, dimMap.get("product_codes"), dimMap.get("dim_groups"));
+
+            sqlTaskInfos = etlTaskFlinkMapper.selectByParamsAndByPage(getOwner(), sql_context, id, product_code, dim_group, dimMap.get("product_codes"), dimMap.get("dim_groups"), limit, offset);
+            dynamicAuth(zdhPermissionService, sqlTaskInfos);
+
+            PageResult<List<EtlTaskFlinkInfo>> pageResult = new PageResult<>();
+            pageResult.setTotal(total);
+            pageResult.setRows(sqlTaskInfos);
+
+            return ReturnInfo.buildSuccess(pageResult);
         }catch (Exception e){
             LogUtil.error(this.getClass(), e);
             return ReturnInfo.buildError("flink任务列表查询失败", e);

@@ -72,10 +72,10 @@ public class ZdhEtlDataxAutoController extends BaseController{
      * @param file_name 数据源关键字
      * @return
      */
-    @SentinelResource(value = "etl_task_datax_auto_list", blockHandler = "handleReturn")
-    @RequestMapping(value = "/etl_task_datax_auto_list", method = RequestMethod.POST, produces = "application/json;charset=UTF-8")
+    @SentinelResource(value = "etl_task_datax_auto_list_by_page", blockHandler = "handleReturn")
+    @RequestMapping(value = "/etl_task_datax_auto_list_by_page", method = RequestMethod.POST, produces = "application/json;charset=UTF-8")
     @ResponseBody
-    public ReturnInfo<PageResult<List<EtlTaskDataxAutoInfo>>> etl_task_datax_auto_list(String etl_context, String file_name,int limit, int offset, String product_code, String dim_group) {
+    public ReturnInfo<PageResult<List<EtlTaskDataxAutoInfo>>> etl_task_datax_auto_list_by_page(String etl_context, String file_name,int limit, int offset, String product_code, String dim_group) {
         try{
             EtlTaskDataxAutoInfo etlTaskDataxAutoInfo = new EtlTaskDataxAutoInfo();
             Example example = new Example(etlTaskDataxAutoInfo.getClass());

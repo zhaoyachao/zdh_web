@@ -97,6 +97,42 @@ public class ZdhSqlController extends BaseController {
     }
 
     /**
+     * 分页模糊查询Sql任务
+     *
+     * @param sql_context sql任务说明
+     * @param id          sql任务id
+     * @return
+     */
+    @SentinelResource(value = "sql_task_list_by_page", blockHandler = "handleReturn")
+    @RequestMapping(value = "/sql_task_list_by_page", method = RequestMethod.POST, produces = "application/json;charset=UTF-8")
+    @ResponseBody
+    public ReturnInfo<PageResult<List<SqlTaskInfo>>> sql_task_list_by_page(String sql_context, String id, String product_code, String dim_group, Integer limit, Integer offset) {
+
+        try{
+            List<SqlTaskInfo> sqlTaskInfos = new ArrayList<>();
+            if(!StringUtils.isEmpty(sql_context)){
+                sql_context=getLikeCondition(sql_context);
+            }
+            Map<String,List<String>> dimMap = dynamicPermissionByProductAndGroup(zdhPermissionService);
+
+            Integer total = sqlTaskMapper.selectCountByParams(getOwner(), sql_context, id, product_code, dim_group, dimMap.get("product_codes"), dimMap.get("dim_groups"));
+
+            sqlTaskInfos = sqlTaskMapper.selectByParamsAndByPage(getOwner(), sql_context, id, product_code, dim_group, dimMap.get("product_codes"), dimMap.get("dim_groups"), limit, offset);
+            dynamicAuth(zdhPermissionService, sqlTaskInfos);
+
+            PageResult<List<SqlTaskInfo>> pageResult = new PageResult<>();
+            pageResult.setTotal(total);
+            pageResult.setRows(sqlTaskInfos);
+
+            return ReturnInfo.buildSuccess(pageResult);
+        }catch (Exception e){
+            LogUtil.error(this.getClass(), e);
+            return ReturnInfo.buildError("sparksql任务列表", e);
+        }
+
+    }
+
+    /**
      * 批量删除sql任务
      *
      * @param ids

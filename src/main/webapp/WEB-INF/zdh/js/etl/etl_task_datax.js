@@ -156,70 +156,51 @@
 
       }
 
-      $('#exampleTableEvents').bootstrapTable({
-      method: "POST",
-      url: server_context+"/etl_task_datax_list?"+$("#etl_task_datax_from").serialize(),
-      search: true,
-      pagination: true,
-      showRefresh: true,
-      showToggle: true,
-      showColumns: true,
-      iconSize: 'outline',
-      responseHandler:function (res) {
-          if(res.code != "200"){
-              layer.msg(data.msg);
-              return ;
+      var columns = [{
+          checkbox: true,
+          field:'state',
+          sortable:false
+      }, {
+          field: 'id',
+          title: 'ID',
+          sortable:false
+      }, {
+          field: 'datax_context',
+          title: 'datax 中 文 描 述 及 说 明',
+          sortable:false
+      },{
+          field: 'data_sources_choose_input',
+          title: '数据源ID',
+          sortable:false
+      }, {
+          field: 'data_source_type_input',
+          title: '数据源类型',
+          sortable:false
+      }, {
+          field: 'datax_json',
+          title: 'DATAX配置',
+          sortable:false,
+          cellStyle: formatTableUnit,
+          formatter: paramsMatter
+      },{
+          field: 'create_time',
+          title: '任 务 创 建 时 间',
+          sortable:true,
+          formatter: function (value, row, index) {
+              return getMyDate(value);
           }
-          return res.result;
-      },
-      toolbar: '#exampleTableEventsToolbar',
-      icons: {
-        refresh: 'glyphicon-repeat',
-        toggle: 'glyphicon-list-alt',
-        columns: 'glyphicon-list'
-      },
-        columns: [{
-            checkbox: true,
-            field:'state',
-            sortable:false
-        }, {
-            field: 'id',
-            title: 'ID',
-            sortable:false
-        }, {
-            field: 'datax_context',
-            title: 'datax 中 文 描 述 及 说 明',
-            sortable:false
-        },{
-            field: 'data_sources_choose_input',
-            title: '数据源ID',
-            sortable:false
-        }, {
-            field: 'data_source_type_input',
-            title: '数据源类型',
-            sortable:false
-        }, {
-            field: 'datax_json',
-            title: 'DATAX配置',
-            sortable:false,
-            cellStyle: formatTableUnit,
-            formatter: paramsMatter
-        },{
-            field: 'create_time',
-            title: '任 务 创 建 时 间',
-            sortable:true,
-            formatter: function (value, row, index) {
-                return getMyDate(value);
-            }
-        },{
-            field: 'operate',
-            title: '常用操作按钮事件',
-            events: operateEvents,//给按钮注册事件
-            width:250,
-            formatter: operateFormatter //表格中增加按钮
-        }]
-    });
+      },{
+          field: 'operate',
+          title: '常用操作按钮事件',
+          events: operateEvents,//给按钮注册事件
+          width:250,
+          formatter: operateFormatter //表格中增加按钮
+      }];
 
-    var $result = $('#examplebtTableEventsResult');
+      var url = server_context+"/etl_task_datax_list_by_page?"+$("#etl_task_datax_from").serialize();
+      var bootstrapTableConf = getTablePageCommon(url);
+      bootstrapTableConf['columns'] = columns;
+      $('#exampleTableEvents').bootstrapTable('destroy').bootstrapTable(bootstrapTableConf);
+
   })();
 })(document, window, jQuery);

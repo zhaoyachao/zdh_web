@@ -3,6 +3,7 @@ package com.zyc.zdh.controller;
 import com.alibaba.csp.sentinel.annotation.SentinelResource;
 import com.zyc.zdh.dao.primary.EtlTaskLogMapper;
 import com.zyc.zdh.entity.EtlTaskLogInfo;
+import com.zyc.zdh.entity.PageResult;
 import com.zyc.zdh.entity.RETURN_CODE;
 import com.zyc.zdh.entity.ReturnInfo;
 import com.zyc.zdh.job.SnowflakeIdWorker;
@@ -10,6 +11,7 @@ import com.zyc.zdh.service.ZdhPermissionService;
 import com.zyc.zdh.util.Const;
 import com.zyc.zdh.util.LogUtil;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.ibatis.session.RowBounds;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.transaction.annotation.Propagation;
@@ -99,6 +101,56 @@ public class ZdhEtlLogController extends BaseController{
             dynamicAuth(zdhPermissionService, list);
 
             return ReturnInfo.buildSuccess(list);
+        }catch (Exception e){
+            LogUtil.error(this.getClass(), e);
+            return ReturnInfo.buildError("查询失败", e);
+        }
+
+    }
+
+    /**
+     * 根据条件模糊查询任务信息
+     * @param log_context 关键字
+     * @return
+     */
+    @SentinelResource(value = "etl_task_log_list_by_page", blockHandler = "handleReturn")
+    @RequestMapping(value = "/etl_task_log_list_by_page", method = RequestMethod.POST, produces = "application/json;charset=UTF-8")
+    @ResponseBody
+    public ReturnInfo<PageResult<List<EtlTaskLogInfo>>> etl_task_log_list_by_page(String log_context, String product_code, String dim_group, Integer limit, Integer offset) {
+        try{
+            List<EtlTaskLogInfo> list = new ArrayList<>();
+            Example example = new Example(EtlTaskLogInfo.class);
+
+            Example.Criteria criteria = example.createCriteria();
+            //criteria.andEqualTo("owner", getOwner());
+            criteria.andEqualTo("is_delete", Const.NOT_DELETE);
+            //动态增加数据权限控制
+            dynamicPermissionByProductAndGroup(zdhPermissionService, criteria);
+            if(!StringUtils.isEmpty(product_code)){
+                criteria.andEqualTo("product_code", product_code);
+            }
+            if(!StringUtils.isEmpty(dim_group)){
+                criteria.andEqualTo("dim_group", dim_group);
+            }
+
+            Example.Criteria criteria2 = example.createCriteria();
+            if (!StringUtils.isEmpty(log_context)) {
+                criteria2.andLike("log_context", getLikeCondition(log_context));
+                criteria2.orLike("data_sources_output", getLikeCondition(log_context));
+                example.and(criteria2);
+            }
+            example.setOrderByClause("id desc");
+
+            Integer total = etlTaskLogMapper.selectCountByExample(example);
+
+            list = etlTaskLogMapper.selectByExampleAndRowBounds(example, new RowBounds(offset,limit));
+            dynamicAuth(zdhPermissionService, list);
+
+            PageResult<List<EtlTaskLogInfo>> pageResult=new PageResult<>();
+            pageResult.setTotal(total);
+            pageResult.setRows(list);
+
+            return ReturnInfo.buildSuccess(pageResult);
         }catch (Exception e){
             LogUtil.error(this.getClass(), e);
             return ReturnInfo.buildError("查询失败", e);

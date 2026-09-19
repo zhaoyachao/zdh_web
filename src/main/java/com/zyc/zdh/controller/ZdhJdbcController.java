@@ -3,10 +3,7 @@ package com.zyc.zdh.controller;
 import com.alibaba.csp.sentinel.annotation.SentinelResource;
 import com.zyc.zdh.dao.primary.EtlTaskJdbcMapper;
 import com.zyc.zdh.dao.primary.EtlTaskUpdateLogsMapper;
-import com.zyc.zdh.entity.EtlTaskJdbcInfo;
-import com.zyc.zdh.entity.EtlTaskUpdateLogs;
-import com.zyc.zdh.entity.RETURN_CODE;
-import com.zyc.zdh.entity.ReturnInfo;
+import com.zyc.zdh.entity.*;
 import com.zyc.zdh.job.SnowflakeIdWorker;
 import com.zyc.zdh.service.ZdhPermissionService;
 import com.zyc.zdh.util.Const;
@@ -82,6 +79,41 @@ public class ZdhJdbcController extends BaseController {
             dynamicAuth(zdhPermissionService, etlTaskJdbcInfos);
 
             return ReturnInfo.buildSuccess(etlTaskJdbcInfos);
+        }catch (Exception e){
+            LogUtil.error(this.getClass(), e);
+            return ReturnInfo.buildError("jdbc任务列表查询失败", e);
+        }
+
+    }
+
+    /**
+     * 模糊查询jdbc任务
+     *
+     * @param etl_context jdbc任务说明
+     * @param id          jdbc任务id
+     * @return
+     */
+    @SentinelResource(value = "etl_task_jdbc_list_by_page", blockHandler = "handleReturn")
+    @RequestMapping(value = "/etl_task_jdbc_list_by_page", method = RequestMethod.POST, produces = "application/json;charset=UTF-8")
+    @ResponseBody
+    public ReturnInfo<PageResult<List<EtlTaskJdbcInfo>>> etl_task_jdbc_list_by_page(String etl_context, String id, String product_code, String dim_group, Integer limit, Integer offset) {
+
+        try{
+            List<EtlTaskJdbcInfo> etlTaskJdbcInfos = new ArrayList<>();
+            if(!StringUtils.isEmpty(etl_context)){
+                etl_context=getLikeCondition(etl_context);
+            }
+            Map<String,List<String>> dimMap = dynamicPermissionByProductAndGroup(zdhPermissionService);
+
+            Integer total = etlTaskJdbcMapper.selectCountByParams(getOwner(), etl_context, id, product_code, dim_group, dimMap.get("product_codes"), dimMap.get("dim_groups"));
+            etlTaskJdbcInfos = etlTaskJdbcMapper.selectByParamsAndByPage(getOwner(), etl_context, id, product_code, dim_group, dimMap.get("product_codes"), dimMap.get("dim_groups"), limit, offset);
+            dynamicAuth(zdhPermissionService, etlTaskJdbcInfos);
+
+            PageResult<List<EtlTaskJdbcInfo>> pageResult = new PageResult<>();
+            pageResult.setTotal(total);
+            pageResult.setRows(etlTaskJdbcInfos);
+
+            return ReturnInfo.buildSuccess(pageResult);
         }catch (Exception e){
             LogUtil.error(this.getClass(), e);
             return ReturnInfo.buildError("jdbc任务列表查询失败", e);

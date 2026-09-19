@@ -3,15 +3,13 @@ package com.zyc.zdh.controller;
 import com.alibaba.csp.sentinel.annotation.SentinelResource;
 import com.zyc.zdh.dao.primary.EtlTaskDataxMapper;
 import com.zyc.zdh.dao.primary.EtlTaskUpdateLogsMapper;
-import com.zyc.zdh.entity.EtlTaskDataxInfo;
-import com.zyc.zdh.entity.EtlTaskUpdateLogs;
-import com.zyc.zdh.entity.RETURN_CODE;
-import com.zyc.zdh.entity.ReturnInfo;
+import com.zyc.zdh.entity.*;
 import com.zyc.zdh.job.SnowflakeIdWorker;
 import com.zyc.zdh.service.ZdhPermissionService;
 import com.zyc.zdh.util.Const;
 import com.zyc.zdh.util.LogUtil;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.ibatis.session.RowBounds;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.transaction.annotation.Propagation;
@@ -90,6 +88,50 @@ public class ZdhDataxController extends BaseController{
             dynamicAuth(zdhPermissionService, etlTaskDataxInfos);
 
             return ReturnInfo.buildSuccess(etlTaskDataxInfos);
+        }catch (Exception e){
+            LogUtil.error(this.getClass(), e);
+            return ReturnInfo.buildError("查询datax任务列表",e);
+        }
+
+    }
+
+    /**
+     * datax任务列表
+     * @param datax_context 关键字
+     * @param id 主键ID
+     * @return
+     */
+    @SentinelResource(value = "etl_task_datax_list_by_page", blockHandler = "handleReturn")
+    @RequestMapping(value = "/etl_task_datax_list_by_page", method = RequestMethod.POST, produces = "application/json;charset=UTF-8")
+    @ResponseBody
+    public ReturnInfo<PageResult<List<EtlTaskDataxInfo>>> etl_task_datax_list_by_page(String datax_context, String id, Integer limit, Integer offset) {
+        try{
+            EtlTaskDataxInfo etlTaskDataxInfo=new EtlTaskDataxInfo();
+            Example example= new Example(etlTaskDataxInfo.getClass());
+            List<EtlTaskDataxInfo> etlTaskDataxInfos = new ArrayList<>();
+            Example.Criteria cri=example.createCriteria();
+            if(!StringUtils.isEmpty(datax_context)){
+                cri.andLike("datax_context", getLikeCondition(datax_context));
+            }
+            if(!StringUtils.isEmpty(id)){
+                cri.andEqualTo("id", id);
+            }
+            //cri.andEqualTo("owner", getOwner());
+            cri.andEqualTo("is_delete", Const.NOT_DELETE);
+
+            dynamicPermissionByProductAndGroup(zdhPermissionService, cri);
+            example.setOrderByClause("id desc");
+
+            Integer total = etlTaskDataxMapper.selectCountByExample(example);
+            etlTaskDataxInfos = etlTaskDataxMapper.selectByExampleAndRowBounds(example, new RowBounds(offset, limit));
+
+            dynamicAuth(zdhPermissionService, etlTaskDataxInfos);
+
+            PageResult<List<EtlTaskDataxInfo>> pageResult=new PageResult<>();
+            pageResult.setTotal(total);
+            pageResult.setRows(etlTaskDataxInfos);
+
+            return ReturnInfo.buildSuccess(pageResult);
         }catch (Exception e){
             LogUtil.error(this.getClass(), e);
             return ReturnInfo.buildError("查询datax任务列表",e);
