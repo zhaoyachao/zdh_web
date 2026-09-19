@@ -125,10 +125,10 @@
         };
 
         function operateFormatter(value, row, index) {
-            var edit_class = "btn btn-outline btn-sm " + get_edit_class(row);
-            var preview_class = "btn btn-outline btn-sm " + get_edit_class(row);
-            var statistics_class = "btn btn-outline btn-sm btn-info";
-            var del_class = "btn btn-outline btn-sm " + get_del_class(row);
+            var edit_class = "btn btn-primary btn-xs " + get_edit_class(row);
+            var preview_class = "btn btn-info btn-xs " + get_edit_class(row);
+            var statistics_class = "btn btn-warning btn-xs ";
+            var del_class = "btn btn-danger btn-xs " + get_del_class(row);
 
             return [
                 '<div role="group">',

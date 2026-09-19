@@ -216,9 +216,9 @@
                         <div class="form-group">
                             <label class="col-sm-2 control-label">模板自定义参数</label>
                             <div class="col-sm-10">
-                                <textarea id="template_params" name="template_params" rows="3"
-                                          placeholder='JSON格式，如: {"param1":"value1","param2":"value2"}' class="form-control"></textarea>
-                                <span class="help-block m-b-none">模板自定义参数，JSON格式。选中模板后可自动填充模板默认参数</span>
+                                <textarea id="template_params" name="template_params" rows="3" style="display:none;" class="form-control"></textarea>
+                                <div id="template_params_container"></div>
+                                <span class="help-block m-b-none">选中消息模板后自动生成参数输入项，提交时自动收集为JSON</span>
                             </div>
                         </div>
 
@@ -1655,6 +1655,8 @@
         window.loadTemplateList = function(selectedId, productCode){
             if(!productCode){
                 $('#template_id').empty().append('<option value="">-- 请先选择产品Code --</option>').trigger("chosen:updated");
+                $('#template_params').val('');
+                $('#template_params_container').html('');
                 return;
             }
             $.ajax({
@@ -1666,6 +1668,8 @@
                     var $sel = $('#template_id');
                     $sel.empty().append('<option value="">-- 不使用模板 --</option>');
                     if(data.code == "200" && data.result){
+                        // 缓存模板列表数据，供选择模板后解析默认参数（列表接口返回完整实体含config）
+                        window.geofenceTemplates = data.result;
                         for(var i=0; i<data.result.length; i++){
                             var item = data.result[i];
                             $sel.append('<option value="'+item.template_id+'">'+item.template_name+'（'+item.template_id+'）</option>');
@@ -1673,8 +1677,13 @@
                     }
                     if(selectedId){
                         $sel.val(selectedId).trigger("chosen:updated");
+                        // 编辑反显：模板已回选且参数框为空时，自动填充模板默认参数
+                        window.fillTemplateDefaultParams(selectedId, true);
                     } else {
                         $sel.trigger("chosen:updated");
+                        // 未选中模板（如产品切换后），清空参数区
+                        $('#template_params').val('');
+                        $('#template_params_container').html('');
                     }
                 },
                 error: function(data){
@@ -1709,45 +1718,119 @@
             buildParam(s.id);
         }
 
-        // 模板选择变更时，加载模板详情填充默认参数
-        $('#template_id').change(function(){
-            var tplId = $(this).val();
+        // 从已加载的模板列表缓存解析参数，渲染参数输入行（组件化展示，不直接展示JSON）
+        // 注意：模板下拉框option value为业务template_id，而/push_template_detail按主键id查询，
+        // 传业务id会查不到导致静默失败，故直接使用/push_template_list返回的列表数据(与push_scene_add.js一致)
+        // onlyIfEmpty=true 时为编辑反显：渲染输入行并回填已保存参数值；false 时为用户切换模板：重新渲染默认参数
+        window.fillTemplateDefaultParams = function(tplId, onlyIfEmpty){
+            var $container = $('#template_params_container');
+            var $ta = $('#template_params');
             if(!tplId){
-                $('#template_params').val('');
+                $ta.val('');
+                $container.html('');
                 return;
             }
-            $.ajax({
-                url: server_context+"/push_template_detail",
-                data: {id: tplId},
-                type: "post",
-                dataType: "json",
-                success: function(data){
-                    if(data.code == "200" && data.result){
-                        var config = data.result.configMap;
-                        var params = {};
-                        // 从各通道配置中提取参数
-                        if(config){
-                            for(var channel in config){
-                                if(config[channel] && config[channel].params){
-                                    try{
-                                        var p = typeof config[channel].params === 'string'
-                                            ? JSON.parse(config[channel].params) : config[channel].params;
-                                        if(p && typeof p === 'object'){
-                                            for(var k in p){ params[k] = p[k]; }
-                                        }
-                                    }catch(e){}
+            var list = window.geofenceTemplates || [];
+            var tpl = null;
+            for(var i=0; i<list.length; i++){
+                if(String(list[i].template_id) === String(tplId)){
+                    tpl = list[i];
+                    break;
+                }
+            }
+            if(!tpl){
+                console.warn("[geofence] 未在模板列表中找到模板:", tplId);
+                return;
+            }
+            // 已保存的参数值（编辑反显时从隐藏textarea读取）
+            var savedMap = {};
+            if(onlyIfEmpty){
+                if($ta.val()){
+                    try{
+                        var saved = JSON.parse($ta.val());
+                        if(saved && typeof saved === 'object'){ savedMap = saved; }
+                    }catch(e){
+                        console.error("[geofence] 解析已保存模板参数失败", e);
+                    }
+                }
+            } else {
+                // 用户主动切换模板，清空旧JSON
+                $ta.val('');
+            }
+            var configObj = null;
+            // 优先从config JSON字符串解析(数据库字段)，降级configMap
+            if(tpl.config){
+                try{
+                    configObj = (typeof tpl.config === 'string') ? JSON.parse(tpl.config) : tpl.config;
+                }catch(e){
+                    console.error("[geofence] 解析模版config失败", e);
+                }
+            }
+            if(!configObj && tpl.configMap){
+                configObj = tpl.configMap;
+            }
+            // 提取参数名 -> 默认值
+            var params = {};
+            if(configObj){
+                for(var channel in configObj){
+                    if(!configObj.hasOwnProperty(channel)) continue;
+                    var ch = configObj[channel];
+                    if(ch && ch.params){
+                        var pSrc = ch.params;
+                        if(typeof pSrc === 'string'){
+                            // 逗号分隔的参数名
+                            var names = pSrc.split(',');
+                            for(var n=0; n<names.length; n++){
+                                var pname = String(names[n]).trim();
+                                if(pname){ params[pname] = ""; }
+                            }
+                        } else if(Array.isArray(pSrc)){
+                            for(var j=0; j<pSrc.length; j++){
+                                var item = pSrc[j];
+                                if(typeof item === 'string' && item.trim()){
+                                    params[item.trim()] = "";
+                                } else if(item && item.name){
+                                    params[String(item.name)] = (item.value != null ? item.value : "");
                                 }
                             }
-                        }
-                        if(Object.keys(params).length > 0){
-                            $('#template_params').val(JSON.stringify(params, null, 2));
+                        } else if(pSrc && typeof pSrc === 'object'){
+                            for(var k in pSrc){ params[k] = (pSrc[k] != null ? pSrc[k] : ""); }
                         }
                     }
-                },
-                error: function(data){
-                    console.error("加载模板详情失败: "+data.responseText);
                 }
+            }
+            if(Object.keys(params).length === 0){
+                $container.html('<p style="color:#999;padding:6px 0;">该模版没有配置参数</p>');
+                return;
+            }
+            // 渲染参数输入行；值优先取已保存值，否则取默认值
+            var html = '';
+            for(var name in params){
+                if(!params.hasOwnProperty(name)) continue;
+                var val = (savedMap.hasOwnProperty(name) && savedMap[name] != null) ? savedMap[name] : params[name];
+                if(typeof val === 'object'){ val = JSON.stringify(val); }
+                val = String(val).replace(/"/g, '&quot;');
+                html += '<div class="form-group">' +
+                        '<label class="col-sm-2 control-label" style="text-align:left;">' + name + '</label>' +
+                        '<div class="col-sm-8"><input type="text" class="form-control template-param-input" data-param-name="' + name + '" value="' + val + '" placeholder="请输入 ' + name + ' 的参数值"></div>' +
+                        '</div>';
+            }
+            $container.html(html);
+        };
+
+        // 收集参数输入行写回隐藏的 template_params，供表单序列化提交
+        window.collectTemplateParams = function(){
+            var params = {};
+            $('.template-param-input').each(function(){
+                var name = $(this).data('param-name');
+                if(name){ params[String(name)] = $(this).val(); }
             });
+            $('#template_params').val(Object.keys(params).length > 0 ? JSON.stringify(params) : '');
+        };
+
+        // 模板选择变更时，从模板列表缓存解析参数渲染输入行
+        $('#template_id').change(function(){
+            window.fillTemplateDefaultParams($(this).val(), false);
         });
 
         function getMyDate(str){
@@ -2151,6 +2234,9 @@
                 // collectFenceData已返回JSON字符串，无需再次stringify
                 $('#fence_data').val(fenceData);
 
+                // 收集模板参数输入行到隐藏的template_params，供表单序列化
+                window.collectTemplateParams();
+
                 var index1 = layer.load(1, {shade:[0.1,'#fff']});
                 $.ajax({
                     type: 'POST',
@@ -2192,6 +2278,9 @@
 
                 // collectFenceData已返回JSON字符串，无需再次stringify
                 $('#fence_data').val(fenceData);
+
+                // 收集模板参数输入行到隐藏的template_params，供表单序列化
+                window.collectTemplateParams();
 
                 $.ajax({
                     type: 'POST',
