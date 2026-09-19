@@ -368,9 +368,9 @@
 
             return [
                 '<div role="group">',
-                '<button id="execute_quartz" name="execute_quartz" type="button" class="btn btn-outline btn-sm" style="margin-right:4px;">调度<i class="glyphicon glyphicon-retweet" aria-hidden="true"></i></button>',
-                '<button id="pause" name="pause" type="button" class="btn btn-outline btn-sm" style="margin-right:4px;">' + status_context + '<i class="glyphicon glyphicon-pause" aria-hidden="true"></i></button>',
-                '<button id="minus_sign" name="minus_sign" type="button" class="btn btn-outline btn-sm">停用<i class="glyphicon glyphicon-minus-sign" aria-hidden="true"></i></button>',
+                '<button id="execute_quartz" name="execute_quartz" type="button" class="btn btn-primary btn-xs" style="margin-right:4px;">调度<i class="glyphicon glyphicon-retweet" aria-hidden="true"></i></button>',
+                '<button id="pause" name="pause" type="button" class="btn btn-warning btn-xs" style="margin-right:4px;">' + status_context + '<i class="glyphicon glyphicon-pause" aria-hidden="true"></i></button>',
+                '<button id="minus_sign" name="minus_sign" type="button" class="btn btn-danger btn-xs">停用<i class="glyphicon glyphicon-minus-sign" aria-hidden="true"></i></button>',
                 '</div>'
             ].join('');
 

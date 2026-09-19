@@ -284,6 +284,5 @@
         }]
     });
 
-    var $result = $('#examplebtTableEventsResult');
   })();
 })(document, window, jQuery);
