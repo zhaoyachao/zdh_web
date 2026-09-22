@@ -3,7 +3,7 @@ package com.zyc.zdh.quartz;
 import javax.annotation.Resource;
 
 import com.zyc.zdh.ZdhApplication;
-import com.zyc.zdh.dao.QuartzJobMapper;
+import com.zyc.zdh.dao.primary.QuartzJobMapper;
 import com.zyc.zdh.entity.QuartzJobInfo;
 import com.zyc.zdh.job.JobModel;
 import com.zyc.zdh.util.DateUtil;

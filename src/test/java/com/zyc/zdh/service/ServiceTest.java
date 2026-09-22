@@ -2,7 +2,7 @@ package com.zyc.zdh.service;
 
 import com.github.pagehelper.Page;
 import com.github.pagehelper.PageHelper;
-import com.zyc.zdh.dao.TaskInfoMapper;
+import com.zyc.zdh.dao.primary.TaskInfoMapper;
 import com.zyc.zdh.entity.TaskInfo;
 import com.zyc.zdh.entity.User;
 import com.zyc.zdh.util.SpringContext;

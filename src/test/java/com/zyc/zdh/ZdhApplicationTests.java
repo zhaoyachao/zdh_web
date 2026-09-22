@@ -2,7 +2,7 @@ package com.zyc.zdh;
 
 import com.google.common.collect.Lists;
 import com.zyc.notscan.BaseMapper;
-import com.zyc.zdh.dao.TaskLogInstanceMapper;
+import com.zyc.zdh.dao.primary.TaskLogInstanceMapper;
 import com.zyc.zdh.entity.RoleInfo;
 import com.zyc.zdh.job.CheckBloodSourceJob;
 import com.zyc.zdh.job.CheckDepJob;

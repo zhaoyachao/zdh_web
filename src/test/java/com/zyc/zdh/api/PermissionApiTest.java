@@ -25,7 +25,7 @@ public class PermissionApiTest {
     public void get_user_list_by_product_role() {
 
         String role_code="admin";
-        ReturnInfo result = permissionApi.get_user_list_by_product_role(product_code,ak ,null, null, role_code);
+        ReturnInfo result = permissionApi.get_user_list_by_product_role(product_code, role_code);
 
         System.out.println(result);
     }

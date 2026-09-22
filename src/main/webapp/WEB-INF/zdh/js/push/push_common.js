@@ -66,3 +66,37 @@ function initWechatTag(wechat_channel, selectId) {
         }
     });
 }
+
+function initPushChannel(product_code, selectId) {
+    var pushChannelSelect = selectId || 'channel_code'
+    $.ajax({
+        url: server_context + "/push_channel_list",
+        type: "post",
+        async: false,
+        data: { product_code: product_code, limit: 10000, offset: 0 },
+        dataType: "json",
+        success: function(data) {
+            var $sel = $('#'+pushChannelSelect);
+            $sel.empty().append('<option value="">请选择标签</option>');
+            if (data.code == '200' && data.result && data.result) {
+                for (var i = 0; i < data.result.length; i++) {
+                    var item = data.result[i];
+                    var channel = item.channel_code;
+                    var displayText = item.channel_name ;
+                    $sel.append('<option value="' + channel + '">' + displayText + '</option>');
+                }
+            }
+            $sel.trigger('chosen:updated');
+            $sel.chosen().on("change", function (evt, params) {
+                push_channel_callback();
+            });
+        },
+        error: function() {
+
+        }
+    });
+}
+
+function push_channel_callback(){
+
+}

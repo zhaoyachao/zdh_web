@@ -1,6 +1,7 @@
 package com.zyc.zdh.quartz;
 
 import com.zyc.zdh.util.LogUtil;
+import org.apache.commons.lang3.StringUtils;
 import org.quartz.SchedulerException;
 import org.quartz.simpl.SimpleInstanceIdGenerator;
 import org.quartz.spi.InstanceIdGenerator;
@@ -20,6 +21,10 @@ public class ZdhInstanceIdGenerator implements InstanceIdGenerator {
             String myid=null;
             String instancename=null;
             String run_mode = System.getenv("ZDH_RUN_MODE");
+
+            if(StringUtils.isEmpty(run_mode)){
+                return new SimpleInstanceIdGenerator().generateInstanceId();
+            }
 
             Resource app = new ClassPathResource("application-"+run_mode+".properties");
             Properties props = PropertiesLoaderUtils.loadProperties(app);
