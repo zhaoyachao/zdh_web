@@ -258,8 +258,8 @@
           var edit_class = "btn btn-primary btn-xs "+ get_edit_class(row);
           var copy_class = "btn btn-info btn-xs "+ get_edit_class(row);
           var del_class = "btn btn-danger btn-xs "+ get_del_class(row);
-          var auth_class = "btn btn-outline btn-sm" + get_edit_class(row);
-          var callback_class = "btn btn-outline btn-sm" + get_edit_class(row);
+          var auth_class = "btn btn-info btn-xs" + get_edit_class(row);
+          var callback_class = "btn btn-info btn-xs" + get_edit_class(row);
           return [
               '<div role="group">',
               '<button id="edit" name="edit" type="button" class="'+edit_class+'" title="更新" style="margin-right:4px;"><i class="glyphicon glyphicon-edit" aria-hidden="true"></i>编辑</button>',
