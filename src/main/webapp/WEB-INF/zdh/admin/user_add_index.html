@@ -426,8 +426,10 @@
 
                             if(data.result.product_code != ""){
                                 $("#product_code").val(data.result.product_code);
-                                $("#product_code").trigger("chosen:updated");
+                                $("#product_code").trigger("chosen:updated").trigger('change');
                             }
+
+                            $("#product_code").c
 
                             if(data.result.user_group != ""){
                                 $("#user_group").val(data.result.user_group);
