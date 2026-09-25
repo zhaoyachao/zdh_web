@@ -195,9 +195,14 @@ public class WechatDraftController extends BaseController {
             wechatDraftInfo.setCreate_time(oldWechatDraftInfo.getCreate_time());
             wechatDraftInfo.setUpdate_time(new Timestamp(System.currentTimeMillis()));
             wechatDraftInfo.setIs_delete(Const.NOT_DELETE);
-            wechatDraftMapper.updateByPrimaryKeySelective(wechatDraftInfo);
 
-            return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(), "更新成功", wechatDraftInfo);
+            wechatDraftMapper.updateByPrimaryKeySelective(wechatDraftInfo);
+            //调用pushx上传草稿
+            WechatDraftResponse wechatDraftResponse = pushxWechatDraftService.updateDraft(wechatDraftInfo);
+            if(wechatDraftResponse.isSuccess()){
+                return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(), "更新成功", wechatDraftInfo);
+            }
+            throw new Exception(wechatDraftResponse.getMsg());
         } catch (Exception e) {
             LogUtil.error(this.getClass(), e);
             TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
@@ -252,7 +257,17 @@ public class WechatDraftController extends BaseController {
     public ReturnInfo wechat_draft_delete(String[] ids) {
         try {
             checkAttrPermissionByProductAndDimGroup(zdhPermissionService, wechatDraftMapper, wechatDraftMapper.getTable(), ids, getAttrDel());
+            List<WechatDraftInfo> wechatDraftInfos = wechatDraftMapper.selectObjectByIds(wechatDraftMapper.getTable(), ids);
             wechatDraftMapper.deleteLogicByIds(wechatDraftMapper.getTable(),ids, new Timestamp(System.currentTimeMillis()));
+            for (WechatDraftInfo wechatDraftInfo:wechatDraftInfos){
+                //调用pushx上传草稿
+                WechatDraftResponse wechatDraftResponse = pushxWechatDraftService.deleteDraft(wechatDraftInfo);
+                if(wechatDraftResponse.isSuccess()){
+                    continue;
+                }
+                throw new Exception(wechatDraftResponse.getMsg());
+            }
+
             return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(), "删除成功", null);
         } catch (Exception e) {
             LogUtil.error(this.getClass(), e);

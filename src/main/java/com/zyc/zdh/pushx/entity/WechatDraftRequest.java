@@ -10,6 +10,8 @@ public class WechatDraftRequest {
 
     private String media_id;
 
+    private Integer index=0;
+
     private List<Article> articles;
 
     private String sign;
@@ -28,6 +30,14 @@ public class WechatDraftRequest {
 
     public void setMedia_id(String media_id) {
         this.media_id = media_id;
+    }
+
+    public Integer getIndex() {
+        return index;
+    }
+
+    public void setIndex(Integer index) {
+        this.index = index;
     }
 
     public List<Article> getArticles() {

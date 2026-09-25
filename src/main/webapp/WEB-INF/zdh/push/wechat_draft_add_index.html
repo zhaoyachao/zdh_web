@@ -52,6 +52,7 @@
 
                     <form id="wechat_draft_form" name="wechat_draft_form" method="post" class="form-horizontal"
                           action="">
+                        <input id="pic_crop_235_1" name="pic_crop_235_1" type="hidden" value="">
 
                         <div class="form-group">
                             <label class="col-sm-2 control-label">归属产品</label>
@@ -80,9 +81,14 @@
                         <div class="form-group">
                             <label class="col-sm-2 control-label">文章类型</label>
                             <div class="col-sm-10">
-                                <input id="article_type" name="article_type" type="text"
-                                       placeholder="文章类型，分别有图文消息（news）、图片消息（newspic），不填默认为图文消息（news）" class="form-control" aria-required="true"> </span>
+                                <select id="article_type" name="article_type"
+                                        data-placeholder="选择打开评论..."
+                                        class="chosen-select form-control m-b" tabindex="2">
+                                    <option value="news" mytype="">图文消息（news）</option>
+                                    <option value="newspic" mytype="">图片消息（newspic）</option>
+                                </select>
                             </div>
+
                         </div>
                         <div class="form-group">
                             <label class="col-sm-2 control-label">标题</label>
@@ -127,18 +133,42 @@
                                 </select>
                             </div>
                         </div>
+
                         <div class="form-group">
-                            <label class="col-sm-2 control-label">图文消息封面裁剪为2.35:1规格</label>
+                            <label class="col-sm-2 control-label">封面裁剪规格</label>
                             <div class="col-sm-10">
-                                <input id="pic_crop_235_1" name="pic_crop_235_1" type="text"
-                                       placeholder="图文消息封面裁剪为2.35:1规格的坐标字段。以原始图片（thumb_media_id）左上角（0,0），右下角（1,1）建立平面坐标系，经过裁剪后的图片，其左上角所在的坐标即为（X1,Y1）,右下角所在的坐标则为（X2,Y2），用分隔符_拼接为X1_Y1_X2_Y2，每个坐标值的精度为不超过小数点后6位数字。示例见下图，图中(X1,Y1) 等于（0.1945,0）,(X2,Y2)等于（1,0.5236），所以请求参数值为0.1945_0_1_0.5236。" class="form-control" aria-required="true"> </span>
+                                <select id="ratio" name="ratio"
+                                        data-placeholder="选择封面裁剪规格..."
+                                        class="chosen-select form-control m-b" tabindex="2">
+                                    <option value="" mytype="">无裁剪</option>
+                                    <option value="2.35_1" mytype="">2.35_1</option>
+                                    <option value="1_1" mytype="">1_1</option>
+                                </select>
                             </div>
-                        </div>
-                        <div class="form-group">
-                            <label class="col-sm-2 control-label">图文消息封面裁剪为1:1规格</label>
+                            <div class="form-group"></div>
+                            <label class="col-sm-2 control-label">x1</label>
                             <div class="col-sm-10">
-                                <input id="pic_crop_1_1" name="pic_crop_1_1" type="text"
-                                       placeholder="图文消息封面裁剪为1:1规格的坐标字段，裁剪原理同pic_crop_235_1，裁剪后的图片必须符合规格要求。" class="form-control" aria-required="true"> </span>
+                                <input id="x1" name="x1" type="text"
+                                       placeholder="封面裁剪为规格的坐标字段。以原始图片（thumb_media_id）左上角（0,0），右下角（1,1）建立平面坐标系，经过裁剪后的图片，其左上角所在的坐标即为（X1,Y1）,右下角所在的坐标则为（X2,Y2），用分隔符_拼接为X1_Y1_X2_Y2，每个坐标值的精度为不超过小数点后6位数字。示例见下图，图中(X1,Y1) 等于（0.1945,0）,(X2,Y2)等于（1,0.5236），所以请求参数值为0.1945_0_1_0.5236。" class="form-control" aria-required="true"> </span>
+                            </div>
+                            <div class="form-group"></div>
+                            <label class="col-sm-2 control-label">y1</label>
+                            <div class="col-sm-10">
+                               <input id="y1" name="y1" type="text"
+                                       placeholder="封面裁剪为规格的坐标字段。以原始图片（thumb_media_id）左上角（0,0），右下角（1,1）建立平面坐标系，经过裁剪后的图片，其左上角所在的坐标即为（X1,Y1）,右下角所在的坐标则为（X2,Y2），用分隔符_拼接为X1_Y1_X2_Y2，每个坐标值的精度为不超过小数点后6位数字。示例见下图，图中(X1,Y1) 等于（0.1945,0）,(X2,Y2)等于（1,0.5236），所以请求参数值为0.1945_0_1_0.5236。" class="form-control" aria-required="true"> </span>
+                            </div>
+                            <div class="form-group"></div>
+                            <label class="col-sm-2 control-label">x2</label>
+                            <div class="col-sm-10">
+                                <input id="x2" name="x2" type="text"
+                                       placeholder="封面裁剪为规格的坐标字段。以原始图片（thumb_media_id）左上角（0,0），右下角（1,1）建立平面坐标系，经过裁剪后的图片，其左上角所在的坐标即为（X1,Y1）,右下角所在的坐标则为（X2,Y2），用分隔符_拼接为X1_Y1_X2_Y2，每个坐标值的精度为不超过小数点后6位数字。示例见下图，图中(X1,Y1) 等于（0.1945,0）,(X2,Y2)等于（1,0.5236），所以请求参数值为0.1945_0_1_0.5236。" class="form-control" aria-required="true"> </span>
+                            </div>
+                            <div class="form-group"></div>
+                            <label class="col-sm-2 control-label">y2</label>
+                            <div class="col-sm-10">
+                                <input id="y2" name="y2" type="text"
+                                       placeholder="封面裁剪为规格的坐标字段。以原始图片（thumb_media_id）左上角（0,0），右下角（1,1）建立平面坐标系，经过裁剪后的图片，其左上角所在的坐标即为（X1,Y1）,右下角所在的坐标则为（X2,Y2），用分隔符_拼接为X1_Y1_X2_Y2，每个坐标值的精度为不超过小数点后6位数字。示例见下图，图中(X1,Y1) 等于（0.1945,0）,(X2,Y2)等于（1,0.5236），所以请求参数值为0.1945_0_1_0.5236。" class="form-control" aria-required="true"> </span>
+
                             </div>
                         </div>
 
@@ -171,26 +201,19 @@
                             </div>
                         </div>
                         <div class="form-group">
-                            <label class="col-sm-2 control-label">素材id</label>
+                            <label class="col-sm-2 control-label">封面素材id</label>
                             <div class="col-sm-10">
                                 <input id="thumb_media_id" name="thumb_media_id" type="text"
                                        placeholder="article_type为图文消息（news）时必填，图文消息的封面图片素材id（必须是永久MediaID）" class="form-control" aria-required="true"> </span>
                             </div>
                         </div>
                         <div class="form-group">
-                            <label class="col-sm-2 control-label">图片消息</label>
+                            <label class="col-sm-2 control-label">图片素材ID</label>
                             <div class="col-sm-10">
-                                <input id="image_info" name="image_info" type="text"
-                                       placeholder="图片消息里的图片相关信息，图片数量最多为20张，首张图片即为封面图" class="form-control" aria-required="true"> </span>
+                                <textarea id="image_info" name="image_info" rows="3" class="form-control" placeholder="图片消息里的图片相关信息，图片数量最多为20张，首张图片即为封面图， 多个英文逗号分隔"></textarea>
                             </div>
                         </div>
-                        <div class="form-group">
-                            <label class="col-sm-2 control-label">图片消息的封面信息</label>
-                            <div class="col-sm-10">
-                                <input id="cover_info" name="cover_info" type="text"
-                                       placeholder="图片消息的封面信息" class="form-control" aria-required="true"> </span>
-                            </div>
-                        </div>
+
                         <div class="form-group">
                             <label class="col-sm-2 control-label">商品信息</label>
                             <div class="col-sm-10">
@@ -289,6 +312,8 @@
         });
     });
 
+    $("#article_type").chosen();
+    $("#ratio").chosen();
 
     (function (document, window, $) {
 
@@ -377,6 +402,8 @@
                             $("#draft_name").val(draft_name);
                             var article_type = data.result.article_type;
                             $("#article_type").val(article_type);
+                            $("#article_type").trigger("chosen:updated");
+
                             var title = data.result.title;
                             $("#title").val(title);
                             var author = data.result.author;
@@ -387,10 +414,19 @@
                             $("#need_open_comment").val(need_open_comment);
                             var only_fans_can_comment = data.result.only_fans_can_comment;
                             $("#only_fans_can_comment").val(only_fans_can_comment);
-                            var pic_crop_235_1 = data.result.pic_crop_235_1;
-                            $("#pic_crop_235_1").val(pic_crop_235_1);
-                            var pic_crop_1_1 = data.result.pic_crop_1_1;
-                            $("#pic_crop_1_1").val(pic_crop_1_1);
+
+
+                            if(!is_empty(data.result.picCropData)){
+                                var ratio = data.result.picCropData.ratio;
+                                $("#ratio").val(ratio);
+                                $("#ratio").trigger("chosen:updated");
+                                $("#x1").val(data.result.picCropData.x1);
+                                $("#y1").val(data.result.picCropData.y1);
+                                $("#x2").val(data.result.picCropData.x2);
+                                $("#y2").val(data.result.picCropData.y2);
+                            }
+
+
                             var media_id = data.result.media_id;
                             $("#media_id").val(media_id);
 
@@ -439,6 +475,16 @@
             shade: [0.1,'#fff'] //0.1透明度的白色背景
         });
         $('#content').val(editor.getValue());
+
+        var pic_crop_235_1 = {
+            ratio: $("#ratio").val(),
+            x1: $("#x1").val(),
+            y1: $("#y1").val(),
+            x2: $("#x2").val(),
+            y2: $("#y2").val()
+        }
+        $("#pic_crop_235_1").val(pic_crop_235_1);
+
         $.ajax({
             type: 'POST',
             url: server_context+"/wechat_draft_add",
@@ -485,6 +531,14 @@
         }
 
         $('#content').val(editor.getValue());
+        var pic_crop_235_1 = {
+            ratio: $("#ratio").val(),
+            x1: $("#x1").val(),
+            y1: $("#y1").val(),
+            x2: $("#x2").val(),
+            y2: $("#y2").val()
+        }
+        $("#pic_crop_235_1").val(pic_crop_235_1);
         $.ajax({
             type: 'POST',
             url: server_context+"/wechat_draft_update",

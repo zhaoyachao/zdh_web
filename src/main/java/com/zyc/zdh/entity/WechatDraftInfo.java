@@ -1,7 +1,10 @@
 package com.zyc.zdh.entity;
 
+import com.zyc.zdh.util.JsonUtil;
+
 import javax.persistence.Id;
 import javax.persistence.Table;
+import javax.persistence.Transient;
 import java.sql.Timestamp;
 
 @Table(name = "wechat_draft_info")
@@ -121,6 +124,9 @@ public class WechatDraftInfo extends BaseProductAuthInfo{
      * 商品信息
      */
     private String product_info;
+
+    @Transient
+    public PicCropData picCropData;
 
     /**
      * 获取主键ID
@@ -534,5 +540,57 @@ public class WechatDraftInfo extends BaseProductAuthInfo{
      */
     public void setProduct_info(String product_info) {
         this.product_info = product_info;
+    }
+
+    public PicCropData getPicCropData() {
+        return JsonUtil.toJavaBean(pic_crop_235_1, PicCropData.class);
+    }
+
+    public static class PicCropData{
+        private String ratio;
+        private String x1;
+        private String y1;
+        private String x2;
+        private String y2;
+
+        public String getRatio() {
+            return ratio;
+        }
+
+        public void setRatio(String ratio) {
+            this.ratio = ratio;
+        }
+
+        public String getX1() {
+            return x1;
+        }
+
+        public void setX1(String x1) {
+            this.x1 = x1;
+        }
+
+        public String getY1() {
+            return y1;
+        }
+
+        public void setY1(String y1) {
+            this.y1 = y1;
+        }
+
+        public String getX2() {
+            return x2;
+        }
+
+        public void setX2(String x2) {
+            this.x2 = x2;
+        }
+
+        public String getY2() {
+            return y2;
+        }
+
+        public void setY2(String y2) {
+            this.y2 = y2;
+        }
     }
 }

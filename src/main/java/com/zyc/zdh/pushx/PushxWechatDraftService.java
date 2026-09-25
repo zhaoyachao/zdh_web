@@ -7,5 +7,7 @@ public interface PushxWechatDraftService {
 
     public WechatDraftResponse addDraft(WechatDraftInfo wechatDraftInfo);
 
+    public WechatDraftResponse updateDraft(WechatDraftInfo wechatDraftInfo);
+
     public WechatDraftResponse deleteDraft(WechatDraftInfo wechatDraftInfo);
 }
