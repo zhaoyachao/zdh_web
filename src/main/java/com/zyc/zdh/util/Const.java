@@ -184,19 +184,19 @@ public class Const {
     public static String TN_TYPE_RELATIVE="relative";
     public static String TN_TYPE_ABSOLUTE="absolute";
 
-    public static int ETL_THREAD_MIN_NUM = 1;
+    public static int ETL_THREAD_MIN_NUM = 100;
     public static int ETL_THREAD_MAX_NUM = 1000;
     public static long ETL_THREAD_KEEP_ACTIVE_TIME=180;
 
-    public static int DIGITAL_MARKET_THREAD_MIN_NUM = 1;
+    public static int DIGITAL_MARKET_THREAD_MIN_NUM = 10;
     public static int DIGITAL_MARKET_THREAD_MAX_NUM = 1000;
     public static long DIGITAL_MARKET_THREAD_KEEP_ACTIVE_TIME=120;
 
-    public static int SYSTEM_THREAD_MIN_NUM = 20;
+    public static int SYSTEM_THREAD_MIN_NUM = 50;
     public static int SYSTEM_THREAD_MAX_NUM = 50;
     public static long SYSTEM_THREAD_KEEP_ACTIVE_TIME=120;
 
-    public static int BEACON_FIRE_THREAD_MIN_NUM = 1;
+    public static int BEACON_FIRE_THREAD_MIN_NUM = 10;
     public static int BEACON_FIRE_THREAD_MAX_NUM = 10;
     public static long BEACON_FIRE_THREAD_KEEP_ACTIVE_TIME=180;
 

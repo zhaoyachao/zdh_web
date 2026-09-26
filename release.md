@@ -5205,3 +5205,6 @@
     alter table push_template_info add column template_config text COMMENT '通道模版配置';
     ALTER TABLE wechat_info ADD COLUMN prompt text COMMENT 'AI提示词' AFTER wechat_id;
     ALTER TABLE wechat_qrcode_info ADD COLUMN expire_time datetime DEFAULT '2099-12-31 00:00:00' COMMENT '过期时间' AFTER expire_seconds;
+    ALTER TABLE push_task_log MODIFY COLUMN acc varchar(256)  NOT null default '' COMMENT '推送账号';
+    update push_task_log set channel_acc = '' where channel_acc  is null; 
+    ALTER TABLE push_task_log MODIFY COLUMN channel_acc varchar(256) NOT null default '' COMMENT '通道可识别的用户账号';
