@@ -435,18 +435,18 @@ public class HttpUtil {
     }
 
     private void setHeader(HttpRequestBase request, Map<String, String> headers) {
-        if(headersCustom != null && !headersCustom.isEmpty()){
-            for (String key : headersCustom.keySet()) {
-                request.addHeader(key, headersCustom.get(key));
-            }
+        // 合并 headersCustom 与 headers，后写覆盖先写，再用 setHeader 覆盖式写入
+        // 修复：原实现 addHeader 两遍循环导致 Content-Type/Authorization 重复发送，被华为网关拒绝(400)
+        Map<String, String> merged = new LinkedHashMap<>();
+        if (headersCustom != null && !headersCustom.isEmpty()) {
+            merged.putAll(headersCustom);
         }
-
-        if(headers != null && !headers.isEmpty()){
-            for (String key : headers.keySet()) {
-                request.addHeader(key, headers.get(key));
-            }
+        if (headers != null && !headers.isEmpty()) {
+            merged.putAll(headers);
         }
-
+        for (Map.Entry<String, String> entry : merged.entrySet()) {
+            request.setHeader(entry.getKey(), entry.getValue());
+        }
         request.addHeader("X-Trace-Id", MDC.get(Const.MDC_LOG_ID));
     }
 
