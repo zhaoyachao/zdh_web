@@ -5175,6 +5175,30 @@
     INSERT INTO resource_tree_info
     (id, parent, `text`, `level`, owner, icon, resource_desc, `order`, is_enable, create_time, update_time, url, resource_type, notice_title, event_code, product_code, qps)
     VALUES(1550901752688021504, '967380640318099456', '日志采集-分页查询列表', '4', 'zyc', 'fa fa-coffee', '', '1', '1', '2026-09-19 16:09:52', '2026-09-19 16:09:52', 'etl_task_log_list_by_page', '5', '', '', 'zdh', '');
+    INSERT INTO resource_tree_info
+    (id, parent, text, `level`, owner, icon, resource_desc, `order`, is_enable, create_time, update_time, url, resource_type, notice_title, event_code, product_code, qps)
+    VALUES(1553382653346975744, '1251925635509522432', '预算管理', '3', 'zyc', 'fa fa-coffee', '', '', '1', '2026-09-26 12:28:05', '2026-09-26 12:28:05', 'push_budget_index', '2', '', '', 'zdh', '');
+    INSERT INTO resource_tree_info
+    (id, parent, text, `level`, owner, icon, resource_desc, `order`, is_enable, create_time, update_time, url, resource_type, notice_title, event_code, product_code, qps)
+    VALUES(1553382756505882624, '1553382653346975744', '预算管理-列表', '4', 'zyc', 'fa fa-coffee', '', '1', '1', '2026-09-26 12:28:30', '2026-09-26 12:28:30', 'push_budget_list', '5', '', '', 'zdh', '');
+    INSERT INTO resource_tree_info
+    (id, parent, text, `level`, owner, icon, resource_desc, `order`, is_enable, create_time, update_time, url, resource_type, notice_title, event_code, product_code, qps)
+    VALUES(1553382756505882625, '1553382653346975744', '预算管理-分页列表', '4', 'zyc', 'fa fa-coffee', '', '2', '1', '2026-09-26 12:28:30', '2026-09-26 12:28:30', 'push_budget_list_by_page', '5', '', '', 'zdh', '');
+    INSERT INTO resource_tree_info
+    (id, parent, text, `level`, owner, icon, resource_desc, `order`, is_enable, create_time, update_time, url, resource_type, notice_title, event_code, product_code, qps)
+    VALUES(1553382756505882626, '1553382653346975744', '预算管理-新增页面', '4', 'zyc', 'fa fa-coffee', '', '3', '1', '2026-09-26 12:28:30', '2026-09-26 12:28:30', 'push_budget_add_index', '3', '', '', 'zdh', '');
+    INSERT INTO resource_tree_info
+    (id, parent, text, `level`, owner, icon, resource_desc, `order`, is_enable, create_time, update_time, url, resource_type, notice_title, event_code, product_code, qps)
+    VALUES(1553382756510076928, '1553382653346975744', '预算管理-明细', '4', 'zyc', 'fa fa-coffee', '', '4', '1', '2026-09-26 12:28:30', '2026-09-26 12:28:30', 'push_budget_detail', '5', '', '', 'zdh', '');
+    INSERT INTO resource_tree_info
+    (id, parent, text, `level`, owner, icon, resource_desc, `order`, is_enable, create_time, update_time, url, resource_type, notice_title, event_code, product_code, qps)
+    VALUES(1553382756510076929, '1553382653346975744', '预算管理-新增', '4', 'zyc', 'fa fa-coffee', '', '5', '1', '2026-09-26 12:28:30', '2026-09-26 12:28:30', 'push_budget_add', '5', '', '', 'zdh', '');
+    INSERT INTO resource_tree_info
+    (id, parent, text, `level`, owner, icon, resource_desc, `order`, is_enable, create_time, update_time, url, resource_type, notice_title, event_code, product_code, qps)
+    VALUES(1553382756510076930, '1553382653346975744', '预算管理-更新', '4', 'zyc', 'fa fa-coffee', '', '6', '1', '2026-09-26 12:28:30', '2026-09-26 12:28:30', 'push_budget_update', '5', '', '', 'zdh', '');
+    INSERT INTO resource_tree_info
+    (id, parent, text, `level`, owner, icon, resource_desc, `order`, is_enable, create_time, update_time, url, resource_type, notice_title, event_code, product_code, qps)
+    VALUES(1553382756510076931, '1553382653346975744', '预算管理-删除', '4', 'zyc', 'fa fa-coffee', '', '7', '1', '2026-09-26 12:28:30', '2026-09-26 12:28:30', 'push_budget_delete', '5', '', '', 'zdh', '');
 
 
     alter table push_template_draft_info add column template_config text COMMENT '通道模版配置';

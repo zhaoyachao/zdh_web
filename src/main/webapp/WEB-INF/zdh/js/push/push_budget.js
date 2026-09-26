@@ -99,7 +99,7 @@
               }, function(index){
                   var ids = new Array();// 声明一个数组
                   $(rows).each(function() {// 通过获得别选中的来进行遍历
-                      ids.push(this.product_code + '|' + this.push_server);// 组合主键: product_code|push_server
+                      ids.push(this.product_code + '|' + this.push_server+'|'+this.channel_code);// 组合主键: product_code|push_server
                   });
                   deleteMs(ids);
                   layer.close(layer.index);
@@ -118,7 +118,7 @@
                   btn: ['确定','取消'] //按钮
               }, function(index){
                   var ids = new Array();// 声明一个数组
-                  ids.push(row.product_code + '|' + row.push_server);
+                  ids.push(row.product_code + '|' + row.push_server+'|'+row.channel_code);
                   deleteMs(ids);
                   layer.close(layer.index)
               }, function(){
@@ -154,6 +154,10 @@
           formatter: function (value, row, index) {
               return getPushServerLabel(value);
           }
+      }, {
+          field: 'channel_code',
+          title: '渠道',
+          sortable:false
       },{
           field: 'budget_count',
           title: '预算条数',

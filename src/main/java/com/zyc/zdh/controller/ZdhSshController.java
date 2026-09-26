@@ -32,6 +32,7 @@ import java.sql.Timestamp;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 /**
  * SSH服务
@@ -349,6 +350,15 @@ public class ZdhSshController extends BaseController{
             String owner = getOwner();
 
             List<JarFileInfo> jarFileInfos= jarFileMapper.selectByParams(owner,ids);
+
+            List<String> collect = jarFileInfos.stream().map(jarFileInfo -> jarFileInfo.getJar_etl_id()).collect(Collectors.toList());
+
+            List<SshTaskInfo> sshTaskInfos = sshTaskMapper.selectByIds(collect.toArray(new String[]{}));
+            //校验权限
+            for(SshTaskInfo sshTaskInfo:sshTaskInfos){
+                checkAttrPermissionByProductAndDimGroup(zdhPermissionService, sshTaskInfo.getProduct_code(), sshTaskInfo.getDim_group(), getAttrEdit());
+            }
+
             ZdhNginx zdhNginx = zdhNginxMapper.selectByOwner(owner);
             String nginx_dir = zdhNginx.getNginx_dir();
             for(JarFileInfo jarFileInfo:jarFileInfos){

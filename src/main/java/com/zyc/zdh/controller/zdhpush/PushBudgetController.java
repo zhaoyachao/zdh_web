@@ -202,10 +202,12 @@ public class PushBudgetController extends BaseController {
             for (String id : idArr) {
                 // id格式: product_code|push_server
                 String[] parts = id.split("\\|");
-                if (parts.length != 2 || StringUtils.isEmpty(parts[0]) || StringUtils.isEmpty(parts[1])) {
+                if (parts.length != 3 || StringUtils.isEmpty(parts[0]) || StringUtils.isEmpty(parts[1])) {
                     continue;
                 }
-                //redisUtil.remove(buildBudgetKey(parts[0], parts[1]));
+                checkAttrPermissionByProduct(zdhPermissionService, parts[0], getAttrEdit());
+
+                redisUtil.remove(buildBudgetKey(parts[0], parts[1],parts[2]));
             }
             return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(), "删除成功", null);
         } catch (Exception e) {
