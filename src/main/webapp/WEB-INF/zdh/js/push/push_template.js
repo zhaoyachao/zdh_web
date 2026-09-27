@@ -275,6 +275,7 @@
               '<button id="copy" name="copy" type="button" class="'+copy_class+'" title="复制" style="margin-right:4px;"><i class="glyphicon glyphicon-copyright-mark" aria-hidden="true"></i>复制</button>',
               '<button id="del" name="del" type="button" class="'+del_class+'" title="删除" style="margin-right:4px;"><i class="glyphicon glyphicon-trash" aria-hidden="true"></i>删除</button>',
               '<button id="push_template_add_version" name="push_template_add_version" type="button" class="'+edit_class+'" title="备份版本"><i class="glyphicon glyphicon-refresh" aria-hidden="true"></i>备份版本</button>',
+              draft_btn,
               '</div>'
           ].join('');
 
@@ -386,7 +387,7 @@
           field: 'operate',
           title: '常用操作按钮事件',
           events: operateEvents,//给按钮注册事件
-          width:250,
+          width:300,
           formatter: operateFormatter //表格中增加按钮
       }];
 

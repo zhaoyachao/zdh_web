@@ -154,6 +154,8 @@
                                     <input id="check_feishu" name="check_feishu"  type="checkbox"><i></i> 飞书</label>
                                 <label class="no-padding">
                                     <input id="check_webhook" name="check_webhook"  type="checkbox"><i></i> webhook</label>
+                                <label class="no-padding">
+                                    <input id="check_qqrobot" name="check_qqrobot"  type="checkbox"><i></i> QQ机器人</label>
                             </div>
                         </div>
 
@@ -191,6 +193,8 @@
                                         <li class="tab_li"  id="check_feishu_li"><a data-toggle="tab" href="#check_feishu_tab" aria-expanded="false">飞书</a>
                                         </li>
                                         <li class="tab_li"  id="check_webhook_li"><a data-toggle="tab" href="#check_webhook_tab" aria-expanded="false">webhook</a>
+                                        </li>
+                                        <li class="tab_li"  id="check_qqrobot_li"><a data-toggle="tab" href="#check_qqrobot_tab" aria-expanded="false">QQ机器人</a>
                                         </li>
                                     </ul>
                                     <div class="tab-content">
@@ -995,7 +999,7 @@
 
                                                 <div class="form-group">
                                                     <label class="col-sm-2 control-label">企微参数</label>
-                                                    <div class="col-sm-8">
+                                                    <div class="col-sm-10">
                                                         <select id="qywechatrobot_params" name="qywechatrobot_params" multiple
                                                                 data-placeholder="选择参数...."
                                                                 class="chosen-select form-control m-b">
@@ -1034,7 +1038,7 @@
                                                 </div>
                                                 <div class="form-group">
                                                     <label class="col-sm-2 control-label">飞书参数</label>
-                                                    <div class="col-sm-8">
+                                                    <div class="col-sm-10">
                                                         <select id="feishurobot_params" name="feishurobot_params" multiple
                                                                 data-placeholder="选择参数...."
                                                                 class="chosen-select form-control m-b">
@@ -1073,14 +1077,11 @@
                                                 </div>
                                                 <div class="form-group">
                                                     <label class="col-sm-2 control-label">飞书参数</label>
-                                                    <div class="col-sm-8">
+                                                    <div class="col-sm-10">
                                                         <select id="feishu_params" name="feishu_params" multiple
                                                                 data-placeholder="选择参数...."
                                                                 class="chosen-select form-control m-b">
                                                         </select>
-                                                    </div>
-                                                    <div class="col-sm-2">
-                                                        <input id="feishu_search" οnsubmit='return false' type="button" class="btn btn-primary form-control" style="margin-bottom:0px" value="查询"/>
                                                     </div>
                                                 </div>
 
@@ -1137,14 +1138,69 @@
 
                                                 <div class="form-group">
                                                     <label class="col-sm-2 control-label">webhook参数</label>
-                                                    <div class="col-sm-8">
+                                                    <div class="col-sm-10">
                                                         <select id="webhook_params" name="webhook_params" multiple
                                                                 data-placeholder="选择参数...."
                                                                 class="chosen-select form-control m-b">
                                                         </select>
                                                     </div>
-                                                    <div class="col-sm-2">
-                                                        <input id="webhook_search" οnsubmit='return false' type="button" class="btn btn-primary form-control" style="margin-bottom:0px" value="查询"/>
+                                                </div>
+
+                                            </div>
+                                        </div>
+
+                                        <div id="check_qqrobot_tab" class="tab-pane active">
+                                            <div class="panel-body">
+                                                <div class="form-group">
+                                                    <label class="col-sm-2 control-label">QQ机器人通道</label>
+                                                    <div class="col-sm-10">
+                                                        <select id="qqrobot_channel_pool" name="qqrobot_channel_pool"
+                                                                data-placeholder="选择通道...."
+                                                                class="chosen-select form-control m-b" >
+                                                            <option value="">空</option>
+                                                        </select>
+                                                    </div>
+                                                </div>
+
+
+                                                <div class="form-group">
+                                                    <label class="col-sm-2 control-label">渠道分类</label>
+                                                    <div class="col-sm-10">
+                                                        <select id="qqrobot_channel_category" name="qqrobot_channel_category"
+                                                                data-placeholder="选择渠道分类...."
+                                                                class="chosen-select form-control m-b" >
+                                                            <option value="1">单聊</option>
+                                                            <option value="2">群聊</option>
+                                                        </select>
+                                                    </div>
+
+                                                </div>
+
+                                                <div class="form-group">
+                                                    <label class="col-sm-2 control-label">消息类型</label>
+                                                    <div class="col-sm-10">
+                                                        <select id="qqrobot_channel_msgtype" name="qqrobot_channel_msgtype"
+                                                                data-placeholder="选择消息类型...."
+                                                                class="chosen-select form-control m-b" >
+                                                            <option value="0">文本</option>
+                                                            <option value="2">Markdown</option>
+                                                        </select>
+                                                    </div>
+                                                </div>
+
+                                                <div class="form-group">
+                                                    <label class="col-sm-2 control-label">内容</label>
+                                                    <div class="col-sm-10">
+                                                        <textarea id="qqrobot_content" name="qqrobot_content" class="form-control" rows="5" placeholder="这里输入内容" ></textarea>
+                                                    </div>
+                                                </div>
+                                                <div class="form-group">
+                                                    <label class="col-sm-2 control-label">QQ机器人参数</label>
+                                                    <div class="col-sm-10">
+                                                        <select id="qqrobot_params" name="qqrobot_params" multiple
+                                                                data-placeholder="选择参数...."
+                                                                class="chosen-select form-control m-b">
+                                                        </select>
                                                     </div>
                                                 </div>
 
@@ -1268,7 +1324,7 @@
     var paramSelectIds = ['params', 'voice_params', 'email_params', 'push_params',
         'miniprogramwechat_params', 'miniprogrambaidu_params', 'miniprogramdouyin_params',
         'wechatofficialaccount_params', 'wechatcustommessage_params', 'wechatnews_params',
-        'feishurobot_params', 'feishu_params', 'webhook_params', 'qywechatrobot_params'];
+        'feishurobot_params', 'feishu_params', 'webhook_params', 'qywechatrobot_params', 'qqrobot_params'];
 
     for (var j = 0; j < paramSelectIds.length; j++) {
         var sid = paramSelectIds[j];
@@ -1438,6 +1494,10 @@
                 webhook_plugin_change($('#webhook_plugin').val());
             });
             webhook_plugin_change($('#webhook_plugin').val());
+
+            $('#qqrobot_channel_msgtype').chosen();
+            $('#qqrobot_channel_category').chosen();
+
             //s.id=-1 表示新增,否则表示更新
             if(s.id==-1){
                 $('#update_dispatch_task').hide();
@@ -1639,6 +1699,10 @@
             $('#check_webhook_tab').addClass("active");
             init_push_channel('webhook_channel_pool', "webhook");
             $('#check_webhook_tab').removeClass("active");
+
+            $('#check_qqrobot_tab').addClass("active");
+            init_push_channel('qqrobot_channel_pool', "qqrobot");
+            $('#check_qqrobot_tab').removeClass("active");
 
             init_sms_signatures($('#product_code').val());
 
@@ -1956,6 +2020,22 @@
                             $("#webhook_url").val(data.result.configMap.webhook.url);
                             setParamSelectValues("webhook_params", data.result.configMap.webhook.params);
 
+                        }
+
+                        if(!is_empty(data.result.configMap.qqrobot)){
+                            $("#qqrobot_channel_pool").val(data.result.configMap.qqrobot.channel_pool);
+                            $("#qqrobot_channel_pool").trigger("chosen:updated");
+
+                            $("#qqrobot_channel_msgtype").val(data.result.configMap.qqrobot.channel_msgtype);
+                            $("#qqrobot_channel_msgtype").trigger("chosen:updated");
+
+                            $("#qqrobot_channel_category").val(data.result.configMap.qqrobot.channel_category);
+                            $("#qqrobot_channel_category").trigger("chosen:updated");
+
+                            $("#qqrobot_content").val(data.result.configMap.qqrobot.content);
+                            $("#qywechatrobot_mediaid").val(data.result.configMap.qywechatrobot.mediaid);
+
+                            setParamSelectValues("qqrobot_params", data.result.configMap.qqrobot.params);
                         }
 
                         //开始时间
@@ -2402,6 +2482,14 @@
             "params": getParamSelectValues("webhook_params")
         };
 
+        var qqrobot_config = {
+            "channel_pool": $("#qqrobot_channel_pool").val(),
+            "channel_category": $("#qqrobot_channel_category").val(),
+            "channel_msgtype": $("#qqrobot_channel_msgtype").val(),
+            "content": $("#qqrobot_content").val(),
+            "params": getParamSelectValues("qqrobot_params")
+        };
+
         var config = {
             "sms": sms_config,
             "voice": voice_config,
@@ -2416,7 +2504,8 @@
             "qywechatrobot": qywechatrobot_config,
             "feishurobot": feishurobot_config,
             "feishu": feishu_config,
-            "webhook": webhook_config
+            "webhook": webhook_config,
+            "qqrobot": qqrobot_config
         };
 
         return config;
@@ -2526,6 +2615,14 @@
                 push_server = "webhook"
             }else{
                 push_server = push_server +",webhook"
+            }
+        }
+
+        if($('#check_qqrobot').is(":checked")){
+            if(is_empty(push_server)){
+                push_server = "qqrobot"
+            }else{
+                push_server = push_server +",qqrobot"
             }
         }
 
