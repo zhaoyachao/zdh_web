@@ -147,6 +147,8 @@
                                         </li>
                                         <li class="tab_li"  id="check_baiduyun_li"><a data-toggle="tab" href="#check_baiduyun_tab" aria-expanded="false">百度云</a>
                                         </li>
+                                        <li class="tab_li"  id="check_harmony_li"><a data-toggle="tab" href="#check_harmony_tab" aria-expanded="false">鸿蒙</a>
+                                        </li>
                                     </ul>
                                     <div class="tab-content">
                                         <div id="check_huawei_tab" class="tab-pane active">
@@ -449,6 +451,37 @@
                                                 </div>
                                             </div>
                                         </div>
+
+                                        <div id="check_harmony_tab" class="tab-pane active">
+                                            <div class="panel-body">
+
+                                                <div class="form-group">
+                                                    <label class="col-sm-2 control-label">APPID</label>
+                                                    <div class="col-sm-10">
+                                                        <input id="harmony_appid" name="harmony_appid" class="form-control" type="text" value="" placeholder="鸿蒙配置中 project_id ">
+                                                    </div>
+                                                </div>
+                                                <div class="form-group">
+                                                    <label class="col-sm-2 control-label">AK</label>
+                                                    <div class="col-sm-10">
+                                                        <input id="harmony_ak" name="harmony_ak" class="form-control" type="text" value="" placeholder="鸿蒙配置中 key_id">
+                                                    </div>
+                                                </div>
+                                                <div class="form-group">
+                                                    <label class="col-sm-2 control-label">SK</label>
+                                                    <div class="col-sm-10">
+                                                        <textarea id="harmony_sk" name="harmony_sk" class="form-control" rows="5" placeholder="鸿蒙配置中 private_key"></textarea>
+                                                    </div>
+                                                </div>
+                                                <div class="form-group">
+                                                    <label class="col-sm-2 control-label">包名</label>
+                                                    <div class="col-sm-10">
+                                                        <input id="harmony_package" name="harmony_package" class="form-control" type="text" value="" placeholder="鸿蒙配置中 sub_account">
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+
                                     </div>
 
                                 </div>
@@ -651,6 +684,9 @@
             $('#check_baiduyun_tab').addClass("active");
             $('#check_baiduyun_tab').removeClass("active");
 
+            $('#check_harmony_tab').addClass("active");
+            $('#check_harmony_tab').removeClass("active");
+
             if(s.id !='-1'){
                 console.info("更新-拷贝按钮触发");
                 //开始赋值
@@ -759,6 +795,12 @@
                             $("#baiduyun_package").val(data.result.configMap.baiduyun.package);
                         }
 
+                        if(!is_empty(data.result.configMap.harmony)){
+                            $("#harmony_appid").val(data.result.configMap.harmony.appid);
+                            $("#harmony_ak").val(data.result.configMap.harmony.ak);
+                            $("#harmony_sk").val(data.result.configMap.harmony.sk);
+                            $("#harmony_package").val(data.result.configMap.harmony.package);
+                        }
 
                     },
                     error: function (data) {
@@ -848,6 +890,15 @@
             "package": $("#baiduyun_package").val()
         };
 
+        var harmony_config = {
+            "appid": $("#harmony_appid").val(),
+            "ak": $("#harmony_ak").val(),
+            "sk": $("#harmony_sk").val(),
+            "package": $("#harmony_package").val()
+        };
+
+
+
         var config = {
             "huawei": huawei_config,
             "honor": honor_config,
@@ -858,7 +909,8 @@
             "apple": apple_config,
             "jpush": jpush_config,
             "getui": getui_config,
-            "baiduyun": baiduyun_config
+            "baiduyun": baiduyun_config,
+            "harmony": harmony_config
         };
 
         return config;
@@ -932,6 +984,14 @@
                 company = "baiduyun"
             }else{
                 company = company +",baiduyun"
+            }
+        }
+
+        if($('#check_harmony').is(":checked")){
+            if(is_empty(company)){
+                company = "harmony"
+            }else{
+                company = company +",harmony"
             }
         }
 
