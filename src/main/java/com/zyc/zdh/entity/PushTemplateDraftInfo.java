@@ -99,6 +99,8 @@ public class PushTemplateDraftInfo extends BaseProductAndDimGroupAuthInfo {
      */
     private String template_config;
 
+    private String token;
+
     @Transient
     private Map<String,Object> configMap;
 
@@ -247,5 +249,13 @@ public class PushTemplateDraftInfo extends BaseProductAndDimGroupAuthInfo {
             return new LinkedHashMap<String, Object>();
         }
         return JsonUtil.toJavaMap(config);
+    }
+
+    public String getToken() {
+        return token;
+    }
+
+    public void setToken(String token) {
+        this.token = token;
     }
 }

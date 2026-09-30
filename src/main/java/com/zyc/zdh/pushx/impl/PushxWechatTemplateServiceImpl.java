@@ -18,7 +18,7 @@ public class PushxWechatTemplateServiceImpl implements PushxWechatTemplateServic
             wechatTemplateRequest.setChannel(channel);
             wechatTemplateRequest.setTemplate_id(template_id);
             wechatTemplateRequest.setTemplate_type(template_type);
-            String sign = SignUtil.generatSign(JsonUtil.toJavaMap(JsonUtil.formatJsonString(wechatTemplateRequest)), ConfigUtil.getValue(ConfigUtil.ZDH_PUSHX_SERVICE_KEY));
+            String sign = SignUtil.generatSign(JsonUtil.toJavaMap(JsonUtil.formatJsonString(wechatTemplateRequest)), ConfigUtil.getValue(ConfigUtil.ZDH_PUSHX_SERVICE_COMMON_KEY));
 
             wechatTemplateRequest.setSign(sign);
             String json = JsonUtil.formatJsonString(wechatTemplateRequest);
@@ -39,7 +39,7 @@ public class PushxWechatTemplateServiceImpl implements PushxWechatTemplateServic
             wechatTemplateRequest.setChannel(channel);
             wechatTemplateRequest.setTemplate_id(template_id);
             wechatTemplateRequest.setTemplate_type(template_type);
-            String sign = SignUtil.generatSign(JsonUtil.toJavaMap(JsonUtil.formatJsonString(wechatTemplateRequest)), ConfigUtil.getValue(ConfigUtil.ZDH_PUSHX_SERVICE_KEY));
+            String sign = SignUtil.generatSign(JsonUtil.toJavaMap(JsonUtil.formatJsonString(wechatTemplateRequest)), ConfigUtil.getValue(ConfigUtil.ZDH_PUSHX_SERVICE_COMMON_KEY));
 
             wechatTemplateRequest.setSign(sign);
             String json = JsonUtil.formatJsonString(wechatTemplateRequest);

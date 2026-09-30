@@ -26,7 +26,7 @@ public class PushxWechatMenuServiceImpl implements PushxWechatMenuService {
         try{
             WechatMenuRequest wechatMenuRequest = buildMenuRequest(wechatMenuInfo);
 
-            String sign = SignUtil.generatSign(JsonUtil.toJavaMap(JsonUtil.formatJsonString(wechatMenuRequest)), ConfigUtil.getValue(ConfigUtil.ZDH_PUSHX_SERVICE_KEY));
+            String sign = SignUtil.generatSign(JsonUtil.toJavaMap(JsonUtil.formatJsonString(wechatMenuRequest)), ConfigUtil.getValue(ConfigUtil.ZDH_PUSHX_SERVICE_COMMON_KEY));
             wechatMenuRequest.setSign(sign);
 
             String json = JsonUtil.formatJsonString(wechatMenuRequest);
@@ -49,7 +49,7 @@ public class PushxWechatMenuServiceImpl implements PushxWechatMenuService {
             wechatMenuRequest.setChannel(wechatMenuInfo.getWechat_app());
             wechatMenuRequest.setMenu_type(wechatMenuInfo.getMenu_type());
 
-            String sign = SignUtil.generatSign(JsonUtil.toJavaMap(JsonUtil.formatJsonString(wechatMenuRequest)), ConfigUtil.getValue(ConfigUtil.ZDH_PUSHX_SERVICE_KEY));
+            String sign = SignUtil.generatSign(JsonUtil.toJavaMap(JsonUtil.formatJsonString(wechatMenuRequest)), ConfigUtil.getValue(ConfigUtil.ZDH_PUSHX_SERVICE_COMMON_KEY));
             wechatMenuRequest.setSign(sign);
 
             String json = JsonUtil.formatJsonString(wechatMenuRequest);

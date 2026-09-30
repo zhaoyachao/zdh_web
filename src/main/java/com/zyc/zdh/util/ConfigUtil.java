@@ -120,6 +120,7 @@ public class ConfigUtil {
 
     public static String ZDH_PUSHX_SERVICE_SOURCE = "zdh.pushx.service.source";
     public static String ZDH_PUSHX_SERVICE_KEY = "zdh.pushx.service.key";
+    public static String ZDH_PUSHX_SERVICE_COMMON_KEY = "zdh.pushx.service.common.key";
 
     public static String ZDH_RAG_URL = "zdh.rag.url";
 

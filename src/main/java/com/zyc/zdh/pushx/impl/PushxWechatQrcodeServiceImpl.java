@@ -21,7 +21,7 @@ public class PushxWechatQrcodeServiceImpl implements PushxWechatQrcodeService {
             WechatQrcodeRequest qrcodeRequest = buildQrcodeRequest(wechatQrcodeInfo);
 
             // 生成签名
-            String sign = SignUtil.generatSign(JsonUtil.toJavaMap(JsonUtil.formatJsonString(qrcodeRequest)), ConfigUtil.getValue(ConfigUtil.ZDH_PUSHX_SERVICE_KEY));
+            String sign = SignUtil.generatSign(JsonUtil.toJavaMap(JsonUtil.formatJsonString(qrcodeRequest)), ConfigUtil.getValue(ConfigUtil.ZDH_PUSHX_SERVICE_COMMON_KEY));
             qrcodeRequest.setSign(sign);
 
             // 发送HTTP请求
@@ -45,7 +45,7 @@ public class PushxWechatQrcodeServiceImpl implements PushxWechatQrcodeService {
             WechatQrcodeRequest qrcodeRequest = buildQrcodeRequest(wechatQrcodeInfo);
 
             // 生成签名
-            String sign = SignUtil.generatSign(JsonUtil.toJavaMap(JsonUtil.formatJsonString(qrcodeRequest)), ConfigUtil.getValue(ConfigUtil.ZDH_PUSHX_SERVICE_KEY));
+            String sign = SignUtil.generatSign(JsonUtil.toJavaMap(JsonUtil.formatJsonString(qrcodeRequest)), ConfigUtil.getValue(ConfigUtil.ZDH_PUSHX_SERVICE_COMMON_KEY));
             qrcodeRequest.setSign(sign);
 
             // 发送HTTP请求
@@ -69,7 +69,7 @@ public class PushxWechatQrcodeServiceImpl implements PushxWechatQrcodeService {
             WechatQrcodeRequest qrcodeRequest = buildQrcodeRequest(wechatQrcodeInfo);
 
             // 生成签名
-            String sign = SignUtil.generatSign(JsonUtil.toJavaMap(JsonUtil.formatJsonString(qrcodeRequest)), ConfigUtil.getValue(ConfigUtil.ZDH_PUSHX_SERVICE_KEY));
+            String sign = SignUtil.generatSign(JsonUtil.toJavaMap(JsonUtil.formatJsonString(qrcodeRequest)), ConfigUtil.getValue(ConfigUtil.ZDH_PUSHX_SERVICE_COMMON_KEY));
             qrcodeRequest.setSign(sign);
 
             // 发送HTTP请求

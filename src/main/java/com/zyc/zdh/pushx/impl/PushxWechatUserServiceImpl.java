@@ -23,7 +23,7 @@ public class PushxWechatUserServiceImpl implements PushxWechatUserService {
                 throw new Exception("备注不能为空");
             }
 
-            String sign = SignUtil.generatSign(JsonUtil.toJavaMap(JsonUtil.formatJsonString(wechatUserRemarkRequest)), ConfigUtil.getValue(ConfigUtil.ZDH_PUSHX_SERVICE_KEY));
+            String sign = SignUtil.generatSign(JsonUtil.toJavaMap(JsonUtil.formatJsonString(wechatUserRemarkRequest)), ConfigUtil.getValue(ConfigUtil.ZDH_PUSHX_SERVICE_COMMON_KEY));
             wechatUserRemarkRequest.setSign(sign);
 
             String json = JsonUtil.formatJsonString(wechatUserRemarkRequest);

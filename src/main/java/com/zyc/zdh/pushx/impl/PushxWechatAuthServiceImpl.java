@@ -17,7 +17,7 @@ public class PushxWechatAuthServiceImpl implements PushxWechatAuthService {
             WechatAuthGetRequest wechatAuthGetRequest = new WechatAuthGetRequest();
             wechatAuthGetRequest.setChannel(wechat_channel);
 
-            String sign = SignUtil.generatSign(JsonUtil.toJavaMap(JsonUtil.formatJsonString(wechatAuthGetRequest)), ConfigUtil.getValue(ConfigUtil.ZDH_PUSHX_SERVICE_KEY));
+            String sign = SignUtil.generatSign(JsonUtil.toJavaMap(JsonUtil.formatJsonString(wechatAuthGetRequest)), ConfigUtil.getValue(ConfigUtil.ZDH_PUSHX_SERVICE_COMMON_KEY));
             wechatAuthGetRequest.setSign(sign);
 
             String json = JsonUtil.formatJsonString(wechatAuthGetRequest);

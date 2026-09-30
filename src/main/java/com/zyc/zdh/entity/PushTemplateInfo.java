@@ -89,6 +89,8 @@ public class PushTemplateInfo extends BaseProductAndDimGroupAuthInfo{
      */
     private String template_config;
 
+    private String token;
+
     @Transient
     private Map<String,Object> configMap;
 
@@ -378,5 +380,13 @@ public class PushTemplateInfo extends BaseProductAndDimGroupAuthInfo{
 
     public void setTemplate_config(String template_config) {
         this.template_config = template_config;
+    }
+
+    public String getToken() {
+        return token;
+    }
+
+    public void setToken(String token) {
+        this.token = token;
     }
 }

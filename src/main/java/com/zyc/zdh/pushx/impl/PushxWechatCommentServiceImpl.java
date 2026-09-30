@@ -44,7 +44,7 @@ public class PushxWechatCommentServiceImpl implements PushxWechatCommentService 
         try {
             String sign = SignUtil.generatSign(
                     JsonUtil.toJavaMap(JsonUtil.formatJsonString(request)),
-                    ConfigUtil.getValue(ConfigUtil.ZDH_PUSHX_SERVICE_KEY)
+                    ConfigUtil.getValue(ConfigUtil.ZDH_PUSHX_SERVICE_COMMON_KEY)
             );
             request.setSign(sign);
 

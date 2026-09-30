@@ -71,7 +71,7 @@ public class PushxWechatDraftServiceImpl implements PushxWechatDraftService {
             WechatDraftRequest wechatDraftRequest = buildMediaRequest(wechatDraftInfo);
 
             // 生成签名
-            String sign = SignUtil.generatSign(JsonUtil.toJavaMap(JsonUtil.formatJsonString(wechatDraftRequest)), ConfigUtil.getValue(ConfigUtil.ZDH_PUSHX_SERVICE_KEY));
+            String sign = SignUtil.generatSign(JsonUtil.toJavaMap(JsonUtil.formatJsonString(wechatDraftRequest)), ConfigUtil.getValue(ConfigUtil.ZDH_PUSHX_SERVICE_COMMON_KEY));
             wechatDraftRequest.setSign(sign);
 
             // 发送HTTP请求
@@ -95,7 +95,7 @@ public class PushxWechatDraftServiceImpl implements PushxWechatDraftService {
             WechatDraftRequest wechatDraftRequest = buildMediaRequest(wechatDraftInfo);
 
             // 生成签名
-            String sign = SignUtil.generatSign(JsonUtil.toJavaMap(JsonUtil.formatJsonString(wechatDraftRequest)), ConfigUtil.getValue(ConfigUtil.ZDH_PUSHX_SERVICE_KEY));
+            String sign = SignUtil.generatSign(JsonUtil.toJavaMap(JsonUtil.formatJsonString(wechatDraftRequest)), ConfigUtil.getValue(ConfigUtil.ZDH_PUSHX_SERVICE_COMMON_KEY));
             wechatDraftRequest.setSign(sign);
 
             // 发送HTTP请求
@@ -119,7 +119,7 @@ public class PushxWechatDraftServiceImpl implements PushxWechatDraftService {
             WechatDraftRequest wechatDraftRequest = buildMediaRequest(wechatDraftInfo);
 
             // 生成签名
-            String sign = SignUtil.generatSign(JsonUtil.toJavaMap(JsonUtil.formatJsonString(wechatDraftRequest)), ConfigUtil.getValue(ConfigUtil.ZDH_PUSHX_SERVICE_KEY));
+            String sign = SignUtil.generatSign(JsonUtil.toJavaMap(JsonUtil.formatJsonString(wechatDraftRequest)), ConfigUtil.getValue(ConfigUtil.ZDH_PUSHX_SERVICE_COMMON_KEY));
             wechatDraftRequest.setSign(sign);
 
             // 发送HTTP请求

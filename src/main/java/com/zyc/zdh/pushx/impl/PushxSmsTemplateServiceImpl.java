@@ -29,7 +29,7 @@ public class PushxSmsTemplateServiceImpl implements PushxSmsTemplateService {
             request.setMaterials(meterials);
 
             String sign = SignUtil.generatSign(JsonUtil.toJavaMap(JsonUtil.formatJsonString(request)),
-                    ConfigUtil.getValue(ConfigUtil.ZDH_PUSHX_SERVICE_KEY));
+                    ConfigUtil.getValue(ConfigUtil.ZDH_PUSHX_SERVICE_COMMON_KEY));
             request.setSign(sign);
 
             String json = JsonUtil.formatJsonString(request);
@@ -56,7 +56,7 @@ public class PushxSmsTemplateServiceImpl implements PushxSmsTemplateService {
             request.setTemplate_code(templateCode);
 
             String sign = SignUtil.generatSign(JsonUtil.toJavaMap(JsonUtil.formatJsonString(request)),
-                    ConfigUtil.getValue(ConfigUtil.ZDH_PUSHX_SERVICE_KEY));
+                    ConfigUtil.getValue(ConfigUtil.ZDH_PUSHX_SERVICE_COMMON_KEY));
             request.setSign(sign);
 
             String json = JsonUtil.formatJsonString(request);

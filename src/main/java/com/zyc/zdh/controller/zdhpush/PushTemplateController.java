@@ -19,6 +19,7 @@ import com.zyc.zdh.service.ZdhPermissionService;
 import com.zyc.zdh.util.Const;
 import com.zyc.zdh.util.JsonUtil;
 import com.zyc.zdh.util.LogUtil;
+import com.zyc.zdh.util.MD5;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.ibatis.session.RowBounds;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -35,6 +36,7 @@ import java.sql.Timestamp;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 
 /**
  * push模板配置服务
@@ -261,6 +263,7 @@ public class PushTemplateController extends BaseController {
         try {
             pushTemplateInfo.setOwner(getOwner());
             pushTemplateInfo.setIs_delete(Const.NOT_DELETE);
+            pushTemplateInfo.setToken(MD5.getMD5(UUID.randomUUID().toString().replace("-", "")));
             pushTemplateInfo.setCreate_time(new Timestamp(System.currentTimeMillis()));
             pushTemplateInfo.setUpdate_time(new Timestamp(System.currentTimeMillis()));
 
@@ -499,6 +502,9 @@ public class PushTemplateController extends BaseController {
                     sourceInfo.setUpdate_time(new Timestamp(System.currentTimeMillis()));
                     sourceInfo.setStatus(Const.TEMPLATE_STATUS_SUCCESS);
                     sourceInfo.setTemplate_config(draft.getTemplate_config());
+                    if(StringUtils.isEmpty(sourceInfo.getToken())){
+                        sourceInfo.setToken(UUID.randomUUID().toString().replace("-", ""));
+                    }
                     pushTemplateMapper.updateByPrimaryKeySelective(sourceInfo);
                 }
                 // 删除草稿

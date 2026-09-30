@@ -17,7 +17,7 @@ public class PushxWechatFollowServiceImpl implements PushxWechatFollowService {
             wechatFollowAddRequest.setChannel(wechat_channel);
             wechatFollowAddRequest.setOpenid(openid);
 
-            String sign = SignUtil.generatSign(JsonUtil.toJavaMap(JsonUtil.formatJsonString(wechatFollowAddRequest)), ConfigUtil.getValue(ConfigUtil.ZDH_PUSHX_SERVICE_KEY));
+            String sign = SignUtil.generatSign(JsonUtil.toJavaMap(JsonUtil.formatJsonString(wechatFollowAddRequest)), ConfigUtil.getValue(ConfigUtil.ZDH_PUSHX_SERVICE_COMMON_KEY));
             wechatFollowAddRequest.setSign(sign);
 
             String json = JsonUtil.formatJsonString(wechatFollowAddRequest);

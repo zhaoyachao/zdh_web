@@ -3777,6 +3777,7 @@ CREATE TABLE `push_template_info` (
   `dim_group` varchar(64) NOT NULL DEFAULT '' COMMENT '用户组',
   `push_msg_type` varchar(64) NOT NULL DEFAULT '' COMMENT '消息类型,1:营销,2:通知,3:验证码,4:告警,5:其他',
   `template_config` text COMMENT '通道模版配置',
+  `token` varchar(128) NOT NULL DEFAULT '' COMMENT '唯一token，通过此token可不经过验证调用此模版',
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB AUTO_INCREMENT=5 DEFAULT CHARSET=utf8mb4  COMMENT='push模板配置';
 /*!40101 SET character_set_client = @saved_cs_client */;
@@ -4308,6 +4309,7 @@ CREATE TABLE push_template_draft_info (
   config text DEFAULT NULL COMMENT '推送配置,json结构',
   flow_id varchar(64) DEFAULT NULL COMMENT '审批流id',
   template_config text COMMENT '通道模版配置',
+  token varchar(128) NOT NULL DEFAULT '' COMMENT '唯一token，通过此token可不经过验证调用此模版',
   PRIMARY KEY (id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='推送模板草稿表';
 

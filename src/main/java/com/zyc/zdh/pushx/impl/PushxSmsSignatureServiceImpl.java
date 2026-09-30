@@ -40,7 +40,7 @@ public class PushxSmsSignatureServiceImpl implements PushxSmsSignatureService {
             }
 
             String sign = SignUtil.generatSign(JsonUtil.toJavaMap(JsonUtil.formatJsonString(request)),
-                    ConfigUtil.getValue(ConfigUtil.ZDH_PUSHX_SERVICE_KEY));
+                    ConfigUtil.getValue(ConfigUtil.ZDH_PUSHX_SERVICE_COMMON_KEY));
             request.setSign(sign);
 
             String json = JsonUtil.formatJsonString(request);
@@ -67,7 +67,7 @@ public class PushxSmsSignatureServiceImpl implements PushxSmsSignatureService {
             request.setSignature_code(signatureCode);
 
             String sign = SignUtil.generatSign(JsonUtil.toJavaMap(JsonUtil.formatJsonString(request)),
-                    ConfigUtil.getValue(ConfigUtil.ZDH_PUSHX_SERVICE_KEY));
+                    ConfigUtil.getValue(ConfigUtil.ZDH_PUSHX_SERVICE_COMMON_KEY));
             request.setSign(sign);
 
             String json = JsonUtil.formatJsonString(request);

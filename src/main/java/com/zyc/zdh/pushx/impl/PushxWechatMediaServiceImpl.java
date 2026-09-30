@@ -38,7 +38,7 @@ public class PushxWechatMediaServiceImpl implements PushxWechatMediaService {
             WechatMediaRequest wechatMediaRequest = buildMediaRequest(wechatMediaInfo);
 
             // 生成签名
-            String sign = SignUtil.generatSign(JsonUtil.toJavaMap(JsonUtil.formatJsonString(wechatMediaRequest)), ConfigUtil.getValue(ConfigUtil.ZDH_PUSHX_SERVICE_KEY));
+            String sign = SignUtil.generatSign(JsonUtil.toJavaMap(JsonUtil.formatJsonString(wechatMediaRequest)), ConfigUtil.getValue(ConfigUtil.ZDH_PUSHX_SERVICE_COMMON_KEY));
             wechatMediaRequest.setSign(sign);
 
             // 发送HTTP请求
@@ -62,7 +62,7 @@ public class PushxWechatMediaServiceImpl implements PushxWechatMediaService {
             WechatMediaRequest wechatMediaRequest = buildMediaRequest(wechatMediaInfo);
 
             // 生成签名
-            String sign = SignUtil.generatSign(JsonUtil.toJavaMap(JsonUtil.formatJsonString(wechatMediaRequest)), ConfigUtil.getValue(ConfigUtil.ZDH_PUSHX_SERVICE_KEY));
+            String sign = SignUtil.generatSign(JsonUtil.toJavaMap(JsonUtil.formatJsonString(wechatMediaRequest)), ConfigUtil.getValue(ConfigUtil.ZDH_PUSHX_SERVICE_COMMON_KEY));
             wechatMediaRequest.setSign(sign);
 
             // 发送HTTP请求
