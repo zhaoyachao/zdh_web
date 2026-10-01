@@ -530,7 +530,7 @@
 
     // 通道选择变化时同步生成报备明细行
     $(document).on('change', '#channel_codes', function () {
-        ensureReportDetailRows();
+        //ensureReportDetailRows();
     });
 
     // 手动添加通道报备明细行（当前layer.min.js为老版独立layer,无layer.prompt,改用layer.open实现）
@@ -651,7 +651,7 @@
                             $('#channel_codes').val(codes).trigger("chosen:updated");
                         }
                         // 通道报备明细行补齐（无明细时按已选通道生成初始行）
-                        ensureReportDetailRows();
+                        //ensureReportDetailRows();
                     }, 500);
                 }
             }

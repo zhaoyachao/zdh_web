@@ -286,6 +286,9 @@ public class SmsSignatureController extends BaseController {
                 if (StringUtils.isEmpty(channel.trim())) {
                     continue;
                 }
+                if(info.getReport_msg_map().containsKey(channel.trim())){
+                    continue;
+                }
 
                 SmsSignatureResponse response = pushxSmsSignatureService.createSign(
                         channel.trim(),
