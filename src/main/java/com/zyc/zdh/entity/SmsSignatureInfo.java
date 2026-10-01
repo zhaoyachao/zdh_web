@@ -1,8 +1,15 @@
 package com.zyc.zdh.entity;
 
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.zyc.zdh.util.JsonUtil;
+import org.apache.commons.lang3.StringUtils;
+
 import javax.persistence.Id;
 import javax.persistence.Table;
+import javax.persistence.Transient;
 import java.sql.Timestamp;
+import java.util.HashMap;
+import java.util.Map;
 
 /**
  * 短信签名信息实体
@@ -80,9 +87,60 @@ public class SmsSignatureInfo extends BaseProductAndDimGroupAuthInfo {
 
 
     /**
-     * 报备返回信息
+     * 报备返回信息（存储通道报备明细JSON: {"通道代码":{"msg":"报备信息","sign_code":"签名code","status":"pending|reporting|pass|reject"}}）
      */
     private String report_msg;
+
+    /**
+     * 通道报备明细（非数据库字段，由report_msg的JSON惰性转换而来）
+     */
+    @Transient
+    private Map<String, ReportDetail> report_msg_map;
+
+    /**
+     * 通道报备明细内部类，对应report_msg中每个通道的value结构
+     */
+    public static class ReportDetail {
+
+        /**
+         * 报备返回信息
+         */
+        private String msg;
+
+        /**
+         * 签名code
+         */
+        private String sign_code;
+
+        /**
+         * 报备状态(success:报备成功, auditing:报备中, pass:通过, reject:驳回)
+         */
+        private String status;
+
+        public String getMsg() {
+            return msg;
+        }
+
+        public void setMsg(String msg) {
+            this.msg = msg;
+        }
+
+        public String getSign_code() {
+            return sign_code;
+        }
+
+        public void setSign_code(String sign_code) {
+            this.sign_code = sign_code;
+        }
+
+        public String getStatus() {
+            return status;
+        }
+
+        public void setStatus(String status) {
+            this.status = status;
+        }
+    }
 
     /**
      * 报备时间
@@ -254,6 +312,25 @@ public class SmsSignatureInfo extends BaseProductAndDimGroupAuthInfo {
 
     public void setReport_msg(String report_msg) {
         this.report_msg = report_msg;
+    }
+
+    public Map<String, ReportDetail> getReport_msg_map() {
+        if (report_msg_map == null && !StringUtils.isEmpty(report_msg)) {
+            try {
+                report_msg_map = JsonUtil.toJavaObj(report_msg, new TypeReference<Map<String, ReportDetail>>() {
+                });
+            } catch (Exception e) {
+                report_msg_map = null;
+            }
+        }
+        if (report_msg_map == null) {
+            report_msg_map = new HashMap<>();
+        }
+        return report_msg_map;
+    }
+
+    public void setReport_msg_map(Map<String, ReportDetail> report_msg_map) {
+        this.report_msg_map = report_msg_map;
     }
 
     public Timestamp getReport_time() {

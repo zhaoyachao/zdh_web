@@ -299,6 +299,30 @@
                             </div>
                         </div>
 
+                        <!-- 通道报备明细（一行一个通道，签名code和状态可编辑） -->
+                        <div class="form-group" id="report-detail-group" style="display:none;">
+                            <label class="col-sm-2 control-label">通道报备明细</label>
+                            <div class="col-sm-10">
+                                <div style="margin-bottom:5px;">
+                                    <button type="button" class="btn btn-white btn-sm" onclick="addReportRow()"><i class="fa fa-plus"></i> 手动添加通道</button>
+                                </div>
+                                <table class="table table-bordered table-condensed" style="margin-bottom:5px;">
+                                    <thead>
+                                        <tr>
+                                            <th style="width:18%;">通道代码</th>
+                                            <th style="width:22%;">签名code</th>
+                                            <th style="width:15%;">状态</th>
+                                            <th>报备信息</th>
+                                            <th style="width:10%;">操作</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="report_detail_container"></tbody>
+                                </table>
+                                <span class="help-block m-b-none">签名code和状态可直接修改，也可手动添加/删除通道行；状态改为"通过"并填写签名code即可实现人工通过</span>
+                            </div>
+                        </div>
+                        <input type="hidden" id="report_msg_hidden" name="report_msg" value="">
+
                         <!-- 操作按钮 -->
                         <div class="hr-line-dashed"></div>
                         <div class="form-group">
@@ -438,6 +462,122 @@
         }
     });
 
+    // ==================== 通道报备明细 ====================
+    // 通道级状态枚举
+    var reportChannelStatusMap = {'success': '报备成功', 'auditing': '报备中', 'reject': '驳回'};
+
+    // 渲染通道报备明细: detailObj = {"lianlu": {"msg":"...","sign_code":"...","status":"reject"}}
+    function renderReportDetail(detailObj) {
+        var $tbody = $('#report_detail_container').empty();
+        for (var channelCode in detailObj) {
+            var item = detailObj[channelCode] || {};
+            var $tr = $('<tr></tr>').attr('data-channel', channelCode);
+            $tr.append('<td>' + channelCode + '</td>');
+            $tr.append('<td><input class="form-control input-sm report-sign-code" value="' + (item.sign_code || '') + '" placeholder="签名code"></td>');
+            var $status = $('<select class="form-control input-sm report-status"></select>');
+            for (var v in reportChannelStatusMap) {
+                $status.append('<option value="' + v + '"' + (v === (item.status || 'pending') ? ' selected' : '') + '>' + reportChannelStatusMap[v] + '</option>');
+            }
+            $tr.append($('<td></td>').append($status));
+            $tr.append('<td class="report-msg text-muted">' + (item.msg || '—') + '</td>');
+            $tr.append('<td><button type="button" class="btn btn-danger btn-xs" onclick="removeReportRow(this)"><i class="fa fa-times"></i> 删除</button></td>');
+            $tbody.append($tr);
+        }
+        $('#report-detail-group').show();
+    }
+
+    // 按已选通道生成初始行（已有报备值的通道保留原值）
+    function ensureReportDetailRows() {
+        var codes = $('#channel_codes').val() || [];
+        // 先同步当前表格行到hidden，避免重新渲染时丢失手动添加的行或已编辑内容
+        collectReportDetail();
+        var existing = {};
+        try {
+            existing = JSON.parse($('#report_msg_hidden').val() || '{}');
+        } catch (e) {
+            existing = {};
+        }
+        var changed = false;
+        $(codes).each(function () {
+            if (!existing[this]) {
+                existing[this] = {msg: '', sign_code: '', status: 'pending'};
+                changed = true;
+            }
+        });
+        if (changed || $('#report_detail_container').children().length > 0) {
+            $('#report_msg_hidden').val(JSON.stringify(existing));
+            renderReportDetail(existing);
+        }
+    }
+
+    // 收集通道报备明细为map JSON写入report_msg（保存/提交前调用）
+    function collectReportDetail() {
+        var detail = {};
+        $('#report_detail_container tr').each(function () {
+            var channelCode = $(this).attr('data-channel');
+            if (!channelCode) {
+                return;
+            }
+            var msg = $(this).find('.report-msg').text();
+            detail[channelCode] = {
+                msg: (msg === '—' ? '' : msg),
+                sign_code: $(this).find('.report-sign-code').val(),
+                status: $(this).find('.report-status').val()
+            };
+        });
+        $('#report_msg_hidden').val(JSON.stringify(detail));
+    }
+
+    // 通道选择变化时同步生成报备明细行
+    $(document).on('change', '#channel_codes', function () {
+        ensureReportDetailRows();
+    });
+
+    // 手动添加通道报备明细行（当前layer.min.js为老版独立layer,无layer.prompt,改用layer.open实现）
+    function addReportRow() {
+        layer.open({
+            type: 1,
+            title: '手动添加通道',
+            area: ['400px', '180px'],
+            shadeClose: false,
+            content: '<div style="padding:15px;"><input type="text" id="report_row_channel_input" class="form-control" placeholder="请输入通道代码"></div>',
+            btn: ['确定', '取消'],
+            success: function () {
+                $('#report_row_channel_input').focus();
+            },
+            yes: function (index) {
+                var channelCode = $.trim($('#report_row_channel_input').val());
+                if (!channelCode) {
+                    layer.msg("通道代码不能为空");
+                    return;
+                }
+                layer.close(index);
+                // 先同步当前表格行到hidden，避免丢失已编辑内容
+                collectReportDetail();
+                var detail = {};
+                try {
+                    detail = JSON.parse($('#report_msg_hidden').val() || '{}');
+                } catch (e) {
+                    detail = {};
+                }
+                if (detail[channelCode]) {
+                    layer.msg("该通道已存在明细行");
+                    return;
+                }
+                detail[channelCode] = {msg: '', sign_code: '', status: ''};
+                $('#report_msg_hidden').val(JSON.stringify(detail));
+                renderReportDetail(detail);
+            }
+        });
+    }
+
+    // 删除通道报备明细行
+    function removeReportRow(btn) {
+        $(btn).closest('tr').remove();
+        // 同步剩余行到hidden，保证提交数据一致
+        collectReportDetail();
+    }
+
     // 加载签名详情
     function loadSignatureDetail(id) {
         $.ajax({
@@ -472,6 +612,23 @@
                             .css({'background': colorMap[info.report_status] || '#999', 'color': '#fff'});
                         $('#report_msg_display').text(info.report_msg || '');
                         $('#report_time_display').text(info.report_time || '');
+
+                        // 通道报备明细回填（report_msg为map JSON；历史纯文本数据按原样展示）
+                        var parsedReport = null;
+                        try {
+                            var parsed = info.report_msg_map;
+                            if (parsed && typeof parsed === 'object' && !Array.isArray(parsed) && Object.keys(parsed).length > 0) {
+                                parsedReport = parsed;
+                            }
+                        } catch (e) {
+                        }
+                        if (parsedReport) {
+                            $('#report_msg_hidden').val(info.report_msg);
+                            renderReportDetail(parsedReport);
+                            $('#report_msg_display').text('');
+                        } else {
+                            $('#report_msg_display').text(info.report_msg || '');
+                        }
                     }
 
                     // 加载报备材料
@@ -493,6 +650,8 @@
                             var codes = info.channel_codes.split(',');
                             $('#channel_codes').val(codes).trigger("chosen:updated");
                         }
+                        // 通道报备明细行补齐（无明细时按已选通道生成初始行）
+                        ensureReportDetailRows();
                     }, 500);
                 }
             }
@@ -744,6 +903,9 @@
         // 序列化报备材料
         $('#materials_config').val(JSON.stringify(materialsList));
 
+        // 收集通道报备明细
+        collectReportDetail();
+
         // 将多选通道值合并为逗号分隔字符串
         var channelCodes = $('#channel_codes').val();
         if (channelCodes && channelCodes.length > 0) {
@@ -809,6 +971,8 @@
         layer.confirm(msg, {btn: ['确定', '取消']}, function(index) {
             // 先保存最新材料配置
             $('#materials_config').val(JSON.stringify(materialsList));
+            // 收集通道报备明细
+            collectReportDetail();
             $.ajax({
                 url: server_context + "/sms_signature_update",
                 data: $("#sms_signature_add_form").serialize(),
