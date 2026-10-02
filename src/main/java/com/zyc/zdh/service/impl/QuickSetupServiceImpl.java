@@ -1,11 +1,13 @@
 package com.zyc.zdh.service.impl;
 
+import com.zyc.notscan.ExampleBuilder;
 import com.zyc.zdh.dao.primary.*;
 import com.zyc.zdh.entity.*;
 import com.zyc.zdh.job.SnowflakeIdWorker;
 import com.zyc.zdh.service.AccountService;
 import com.zyc.zdh.service.JemailService;
 import com.zyc.zdh.service.QuickSetupService;
+import com.zyc.zdh.util.ConfigUtil;
 import com.zyc.zdh.util.Const;
 import com.zyc.zdh.util.Encrypt;
 import com.zyc.zdh.util.ShortCodeUtil;
@@ -52,6 +54,13 @@ public class QuickSetupServiceImpl implements QuickSetupService {
     private AccountService accountService;
     @Autowired
     private PermissionUserGroupDimensionValueMapper permissionUserGroupDimensionValueMapper;
+
+    @Autowired
+    private ApprovalEventMapper approvalEventMapper;
+    @Autowired
+    private BpmDefinitionMapper bpmDefinitionMapper;
+    @Autowired
+    private BpmNodeConfigMapper bpmNodeConfigMapper;
 
     @Autowired
     private JemailService jemailService;
@@ -275,6 +284,53 @@ public class QuickSetupServiceImpl implements QuickSetupService {
         userGroupDimensionValueInfo.setCreate_time(now);
 
         permissionUserGroupDimensionValueMapper.insertSelective(userGroupDimensionValueInfo);
+
+        //创建审批事件
+        Example example1 = ExampleBuilder.forEntity(ApprovalEventInfo.class)
+                .andEqualTo("product_code", defaultProductCode)
+                .build();
+        List<ApprovalEventInfo> approvalEventInfos = approvalEventMapper.selectByExample(example1);
+        for (ApprovalEventInfo approvalEventInfo : approvalEventInfos) {
+            approvalEventInfo.setId(null);
+            approvalEventInfo.setCreate_time(new Timestamp(System.currentTimeMillis()));
+            approvalEventInfo.setUpdate_time(new Timestamp(System.currentTimeMillis()));
+            approvalEventInfo.setProduct_code(productTagInfo.getProduct_code());
+            approvalEventMapper.insertSelective(approvalEventInfo);
+        }
+
+        //生成审批流程信息
+        BpmDefinitionInfo bpmDefinitionInfo = new BpmDefinitionInfo();
+        bpmDefinitionInfo.setProduct_code(ConfigUtil.getProductCode());
+        bpmDefinitionInfo.setIs_delete(Const.NOT_DELETE);
+        bpmDefinitionInfo.setDeploy_status(Const.BPM_DEPLAY_RUNNING_STATUS);
+        List<BpmDefinitionInfo> bpmDefinitionInfos = bpmDefinitionMapper.select(bpmDefinitionInfo);
+
+        List<String> oldBpmDefinitionId = new ArrayList<>();
+        for(BpmDefinitionInfo bpmDefinitionInfo1: bpmDefinitionInfos){
+            String newId = SnowflakeIdWorker.getInstance().nextIdStr();
+            idMap.put(bpmDefinitionInfo1.getId(), SnowflakeIdWorker.getInstance().nextIdStr());
+            oldBpmDefinitionId.add(bpmDefinitionInfo1.getId());
+            bpmDefinitionInfo1.setId(newId);
+            bpmDefinitionInfo1.setProduct_code(productTagInfo.getProduct_code());
+            bpmDefinitionInfo1.setCreate_time(new Timestamp(System.currentTimeMillis()));
+            bpmDefinitionInfo1.setUpdate_time(new Timestamp(System.currentTimeMillis()));
+            bpmDefinitionMapper.insertSelective(bpmDefinitionInfo1);
+        }
+
+        //生成审批节点信息
+        Example exampleBpmNodeConfig=new Example(BpmNodeConfigInfo.class);
+
+        Example.Criteria criteriaBpmNodeConfig=exampleBpmNodeConfig.createCriteria();
+        criteriaBpmNodeConfig.andIn("definition_id", oldBpmDefinitionId);
+
+        List<BpmNodeConfigInfo> bpmNodeConfigInfos = bpmNodeConfigMapper.selectByExample(exampleBpmNodeConfig);
+        for(BpmNodeConfigInfo bpmNodeConfigInfo1: bpmNodeConfigInfos){
+            bpmNodeConfigInfo1.setAuditor_id(user_account);
+            bpmNodeConfigInfo1.setSkip_account("");
+            bpmNodeConfigInfo1.setDefinition_id(idMap.get(bpmNodeConfigInfo1.getDefinition_id()));
+            bpmNodeConfigInfo1.setId(SnowflakeIdWorker.getInstance().nextIdStr());
+            bpmNodeConfigMapper.insertSelective(bpmNodeConfigInfo1);
+        }
 
         // ========== 14. 账号,产品,密码发送邮箱 ==========
         jemailService.sendEmail(new String[]{email}, "微智客账号", "产品:" + product_code + " 账号:" + user_account + " 密码:" + password);

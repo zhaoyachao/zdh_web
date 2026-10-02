@@ -53,6 +53,10 @@ public class ProductTagController extends BaseController {
 
     @Autowired
     private ApprovalEventMapper approvalEventMapper;
+    @Autowired
+    private BpmDefinitionMapper bpmDefinitionMapper;
+    @Autowired
+    private BpmNodeConfigMapper bpmNodeConfigMapper;
 
     /**
      * 产品列表首页
@@ -360,6 +364,40 @@ public class ProductTagController extends BaseController {
                 approvalEventInfo.setUpdate_time(new Timestamp(System.currentTimeMillis()));
                 approvalEventInfo.setProduct_code(productTagInfo.getProduct_code());
                 approvalEventMapper.insertSelective(approvalEventInfo);
+            }
+
+            //生成审批流程信息
+            BpmDefinitionInfo bpmDefinitionInfo = new BpmDefinitionInfo();
+            bpmDefinitionInfo.setProduct_code(ConfigUtil.getProductCode());
+            bpmDefinitionInfo.setIs_delete(Const.NOT_DELETE);
+            bpmDefinitionInfo.setDeploy_status(Const.BPM_DEPLAY_RUNNING_STATUS);
+            List<BpmDefinitionInfo> bpmDefinitionInfos = bpmDefinitionMapper.select(bpmDefinitionInfo);
+
+            List<String> oldBpmDefinitionId = new ArrayList<>();
+            for(BpmDefinitionInfo bpmDefinitionInfo1: bpmDefinitionInfos){
+                String newId = SnowflakeIdWorker.getInstance().nextIdStr();
+                idMap.put(bpmDefinitionInfo1.getId(), SnowflakeIdWorker.getInstance().nextIdStr());
+                oldBpmDefinitionId.add(bpmDefinitionInfo1.getId());
+                bpmDefinitionInfo1.setId(newId);
+                bpmDefinitionInfo1.setProduct_code(productTagInfo.getProduct_code());
+                bpmDefinitionInfo1.setCreate_time(new Timestamp(System.currentTimeMillis()));
+                bpmDefinitionInfo1.setUpdate_time(new Timestamp(System.currentTimeMillis()));
+                bpmDefinitionMapper.insertSelective(bpmDefinitionInfo1);
+            }
+
+            //生成审批节点信息
+            Example exampleBpmNodeConfig=new Example(BpmNodeConfigInfo.class);
+
+            Example.Criteria criteriaBpmNodeConfig=exampleBpmNodeConfig.createCriteria();
+            criteriaBpmNodeConfig.andIn("definition_id", oldBpmDefinitionId);
+
+            List<BpmNodeConfigInfo> bpmNodeConfigInfos = bpmNodeConfigMapper.selectByExample(exampleBpmNodeConfig);
+            for(BpmNodeConfigInfo bpmNodeConfigInfo1: bpmNodeConfigInfos){
+                bpmNodeConfigInfo1.setAuditor_id(getOwner());
+                bpmNodeConfigInfo1.setSkip_account("");
+                bpmNodeConfigInfo1.setDefinition_id(idMap.get(bpmNodeConfigInfo1.getDefinition_id()));
+                bpmNodeConfigInfo1.setId(SnowflakeIdWorker.getInstance().nextIdStr());
+                bpmNodeConfigMapper.insertSelective(bpmNodeConfigInfo1);
             }
 
             //创建产品资源

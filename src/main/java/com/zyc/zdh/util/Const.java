@@ -219,6 +219,9 @@ public class Const {
     public static String WECHAT_MENU_STATUS_UNENABLE = "3";
     public static String WECHAT_MENU_STATUS_FAIL = "4";
 
+    public static String BPM_DEPLAY_INIT_STATUS = "0";//草稿
+    public static String BPM_DEPLAY_RUNNING_STATUS = "1";//正在使用
+    public static String BPM_DEPLAY_EXPIRE_STATUS = "3";//过期
 
     public static String getEnumName(String type,String code){
         Map<String, Map<String, String>> enumMap=new HashMap<>();

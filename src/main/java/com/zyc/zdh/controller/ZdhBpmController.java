@@ -81,6 +81,8 @@ public class ZdhBpmController extends BaseController {
             Example.Criteria criteria = example.createCriteria();
             criteria.andEqualTo("is_delete", Const.NOT_DELETE);
 
+            dynamicPermissionByProduct(zdhPermissionService, criteria);
+
             if (!StringUtils.isEmpty(name)) {
                 criteria.andLike("name", "%" + name + "%");
             }
@@ -94,6 +96,7 @@ public class ZdhBpmController extends BaseController {
             example.setOrderByClause("update_time desc");
 
             List<BpmDefinitionInfo> list = bpmDefinitionMapper.selectByExample(example);
+            dynamicAuth(zdhPermissionService, list);
 
             return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(), "查询成功", list);
         } catch (Exception e) {
@@ -113,6 +116,8 @@ public class ZdhBpmController extends BaseController {
             Example example = new Example(BpmDefinitionInfo.class);
             Example.Criteria criteria = example.createCriteria();
             criteria.andEqualTo("is_delete", Const.NOT_DELETE);
+
+            dynamicPermissionByProduct(zdhPermissionService, criteria);
 
             // 默认不显示已过期(3)的版本,勾选显示过期时显示3
             if (!"1".equals(show_expired)) {
@@ -136,6 +141,8 @@ public class ZdhBpmController extends BaseController {
             RowBounds rowBounds = new RowBounds(offsetVal, limitVal);
 
             List<BpmDefinitionInfo> list = bpmDefinitionMapper.selectByExampleAndRowBounds(example, rowBounds);
+            dynamicAuth(zdhPermissionService, list);
+
             long total = bpmDefinitionMapper.selectCountByExample(example);
 
             PageResult<List<BpmDefinitionInfo>> pageResult = new PageResult<>();
