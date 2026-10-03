@@ -319,7 +319,10 @@
           {
               field: 'deliver_status',
               title: '送达状态',
-              sortable:false
+              sortable:false,
+              formatter: function (value, row, index) {
+                  return is_empty(value) || value == null ? "": (value == "2"? "触达失败": "触达成功");
+              }
           },
           {
               field: 'content',
