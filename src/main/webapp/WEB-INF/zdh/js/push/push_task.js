@@ -327,6 +327,12 @@
               sortable:false
           },
           {
+              field: 'ext',
+              title: '扩展信息',
+              sortable:false,
+              visible: false
+          },
+          {
               field: 'create_time',
               title: '任 务 创 建 时 间',
               sortable:true,
