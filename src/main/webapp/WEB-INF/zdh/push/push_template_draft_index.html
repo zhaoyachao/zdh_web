@@ -355,6 +355,19 @@
                                                     </div>
                                                 </div>
                                                 <div class="form-group">
+                                                    <label class="col-sm-2 control-label">邮件附件</label>
+                                                    <div class="col-sm-10">
+                                                        <label class="btn btn-white btn-sm" style="position:relative;overflow:hidden;cursor:pointer;margin-bottom:0px;">
+                                                            <i class="fa fa-upload"></i> 上传附件
+                                                            <input type="file" multiple style="position:absolute;left:0;top:0;opacity:0;width:100%;height:100%;" onchange="doEmailFileUpload(this)">
+                                                        </label>
+                                                        <span class="help-block m-b-none" style="display:inline-block;">支持选择多个附件,保存后随邮件发送</span>
+                                                        <div id="email_file_list" style="margin-top:5px;"></div>
+                                                        <input type="hidden" id="email_files" value="">
+                                                        <input type="hidden" id="email_file_names" value="">
+                                                    </div>
+                                                </div>
+                                                <div class="form-group">
                                                     <label class="col-sm-2 control-label">邮件参数</label>
                                                     <div class="col-sm-10">
                                                         <select id="email_params" name="email_params" multiple
@@ -1338,6 +1351,11 @@
             }
 
         })
+
+        // 勾选push_server后,面板活动页定位到第一个已勾选的通道
+        $('input[id^="check_"]').on('ifChecked', function(){
+            activeFirstPushServerTab();
+        });
     });
 
 
@@ -1383,7 +1401,7 @@
             type: "post",
             async: false,
             dataType: "json",
-            data: {"product_code":product_code},
+            data: {"product_code": product_code},
             success: function(data){
                 if(data.code == "200" && data.result){
                     var str = '<option value=""></option>';
@@ -1397,6 +1415,142 @@
                 }
             }
         });
+    }
+
+    // 归一化文件id(兼容历史url数据,截取最后一段作为文件id)
+    function normalizeEmailFileId(fileVal) {
+        if (is_empty(fileVal)) {
+            return '';
+        }
+        if (fileVal.indexOf('/') >= 0) {
+            return fileVal.substring(fileVal.lastIndexOf('/') + 1);
+        }
+        return fileVal;
+    }
+
+    // 归一化文件id串(多个逗号分隔,保证存储值只有token)
+    function normalizeEmailFileIds(fileVals) {
+        if (is_empty(fileVals)) {
+            return '';
+        }
+        var valArr = fileVals.split(",");
+        var remain = [];
+        for (var i = 0; i < valArr.length; i++) {
+            var fileId = normalizeEmailFileId(valArr[i]);
+            if (!is_empty(fileId)) {
+                remain.push(fileId);
+            }
+        }
+        return remain.join(',');
+    }
+
+    // 渲染邮件附件列表(文件id与文件名按逗号分隔下标一一对应,展示原始文件名)
+    function renderEmailFiles() {
+        var fileIds = $('#email_files').val();
+        var html = [];
+        if (!is_empty(fileIds)) {
+            var idArr = fileIds.split(",");
+            var nameArr = is_empty($('#email_file_names').val()) ? [] : $('#email_file_names').val().split(",");
+            for (var i = 0; i < idArr.length; i++) {
+                var fileId = normalizeEmailFileId(idArr[i]);
+                if (is_empty(fileId)) {
+                    continue;
+                }
+                var name = is_empty(nameArr[i]) ? fileId : nameArr[i];
+                html.push('<span class="label label-white" style="margin-right:4px;"><i class="fa fa-paperclip"></i> ' + name +
+                    ' <i class="fa fa-times text-danger" style="cursor:pointer;" onclick="removeEmailFile(\'' + fileId + '\')"></i></span>');
+            }
+        }
+        $('#email_file_list').html(html.join(''));
+    }
+
+    // 上传邮件附件(支持一次选择多个,逐个上传,存储文件id)
+    function doEmailFileUpload(input) {
+        var files = input.files;
+        if (!files || files.length == 0) {
+            return;
+        }
+        for (var i = 0; i < files.length; i++) {
+            uploadOneEmailFile(files[i]);
+        }
+        $(input).val('');
+    }
+
+    // 上传单个邮件附件
+    function uploadOneEmailFile(file) {
+        var formData = new FormData();
+        formData.append('file', file);
+        formData.append('directory', 'push_template');
+        $.ajax({
+            url: server_context + '/file/upload',
+            data: formData,
+            type: 'post',
+            processData: false,
+            contentType: false,
+            dataType: 'json',
+            success: function(data) {
+                if (data.code == '200' && data.result) {
+                    var fileId = data.result.fileToken;
+                    var idArr = is_empty($('#email_files').val()) ? [] : $('#email_files').val().split(",");
+                    var nameArr = is_empty($('#email_file_names').val()) ? [] : $('#email_file_names').val().split(",");
+                    // 补空占位,保持文件id与文件名下标对齐
+                    while (nameArr.length < idArr.length) {
+                        nameArr.push('');
+                    }
+                    idArr.push(fileId);
+                    nameArr.push(data.result.originalName);
+                    $('#email_files').val(idArr.join(','));
+                    $('#email_file_names').val(nameArr.join(','));
+                    renderEmailFiles();
+                } else {
+                    layer.msg("上传失败: " + (data.msg || '未知错误'));
+                }
+            },
+            error: function() {
+                layer.msg("上传失败");
+            }
+        });
+    }
+
+    // 删除邮件附件
+    function removeEmailFile(fileId) {
+        var idArr = $('#email_files').val().split(",");
+        var nameArr = is_empty($('#email_file_names').val()) ? [] : $('#email_file_names').val().split(",");
+        var remainIds = [];
+        var remainNames = [];
+        for (var i = 0; i < idArr.length; i++) {
+            if (normalizeEmailFileId(idArr[i]) != fileId) {
+                remainIds.push(idArr[i]);
+                remainNames.push(is_empty(nameArr[i]) ? '' : nameArr[i]);
+            }
+        }
+        $('#email_files').val(remainIds.join(','));
+        $('#email_file_names').val(remainNames.join(','));
+        renderEmailFiles();
+    }
+
+    // 归一化文件名串(与文件id个数对齐,不足补空,超出截断)
+    function normalizeEmailFileNames(fileNames, count) {
+        if (count <= 0) {
+            return '';
+        }
+        var nameArr = is_empty(fileNames) ? [] : fileNames.split(",");
+        while (nameArr.length < count) {
+            nameArr.push('');
+        }
+        nameArr = nameArr.slice(0, count);
+        return nameArr.join(',');
+    }
+
+    // 面板活动页定位到第一个已勾选的push_server
+    function activeFirstPushServerTab() {
+        var $checked = $("input[id^='check_']").filter(":checked").first();
+        if ($checked.length == 0) {
+            return;
+        }
+        var push_server = $checked.attr('id').substring('check_'.length);
+        $('#check_' + push_server + '_li').addClass("active").siblings().removeClass("active");
+        $('#check_' + push_server + '_tab').addClass("active").siblings().removeClass("active");
     }
     (function(document, window, $) {
 
@@ -1726,6 +1880,8 @@
                                 $('#check_'+push_servers[i]).iCheck('check');
                             }
                         }
+                        // 反显后面板活动页定位到第一个push_server
+                        activeFirstPushServerTab();
 
                         //sms配置
                         if(!is_empty(data.result.configMap.sms)){
@@ -1758,6 +1914,10 @@
                             email_content_editor.setValue(data.result.configMap.email.content);
                             //$("#email_content").val(data.result.configMap.email.content);
                             setParamSelectValues("email_params", data.result.configMap.email.params);
+                            var emailFileIds = normalizeEmailFileIds(data.result.configMap.email.files || '');
+                            $("#email_files").val(emailFileIds);
+                            $("#email_file_names").val(normalizeEmailFileNames(data.result.configMap.email.file_names || '', is_empty(emailFileIds) ? 0 : emailFileIds.split(",").length));
+                            renderEmailFiles();
 
                         }
 
@@ -2296,6 +2456,8 @@
             "title": $("#email_title").val(),
             "content_type": $("#email_content_type").val(),
             "content": email_content_editor.getValue(),
+            "files": $("#email_files").val(),
+            "file_names": $("#email_file_names").val(),
             "params": getParamSelectValues("email_params")
         };
 
