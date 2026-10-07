@@ -611,7 +611,7 @@ public class PushTemplateController extends BaseController {
      * 获取公众号模板
      * @param wechatofficialaccount_channel_pool 通道池
      * @param template_id 微信公众号模板
-     * @param template_type 模板类型，1:普通模板,2:订阅模板,3:微信小程序模板,4:百度小程序模板,5:抖音小程序模板
+     * @param template_type 模板类型，1:普通模板,2:订阅模板,3:微信小程序模板,4:百度小程序模板,5:抖音小程序模板,6:支付宝小程序
      * @return
      */
     @SentinelResource(value = "push_template_wechattemplate_detail", blockHandler = "handleReturn")
@@ -630,21 +630,14 @@ public class PushTemplateController extends BaseController {
             if(template_type.equals("1") || template_type.equals("2")) {
                 WechatTemplate template = getWechatTemplate(pushChannelPoolInfo, template_id, template_type);
                 return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(), "查询成功", template);
-            }else if(template_type.equals("3")){
+            }else if(template_type.equals("3") || template_type.equals("4") || template_type.equals("5")){
                 WechatTemplate template = getWechatMiniprogramTemplate(pushChannelPoolInfo, template_id, template_type);
-//                WechatTemplate template = new WechatTemplate();
-//                template.setTemplate_id(template_id);
-//                template.setTitle("小程序测试");
-//                template.setPrimary_industry("IT科技");
-//
-//                WechatTemplateContentParam wechatTemplateContentParam = new WechatTemplateContentParam();
-//                wechatTemplateContentParam.setEn_name("uname");
-//                wechatTemplateContentParam.setCn_name("用户名");
-//                wechatTemplateContentParam.setDesc("用户名");
-
-//                template.setWechatTemplateContentParams(Lists.newArrayList(wechatTemplateContentParam));
+                return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(), "查询成功", template);
+            }else if(template_type.equalsIgnoreCase("6")){
+                WechatTemplate template = getAlipayMiniprogramTemplate(pushChannelPoolInfo, template_id, template_type);
                 return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(), "查询成功", template);
             }
+
             throw new Exception("模板类型错误");
         } catch (Exception e) {
             return ReturnInfo.build(RETURN_CODE.FAIL.getCode(), "查询失败", e);
@@ -677,10 +670,10 @@ public class PushTemplateController extends BaseController {
         //获取通道
         Map<String, Object> stringObjectMap = JsonUtil.toJavaMap(pushChannelPoolInfo.getPool_config());
 
-        if(!stringObjectMap.containsKey("miniprogram_config")){
+        if(!stringObjectMap.containsKey("miniprogramwechat_config")){
             throw new Exception("通道池无微信公众号模板配置");
         }
-        List<String> wechat = (List<String>)stringObjectMap.get("miniprogram_config");
+        List<String> wechat = (List<String>)stringObjectMap.get("miniprogramwechat_config");
         String wechat_channel = wechat.get(0);
 
         //调用pushx获取微信模板信息
@@ -693,4 +686,20 @@ public class PushTemplateController extends BaseController {
         WechatTemplate template = data.get(0);
         return template;
     }
+
+    private WechatTemplate getAlipayMiniprogramTemplate(PushChannelPoolInfo pushChannelPoolInfo, String template_id, String template_type) throws Exception {
+        //获取通道
+        String wechat_channel = "ali";
+
+        //调用pushx获取微信模板信息
+        WechatTemplateResponse wechatTemplateResponse = pushxWechatTemplateService.getAlipayMiniprogramTemplate(wechat_channel, template_id, template_type);
+        List<WechatTemplate> data = wechatTemplateResponse.getData();
+
+        if(data == null || (data.size() == 0)){
+            throw new Exception("未找到模板信息");
+        }
+        WechatTemplate template = data.get(0);
+        return template;
+    }
+
 }

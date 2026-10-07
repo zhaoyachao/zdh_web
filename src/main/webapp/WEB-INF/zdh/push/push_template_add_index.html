@@ -135,6 +135,8 @@
                                 <label class="no-padding">
                                     <input id="check_apppush" name="check_apppush"  type="checkbox"><i></i> APPPUSH</label>
                                 <label class="no-padding">
+                                    <input id="check_miniprogramalipay" name="check_miniprogramalipay"  type="checkbox"><i></i> 支付宝小程序</label>
+                                <label class="no-padding">
                                     <input id="check_miniprogramwechat" name="check_miniprogramwechat"  type="checkbox"><i></i> 微信小程序</label>
                                 <label class="no-padding">
                                     <input id="check_miniprogrambaidu" name="check_miniprogrambaidu"  type="checkbox"><i></i> 百度小程序</label>
@@ -173,6 +175,8 @@
                                         <li class="tab_li"  id="check_email_li"><a data-toggle="tab" href="#check_email_tab" aria-expanded="false">邮件配置</a>
                                         </li>
                                         <li class="tab_li"  id="check_apppush_li"><a data-toggle="tab" href="#check_apppush_tab" aria-expanded="false">APPPUSH配置</a>
+                                        </li>
+                                        <li class="tab_li"  id="check_miniprogramalipay_li"><a data-toggle="tab" href="#check_miniprogramalipay_tab" aria-expanded="false">支付宝小程序</a>
                                         </li>
                                         <li class="tab_li"  id="check_miniprogramwechat_li"><a data-toggle="tab" href="#check_miniprogramwechat_tab" aria-expanded="false">微信小程序</a>
                                         </li>
@@ -443,6 +447,70 @@
                                                     <label class="col-sm-2 control-label">PUSH参数</label>
                                                     <div class="col-sm-10">
                                                         <select id="push_params" name="push_params" multiple
+                                                                data-placeholder="选择参数...."
+                                                                class="chosen-select form-control m-b">
+                                                        </select>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div id="check_miniprogramalipay_tab" class="tab-pane active">
+                                            <div class="panel-body">
+                                                <div class="form-group">
+                                                    <label class="col-sm-2 control-label">小程序通道</label>
+                                                    <div class="col-sm-10">
+                                                        <select id="miniprogramalipay_channel_pool" name="miniprogramalipay_channel_pool"
+                                                                data-placeholder="选择通道...."
+                                                                class="chosen-select form-control m-b" >
+                                                            <option value="">空</option>
+                                                        </select>
+                                                    </div>
+                                                </div>
+                                                <div class="form-group">
+                                                    <label class="col-sm-2 control-label">小程序模板</label>
+                                                    <div class="col-sm-8">
+                                                        <input id="miniprogramalipay_channel_template_id" name="channel_template_id" class="form-control" type="text" value="" placeholder="模板ID">
+                                                    </div>
+                                                    <div class="col-sm-2">
+                                                        <input id="miniprogramalipay_template_search" onclick='getMiniProgramTemplate("alipay")' type="button" class="btn btn-primary form-control" style="margin-bottom:0px" value="查询"/>
+                                                    </div>
+                                                </div>
+                                                <div class="form-group">
+                                                    <label class="col-sm-2 control-label">主题</label>
+                                                    <div class="col-sm-10">
+                                                        <input id="miniprogramalipay_title" name="miniprogramalipay_title" class="form-control" placeholder="内容,使用通道模板时,需和通道模板所创建的内容保持一致"/>
+                                                    </div>
+                                                </div>
+
+                                                <div class="form-group" id="miniprogramalipay_div">
+
+                                                </div>
+
+                                                <div class="form-group">
+                                                    <label class="col-sm-2 control-label">跳转页面</label>
+                                                    <div class="col-sm-10">
+                                                        <input id="miniprogramalipay_channel_page" name="miniprogram_channel_page" class="form-control" type="text" value="" placeholder="跳转页面">
+                                                    </div>
+                                                </div>
+
+                                                <div class="form-group">
+                                                    <label class="col-sm-2 control-label">小程序类型</label>
+                                                    <div class="col-sm-10">
+                                                        <select id="miniprogramalipay_channel_miniprogram_state" name="miniprogram_channel_miniprogram_state"
+                                                                data-placeholder="选择消息应用场景...."
+                                                                class="chosen-select form-control m-b" >
+                                                            <option value="developer">开发版</option>
+                                                            <option value="trial">体验版</option>
+                                                            <option value="formal">正式版</option>
+                                                        </select>
+                                                    </div>
+                                                </div>
+
+                                                <div class="form-group">
+                                                    <label class="col-sm-2 control-label">参数</label>
+                                                    <div class="col-sm-10">
+                                                        <select id="miniprogramalipay_params" name="miniprogramalipay_params" multiple
                                                                 data-placeholder="选择参数...."
                                                                 class="chosen-select form-control m-b">
                                                         </select>
@@ -1322,7 +1390,7 @@
         return vals ? vals.join(',') : '';
     }
 
-    var paramSelectIds = ['params', 'voice_params', 'email_params', 'push_params',
+    var paramSelectIds = ['params', 'voice_params', 'email_params', 'push_params','miniprogramalipay_params',
         'miniprogramwechat_params', 'miniprogrambaidu_params', 'miniprogramdouyin_params',
         'wechatofficialaccount_params', 'wechatcustommessage_params', 'wechatnews_params',
         'feishurobot_params', 'feishu_params', 'webhook_params', 'qywechatrobot_params', 'qqrobot_params'];
@@ -1802,6 +1870,10 @@
             init_push_app('app');
             $('#check_apppush_tab').removeClass("active");
 
+            $('#check_miniprogramalipay_tab').addClass("active");
+            init_push_channel('miniprogramalipay_channel_pool',"miniprogram");
+            $('#check_miniprogramalipay_tab').removeClass("active");
+
             $('#check_miniprogramwechat_tab').addClass("active");
             init_push_channel('miniprogramwechat_channel_pool',"miniprogram");
             $('#check_miniprogramwechat_tab').removeClass("active");
@@ -1950,6 +2022,32 @@
                             $("#push_content").val(data.result.configMap.apppush.content);
                             setParamSelectValues("push_params", data.result.configMap.apppush.params);
 
+                        }
+
+                        if(!is_empty(data.result.configMap.miniprogramalipay)){
+                            $("#miniprogramalipay_channel_pool").val(data.result.configMap.miniprogramalipay.channel_pool);
+                            $("#miniprogramalipay_channel_pool").trigger("chosen:updated");
+                            $("#miniprogramalipay_channel_template_id").val(data.result.configMap.miniprogramalipay.channel_template_id);
+
+                            $("#miniprogramalipay_channel_page").val(data.result.configMap.miniprogramalipay.channel_page);
+
+                            getMiniProgramTemplate("alipay");
+                            $("#miniprogramalipay_title").val(data.result.configMap.miniprogramalipay.title);
+
+                            var wechatList = data.result.configMap.miniprogramalipay.content;
+
+                            $("#miniprogramalipay_div").empty();
+                            for (let i = 0; i < wechatList.length; i++) {
+                                var cn_name = wechatList[i].cn_name;
+                                var en_name = wechatList[i].en_name;
+                                var value = wechatList[i].value;
+                                var tmp = miniprogramTemplateAlipay;
+                                tmp = tmp.replaceAll("wechat_param_cn_name", cn_name);
+                                tmp = tmp.replaceAll("wechat_param_en_name", en_name);
+                                $('#miniprogramalipay_div').append(tmp);
+                                $('#miniprogram_'+en_name).val(value);
+                            }
+                            setParamSelectValues("miniprogramalipay_params", data.result.configMap.miniprogramalipay.params);
                         }
 
                         if(!is_empty(data.result.configMap.miniprogramwechat)){
@@ -2221,6 +2319,14 @@
         "                                                         <input id=\"wechat_wechat_param_en_name\" name=\"wechat_param_en_name\" class=\"form-control wechat_en_name\" type=\"text\" value=\"\" placeholder=\"值\">\n" +
         "                                                    </div>\n" +
         "                                                </div>";
+
+    var miniprogramTemplateAlipay = "                    <div class=\"form-group col-sm-12\">\n" +
+        "                                                    <label class=\"col-sm-2 control-label alipayminiprogram_cn_name\">wechat_param_cn_name</label>\n" +
+        "                                                    <div class=\"col-sm-10\">\n" +
+        "                                                         <input id=\"miniprogram_wechat_param_en_name\" name=\"wechat_param_en_name\" class=\"form-control alipayminiprogram_en_name\" type=\"text\" value=\"\" placeholder=\"值\">\n" +
+        "                                                    </div>\n" +
+        "                                                </div>";
+
     var miniprogramTemplate = "                    <div class=\"form-group col-sm-12\">\n" +
         "                                                    <label class=\"col-sm-2 control-label wechatminiprogram_cn_name\">wechat_param_cn_name</label>\n" +
         "                                                    <div class=\"col-sm-10\">\n" +
@@ -2290,12 +2396,61 @@
 
     function getMiniProgramTemplate(server){
         if(server == "wechat"){
-            getWechatMiniProgramTemplate()
+            getWechatMiniProgramTemplate();
         }else if(server == "baidu"){
-            getBaiduMiniProgramTemplate()
+            getBaiduMiniProgramTemplate();
         }else if(server == "douyin"){
-            getDouyinMiniProgramTemplate()
+            getDouyinMiniProgramTemplate();
+        }else if(server == "alipay"){
+            getAlipayMiniProgramTemplate();
         }
+    }
+
+    function getAlipayMiniProgramTemplate(){
+        var wechat_template_id = $("#miniprogramalipay_channel_template_id").val();
+        var wechat_template_type = "6";
+        var miniprogramalipay_channel_pool = $("#miniprogramalipay_channel_pool").val();
+        $.ajax({
+            type: 'POST',
+            url: server_context+"/push_template_wechattemplate_detail",
+            dataType: 'json',
+            async: false, // 同步请求
+            data: {'template_id': wechat_template_id, 'template_type': wechat_template_type,"wechatofficialaccount_channel_pool": miniprogramalipay_channel_pool},
+            //发送数据前
+            beforeSend: function () {
+                // 禁用按钮防止重复提交
+                $("#miniprogramalipay_template_search").attr({disabled: "disabled"});
+            },
+            //成功返回
+            success: function (data) {
+                if(data.code != "200"){
+                    layer.msg(data.msg);
+                    return
+                }
+                $("#miniprogramalipay_title").val(data.result.title);
+
+                $("#miniprogramalipay_div").empty();
+                for (var i = 0; i < data.result.wechatTemplateContentParams.length; i++) {
+                    var cn_name = data.result.wechatTemplateContentParams[i].cn_name;
+                    var en_name = data.result.wechatTemplateContentParams[i].en_name;
+                    var tmp = miniprogramTemplateAlipay;
+                    tmp = tmp.replaceAll("wechat_param_cn_name", cn_name);
+                    tmp = tmp.replaceAll("wechat_param_en_name", en_name);
+                    $('#miniprogramalipay_div').append(tmp);
+                }
+                $("#miniprogramalipay_template_search").removeAttr('disabled');
+            },
+            //处理完成
+            complete: function () {
+                $("#miniprogramalipay_template_search").removeAttr('disabled');
+            },
+            //报错
+            error: function (data) {
+                $("#miniprogramalipay_template_search").removeAttr('disabled');
+                layer.msg(data.responseText);
+                console.info("error: " + data.responseText);
+            }
+        });
     }
 
     function getWechatMiniProgramTemplate(){
@@ -2476,10 +2631,21 @@
             "content": $("#push_content").val(),
             "params": getParamSelectValues("push_params")
         };
-
+        var miniprogramAlipayContentList = [];
         var miniprogramWechatContentList = [];
         var miniprogramBaiduContentList = [];
         var miniprogramDouyinContentList = [];
+
+        $(".alipayminiprogram_en_name").each(function(index){
+            var en_name = $(this).attr('name');
+            var value = $(this).val();
+            var cn_name = $(this).closest('.form-group').find('.alipayminiprogram_cn_name').text();
+            miniprogramAlipayContentList.push({
+                en_name: en_name,
+                cn_name: cn_name,
+                value: value
+            });
+        });
 
         $(".wechatminiprogram_en_name").each(function(index){
             var en_name = $(this).attr('name');
@@ -2513,6 +2679,16 @@
                 value: value
             });
         });
+
+        var miniprogramalipay_config = {
+            "channel_pool": $("#miniprogramalipay_channel_pool").val(),
+            "channel_template_id": $("#miniprogramalipay_channel_template_id").val(),
+            "channel_page": $("#miniprogramalipay_channel_page").val(),
+            "title": $("#miniprogramalipay_title").val(),
+            "channel_miniprogram_state": $("#miniprogramalipay_channel_miniprogram_state").val(),
+            "content": miniprogramAlipayContentList,
+            "params": getParamSelectValues("miniprogramalipay_params")
+        };
 
         var miniprogramwechat_config = {
             "channel_pool": $("#miniprogramwechat_channel_pool").val(),
@@ -2645,6 +2821,7 @@
             "voice": voice_config,
             "email": email_config,
             "apppush": apppush_config,
+            "miniprogramalipay": miniprogramalipay_config,
             "miniprogramwechat": miniprogramwechat_config,
             "miniprogrambaidu": miniprogrambaidu_config,
             "miniprogramdouyin": miniprogramdouyin_config,
@@ -2685,6 +2862,14 @@
                 push_server = "apppush"
             }else{
                 push_server = push_server +",apppush"
+            }
+        }
+
+        if($('#check_miniprogramalipay').is(":checked")){
+            if(is_empty(push_server)){
+                push_server = "miniprogramalipay"
+            }else{
+                push_server = push_server +",miniprogramalipay"
             }
         }
 
