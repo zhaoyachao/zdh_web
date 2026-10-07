@@ -278,6 +278,11 @@ public class PushTemplateController extends BaseController {
 
             checkAttrPermissionByProductAndDimGroup(zdhPermissionService, pushTemplateInfo.getProduct_code(), pushTemplateInfo.getDim_group(), getAttrAdd());
             pushTemplateMapper.insertSelective(pushTemplateInfo);
+            PushTemplateDraftInfo pushTemplateDraftInfo = JsonUtil.toJavaBean(JsonUtil.formatJsonString(pushTemplateInfo), PushTemplateDraftInfo.class);
+            pushTemplateDraftInfo.setSource_id(pushTemplateDraftInfo.getId());
+            pushTemplateDraftInfo.setId(null);
+            push_template_draft_save(pushTemplateDraftInfo);
+
             return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(), "新增成功", pushTemplateInfo);
         } catch (Exception e) {
             LogUtil.error(this.getClass(), e);

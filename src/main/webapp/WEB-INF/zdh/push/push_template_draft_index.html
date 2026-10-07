@@ -1375,6 +1375,41 @@
 
 <script language="javascript">
 
+    var template = "                    <div class=\"form-group col-sm-12\">\n" +
+        "                                                    <label class=\"col-sm-2 control-label wechat_cn_name\">wechat_param_cn_name</label>\n" +
+        "                                                    <div class=\"col-sm-10\">\n" +
+        "                                                         <input id=\"wechat_wechat_param_en_name\" name=\"wechat_param_en_name\" class=\"form-control wechat_en_name\" type=\"text\" placeholder=\"值\">\n" +
+        "                                                    </div>\n" +
+        "                                                </div>";
+
+    var miniprogramTemplateAlipay = "                    <div class=\"form-group col-sm-12\">\n" +
+        "                                                    <label class=\"col-sm-2 control-label alipayminiprogram_cn_name\">wechat_param_cn_name</label>\n" +
+        "                                                    <div class=\"col-sm-10\">\n" +
+        "                                                         <input id=\"miniprogramalipay_wechat_param_en_name\" name=\"wechat_param_en_name\" class=\"form-control alipayminiprogram_en_name\" type=\"text\" value=\"\" placeholder=\"值\">\n" +
+        "                                                    </div>\n" +
+        "                                                </div>";
+
+    var miniprogramTemplate = "                    <div class=\"form-group col-sm-12\">\n" +
+        "                                                    <label class=\"col-sm-2 control-label wechatminiprogram_cn_name\">wechat_param_cn_name</label>\n" +
+        "                                                    <div class=\"col-sm-10\">\n" +
+        "                                                         <input id=\"miniprogram_wechat_param_en_name\" name=\"wechat_param_en_name\" class=\"form-control wechatminiprogram_en_name\" type=\"text\" value=\"\" placeholder=\"值\">\n" +
+        "                                                    </div>\n" +
+        "                                                </div>";
+
+    var miniprogramTemplateBaidu = "                    <div class=\"form-group col-sm-12\">\n" +
+        "                                                    <label class=\"col-sm-2 control-label baiduminiprogram_cn_name\">wechat_param_cn_name</label>\n" +
+        "                                                    <div class=\"col-sm-10\">\n" +
+        "                                                         <input id=\"miniprogrambaidu_wechat_param_en_name\" name=\"wechat_param_en_name\" class=\"form-control baiduminiprogram_en_name\" type=\"text\" value=\"\" placeholder=\"值\">\n" +
+        "                                                    </div>\n" +
+        "                                                </div>";
+
+    var miniprogramTemplateDouyin = "                    <div class=\"form-group col-sm-12\">\n" +
+        "                                                    <label class=\"col-sm-2 control-label douyinminiprogram_cn_name\">wechat_param_cn_name</label>\n" +
+        "                                                    <div class=\"col-sm-10\">\n" +
+        "                                                         <input id=\"miniprogramdouyin_wechat_param_en_name\" name=\"wechat_param_en_name\" class=\"form-control douyinminiprogram_en_name\" type=\"text\" value=\"\" placeholder=\"值\">\n" +
+        "                                                    </div>\n" +
+        "                                                </div>";
+
     var email_content_editor = new Simditor({
         textarea: $('#email_content_editor'),
         defaultImage: 'img/a9.jpg'
@@ -2022,22 +2057,21 @@
 
                             $("#miniprogramalipay_channel_page").val(data.result.configMap.miniprogramalipay.channel_page);
 
-                            getMiniProgramTemplate("alipay");
-
                             $("#miniprogramalipay_title").val(data.result.configMap.miniprogramalipay.title);
 
-                            var wechatList = data.result.configMap.miniprogramalipay.content;
+                            var wechatList1 = data.result.configMap.miniprogramalipay.content;
 
                             $("#miniprogramalipay_div").empty();
-                            for (let i = 0; i < wechatList.length; i++) {
-                                var cn_name = wechatList[i].cn_name;
-                                var en_name = wechatList[i].en_name;
-                                var value = wechatList[i].value;
+                            for (var i = 0; i < wechatList1.length; i++) {
+                                var cn_name = wechatList1[i].cn_name;
+                                var en_name = wechatList1[i].en_name;
+                                var value = wechatList1[i].value;
                                 var tmp = miniprogramTemplateAlipay;
                                 tmp = tmp.replaceAll("wechat_param_cn_name", cn_name);
                                 tmp = tmp.replaceAll("wechat_param_en_name", en_name);
+                                // 原生value赋值(不依赖jQuery val),并打印回读结果
                                 $('#miniprogramalipay_div').append(tmp);
-                                $('#miniprogram_'+en_name).val(value);
+                                $('#miniprogramalipay_'+en_name).val(value);
                             }
                             setParamSelectValues("miniprogramalipay_params", data.result.configMap.miniprogramalipay.params);
                         }
@@ -2099,7 +2133,7 @@
                                 tmp = tmp.replaceAll("wechat_param_cn_name", cn_name);
                                 tmp = tmp.replaceAll("wechat_param_en_name", en_name);
                                 $('#miniprogrambaidu_div').append(tmp);
-                                $('#miniprogram_'+en_name).val(value);
+                                $('#miniprogrambaidu_'+en_name).val(value);
                             }
                             setParamSelectValues("miniprogrambaidu_params", data.result.configMap.miniprogrambaidu.params);
                         }
@@ -2130,7 +2164,7 @@
                                 tmp = tmp.replaceAll("wechat_param_cn_name", cn_name);
                                 tmp = tmp.replaceAll("wechat_param_en_name", en_name);
                                 $('#miniprogramdouyin_div').append(tmp);
-                                $('#miniprogram_'+en_name).val(value);
+                                $('#miniprogramdouyin_'+en_name).val(value);
                             }
                             setParamSelectValues("miniprogramdouyin_params", data.result.configMap.miniprogramdouyin.params);
                         }
@@ -2309,40 +2343,7 @@
     })(document, window, jQuery);
 
 
-    var template = "                    <div class=\"form-group col-sm-12\">\n" +
-        "                                                    <label class=\"col-sm-2 control-label wechat_cn_name\">wechat_param_cn_name</label>\n" +
-        "                                                    <div class=\"col-sm-10\">\n" +
-        "                                                         <input id=\"wechat_wechat_param_en_name\" name=\"wechat_param_en_name\" class=\"form-control wechat_en_name\" type=\"text\" value=\"\" placeholder=\"值\">\n" +
-        "                                                    </div>\n" +
-        "                                                </div>";
 
-    var miniprogramTemplateAlipay = "                    <div class=\"form-group col-sm-12\">\n" +
-        "                                                    <label class=\"col-sm-2 control-label alipayminiprogram_cn_name\">wechat_param_cn_name</label>\n" +
-        "                                                    <div class=\"col-sm-10\">\n" +
-        "                                                         <input id=\"miniprogram_wechat_param_en_name\" name=\"wechat_param_en_name\" class=\"form-control alipayminiprogram_en_name\" type=\"text\" value=\"\" placeholder=\"值\">\n" +
-        "                                                    </div>\n" +
-        "                                                </div>";
-
-    var miniprogramTemplate = "                    <div class=\"form-group col-sm-12\">\n" +
-        "                                                    <label class=\"col-sm-2 control-label wechatminiprogram_cn_name\">wechat_param_cn_name</label>\n" +
-        "                                                    <div class=\"col-sm-10\">\n" +
-        "                                                         <input id=\"miniprogram_wechat_param_en_name\" name=\"wechat_param_en_name\" class=\"form-control wechatminiprogram_en_name\" type=\"text\" value=\"\" placeholder=\"值\">\n" +
-        "                                                    </div>\n" +
-        "                                                </div>";
-
-    var miniprogramTemplateBaidu = "                    <div class=\"form-group col-sm-12\">\n" +
-        "                                                    <label class=\"col-sm-2 control-label baiduminiprogram_cn_name\">wechat_param_cn_name</label>\n" +
-        "                                                    <div class=\"col-sm-10\">\n" +
-        "                                                         <input id=\"miniprogram_wechat_param_en_name\" name=\"wechat_param_en_name\" class=\"form-control baiduminiprogram_en_name\" type=\"text\" value=\"\" placeholder=\"值\">\n" +
-        "                                                    </div>\n" +
-        "                                                </div>";
-
-    var miniprogramTemplateDouyin = "                    <div class=\"form-group col-sm-12\">\n" +
-        "                                                    <label class=\"col-sm-2 control-label douyinminiprogram_cn_name\">wechat_param_cn_name</label>\n" +
-        "                                                    <div class=\"col-sm-10\">\n" +
-        "                                                         <input id=\"miniprogram_wechat_param_en_name\" name=\"wechat_param_en_name\" class=\"form-control douyinminiprogram_en_name\" type=\"text\" value=\"\" placeholder=\"值\">\n" +
-        "                                                    </div>\n" +
-        "                                                </div>";
     function getWechatTemplate(){
         var wechat_template_id = $("#wechatofficialaccount_channel_template_id").val();
         var wechat_template_type = $("#wechatofficialaccount_channel_template_type").val();
@@ -2390,19 +2391,19 @@
         });
     }
 
-    function getMiniProgramTemplate(server){
+    function getMiniProgramTemplate(server, callback){
         if(server == "wechat"){
-            getWechatMiniProgramTemplate()
+            getWechatMiniProgramTemplate(callback)
         }else if(server == "baidu"){
-            getBaiduMiniProgramTemplate()
+            getBaiduMiniProgramTemplate(callback)
         }else if(server == "douyin"){
-            getDouyinMiniProgramTemplate()
+            getDouyinMiniProgramTemplate(callback)
         }else if(server == "alipay"){
-            getAlipayMiniProgramTemplate();
+            getAlipayMiniProgramTemplate(callback);
         }
     }
 
-    function getAlipayMiniProgramTemplate(){
+    function getAlipayMiniProgramTemplate(callback){
         var wechat_template_id = $("#miniprogramalipay_channel_template_id").val();
         var wechat_template_type = "6";
         var miniprogramalipay_channel_pool = $("#miniprogramalipay_channel_pool").val();
@@ -2421,6 +2422,7 @@
             success: function (data) {
                 if(data.code != "200"){
                     layer.msg(data.msg);
+                    if (typeof callback == "function") { callback(); }
                     return
                 }
                 $("#miniprogramalipay_title").val(data.result.title);
@@ -2435,6 +2437,7 @@
                     $('#miniprogramalipay_div').append(tmp);
                 }
                 $("#miniprogramalipay_template_search").removeAttr('disabled');
+                if (typeof callback == "function") { callback(); }
             },
             //处理完成
             complete: function () {
