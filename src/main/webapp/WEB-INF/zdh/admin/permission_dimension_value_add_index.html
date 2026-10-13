@@ -117,6 +117,13 @@
                                                   action="">
                                                 <input type="hidden" name="id" value="" id="id2">
                                                 <div class="form-group">
+                                                    <label class="col-sm-2 control-label">节点code</label>
+                                                    <div class="col-sm-10">
+                                                        <input id="dim_value_code2" name="dim_value_code" class="form-control" type="text" value="" placeholder="节点code" readonly>
+                                                    </div>
+
+                                                </div>
+                                                <div class="form-group">
                                                     <label class="col-sm-2 control-label">本节点名称</label>
                                                     <div class="col-sm-10">
                                                         <input id="dim_value_name2" name="dim_value_name" class="form-control" type="text" value="" placeholder="本节点名称">
@@ -290,6 +297,7 @@
 
                     //$('#dim_value_name').val(data.result.dim_value_name);
                     //$('#dim_value_code').val(data.result.dim_value_code);
+                    $('#dim_value_code2').val(data.result.dim_value_code);
 
                     $('#dim_value_name2').val(data.result.dim_value_name);
 

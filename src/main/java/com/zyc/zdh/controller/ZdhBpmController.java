@@ -111,7 +111,7 @@ public class ZdhBpmController extends BaseController {
     @SentinelResource(value = "bpm_definition_list_by_page", blockHandler = "handleReturn")
     @RequestMapping(value = "/bpm_definition_list_by_page", method = RequestMethod.POST, produces = "application/json;charset=UTF-8")
     @ResponseBody
-    public ReturnInfo<PageResult<List<BpmDefinitionInfo>>> bpm_definition_list_by_page(String name, String code, String category, String show_expired, Integer limit, Integer offset) {
+    public ReturnInfo<PageResult<List<BpmDefinitionInfo>>> bpm_definition_list_by_page(String product_code, String name, String code, String category, String show_expired, Integer limit, Integer offset) {
         try {
             Example example = new Example(BpmDefinitionInfo.class);
             Example.Criteria criteria = example.createCriteria();
@@ -119,6 +119,10 @@ public class ZdhBpmController extends BaseController {
 
             dynamicPermissionByProduct(zdhPermissionService, criteria);
 
+
+            if (!StringUtils.isEmpty(product_code)) {
+                criteria.andEqualTo("product_code", product_code);
+            }
             // 默认不显示已过期(3)的版本,勾选显示过期时显示3
             if (!"1".equals(show_expired)) {
                 criteria.andNotIn("deploy_status", java.util.Arrays.asList("3"));

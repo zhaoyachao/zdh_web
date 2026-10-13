@@ -77,7 +77,7 @@
       };
 
       function operateFormatter(value, row, index) {
-          var edit_class = "btn btn-outline btn-sm ";
+          var edit_class = "btn btn-primary btn-xs ";
           return [
               '<div role="group">',
               '<button id="edit" name="edit" type="button" class="'+edit_class+'" title="更新"><i class="glyphicon glyphicon-edit" aria-hidden="true"></i>编辑</button>',
