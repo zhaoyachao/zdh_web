@@ -2,7 +2,7 @@ package com.zyc.zdh.pushx.entity;
 
 import java.util.List;
 
-public class WechatDraftRequest {
+public class WechatDraftRequest extends PushxBaseRequest{
     /**
      * 服务号
      */

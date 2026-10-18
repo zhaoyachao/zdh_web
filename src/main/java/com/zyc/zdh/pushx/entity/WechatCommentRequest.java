@@ -1,6 +1,6 @@
 package com.zyc.zdh.pushx.entity;
 
-public class WechatCommentRequest {
+public class WechatCommentRequest extends PushxBaseRequest{
 
     private String wechat_channel;
     private String article_id;

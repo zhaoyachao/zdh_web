@@ -1,6 +1,6 @@
 package com.zyc.zdh.pushx.entity;
 
-public class WechatTagRequest {
+public class WechatTagRequest extends PushxBaseRequest{
     private String channel;
     private WechatTag tag;
     private String sign;

@@ -3,7 +3,7 @@ package com.zyc.zdh.pushx.entity;
 /**
  * 短信签名报备请求实体(联麓)
  */
-public class SmsSignatureRequest {
+public class SmsSignatureRequest extends PushxBaseRequest{
 
     private String channel;
 

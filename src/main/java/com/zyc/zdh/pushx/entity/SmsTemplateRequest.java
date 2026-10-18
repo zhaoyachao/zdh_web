@@ -3,7 +3,7 @@ package com.zyc.zdh.pushx.entity;
 /**
  * 短信模版报备请求实体(联麓)
  */
-public class SmsTemplateRequest {
+public class SmsTemplateRequest extends PushxBaseRequest{
 
     private String channel;
 

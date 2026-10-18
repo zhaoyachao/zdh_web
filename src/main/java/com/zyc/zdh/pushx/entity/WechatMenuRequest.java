@@ -4,7 +4,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 
 import java.util.List;
 
-public class WechatMenuRequest {
+public class WechatMenuRequest extends PushxBaseRequest{
     private String channel;
     private String menu_type;
     private String menu_id;

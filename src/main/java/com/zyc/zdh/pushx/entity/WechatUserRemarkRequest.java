@@ -1,6 +1,6 @@
 package com.zyc.zdh.pushx.entity;
 
-public class WechatUserRemarkRequest{
+public class WechatUserRemarkRequest extends PushxBaseRequest{
     private String channel;
     private String openid;
     private String remark;

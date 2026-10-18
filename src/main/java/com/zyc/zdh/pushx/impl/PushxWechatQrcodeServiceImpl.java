@@ -21,7 +21,7 @@ public class PushxWechatQrcodeServiceImpl implements PushxWechatQrcodeService {
             WechatQrcodeRequest qrcodeRequest = buildQrcodeRequest(wechatQrcodeInfo);
 
             // 生成签名
-            String sign = SignUtil.generatSign(JsonUtil.toJavaMap(JsonUtil.formatJsonString(qrcodeRequest)), ConfigUtil.getValue(ConfigUtil.ZDH_PUSHX_SERVICE_COMMON_KEY));
+            String sign = SignUtil.generatSign(JsonUtil.toJavaMap(JsonUtil.formatJsonString(qrcodeRequest)), ConfigUtil.getValue(ConfigUtil.ZDH_PUSHX_SERVICE_KEY));
             qrcodeRequest.setSign(sign);
 
             // 发送HTTP请求
@@ -45,7 +45,7 @@ public class PushxWechatQrcodeServiceImpl implements PushxWechatQrcodeService {
             WechatQrcodeRequest qrcodeRequest = buildQrcodeRequest(wechatQrcodeInfo);
 
             // 生成签名
-            String sign = SignUtil.generatSign(JsonUtil.toJavaMap(JsonUtil.formatJsonString(qrcodeRequest)), ConfigUtil.getValue(ConfigUtil.ZDH_PUSHX_SERVICE_COMMON_KEY));
+            String sign = SignUtil.generatSign(JsonUtil.toJavaMap(JsonUtil.formatJsonString(qrcodeRequest)), ConfigUtil.getValue(ConfigUtil.ZDH_PUSHX_SERVICE_KEY));
             qrcodeRequest.setSign(sign);
 
             // 发送HTTP请求
@@ -69,7 +69,7 @@ public class PushxWechatQrcodeServiceImpl implements PushxWechatQrcodeService {
             WechatQrcodeRequest qrcodeRequest = buildQrcodeRequest(wechatQrcodeInfo);
 
             // 生成签名
-            String sign = SignUtil.generatSign(JsonUtil.toJavaMap(JsonUtil.formatJsonString(qrcodeRequest)), ConfigUtil.getValue(ConfigUtil.ZDH_PUSHX_SERVICE_COMMON_KEY));
+            String sign = SignUtil.generatSign(JsonUtil.toJavaMap(JsonUtil.formatJsonString(qrcodeRequest)), ConfigUtil.getValue(ConfigUtil.ZDH_PUSHX_SERVICE_KEY));
             qrcodeRequest.setSign(sign);
 
             // 发送HTTP请求
@@ -89,6 +89,7 @@ public class PushxWechatQrcodeServiceImpl implements PushxWechatQrcodeService {
 
     private WechatQrcodeRequest buildQrcodeRequest(WechatQrcodeInfo wechatQrcodeInfo) {
         WechatQrcodeRequest qrcodeRequest = new WechatQrcodeRequest();
+        qrcodeRequest.setSource(ConfigUtil.getValue(ConfigUtil.ZDH_PUSHX_SERVICE_SOURCE));
         qrcodeRequest.setChannel(wechatQrcodeInfo.getWechat_app());
         if(!StringUtils.isEmpty(wechatQrcodeInfo.getExpire_seconds())){
             qrcodeRequest.setExpire_seconds(Integer.valueOf(wechatQrcodeInfo.getExpire_seconds()));

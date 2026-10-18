@@ -26,7 +26,7 @@ public class PushxWechatMenuServiceImpl implements PushxWechatMenuService {
         try{
             WechatMenuRequest wechatMenuRequest = buildMenuRequest(wechatMenuInfo);
 
-            String sign = SignUtil.generatSign(JsonUtil.toJavaMap(JsonUtil.formatJsonString(wechatMenuRequest)), ConfigUtil.getValue(ConfigUtil.ZDH_PUSHX_SERVICE_COMMON_KEY));
+            String sign = SignUtil.generatSign(JsonUtil.toJavaMap(JsonUtil.formatJsonString(wechatMenuRequest)), ConfigUtil.getValue(ConfigUtil.ZDH_PUSHX_SERVICE_KEY));
             wechatMenuRequest.setSign(sign);
 
             String json = JsonUtil.formatJsonString(wechatMenuRequest);
@@ -46,10 +46,11 @@ public class PushxWechatMenuServiceImpl implements PushxWechatMenuService {
     public WechatMenuResponse deleteMenu(WechatMenuInfo wechatMenuInfo) {
         try{
             WechatMenuRequest wechatMenuRequest = new WechatMenuRequest();
+            wechatMenuRequest.setSource(ConfigUtil.getValue(ConfigUtil.ZDH_PUSHX_SERVICE_SOURCE));
             wechatMenuRequest.setChannel(wechatMenuInfo.getWechat_app());
             wechatMenuRequest.setMenu_type(wechatMenuInfo.getMenu_type());
 
-            String sign = SignUtil.generatSign(JsonUtil.toJavaMap(JsonUtil.formatJsonString(wechatMenuRequest)), ConfigUtil.getValue(ConfigUtil.ZDH_PUSHX_SERVICE_COMMON_KEY));
+            String sign = SignUtil.generatSign(JsonUtil.toJavaMap(JsonUtil.formatJsonString(wechatMenuRequest)), ConfigUtil.getValue(ConfigUtil.ZDH_PUSHX_SERVICE_KEY));
             wechatMenuRequest.setSign(sign);
 
             String json = JsonUtil.formatJsonString(wechatMenuRequest);
@@ -68,6 +69,7 @@ public class PushxWechatMenuServiceImpl implements PushxWechatMenuService {
 
     private WechatMenuRequest buildMenuRequest(WechatMenuInfo wechatMenuInfo){
         WechatMenuRequest wechatMenuRequest = new WechatMenuRequest();
+        wechatMenuRequest.setSource(ConfigUtil.getValue(ConfigUtil.ZDH_PUSHX_SERVICE_SOURCE));
         wechatMenuRequest.setChannel(wechatMenuInfo.getWechat_app());
         wechatMenuRequest.setMenu_type(wechatMenuInfo.getMenu_type());
 

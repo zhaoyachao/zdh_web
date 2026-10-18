@@ -27,7 +27,7 @@ public class PushxWechatTagServiceImpl implements PushxWechatTagService {
         try {
             WechatTagRequest wechatTagRequest = buildTagRequest(wechatTagInfo);
 
-            String sign = SignUtil.generatSign(JsonUtil.toJavaMap(JsonUtil.formatJsonString(wechatTagRequest)), ConfigUtil.getValue(ConfigUtil.ZDH_PUSHX_SERVICE_COMMON_KEY));
+            String sign = SignUtil.generatSign(JsonUtil.toJavaMap(JsonUtil.formatJsonString(wechatTagRequest)), ConfigUtil.getValue(ConfigUtil.ZDH_PUSHX_SERVICE_KEY));
             wechatTagRequest.setSign(sign);
 
             String json = JsonUtil.formatJsonString(wechatTagRequest);
@@ -51,7 +51,7 @@ public class PushxWechatTagServiceImpl implements PushxWechatTagService {
                 throw new Exception("标签ID不能为空");
             }
 
-            String sign = SignUtil.generatSign(JsonUtil.toJavaMap(JsonUtil.formatJsonString(wechatTagRequest)), ConfigUtil.getValue(ConfigUtil.ZDH_PUSHX_SERVICE_COMMON_KEY));
+            String sign = SignUtil.generatSign(JsonUtil.toJavaMap(JsonUtil.formatJsonString(wechatTagRequest)), ConfigUtil.getValue(ConfigUtil.ZDH_PUSHX_SERVICE_KEY));
             wechatTagRequest.setSign(sign);
 
             String json = JsonUtil.formatJsonString(wechatTagRequest);
@@ -70,6 +70,7 @@ public class PushxWechatTagServiceImpl implements PushxWechatTagService {
     public WechatTagResponse deleteTag(WechatTagInfo wechatTagInfo) {
         try {
             WechatTagRequest wechatTagRequest = new WechatTagRequest();
+            wechatTagRequest.setSource(ConfigUtil.getValue(ConfigUtil.ZDH_PUSHX_SERVICE_SOURCE));
             wechatTagRequest.setChannel(wechatTagInfo.getWechat_app());
 
             WechatTagRequest.WechatTag tag = new WechatTagRequest.WechatTag();
@@ -79,7 +80,7 @@ public class PushxWechatTagServiceImpl implements PushxWechatTagService {
             tag.setName(wechatTagInfo.getTname());
             wechatTagRequest.setTag(tag);
 
-            String sign = SignUtil.generatSign(JsonUtil.toJavaMap(JsonUtil.formatJsonString(wechatTagRequest)), ConfigUtil.getValue(ConfigUtil.ZDH_PUSHX_SERVICE_COMMON_KEY));
+            String sign = SignUtil.generatSign(JsonUtil.toJavaMap(JsonUtil.formatJsonString(wechatTagRequest)), ConfigUtil.getValue(ConfigUtil.ZDH_PUSHX_SERVICE_KEY));
             wechatTagRequest.setSign(sign);
 
             String json = JsonUtil.formatJsonString(wechatTagRequest);
@@ -105,6 +106,7 @@ public class PushxWechatTagServiceImpl implements PushxWechatTagService {
     public WechatTagResponse batchtagging(WechatUserTagInfo wechatUserTagInfo, List<String> openids) {
         try {
             WechatUserTagRequest wechatUserTagRequest = new WechatUserTagRequest();
+            wechatUserTagRequest.setSource(ConfigUtil.getValue(ConfigUtil.ZDH_PUSHX_SERVICE_SOURCE));
             wechatUserTagRequest.setChannel(wechatUserTagInfo.getWechat_channel());
             wechatUserTagRequest.setTagid(wechatUserTagInfo.getTag_id());
             wechatUserTagRequest.setOpenid_list(Lists.newArrayList(wechatUserTagInfo.getOpenid()));
@@ -113,7 +115,7 @@ public class PushxWechatTagServiceImpl implements PushxWechatTagService {
                 throw new Exception("标签ID不能为空");
             }
 
-            String sign = SignUtil.generatSign(JsonUtil.toJavaMap(JsonUtil.formatJsonString(wechatUserTagRequest)), ConfigUtil.getValue(ConfigUtil.ZDH_PUSHX_SERVICE_COMMON_KEY));
+            String sign = SignUtil.generatSign(JsonUtil.toJavaMap(JsonUtil.formatJsonString(wechatUserTagRequest)), ConfigUtil.getValue(ConfigUtil.ZDH_PUSHX_SERVICE_KEY));
             wechatUserTagRequest.setSign(sign);
 
             String json = JsonUtil.formatJsonString(wechatUserTagRequest);
@@ -132,6 +134,7 @@ public class PushxWechatTagServiceImpl implements PushxWechatTagService {
     public WechatTagResponse batchuntagging(WechatUserTagInfo wechatUserTagInfo, List<String> openids) {
         try {
             WechatUserTagRequest wechatUserTagRequest = new WechatUserTagRequest();
+            wechatUserTagRequest.setSource(ConfigUtil.getValue(ConfigUtil.ZDH_PUSHX_SERVICE_SOURCE));
             wechatUserTagRequest.setChannel(wechatUserTagInfo.getWechat_channel());
             wechatUserTagRequest.setTagid(wechatUserTagInfo.getTag_id());
             wechatUserTagRequest.setOpenid_list(Lists.newArrayList(wechatUserTagInfo.getOpenid()));
@@ -140,7 +143,7 @@ public class PushxWechatTagServiceImpl implements PushxWechatTagService {
                 throw new Exception("标签ID不能为空");
             }
 
-            String sign = SignUtil.generatSign(JsonUtil.toJavaMap(JsonUtil.formatJsonString(wechatUserTagRequest)), ConfigUtil.getValue(ConfigUtil.ZDH_PUSHX_SERVICE_COMMON_KEY));
+            String sign = SignUtil.generatSign(JsonUtil.toJavaMap(JsonUtil.formatJsonString(wechatUserTagRequest)), ConfigUtil.getValue(ConfigUtil.ZDH_PUSHX_SERVICE_KEY));
             wechatUserTagRequest.setSign(sign);
 
             String json = JsonUtil.formatJsonString(wechatUserTagRequest);
@@ -157,6 +160,7 @@ public class PushxWechatTagServiceImpl implements PushxWechatTagService {
 
     private WechatTagRequest buildTagRequest(WechatTagInfo wechatTagInfo) {
         WechatTagRequest wechatTagRequest = new WechatTagRequest();
+        wechatTagRequest.setSource(ConfigUtil.getValue(ConfigUtil.ZDH_PUSHX_SERVICE_SOURCE));
         wechatTagRequest.setChannel(wechatTagInfo.getWechat_app());
 
         WechatTagRequest.WechatTag tag = new WechatTagRequest.WechatTag();

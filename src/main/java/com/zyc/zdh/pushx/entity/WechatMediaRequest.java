@@ -1,6 +1,6 @@
 package com.zyc.zdh.pushx.entity;
 
-public class WechatMediaRequest{
+public class WechatMediaRequest extends PushxBaseRequest{
     /**
      * 服务号
      */

@@ -2,7 +2,7 @@ package com.zyc.zdh.pushx.entity;
 
 import java.util.List;
 
-public class WechatUserTagRequest {
+public class WechatUserTagRequest extends PushxBaseRequest{
     private String channel;
     private String tagid;
     private List<String> openid_list;

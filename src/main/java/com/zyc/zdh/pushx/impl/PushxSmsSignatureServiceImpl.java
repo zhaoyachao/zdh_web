@@ -22,6 +22,7 @@ public class PushxSmsSignatureServiceImpl implements PushxSmsSignatureService {
                                            String signaturePurpose, String materialsConfig, SmsSignatureInfo info) {
         try {
             SmsSignatureRequest request = new SmsSignatureRequest();
+            request.setSource(ConfigUtil.getValue(ConfigUtil.ZDH_PUSHX_SERVICE_SOURCE));
             request.setChannel(channel);
 
             request.setSignature_name(signatureName);
@@ -40,7 +41,7 @@ public class PushxSmsSignatureServiceImpl implements PushxSmsSignatureService {
             }
 
             String sign = SignUtil.generatSign(JsonUtil.toJavaMap(JsonUtil.formatJsonString(request)),
-                    ConfigUtil.getValue(ConfigUtil.ZDH_PUSHX_SERVICE_COMMON_KEY));
+                    ConfigUtil.getValue(ConfigUtil.ZDH_PUSHX_SERVICE_KEY));
             request.setSign(sign);
 
             String json = JsonUtil.formatJsonString(request);
@@ -63,11 +64,12 @@ public class PushxSmsSignatureServiceImpl implements PushxSmsSignatureService {
             }
 
             SmsSignatureRequest request = new SmsSignatureRequest();
+            request.setSource(ConfigUtil.getValue(ConfigUtil.ZDH_PUSHX_SERVICE_SOURCE));
             request.setChannel(channel);
             request.setSignature_code(signatureCode);
 
             String sign = SignUtil.generatSign(JsonUtil.toJavaMap(JsonUtil.formatJsonString(request)),
-                    ConfigUtil.getValue(ConfigUtil.ZDH_PUSHX_SERVICE_COMMON_KEY));
+                    ConfigUtil.getValue(ConfigUtil.ZDH_PUSHX_SERVICE_KEY));
             request.setSign(sign);
 
             String json = JsonUtil.formatJsonString(request);

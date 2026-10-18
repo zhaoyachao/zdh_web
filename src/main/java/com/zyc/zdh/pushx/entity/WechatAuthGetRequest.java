@@ -1,6 +1,6 @@
 package com.zyc.zdh.pushx.entity;
 
-public class WechatAuthGetRequest {
+public class WechatAuthGetRequest extends PushxBaseRequest{
     private String channel;
     private String sign;
 

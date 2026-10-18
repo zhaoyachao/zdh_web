@@ -1,6 +1,6 @@
 package com.zyc.zdh.pushx.entity;
 
-public class WechatFollowAddRequest {
+public class WechatFollowAddRequest extends PushxBaseRequest{
     private String channel;
     private String openid;
     private String sign;

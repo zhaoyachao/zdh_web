@@ -1,6 +1,6 @@
 package com.zyc.zdh.pushx.entity;
 
-public class WechatQrcodeRequest {
+public class WechatQrcodeRequest extends PushxBaseRequest{
     private String channel;
     private String action_name;
     private Integer expire_seconds;

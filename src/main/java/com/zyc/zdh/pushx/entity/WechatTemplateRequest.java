@@ -1,6 +1,6 @@
 package com.zyc.zdh.pushx.entity;
 
-public class WechatTemplateRequest {
+public class WechatTemplateRequest extends PushxBaseRequest{
 
     private String channel;
 
