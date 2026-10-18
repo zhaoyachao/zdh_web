@@ -124,6 +124,26 @@ body {
     padding: 10px 20px; border-radius: 8px; z-index: 30; display: none;
     max-width: 70%; text-align: center;
 }
+/* 进度弹层 */
+.progress-dialog { width: 86%; }
+.progress-scroll {
+    max-height: 56vh; overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+}
+.step { display: flex; align-items: flex-start; margin-bottom: 14px; }
+.step:last-child { margin-bottom: 2px; }
+.step-dot {
+    width: 12px; height: 12px; border-radius: 50%;
+    margin-top: 4px; margin-right: 12px; flex-shrink: 0;
+}
+.step-body { flex: 1; min-width: 0; }
+.step-name { font-weight: 600; font-size: 14px; color: #333; }
+.step-time { color: #999; font-size: 12px; margin-top: 2px; }
+.step-comment {
+    margin-top: 4px; padding: 6px 10px; background: #f9f9f9;
+    border-radius: 6px; color: #8a6d3b; font-size: 13px; word-break: break-all;
+}
+.step-agent { margin-top: 2px; color: #23c6c8; font-size: 12px; }
 </style>
 </head>
 <body>
@@ -156,6 +176,18 @@ body {
 </div>
 
 <div class="toast" id="toast"></div>
+
+<div class="mask" id="progress_mask">
+    <div class="dialog progress-dialog">
+        <div class="dialog-title">审批进度</div>
+        <div class="dialog-body progress-scroll" id="progress_body">
+            <div class="loading">加载中...</div>
+        </div>
+        <div class="dialog-footer">
+            <button id="progress_close" class="ok">关闭</button>
+        </div>
+    </div>
+</div>
 
 <script>
 (function () {
@@ -255,6 +287,14 @@ body {
             html.push('<div class="card-actions">');
             html.push('<button class="btn-reject" data-id="' + esc(row.id) + '" data-act="2">驳回</button>');
             html.push('<button class="btn-pass" data-id="' + esc(row.id) + '" data-act="1">通过</button>');
+            html.push('</div>');
+        }
+        // 我发起的tab下,可查看流程进度
+        // selectByOwner的SQL中flow_id被别名为id,实体flow_id属性为null,故兼容取row.flow_id||row.id
+        var flowId = row.flow_id || row.id;
+        if (listType === "owner" && flowId) {
+            html.push('<div class="card-actions">');
+            html.push('<button class="btn-progress" data-flow="' + esc(flowId) + '">查看进度</button>');
             html.push('</div>');
         }
         html.push('</div>');
@@ -373,6 +413,52 @@ body {
         }, 2000);
     }
 
+    // 审批进度弹层
+    function showProgress(flowId) {
+        document.getElementById("progress_mask").className = "mask show";
+        document.getElementById("progress_body").innerHTML = '<div class="loading">加载中...</div>';
+        var data = "flow_id=" + encodeURIComponent(flowId)
+            + "&user_account=" + encodeURIComponent(user_account);
+        request("process_detail_by_flow_id", "POST", data, function (err, result) {
+            var body = document.getElementById("progress_body");
+            if (err) {
+                body.innerHTML = '<div class="list-tip">' + esc(err) + '</div>';
+                return;
+            }
+            var rows = result || [];
+            if (rows.length === 0) {
+                body.innerHTML = '<div class="list-tip">暂无审批记录</div>';
+                return;
+            }
+            var html = [];
+            for (var i = 0; i < rows.length; i++) {
+                var item = rows[i];
+                var st = String(item.status === undefined || item.status === null ? "" : item.status);
+                var color = "#b0b0b0";
+                if (st === "1") { color = "#4caf50"; }
+                else if (st === "2") { color = "#e64340"; }
+                else if (st === "0" || st === "4") { color = "#f59a23"; }
+                html.push('<div class="step">');
+                html.push('<div class="step-dot" style="background:' + color + '"></div>');
+                html.push('<div class="step-body">');
+                html.push('<div class="step-name">' + esc(item.by_person_name || item.auditor_id)
+                    + ' <span class="badge s' + esc(st) + '">' + esc(statusMap[st] || st) + '</span></div>');
+                html.push('<div class="step-time">' + esc(formatTime(item.create_time)) + '</div>');
+                if (item.comment) {
+                    html.push('<div class="step-comment">' + esc(item.comment) + '</div>');
+                }
+                if (item.agent_user) {
+                    html.push('<div class="step-agent">代理: ' + esc(item.agent_user) + '</div>');
+                }
+                html.push('</div></div>');
+            }
+            body.innerHTML = html.join("");
+        });
+    }
+    function hideProgress() {
+        document.getElementById("progress_mask").className = "mask";
+    }
+
     // 事件绑定
     document.getElementById("tabs").addEventListener("click", function (e) {
         var target = e.target;
@@ -406,6 +492,11 @@ body {
         var act = target.getAttribute("data-act");
         if (id && act) {
             showDialog(id, act);
+            return;
+        }
+        var flowId = target.getAttribute("data-flow");
+        if (flowId) {
+            showProgress(flowId);
         }
     });
 
@@ -414,6 +505,13 @@ body {
     document.getElementById("mask").addEventListener("click", function (e) {
         if (e.target === this) {
             hideDialog();
+        }
+    });
+
+    document.getElementById("progress_close").onclick = hideProgress;
+    document.getElementById("progress_mask").addEventListener("click", function (e) {
+        if (e.target === this) {
+            hideProgress();
         }
     });
 
