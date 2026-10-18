@@ -194,6 +194,15 @@ public class PushChannelController extends BaseController {
             checkAttrPermissionByProductAndDimGroup(zdhPermissionService, pushChannelInfo.getProduct_code(), pushChannelInfo.getDim_group(), getAttrEdit());
             checkAttrPermissionByProductAndDimGroup(zdhPermissionService, oldPushChannelInfo.getProduct_code(), oldPushChannelInfo.getDim_group(), getAttrEdit());
 
+            Example example=new Example(PushChannelInfo.class);
+            Example.Criteria criteria=example.createCriteria();
+            criteria.andEqualTo("is_delete", Const.NOT_DELETE);
+            criteria.andNotEqualTo("id", pushChannelInfo.getId());
+            criteria.andEqualTo("channel_code", pushChannelInfo.getChannel_code());
+            int count = pushChannelMapper.selectCountByExample(example);
+            if (count > 0) {
+                return ReturnInfo.build(RETURN_CODE.FAIL.getCode(), "通道编码已存在", null);
+            }
 
             pushChannelInfo.setCreate_time(oldPushChannelInfo.getCreate_time());
             pushChannelInfo.setUpdate_time(new Timestamp(System.currentTimeMillis()));
@@ -224,6 +233,14 @@ public class PushChannelController extends BaseController {
             pushChannelInfo.setIs_delete(Const.NOT_DELETE);
             pushChannelInfo.setCreate_time(new Timestamp(System.currentTimeMillis()));
             pushChannelInfo.setUpdate_time(new Timestamp(System.currentTimeMillis()));
+
+            PushChannelInfo oldPushChannelInfo = new PushChannelInfo();
+            oldPushChannelInfo.setChannel_code(pushChannelInfo.getChannel_code());
+            oldPushChannelInfo.setIs_delete(Const.NOT_DELETE);
+            int count = pushChannelMapper.selectCount(oldPushChannelInfo);
+            if(count>0){
+                return ReturnInfo.build(RETURN_CODE.FAIL.getCode(), "通道编码已存在", null);
+            }
 
             checkAttrPermissionByProductAndDimGroup(zdhPermissionService, pushChannelInfo.getProduct_code(), pushChannelInfo.getDim_group(), getAttrAdd());
 
