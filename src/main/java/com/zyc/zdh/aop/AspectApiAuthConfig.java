@@ -1,6 +1,7 @@
 package com.zyc.zdh.aop;
 
 import com.google.common.collect.Maps;
+import com.zyc.zdh.annotation.AuthWhite;
 import com.zyc.zdh.api.ApiAuth;
 import com.zyc.zdh.api.BaseApiAuthInfo;
 import com.zyc.zdh.config.SystemConfig;
@@ -45,6 +46,7 @@ public class AspectApiAuthConfig implements Ordered {
 		HttpServletRequest request = ((ServletRequestAttributes) RequestContextHolder.getRequestAttributes()).getRequest();
 		HttpServletResponse response = ((ServletRequestAttributes) RequestContextHolder.getRequestAttributes()).getResponse();
 		String method = request.getMethod();
+		AuthWhite authWhite = signature.getMethod().getAnnotation(AuthWhite.class);
 
 		// 调用对象的公共方法
 		if(targetObj instanceof ApiAuth){
@@ -69,11 +71,13 @@ public class AspectApiAuthConfig implements Ordered {
 						}
 					}
 				}
+				String token = request.getHeader("token");
 				String product_code = request.getHeader("product_code");
 				String ak = request.getHeader("ak");
 				String request_time = request.getHeader("request_time");
 				String sign = request.getHeader("sign");
 				BaseApiAuthInfo auth = new BaseApiAuthInfo();
+				auth.setToken(token);
 				auth.setProduct_code(product_code);
 				auth.setAk(ak);
 				auth.setSign(sign);
@@ -82,7 +86,9 @@ public class AspectApiAuthConfig implements Ordered {
 				String reqParam = JsonUtil.formatJsonString(paramMap);
 				String city = IpUtil.getCityByIp(ipAddr);
 				LogUtil.debug(this.getClass(), "请求源IP:【{}】【{}】,用户:【{}】,请求URL:【{}】,类型:【{}】,请求鉴权：【{}】,请求参数:【{}】", ipAddr, city, auth.getAk(), url, request.getMethod(), JsonUtil.formatJsonString(auth),reqParam);
-				demoService.check_aksk(auth);
+				if(authWhite == null ){
+					demoService.check_aksk(auth);
+				}
 			}catch (Exception e){
 				return returnExceptionValue(signature.getReturnType(), e.getMessage());
 			}

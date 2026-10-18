@@ -64,6 +64,21 @@ public class LoginService {
         return resultInfo;
     }
 
+    @RequestMapping("info")
+    @ResponseBody
+    public ReturnInfo info() {
+
+        //在自己登录的rest里面写，比如UserRest里面的login方法中，user为传递过来的参数
+        Subject currentUser = SecurityUtils.getSubject();
+
+        ReturnInfo resultInfo = new ReturnInfo();
+        resultInfo.setCode("200");
+        resultInfo.setMsg("完成认证");
+        resultInfo.setResult(currentUser.getSession().getId());
+
+        return resultInfo;
+    }
+
     /**
      * 测试登录
      * @param token token

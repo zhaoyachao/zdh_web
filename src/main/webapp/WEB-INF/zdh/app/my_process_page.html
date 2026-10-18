@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>我的审批</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; }
+body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", "Microsoft YaHei", sans-serif;
+    background: #f5f6f8;
+    color: #333;
+    font-size: 14px;
+}
+/* 顶部标题栏 */
+.header {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 10;
+    background: #1f6fb2; color: #fff;
+    padding: 0 15px; height: 48px; line-height: 48px;
+    font-size: 17px; font-weight: 600;
+    padding-top: env(safe-area-inset-top);
+}
+/* tab 切换 */
+.tabs {
+    position: fixed; top: calc(48px + env(safe-area-inset-top)); left: 0; right: 0; z-index: 10;
+    display: flex; background: #fff;
+    border-bottom: 1px solid #e8e8e8;
+}
+.tabs .tab {
+    flex: 1; text-align: center; height: 42px; line-height: 42px;
+    font-size: 15px; color: #666; position: relative; cursor: pointer;
+}
+.tabs .tab.active { color: #1f6fb2; font-weight: 600; }
+.tabs .tab.active:after {
+    content: ""; position: absolute; left: 50%; bottom: 0;
+    transform: translateX(-50%);
+    width: 32px; height: 3px; border-radius: 2px; background: #1f6fb2;
+}
+/* 搜索栏 */
+.search-bar {
+    position: fixed; top: calc(90px + env(safe-area-inset-top)); left: 0; right: 0; z-index: 10;
+    display: flex; background: #fff; padding: 8px 12px;
+    border-bottom: 1px solid #eee;
+}
+.search-bar input {
+    flex: 1; height: 32px; border: 1px solid #ddd; border-radius: 16px;
+    padding: 0 14px; font-size: 13px; outline: none; background: #f7f8fa;
+}
+.search-bar input:focus { border-color: #1f6fb2; background: #fff; }
+.search-bar button {
+    margin-left: 8px; min-width: 56px; height: 32px; border: none;
+    border-radius: 16px; background: #1f6fb2; color: #fff; font-size: 13px; cursor: pointer;
+}
+/* 列表区:顶部偏移 = 标题栏48 + tab42 + 搜索栏约48 + 间距12 */
+.list {
+    padding: 12px;
+    padding-top: calc(150px + env(safe-area-inset-top));
+    padding-bottom: 30px;
+}
+.card {
+    background: #fff; border-radius: 10px; padding: 13px 15px;
+    margin-bottom: 10px; box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+}
+.card-top { display: flex; justify-content: space-between; align-items: center; }
+.card-title {
+    font-size: 15px; font-weight: 600; color: #333;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    flex: 1; margin-right: 8px;
+}
+.badge {
+    flex-shrink: 0; font-size: 11px; padding: 2px 8px; border-radius: 10px; color: #fff;
+}
+.badge.s0 { background: #f59a23; }
+.badge.s1 { background: #4caf50; }
+.badge.s2 { background: #e64340; }
+.badge.s3 { background: #b0b0b0; }
+.badge.s4 { background: #f59a23; }
+.card-row { margin-top: 8px; font-size: 13px; color: #666; line-height: 1.6; }
+.card-row .label { color: #999; }
+.card-actions { display: flex; margin-top: 10px; border-top: 1px solid #f0f0f0; padding-top: 10px; }
+.card-actions button {
+    flex: 1; height: 32px; border-radius: 6px; border: 1px solid #ddd;
+    background: #fff; font-size: 14px; cursor: pointer;
+}
+.card-actions button + button { margin-left: 10px; }
+.card-actions .btn-pass { background: #1f6fb2; border-color: #1f6fb2; color: #fff; }
+.card-actions .btn-reject { background: #fff; border-color: #e64340; color: #e64340; }
+/* 加载更多 / 状态 */
+.more-btn {
+    display: block; width: 100%; height: 40px; margin: 10px 0;
+    border: 1px solid #ddd; border-radius: 20px; background: #fff;
+    color: #666; font-size: 14px; cursor: pointer;
+}
+.list-tip { text-align: center; color: #999; font-size: 13px; padding: 30px 0; }
+.loading { text-align: center; color: #1f6fb2; font-size: 13px; padding: 15px 0; }
+/* 评论弹层 */
+.mask {
+    position: fixed; left: 0; top: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,0.45); z-index: 20;
+    display: none;
+}
+.mask.show { display: block; }
+.dialog {
+    position: absolute; left: 50%; top: 40%; transform: translate(-50%, -50%);
+    width: 84%; background: #fff; border-radius: 12px; overflow: hidden;
+}
+.dialog-title { padding: 16px 16px 6px; font-size: 16px; font-weight: 600; text-align: center; }
+.dialog-body { padding: 6px 16px 4px; }
+.dialog-body textarea {
+    width: 100%; height: 76px; border: 1px solid #ddd; border-radius: 8px;
+    padding: 8px 10px; font-size: 14px; resize: none; outline: none;
+}
+.dialog-footer { display: flex; margin-top: 14px; border-top: 1px solid #f0f0f0; }
+.dialog-footer button {
+    flex: 1; height: 44px; border: none; background: #fff; font-size: 15px; cursor: pointer;
+}
+.dialog-footer button + button { border-left: 1px solid #f0f0f0; }
+.dialog-footer .ok { color: #1f6fb2; font-weight: 600; }
+/* toast */
+.toast {
+    position: fixed; left: 50%; top: 45%; transform: translate(-50%, -50%);
+    background: rgba(0,0,0,0.75); color: #fff; font-size: 14px;
+    padding: 10px 20px; border-radius: 8px; z-index: 30; display: none;
+    max-width: 70%; text-align: center;
+}
+</style>
+</head>
+<body>
+
+<div class="header">我的审批</div>
+
+<div class="tabs" id="tabs">
+    <div class="tab active" data-type="audit">待我审批</div>
+    <div class="tab" data-type="owner">我发起的</div>
+</div>
+
+<div class="search-bar">
+    <input id="search_input" type="search" placeholder="搜索流程说明关键字">
+    <button id="search_btn">搜索</button>
+</div>
+
+<div class="list" id="list"></div>
+
+<div class="mask" id="mask">
+    <div class="dialog">
+        <div class="dialog-title" id="dialog_title">审批意见</div>
+        <div class="dialog-body">
+            <textarea id="dialog_comment" placeholder="请输入审批意见(可选)"></textarea>
+        </div>
+        <div class="dialog-footer">
+            <button id="dialog_cancel">取消</button>
+            <button id="dialog_ok" class="ok">确定</button>
+        </div>
+    </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+
+    // 认证参数由 app 端在页面URL query中携带(或由webview统一注入header,二者取其一)
+    // sign = md5(product_code + ak + sk + request_time), sk 由app端保管,不传入页面
+    var query = {};
+    var search = location.search.substring(1);
+    if (search) {
+        var pairs = search.split("&");
+        for (var i = 0; i < pairs.length; i++) {
+            var idx = pairs[i].indexOf("=");
+            if (idx > 0) {
+                query[decodeURIComponent(pairs[i].substring(0, idx))] = decodeURIComponent(pairs[i].substring(idx + 1));
+            }
+        }
+    }
+    var user_account = query.user_account || "";
+
+    var listType = "audit";      // audit:待我审批, owner:我发起的
+    var limit = 15;
+    var offset = 0;
+    var hasMore = false;
+    var loading = false;
+    var statusMap = {"0": "未审批", "1": "审批完成", "2": "审批不通过", "3": "撤销申请", "4": "待审批"};
+
+    function request(url, method, data, callback) {
+        loading = true;
+        var xhr = new XMLHttpRequest();
+        xhr.open(method, url, true);
+        // app端认证header,与页面加载时保持一致
+        xhr.setRequestHeader("product_code", query.product_code || "");
+        xhr.setRequestHeader("ak", query.ak || "");
+        xhr.setRequestHeader("request_time", query.request_time || "");
+        xhr.setRequestHeader("sign", query.sign || "");
+        xhr.setRequestHeader("Content-Type", "application/x-www-form-urlencoded;charset=UTF-8");
+        xhr.onreadystatechange = function () {
+            if (xhr.readyState !== 4) {
+                return;
+            }
+            loading = false;
+            if (xhr.status !== 200) {
+                callback("请求失败:" + xhr.status);
+                return;
+            }
+            var res;
+            try {
+                res = JSON.parse(xhr.responseText);
+            } catch (e) {
+                callback("响应解析失败");
+                return;
+            }
+            if (res.code !== "0000" && res.code !== 200 && res.code !== "200") {
+                callback(res.msg || "请求失败");
+                return;
+            }
+            callback(null, res.result);
+        };
+        xhr.send(data || null);
+    }
+
+    function formatTime(value) {
+        if (value === null || value === undefined || value === "") {
+            return "";
+        }
+        // 兼容时间戳数字与字符串
+        if (typeof value === "number" || /^\d+$/.test(value)) {
+            var d = new Date(Number(value));
+            function p(n) { return n < 10 ? "0" + n : n; }
+            return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate())
+                + " " + p(d.getHours()) + ":" + p(d.getMinutes()) + ":" + p(d.getSeconds());
+        }
+        return String(value).replace("T", " ").substring(0, 19);
+    }
+
+    function esc(str) {
+        return String(str === null || str === undefined ? "" : str)
+            .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+    }
+
+    function renderCard(row) {
+        var status = String(row.status === undefined || row.status === null ? "" : row.status);
+        var html = [];
+        html.push('<div class="card">');
+        html.push('<div class="card-top">');
+        html.push('<div class="card-title">' + esc(row.context) + '</div>');
+        html.push('<span class="badge s' + esc(status) + '">' + esc(statusMap[status] || status) + '</span>');
+        html.push('</div>');
+        html.push('<div class="card-row"><span class="label">发起人:</span>' + esc(row.by_person_name || row.owner) + '</div>');
+        html.push('<div class="card-row"><span class="label">时间:</span>' + esc(formatTime(row.create_time)) + '</div>');
+        if (row.comment) {
+            html.push('<div class="card-row"><span class="label">意见:</span>' + esc(row.comment) + '</div>');
+        }
+        // 待我审批tab下,未审批的可操作
+        if (listType === "audit" && status === "0") {
+            html.push('<div class="card-actions">');
+            html.push('<button class="btn-reject" data-id="' + esc(row.id) + '" data-act="2">驳回</button>');
+            html.push('<button class="btn-pass" data-id="' + esc(row.id) + '" data-act="1">通过</button>');
+            html.push('</div>');
+        }
+        html.push('</div>');
+        return html.join("");
+    }
+
+    function loadList(reset) {
+        if (loading) {
+            return;
+        }
+        if (reset) {
+            offset = 0;
+            hasMore = true;
+        }
+        if (!hasMore) {
+            return;
+        }
+        var el = document.getElementById("list");
+        var context = document.getElementById("search_input").value || "";
+        var url = "my_process_list?user_account=" + encodeURIComponent(user_account)
+            + "&list_type=" + listType
+            + "&context=" + encodeURIComponent(context)
+            + "&limit=" + limit
+            + "&offset=" + offset;
+        if (reset) {
+            el.innerHTML = '<div class="loading">加载中...</div>';
+        }
+        request(url, "GET", null, function (err, result) {
+            if (reset) {
+                el.innerHTML = "";
+            }
+            if (err) {
+                el.innerHTML = '<div class="list-tip">' + esc(err) + '</div>';
+                return;
+            }
+            var rows = (result && result.rows) || [];
+            var total = (result && result.total) || 0;
+            if (rows.length === 0) {
+                el.innerHTML = '<div class="list-tip">暂无数据</div>';
+                hasMore = false;
+                removeMoreBtn();
+                return;
+            }
+            var html = [];
+            for (var i = 0; i < rows.length; i++) {
+                html.push(renderCard(rows[i]));
+            }
+            el.insertAdjacentHTML("beforeend", html.join(""));
+            offset += rows.length;
+            hasMore = offset < total;
+            removeMoreBtn();
+            if (hasMore) {
+                var btn = document.createElement("button");
+                btn.id = "more_btn";
+                btn.className = "more-btn";
+                btn.innerHTML = "加载更多";
+                btn.onclick = function () { loadList(false); };
+                el.appendChild(btn);
+            } else {
+                var end = document.createElement("div");
+                end.className = "list-tip";
+                end.innerHTML = "共 " + total + " 条";
+                el.appendChild(end);
+            }
+        });
+    }
+
+    function removeMoreBtn() {
+        var btn = document.getElementById("more_btn");
+        if (btn && btn.parentNode) {
+            btn.parentNode.removeChild(btn);
+        }
+    }
+
+    // 审批操作弹层
+    var pending = null; // {id, act}
+    function showDialog(id, act) {
+        pending = { id: id, act: act };
+        document.getElementById("dialog_title").innerHTML = act === "1" ? "通过审批" : "驳回审批";
+        document.getElementById("dialog_comment").value = "";
+        document.getElementById("mask").className = "mask show";
+    }
+    function hideDialog() {
+        pending = null;
+        document.getElementById("mask").className = "mask";
+    }
+    function doApprove() {
+        if (!pending) {
+            return;
+        }
+        var comment = document.getElementById("dialog_comment").value || "";
+        var data = "id=" + encodeURIComponent(pending.id)
+            + "&status=" + pending.act
+            + "&comment=" + encodeURIComponent(comment);
+        request("process_approve", "POST", data, function (err) {
+            if (err) {
+                showToast(err);
+                return;
+            }
+            hideDialog();
+            showToast("操作成功");
+            loadList(true);
+        });
+    }
+
+    var toastTimer = null;
+    function showToast(msg) {
+        var t = document.getElementById("toast");
+        t.innerHTML = esc(msg);
+        t.style.display = "block";
+        if (toastTimer) {
+            clearTimeout(toastTimer);
+        }
+        toastTimer = setTimeout(function () {
+            t.style.display = "none";
+        }, 2000);
+    }
+
+    // 事件绑定
+    document.getElementById("tabs").addEventListener("click", function (e) {
+        var target = e.target;
+        if (!target.getAttribute || !target.getAttribute("data-type")) {
+            return;
+        }
+        var tabs = this.children;
+        for (var i = 0; i < tabs.length; i++) {
+            tabs[i].className = "tab";
+        }
+        target.className = "tab active";
+        listType = target.getAttribute("data-type");
+        loadList(true);
+    });
+
+    document.getElementById("search_btn").onclick = function () {
+        loadList(true);
+    };
+    document.getElementById("search_input").addEventListener("keyup", function (e) {
+        if (e.keyCode === 13) {
+            loadList(true);
+        }
+    });
+
+    document.getElementById("list").addEventListener("click", function (e) {
+        var target = e.target;
+        if (!target.getAttribute) {
+            return;
+        }
+        var id = target.getAttribute("data-id");
+        var act = target.getAttribute("data-act");
+        if (id && act) {
+            showDialog(id, act);
+        }
+    });
+
+    document.getElementById("dialog_cancel").onclick = hideDialog;
+    document.getElementById("dialog_ok").onclick = doApprove;
+    document.getElementById("mask").addEventListener("click", function (e) {
+        if (e.target === this) {
+            hideDialog();
+        }
+    });
+
+    // 初始化
+    if (!user_account) {
+        document.getElementById("list").innerHTML = '<div class="list-tip">缺少user_account参数</div>';
+    } else {
+        loadList(true);
+    }
+})();
+</script>
+</body>
+</html>

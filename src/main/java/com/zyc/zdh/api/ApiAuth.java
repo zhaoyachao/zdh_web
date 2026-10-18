@@ -2,13 +2,20 @@ package com.zyc.zdh.api;
 
 import com.zyc.zdh.dao.primary.ProductTagMapper;
 import com.zyc.zdh.entity.ProductTagInfo;
+import com.zyc.zdh.shiro.SessionDao;
 import com.zyc.zdh.util.Const;
+import com.zyc.zdh.util.LogUtil;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.shiro.SecurityUtils;
+import org.apache.shiro.session.Session;
+import org.apache.shiro.subject.Subject;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.util.DigestUtils;
 
 public class ApiAuth {
 
+    @Autowired
+    private SessionDao sessionDao;
     @Autowired
     private ProductTagMapper productTagMapper;
 
@@ -18,6 +25,22 @@ public class ApiAuth {
      * @throws Exception
      */
     public void check_aksk(BaseApiAuthInfo auth) throws Exception {
+
+        try{
+            Subject currentUser = SecurityUtils.getSubject();
+            return ;
+        }catch (Exception e){
+            LogUtil.warn(this.getClass(), "接口认证模式");
+        }
+
+
+        if(!StringUtils.isEmpty(auth.getToken())){
+            Session se=sessionDao.readSession(auth.getToken());
+            if(se!=null){
+                return;
+            }
+        }
+
         if(StringUtils.isEmpty(auth.getProduct_code())){
             throw new Exception("产品为空");
         }

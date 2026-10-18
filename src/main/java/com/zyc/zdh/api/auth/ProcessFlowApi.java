@@ -1,11 +1,11 @@
 package com.zyc.zdh.api.auth;
 
+import com.zyc.zdh.annotation.AuthWhite;
 import com.zyc.zdh.api.ApiAuth;
 import com.zyc.zdh.dao.primary.PermissionMapper;
 import com.zyc.zdh.entity.*;
 import com.zyc.zdh.service.BpmRuntimeService;
 import com.zyc.zdh.service.ProcessFlowService;
-import com.zyc.zdh.shiro.SessionDao;
 import com.zyc.zdh.util.Const;
 import com.zyc.zdh.util.JsonUtil;
 import com.zyc.zdh.util.LogUtil;
@@ -32,8 +32,6 @@ import java.util.List;
 @RequestMapping("auth/api")
 public class ProcessFlowApi extends ApiAuth {
 
-    @Autowired
-    private SessionDao sessionDao;
     @Autowired
     private PermissionMapper permissionMapper;
     @Autowired
@@ -207,6 +205,69 @@ public class ProcessFlowApi extends ApiAuth {
             LogUtil.error(this.getClass(), e);
             return ReturnInfo.build(RETURN_CODE.FAIL.getCode(), "审批失败", e);
         }
+    }
+
+    /**
+     * app端-获取我的审批列表
+     * @param product_code 产品code
+     * @param user_account 用户账号
+     * @param list_type 列表类型 audit:待我审批(默认), owner:我发起的
+     * @param status 状态(0:未审批,1:审批完成,2:审批不通过,3:撤销申请,4:待审批),可选
+     * @param context 关键字,可选
+     * @param limit 每页条数,默认20
+     * @param offset 偏移量,默认0
+     * @return
+     */
+    @RequestMapping(value = "my_process_list", method = RequestMethod.GET, produces = "application/json;charset=UTF-8")
+    @ResponseBody
+    public ReturnInfo my_process_list(String product_code, String user_account, String list_type, String status, String context, Integer limit, Integer offset) {
+        try{
+            if(StringUtils.isEmpty(user_account)){
+                throw new Exception("user_account为空");
+            }
+            //校验账号是否有效
+            PermissionUserInfo pui=new PermissionUserInfo();
+            pui.setUser_account(user_account);
+            pui.setProduct_code(product_code);
+            pui=permissionMapper.selectOne(pui);
+            if(pui == null){
+                throw new Exception("user_account无效,请检查user_account是否正确,若无user_account可在权限管理->用户配置模块增加用户信息");
+            }
+
+            if(limit == null || limit <= 0){
+                limit = 20;
+            }
+            if(offset == null || offset < 0){
+                offset = 0;
+            }
+
+            PageResult<List<ProcessFlowInfo>> pageResult = null;
+            if("owner".equals(list_type)){
+                pageResult = processFlowService.listByOwnerByPage(user_account, context, limit, offset);
+            }else{
+                pageResult = processFlowService.listByAuditorByPage(null, user_account, context, limit, offset);
+            }
+            return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(), "获取我的审批列表成功", pageResult);
+        }catch (Exception e){
+            LogUtil.error(this.getClass(), e);
+            return ReturnInfo.build(RETURN_CODE.FAIL.getCode(), "获取我的审批列表失败", e.getMessage());
+        }
+    }
+
+    /**
+     * app端-我的审批页面,返回适配移动端的html
+     * 视图渲染:/WEB-INF/zdh/app/my_process_page.html
+     * 认证参数(product_code,ak,request_time,sign)与user_account由app端在页面URL query中携带,
+     * 页面内的数据请求(my_process_list/process_approve)会自动携带相同认证参数;
+     * 也可由app端webview拦截请求统一注入认证header
+     * @param product_code 产品code
+     * @return
+     */
+    @RequestMapping(value = "my_process_page", method = RequestMethod.GET)
+    @AuthWhite
+    public String my_process_page(String product_code) {
+
+        return "app/my_process_page";
     }
 
 }

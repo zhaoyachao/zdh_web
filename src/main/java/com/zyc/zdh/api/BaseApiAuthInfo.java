@@ -4,6 +4,8 @@ package com.zyc.zdh.api;
  * api模式鉴权信息
  */
 public class BaseApiAuthInfo {
+
+    private String token;
     /**
      * 产品编码
      */
@@ -20,6 +22,14 @@ public class BaseApiAuthInfo {
      * 请求时间戳 秒级时间戳
      */
     private String request_time;
+
+    public String getToken(){
+        return token;
+    }
+
+    public void setToken(String token) {
+        this.token = token;
+    }
 
     public String getProduct_code() {
         return product_code;
