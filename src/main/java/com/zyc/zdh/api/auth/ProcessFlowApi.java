@@ -12,6 +12,7 @@ import com.zyc.zdh.util.Const;
 import com.zyc.zdh.util.JsonUtil;
 import com.zyc.zdh.util.LogUtil;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.shiro.SecurityUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -175,6 +176,19 @@ public class ProcessFlowApi extends ApiAuth {
     @ResponseBody
     public ReturnInfo process_approve(String product_code, String id, String status, String action, String action_code, String comment) {
         try {
+            // app端登录会话场景,校验当前用户为该流程当前节点的审批人,防止越权审批
+            User sessionUser = (User) SecurityUtils.getSubject().getPrincipal();
+            if(sessionUser != null && !StringUtils.isEmpty(sessionUser.getUserName())){
+                ProcessFlowInfo approveInfo = processFlowMapper.selectByPrimaryKey(id);
+                if(approveInfo == null){
+                    return ReturnInfo.build(RETURN_CODE.FAIL.getCode(), "流程不存在", null);
+                }
+                boolean isAuditor = approveInfo.getAuditor_id() != null && Arrays.asList(approveInfo.getAuditor_id().split(",")).contains(sessionUser.getUserName());
+                boolean isAgent = sessionUser.getUserName().equals(approveInfo.getAgent_user());
+                if(!isAuditor && !isAgent){
+                    return ReturnInfo.build(RETURN_CODE.FAIL.getCode(), "无权审批该流程", null);
+                }
+            }
 
             ProcessFlowInfo pfi1 = processFlowService.approveProcess(id, status, action, action_code, comment);
             return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(), "审批", pfi1);
@@ -231,6 +245,11 @@ public class ProcessFlowApi extends ApiAuth {
     @ResponseBody
     public ReturnInfo my_process_list(String product_code, String user_account, String list_type, String status, String context, Integer limit, Integer offset) {
         try{
+            // app端登录会话场景,强制使用当前登录用户,防止越权查询他人审批
+            User sessionUser = (User) SecurityUtils.getSubject().getPrincipal();
+            if(sessionUser != null && !StringUtils.isEmpty(sessionUser.getUserName())){
+                user_account = sessionUser.getUserName();
+            }
             if(StringUtils.isEmpty(user_account)){
                 throw new Exception("user_account为空");
             }
@@ -280,6 +299,28 @@ public class ProcessFlowApi extends ApiAuth {
     }
 
     /**
+     * app端获取当前登录用户信息
+     * 需移动端登录会话(webview cookie),无会话且无有效AK/SK时认证失败
+     * @return
+     */
+    @RequestMapping(value = "app_user_info", method = RequestMethod.GET, produces = "application/json;charset=UTF-8")
+    @ResponseBody
+    public ReturnInfo app_user_info() {
+        try {
+            User sessionUser = (User) SecurityUtils.getSubject().getPrincipal();
+            if(sessionUser == null || StringUtils.isEmpty(sessionUser.getUserName())){
+                return ReturnInfo.build(RETURN_CODE.FAIL.getCode(), "未登录或会话已过期", null);
+            }
+            Map<String, Object> result = new HashMap<>();
+            result.put("user_name", sessionUser.getUserName());
+            return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(), "获取当前用户成功", result);
+        } catch (Exception e) {
+            LogUtil.error(this.getClass(), e);
+            return ReturnInfo.build(RETURN_CODE.FAIL.getCode(), "获取当前用户失败", e.getMessage());
+        }
+    }
+
+    /**
      * 移动端审批详情:返回表单设计配置+发起参数+流程节点进度
      * 发起人或审批人可查看
      * @param flow_id 流程ID
@@ -290,6 +331,11 @@ public class ProcessFlowApi extends ApiAuth {
     @ResponseBody
     public ReturnInfo<Map<String, Object>> process_mobile_detail(String flow_id, String user_account) {
         try {
+            // app端登录会话场景,强制使用当前登录用户,防止越权查看他人流程
+            User sessionUser = (User) SecurityUtils.getSubject().getPrincipal();
+            if(sessionUser != null && !StringUtils.isEmpty(sessionUser.getUserName())){
+                user_account = sessionUser.getUserName();
+            }
             if (StringUtils.isEmpty(flow_id) || StringUtils.isEmpty(user_account)) {
                 return ReturnInfo.build(RETURN_CODE.FAIL.getCode(), "flow_id和user_account不能为空", null);
             }

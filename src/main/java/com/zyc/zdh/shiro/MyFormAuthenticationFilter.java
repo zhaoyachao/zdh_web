@@ -61,6 +61,9 @@ public class MyFormAuthenticationFilter extends FormAuthenticationFilter {
 			// 移除session中的URL
 			session.removeAttribute(ORIGINAL_REQUEST_URL);
 			successUrl = originalUrl.toString();
+		}else if(!org.apache.commons.lang3.StringUtils.isEmpty(WebUtils.getCleanParam(httpRequest, "mobile_login"))){
+			// 移动端登录页提交(带mobile_login标识),成功后跳转app工作台
+			successUrl = "/api/app_index";
 		}
 
 		WebUtils.issueRedirect(request, response, successUrl, null, true);

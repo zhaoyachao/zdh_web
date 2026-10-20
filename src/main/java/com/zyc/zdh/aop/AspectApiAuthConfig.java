@@ -86,7 +86,8 @@ public class AspectApiAuthConfig implements Ordered {
 				String reqParam = JsonUtil.formatJsonString(paramMap);
 				String city = IpUtil.getCityByIp(ipAddr);
 				LogUtil.debug(this.getClass(), "请求源IP:【{}】【{}】,用户:【{}】,请求URL:【{}】,类型:【{}】,请求鉴权：【{}】,请求参数:【{}】", ipAddr, city, auth.getAk(), url, request.getMethod(), JsonUtil.formatJsonString(auth),reqParam);
-				if(authWhite == null ){
+				// app端webview已建立登录会话时,凭session身份放行,无需AK/SK签名
+				if(authWhite == null && org.apache.shiro.SecurityUtils.getSubject().getPrincipal() == null){
 					demoService.check_aksk(auth);
 				}
 			}catch (Exception e){

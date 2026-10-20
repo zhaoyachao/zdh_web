@@ -644,12 +644,8 @@ body {
         }
     });
 
-    // 初始化
-    if (!user_account) {
-        document.getElementById("list").innerHTML = '<div class="list-tip">缺少user_account参数</div>';
-    } else {
-        loadList(true);
-    }
+    // 初始化(登录会话场景无需URL携带user_account,接口侧强制使用当前登录用户)
+    loadList(true);
 })();
 </script>
 </body>

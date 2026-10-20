@@ -41,6 +41,22 @@ public class LoginService {
 
 
     /**
+     * 移动端登录页面
+     */
+    @RequestMapping("/mobile_login_index")
+    public String mobile_login_index() {
+        return "app/mobile_login";
+    }
+
+    /**
+     * 移动端工作台首页(9宫格)
+     */
+    @RequestMapping("/app_index")
+    public String app_index() {
+        return "app/mobile_index";
+    }
+
+    /**
      * 登录
      * @param user
      * @return

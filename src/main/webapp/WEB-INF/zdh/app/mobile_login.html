@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+
+    <title>ZDH 移动工作台登录</title>
+
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html, body { height: 100%; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif;
+            background: #f5f6fa;
+            padding-top: env(safe-area-inset-top);
+            padding-bottom: env(safe-area-inset-bottom);
+        }
+        /* 顶部渐变头 */
+        .login-head {
+            background: linear-gradient(135deg, #4a7cf7, #6a5af9);
+            padding: 52px 20px 66px;
+            text-align: center;
+            color: #fff;
+        }
+        .login-head .logo {
+            width: 64px; height: 64px;
+            margin: 0 auto 14px;
+            background: rgba(255,255,255,.2);
+            border-radius: 16px;
+            font-size: 32px;
+            line-height: 64px;
+        }
+        .login-head h1 { font-size: 20px; font-weight: 600; letter-spacing: 1px; }
+        .login-head p { font-size: 12px; opacity: .85; margin-top: 6px; }
+        /* 表单卡 */
+        .login-card {
+            background: #fff;
+            border-radius: 12px;
+            margin: -40px 16px 0;
+            padding: 24px 20px 20px;
+            box-shadow: 0 6px 20px rgba(74,124,247,.10);
+        }
+        .form-item { display: flex; align-items: center; border: 1px solid #e4e7ed; border-radius: 8px; padding: 0 12px; height: 46px; margin-bottom: 14px; background: #fafbfc; }
+        .form-item:focus-within { border-color: #4a7cf7; background: #fff; }
+        .form-item .fi-icon { width: 20px; text-align: center; font-size: 16px; color: #98a3b3; margin-right: 10px; }
+        .form-item input { flex: 1; border: 0; outline: 0; background: transparent; font-size: 15px; color: #333; height: 100%; min-width: 0; }
+        .form-item input::placeholder { color: #b6bfcc; }
+        .captcha-box { display: flex; align-items: center; border: 1px solid #e4e7ed; border-radius: 8px; padding: 0 12px; height: 46px; margin-bottom: 20px; background: #fafbfc; }
+        .captcha-box .fi-icon { width: 20px; text-align: center; font-size: 16px; color: #98a3b3; margin-right: 10px; }
+        .captcha-box input { flex: 1; border: 0; outline: 0; background: transparent; font-size: 15px; color: #333; height: 100%; min-width: 0; }
+        .captcha-box img { height: 32px; margin-left: 10px; border-radius: 4px; cursor: pointer; }
+        .btn-login {
+            display: block; width: 100%; height: 46px;
+            border: 0; border-radius: 8px;
+            background: linear-gradient(135deg, #4a7cf7, #6a5af9);
+            color: #fff; font-size: 16px; font-weight: 600; letter-spacing: 2px;
+        }
+        .btn-login:active { opacity: .85; }
+        .login-tip { text-align: center; color: #b6bfcc; font-size: 12px; margin-top: 16px; }
+        /* toast */
+        #toast {
+            position: fixed; left: 50%; top: 20%; transform: translateX(-50%);
+            background: rgba(0,0,0,.75); color: #fff;
+            padding: 10px 18px; border-radius: 8px; font-size: 14px;
+            display: none; z-index: 99; max-width: 80%;
+        }
+    </style>
+
+</head>
+
+<body>
+    <div class="login-head">
+        <div class="logo">&#128274;</div>
+        <h1>ZDH 移动工作台</h1>
+        <p>数据中台移动端门户</p>
+    </div>
+
+    <div class="login-card">
+        <form id="login_form" method="post" action="">
+            <!-- 移动端登录标识,后端登录成功后据此跳转app工作台 -->
+            <input type="hidden" name="mobile_login" value="1">
+            <div class="form-item">
+                <span class="fi-icon">&#127970;</span>
+                <input id="product_code" name="product_code" type="text" placeholder="企业标识" autocomplete="off">
+            </div>
+            <div class="form-item">
+                <span class="fi-icon">&#128100;</span>
+                <input id="username" name="username" type="text" placeholder="账号" autocomplete="off">
+            </div>
+            <div class="form-item">
+                <span class="fi-icon">&#128272;</span>
+                <input id="password" name="password" type="password" placeholder="密码" autocomplete="off">
+            </div>
+            <div class="captcha-box">
+                <span class="fi-icon">&#9986;</span>
+                <input id="captcha" name="captcha" type="text" placeholder="图形验证码" autocomplete="off">
+                <img id="captcha_img" alt="验证码" onclick="refash_captcha()" onerror="captcha_error()">
+            </div>
+            <button type="button" class="btn-login" onclick="do_login()">登 录</button>
+        </form>
+        <div class="login-tip">登录后进入移动工作台</div>
+    </div>
+
+    <div id="toast"></div>
+
+    <script>
+        // 计算应用根路径(页面URL为 {root}/api/mobile_login_index, 截去 /api/... 后缀得到 {root}, 兼容子路径部署)
+        var BASE = (function () {
+            var path = window.location.pathname;
+            var idx = path.lastIndexOf('/api/');
+            if (idx > -1) {
+                return path.substring(0, idx);
+            }
+            return '';
+        })();
+
+        // 设置验证码初始地址(接口在应用根路径下)
+        document.getElementById('captcha_img').setAttribute('src', BASE + '/captcha?t=' + new Date().getTime());
+
+        // 页面加载完成后设置表单提交地址(根路径login,由Shiro完成web登录认证)
+        document.getElementById('login_form').setAttribute('action', BASE + '/login');
+
+        // 显示toast
+        function show_toast(msg) {
+            var t = document.getElementById('toast');
+            t.innerHTML = esc(msg);
+            t.style.display = 'block';
+            setTimeout(function () { t.style.display = 'none'; }, 2500);
+        }
+
+        // html转义
+        function esc(str) {
+            if (str === undefined || str === null) { return ""; }
+            return String(str)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#39;");
+        }
+
+        // 刷新验证码
+        function refash_captcha() {
+            var img = document.getElementById('captcha_img');
+            img.style.display = '';
+            img.setAttribute('src', BASE + '/captcha?' + Math.random());
+        }
+
+        // 验证码加载失败提示
+        function captcha_error() {
+            var img = document.getElementById('captcha_img');
+            img.style.display = 'none';
+            show_toast('验证码加载失败,请检查/captcha接口或刷新重试');
+        }
+
+        // 校验非空
+        function is_empty(v) {
+            return v === undefined || v === null || String(v).replace(/^\s+|\s+$/g, '') === '';
+        }
+
+        // 登录:先校验验证码,通过后提交表单(与web登录同链路,由Shiro完成认证)
+        function do_login() {
+            var product_code = document.getElementById('product_code').value;
+            var username = document.getElementById('username').value;
+            var password = document.getElementById('password').value;
+            var captcha = document.getElementById('captcha').value;
+            if (is_empty(product_code)) { show_toast('企业标识不能为空'); return; }
+            if (is_empty(username)) { show_toast('账号不能为空'); return; }
+            if (is_empty(password)) { show_toast('密码不能为空'); return; }
+            if (is_empty(captcha)) { show_toast('验证码不能为空'); return; }
+            var form = document.getElementById('login_form');
+            var body = 'product_code=' + encodeURIComponent(product_code)
+                + '&username=' + encodeURIComponent(username)
+                + '&password=' + encodeURIComponent(password)
+                + '&captcha=' + encodeURIComponent(captcha);
+            var xhr = new XMLHttpRequest();
+            xhr.open('POST', BASE + '/check_captcha', true);
+            xhr.setRequestHeader('Content-Type', 'application/x-www-form-urlencoded');
+            xhr.onreadystatechange = function () {
+                if (xhr.readyState !== 4) { return; }
+                try {
+                    var data = JSON.parse(xhr.responseText);
+                    if (data.code !== '200') {
+                        show_toast(data.msg || '验证码校验失败');
+                        refash_captcha();
+                        return;
+                    }
+                    form.submit();
+                } catch (e) {
+                    show_toast('验证码校验异常');
+                    refash_captcha();
+                }
+            };
+            xhr.send(body);
+        }
+
+        // 回车提交
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter' || e.keyCode === 13) { do_login(); }
+        });
+
+        // 登录失败回跳后展示错误信息(Shiro登录失败后重定向回本页)
+        (function () {
+            var xhr = new XMLHttpRequest();
+            xhr.open('POST', BASE + '/get_error_msg', true);
+            xhr.onreadystatechange = function () {
+                if (xhr.readyState !== 4) { return; }
+                try {
+                    var data = JSON.parse(xhr.responseText);
+                    // 错误信息在msg字段(result固定为login.html)
+                    if (String(data.code) === '200' && data.msg && String(data.msg) !== '') {
+                        show_toast(data.msg);
+                        refash_captcha();
+                    }
+                } catch (e) {
+                }
+            };
+            xhr.send();
+        })();
+    </script>
+
+</body>
+
+</html>
