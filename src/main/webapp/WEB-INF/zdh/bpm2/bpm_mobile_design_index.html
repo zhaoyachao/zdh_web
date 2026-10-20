@@ -211,6 +211,19 @@
         return "";
     }
 
+    // html转义
+    function esc(str) {
+        if (str === undefined || str === null) {
+            return "";
+        }
+        return String(str)
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#39;");
+    }
+
     // 加载流程定义
     function loadDefinition() {
         $.ajax({
@@ -263,12 +276,12 @@
             html.push('</span>');
             html.push('</div>');
             html.push('<div class="field-body">');
-            html.push('<div class="fg col-sm-3"><label>显示名</label><input class="form-control input-sm" value="' + (f.cn_name || '') + '" onchange="updateField(' + i + ',\'cn_name\',this.value)"></div>');
-            html.push('<div class="fg col-sm-3"><label>字段名(参数key)</label><input class="form-control input-sm" value="' + (f.name || '') + '" onchange="updateField(' + i + ',\'name\',this.value)"></div>');
+            html.push('<div class="fg col-sm-3"><label>显示名</label><input class="form-control input-sm" value="' + esc(f.cn_name) + '" onchange="updateField(' + i + ',\'cn_name\',this.value)"></div>');
+            html.push('<div class="fg col-sm-3"><label>字段名(参数key)</label><input class="form-control input-sm" value="' + esc(f.name) + '" onchange="updateField(' + i + ',\'name\',this.value)"></div>');
             html.push('<div class="fg col-sm-2"><label>类型</label><select class="form-control input-sm" onchange="updateField(' + i + ',\'type\',this.value)">' + buildTypeOptions(f.type) + '</select></div>');
-            html.push('<div class="fg col-sm-4"><label>选项(下拉时用,逗号分隔)</label><input class="form-control input-sm" value="' + (f.options || '') + '" onchange="updateField(' + i + ',\'options\',this.value)"></div>');
+            html.push('<div class="fg col-sm-4"><label>选项(下拉时用,逗号分隔)</label><input class="form-control input-sm" value="' + esc(f.options) + '" onchange="updateField(' + i + ',\'options\',this.value)"></div>');
             html.push('<div class="fg col-sm-2"><label style="cursor:pointer;"><input type="checkbox" style="margin-right:4px;"' + (f.required ? ' checked' : '') + ' onchange="updateField(' + i + ',\'required\',this.checked)">必填</label></div>');
-            html.push('<div class="fg col-sm-12"><label>展示逻辑(为空则始终展示;支持js表达式,参数名直接引用)<a href="javascript:void(0)" style="color:#1ab394;margin-left:6px;" onclick="showSyntaxHelp()">[语法说明]</a></label><input class="form-control input-sm" value="' + (f.show_condition || '') + '" onchange="updateField(' + i + ',\'show_condition\',this.value)"></div>');
+            html.push('<div class="fg col-sm-12"><label>展示逻辑(为空则始终展示;支持js表达式,参数名直接引用)<a href="javascript:void(0)" style="color:#1ab394;margin-left:6px;" onclick="showSyntaxHelp()">[语法说明]</a></label><input class="form-control input-sm" value="' + esc(f.show_condition) + '" onchange="updateField(' + i + ',\'show_condition\',this.value)"></div>');
             html.push('</div>');
             html.push('</div>');
         }
@@ -364,15 +377,15 @@
             var f = fields[i];
             html.push('<div class="p-field">');
             var condIcon = f.show_condition ? '<i class="fa fa-filter" style="color:#23c6c8;margin-left:4px;" title="条件展示: ' + esc(f.show_condition) + '"></i>' : '';
-            html.push('<div class="p-label">' + (f.required ? '<span class="req">*</span>' : '') + (f.cn_name || f.name || '未命名字段') + condIcon + '</div>');
+            html.push('<div class="p-label">' + (f.required ? '<span class="req">*</span>' : '') + esc(f.cn_name || f.name || '未命名字段') + condIcon + '</div>');
             if (f.type === 'textarea') {
-                html.push('<div class="p-input p-textarea">请输入' + (f.cn_name || '') + '</div>');
+                html.push('<div class="p-input p-textarea">请输入' + esc(f.cn_name || '') + '</div>');
             } else if (f.type === 'select') {
                 var opts = (f.options || '').split(',');
-                html.push('<div class="p-input p-select">' + (opts[0] || '请选择') + '</div>');
+                html.push('<div class="p-input p-select">' + esc(opts[0] || '请选择') + '</div>');
             } else {
                 var tip = f.type === 'number' ? '请输入数字' : (f.type === 'date' ? '请选择日期' : '请输入');
-                html.push('<div class="p-input">' + tip + (f.cn_name || '') + '</div>');
+                html.push('<div class="p-input">' + tip + esc(f.cn_name || '') + '</div>');
             }
             html.push('</div>');
         }
