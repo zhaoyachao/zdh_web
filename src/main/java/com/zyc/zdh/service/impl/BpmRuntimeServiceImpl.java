@@ -9,6 +9,7 @@ import com.zyc.zdh.entity.ProcessFlowInfo;
 import com.zyc.zdh.job.SnowflakeIdWorker;
 import com.zyc.zdh.service.BpmRuntimeService;
 import com.zyc.zdh.util.Const;
+import com.zyc.zdh.util.JsonUtil;
 import com.zyc.zdh.util.LogUtil;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -143,6 +144,8 @@ public class BpmRuntimeServiceImpl implements BpmRuntimeService {
             pfi.setProduct_code(definition.getProduct_code());
             pfi.setEvent_id(eventId);
             pfi.setDefinition_id(definition.getId());
+            // 持久化发起参数,供移动端详情页按表单配置渲染
+            pfi.setParam(processVariables == null ? "" : JsonUtil.formatJsonString(processVariables));
 
             // 审批人: 从节点配置获取
             Set<String> auditorSet = new TreeSet<>();

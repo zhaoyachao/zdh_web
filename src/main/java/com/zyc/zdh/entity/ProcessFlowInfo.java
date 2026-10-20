@@ -112,6 +112,11 @@ public class ProcessFlowInfo {
      */
     private String comment;
 
+    /**
+     * 发起参数json,流程发起时持久化,供移动端详情页按表单配置渲染
+     */
+    private String param;
+
     public String getId() {
         return id;
     }
@@ -278,5 +283,13 @@ public class ProcessFlowInfo {
 
     public void setComment(String comment) {
         this.comment = comment;
+    }
+
+    public String getParam() {
+        return param;
+    }
+
+    public void setParam(String param) {
+        this.param = param;
     }
 }

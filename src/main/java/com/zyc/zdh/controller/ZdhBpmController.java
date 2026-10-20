@@ -70,6 +70,42 @@ public class ZdhBpmController extends BaseController {
     }
 
     /**
+     * 移动端表单设计页面
+     */
+    @RequestMapping("/bpm_mobile_design_index")
+    public String bpm_mobile_design_index() {
+        return "bpm2/bpm_mobile_design_index";
+    }
+
+    /**
+     * 保存流程定义的移动端表单配置
+     * @param id 流程定义ID
+     * @param mobile_form_config 表单配置json数组
+     */
+    @RequestMapping(value = "/bpm_definition_mobile_form_save", method = RequestMethod.POST, produces = "application/json;charset=UTF-8")
+    @ResponseBody
+    public ReturnInfo<String> bpm_definition_mobile_form_save(String id, String mobile_form_config) {
+        try {
+            if (StringUtils.isEmpty(id)) {
+                return ReturnInfo.build(RETURN_CODE.FAIL.getCode(), "参数id不能为空", null);
+            }
+            BpmDefinitionInfo info = bpmDefinitionMapper.selectByPrimaryKey(id);
+            if (info == null) {
+                return ReturnInfo.build(RETURN_CODE.FAIL.getCode(), "流程定义不存在", null);
+            }
+            checkAttrPermissionByProduct(zdhPermissionService, info.getProduct_code(), getAttrEdit());
+            BpmDefinitionInfo update = new BpmDefinitionInfo();
+            update.setId(id);
+            update.setMobile_form_config(mobile_form_config);
+            bpmDefinitionMapper.updateByPrimaryKeySelective(update);
+            return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(), "保存成功", null);
+        } catch (Exception e) {
+            LogUtil.error(this.getClass(), e);
+            return ReturnInfo.build(RETURN_CODE.FAIL.getCode(), "保存失败", e);
+        }
+    }
+
+    /**
      * 查询流程定义列表
      */
     @SentinelResource(value = "bpm_definition_list", blockHandler = "handleReturn")

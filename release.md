@@ -755,6 +755,8 @@
   + v5.7.5 [zdh_web]新增短信签名管理,优化消息模版,增加审批流
   + v5.7.5 [zdh_web]新增文件上传接口
   + v5.7.5 [zdh_web]修复历史bug
+  + v5.7.5 [zdh_web]新增移动端审批
+  + v5.7.5 [zdh_web]优化页面展示
 
 # 版本迁移步骤  
 ## 4.7.15迁移4.7.16
@@ -5210,3 +5212,5 @@
     ALTER TABLE push_task_log MODIFY COLUMN acc varchar(256)  NOT null default '' COMMENT '推送账号';
     update push_task_log set channel_acc = '' where channel_acc  is null; 
     ALTER TABLE push_task_log MODIFY COLUMN channel_acc varchar(256) NOT null default '' COMMENT '通道可识别的用户账号';
+    ALTER TABLE bpm_definition_info ADD COLUMN mobile_form_config MEDIUMTEXT COMMENT '移动端表单配置json';
+    ALTER TABLE process_flow_info ADD COLUMN param text COMMENT '发起参数json';

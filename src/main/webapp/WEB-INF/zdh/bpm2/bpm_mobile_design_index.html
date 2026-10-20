@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>ZDH 移动端表单设计</title>
+
+    <link rel="shortcut icon" href="img/favicon.ico">
+    <link href="css/bootstrap.min.css?v=3.3.6" rel="stylesheet">
+    <link href="css/font-awesome.css?v=4.4.0" rel="stylesheet">
+    <link href="css/animate.css" rel="stylesheet">
+    <link href="css/style.css?v=4.1.0" rel="stylesheet">
+
+    <style>
+        .field-item {
+            border: 1px solid #e7eaec;
+            border-radius: 4px;
+            padding: 10px;
+            margin-bottom: 10px;
+            background: #fafafa;
+        }
+        .field-item .field-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+        .field-item .field-head .field-index {
+            font-weight: 600;
+            color: #676a6c;
+        }
+        .field-item .field-op a {
+            margin-left: 8px;
+            cursor: pointer;
+            font-size: 13px;
+        }
+        .field-item .field-body {
+            display: flex;
+            flex-wrap: wrap;
+        }
+        .field-item .field-body .fg {
+            padding: 0 8px;
+            margin-bottom: 8px;
+        }
+        .field-item .field-body label {
+            font-weight: normal;
+            font-size: 12px;
+            color: #676a6c;
+        }
+        /* 手机预览 */
+        .phone-wrap {
+            display: flex;
+            justify-content: center;
+        }
+        .phone {
+            width: 320px;
+            min-height: 480px;
+            border: 2px solid #d2d2d2;
+            border-radius: 18px;
+            background: #f5f5f5;
+            padding: 12px;
+            overflow-y: auto;
+            max-height: 600px;
+        }
+        .phone .p-title {
+            text-align: center;
+            font-weight: 600;
+            padding-bottom: 8px;
+            border-bottom: 1px solid #e5e5e5;
+            margin-bottom: 12px;
+            color: #333;
+        }
+        .phone .p-field {
+            margin-bottom: 12px;
+        }
+        .phone .p-field .p-label {
+            font-size: 13px;
+            color: #333;
+            margin-bottom: 4px;
+        }
+        .phone .p-field .p-label .req {
+            color: #ed5565;
+            margin-right: 2px;
+        }
+        .phone .p-field .p-input {
+            width: 100%;
+            height: 34px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            background: #fff;
+            line-height: 32px;
+            padding: 0 10px;
+            font-size: 13px;
+            color: #999;
+        }
+        .phone .p-field .p-textarea {
+            height: 70px;
+        }
+        .phone .p-field .p-select:after {
+            content: "\f0d7";
+            font-family: FontAwesome;
+            float: right;
+            color: #bbb;
+        }
+    </style>
+
+</head>
+
+<body class="gray-bg">
+<div class="wrapper wrapper-content animated fadeInRight">
+
+    <div class="row">
+        <div class="col-sm-12">
+            <div class="ibox float-e-margins">
+                <div class="ibox-title">
+                    <h5>移动端表单设计</h5>
+                    <div class="ibox-tools">
+                        <a id="btn_back" class="btn btn-white btn-xs" href="javascript:void(0)"><i class="fa fa-arrow-left"></i> 返回列表</a>
+                        <a id="btn_save" class="btn btn-primary btn-xs" href="javascript:void(0)"><i class="fa fa-save"></i> 保存配置</a>
+                    </div>
+                </div>
+                <div class="ibox-content">
+
+                    <div class="form-group">
+                        <label class="col-sm-1 control-label">流程</label>
+                        <div class="col-sm-11">
+                            <p class="form-control-static" id="definition_info">加载中...</p>
+                        </div>
+                    </div>
+                    <div class="clearfix"></div>
+
+                    <div class="row">
+                        <div class="col-sm-7">
+                            <div style="margin-bottom:5px;">
+                                <a id="btn_add" class="btn btn-success btn-sm" href="javascript:void(0)"><i class="fa fa-plus"></i> 添加字段</a>
+                                <span class="text-muted" style="font-size:12px;margin-left:8px;">
+                                    字段名用于匹配审批发起时传递的参数json的key,移动端审批详情页按此配置渲染展示
+                                </span>
+                            </div>
+                            <div id="field_container"></div>
+                            <div id="field_empty" class="text-muted text-center" style="padding:30px 0;display:none;">
+                                暂无字段,点击上方"添加字段"设计移动端审批详情表单
+                            </div>
+                        </div>
+                        <div class="col-sm-5">
+                            <div class="phone-wrap">
+                                <div class="phone">
+                                    <div class="p-title" id="preview_title">审批详情</div>
+                                    <div id="preview_body">
+                                        <div class="text-muted text-center" style="padding:20px 0;">暂无字段</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script src="js/zdh_common.js"></script>
+<script src="js/jquery.min.js?v=2.1.4"></script>
+<script src="js/bootstrap.min.js?v=3.3.6"></script>
+<script src="js/plugins/layer/layer.min.js"></script>
+<script src="js/content.js?v=1.0.0"></script>
+
+<script>
+    // 字段类型
+    var fieldTypeMap = {'text': '单行文本', 'textarea': '多行文本', 'number': '数字', 'date': '日期', 'select': '下拉选择'};
+    var fieldTypeOptions = '';
+    for (var tk in fieldTypeMap) {
+        fieldTypeOptions += '<option value="' + tk + '">' + fieldTypeMap[tk] + '</option>';
+    }
+
+    // 表单配置
+    var fields = [];
+    var definitionId = "";
+
+    $(document).ready(function () {
+        definitionId = getUrlParam("id");
+        if (!definitionId) {
+            $('#definition_info').text('参数id缺失,请从流程定义列表进入');
+            return;
+        }
+        $('#btn_back').on('click', function () {
+            window.location.href = server_context + "/bpm_definition_index";
+        });
+        $('#btn_add').on('click', function () {
+            fields.push({name: '', cn_name: '', type: 'text', required: false, options: ''});
+            renderFields();
+        });
+        $('#btn_save').on('click', function () {
+            saveConfig();
+        });
+        loadDefinition();
+    });
+
+    // 获取url参数
+    function getUrlParam(name) {
+        var reg = new RegExp("(^|&)" + name + "=([^&]*)(&|$)");
+        var r = window.location.search.substr(1).match(reg);
+        if (r != null) {
+            return decodeURIComponent(r[2]);
+        }
+        return "";
+    }
+
+    // 加载流程定义
+    function loadDefinition() {
+        $.ajax({
+            url: server_context + "/bpm_definition_detail",
+            data: "id=" + definitionId,
+            type: "post",
+            dataType: "json",
+            success: function (data) {
+                if (data.code == '200' && data.result) {
+                    var info = data.result;
+                    $('#definition_info').text(info.name + '(' + info.code + ') - ' + info.product_code);
+                    $('#preview_title').text(info.name || '审批详情');
+                    // 解析已保存的表单配置
+                    if (!is_empty(info.mobile_form_config)) {
+                        try {
+                            var parsed = JSON.parse(info.mobile_form_config);
+                            if (Object.prototype.toString.call(parsed) === '[object Array]') {
+                                fields = parsed;
+                            }
+                        } catch (e) {
+                        }
+                    }
+                    renderFields();
+                } else {
+                    layer.msg(data.msg || "获取流程定义失败");
+                }
+            },
+            error: function () {
+                layer.msg("获取流程定义失败");
+            }
+        });
+    }
+
+    // 渲染字段设计列表
+    function renderFields() {
+        var html = [];
+        for (var i = 0; i < fields.length; i++) {
+            var f = fields[i];
+            html.push('<div class="field-item">');
+            html.push('<div class="field-head">');
+            html.push('<span class="field-index">字段' + (i + 1) + '</span>');
+            html.push('<span class="field-op">');
+            if (i > 0) {
+                html.push('<a onclick="moveField(' + i + ',-1)"><i class="fa fa-arrow-up"></i> 上移</a>');
+            }
+            if (i < fields.length - 1) {
+                html.push('<a onclick="moveField(' + i + ',1)"><i class="fa fa-arrow-down"></i> 下移</a>');
+            }
+            html.push('<a style="color:#ed5565;" onclick="removeField(' + i + ')"><i class="fa fa-trash"></i> 删除</a>');
+            html.push('</span>');
+            html.push('</div>');
+            html.push('<div class="field-body">');
+            html.push('<div class="fg col-sm-3"><label>显示名</label><input class="form-control input-sm" value="' + (f.cn_name || '') + '" onchange="updateField(' + i + ',\'cn_name\',this.value)"></div>');
+            html.push('<div class="fg col-sm-3"><label>字段名(参数key)</label><input class="form-control input-sm" value="' + (f.name || '') + '" onchange="updateField(' + i + ',\'name\',this.value)"></div>');
+            html.push('<div class="fg col-sm-2"><label>类型</label><select class="form-control input-sm" onchange="updateField(' + i + ',\'type\',this.value)">' + buildTypeOptions(f.type) + '</select></div>');
+            html.push('<div class="fg col-sm-4"><label>选项(下拉时用,逗号分隔)</label><input class="form-control input-sm" value="' + (f.options || '') + '" onchange="updateField(' + i + ',\'options\',this.value)"></div>');
+            html.push('<div class="fg col-sm-2"><label style="cursor:pointer;"><input type="checkbox" style="margin-right:4px;"' + (f.required ? ' checked' : '') + ' onchange="updateField(' + i + ',\'required\',this.checked)">必填</label></div>');
+            html.push('<div class="fg col-sm-12"><label>展示逻辑(为空则始终展示;支持js表达式,参数名直接引用)<a href="javascript:void(0)" style="color:#1ab394;margin-left:6px;" onclick="showSyntaxHelp()">[语法说明]</a></label><input class="form-control input-sm" value="' + (f.show_condition || '') + '" onchange="updateField(' + i + ',\'show_condition\',this.value)"></div>');
+            html.push('</div>');
+            html.push('</div>');
+        }
+        $('#field_container').html(html.join(''));
+        $('#field_empty').css('display', fields.length === 0 ? 'block' : 'none');
+        renderPreview();
+    }
+
+    function buildTypeOptions(selected) {
+        var html = [];
+        for (var tk in fieldTypeMap) {
+            html.push('<option value="' + tk + '"' + (tk === selected ? ' selected' : '') + '>' + fieldTypeMap[tk] + '</option>');
+        }
+        return html.join('');
+    }
+
+    // 更新字段属性
+    function updateField(index, key, value) {
+        if (index < 0 || index >= fields.length) {
+            return;
+        }
+        fields[index][key] = value;
+        renderPreview();
+    }
+
+    // 移动字段
+    function moveField(index, step) {
+        var target = index + step;
+        if (target < 0 || target >= fields.length) {
+            return;
+        }
+        var tmp = fields[index];
+        fields[index] = fields[target];
+        fields[target] = tmp;
+        renderFields();
+    }
+
+    // 删除字段
+    function removeField(index) {
+        fields.splice(index, 1);
+        renderFields();
+    }
+
+    // 展示逻辑预处理:兼容单等号写法(xxx=1 转为 xxx==1),不影响 ==/!=/>=/<=
+    function normalizeShowCondition(expr) {
+        return String(expr).replace(/([^=!<>])\s*=\s*([^=])/g, "$1==$2");
+    }
+
+    // 编译展示逻辑表达式,语法错误返回null(contains为运行时注入的内置函数)
+    function compileShowCondition(expr) {
+        try {
+            return new Function("params", "contains", "with(params){return (" + normalizeShowCondition(expr) + ");}");
+        } catch (e) {
+            return null;
+        }
+    }
+
+    // 展示逻辑语法说明
+    function showSyntaxHelp() {
+        var html = [];
+        html.push('<div style="padding:15px 20px;font-size:13px;line-height:1.9;color:#333;">');
+        html.push('<p style="font-weight:600;margin-bottom:2px;">求值方式</p>');
+        html.push('<p style="color:#676a6c;">表达式在发起参数(param json)上下文中求值,参数名直接引用,结果为真则展示该字段,为假或出错则隐藏</p>');
+        html.push('<p style="font-weight:600;margin-bottom:2px;margin-top:8px;">支持的运算符</p>');
+        html.push('<p style="color:#676a6c;">比较: == === != !== > >= < <= </p>');
+        html.push('<p style="color:#676a6c;">逻辑: && || ! &nbsp;&nbsp;&nbsp;算术: + - * / %</p>');
+        html.push('<p style="font-weight:600;margin-bottom:2px;margin-top:8px;">支持的函数</p>');
+        html.push('<p style="color:#676a6c;">类型转换: String() Number() Boolean() parseInt() parseFloat() isNaN()</p>');
+        html.push('<p style="color:#676a6c;">内置函数: contains(str, sub) 包含判断,str中包含sub返回true,如 contains(name,\'测试\')</p>');
+        html.push('<p style="color:#676a6c;">数学: Math.abs() Math.floor() Math.ceil() Math.round() Math.max() Math.min()</p>');
+        html.push('<p style="color:#676a6c;">字符串方法: indexOf() substring() toLowerCase() toUpperCase() trim() split() replace() charAt() concat()</p>');
+        html.push('<p style="color:#676a6c;">数组(参数为数组时): length indexOf() join()</p>');
+        html.push('<p style="font-weight:600;margin-bottom:2px;margin-top:8px;">示例</p>');
+        html.push('<p style="color:#676a6c;">type==1 &nbsp;&nbsp;&nbsp; amount>1000 && level>=2 &nbsp;&nbsp;&nbsp; status==\'A\' || status==\'B\'</p>');
+        html.push('<p style="color:#676a6c;">name.indexOf(\'测试\')==0 &nbsp;&nbsp;&nbsp; contains(name,\'测试\') &nbsp;&nbsp;&nbsp; date>=\'2026-01-01\' (日期字符串可直接比较)</p>');
+        html.push('<p style="color:#676a6c;">Math.round(amount/100)==5 &nbsp;&nbsp;&nbsp; !remark (remark为空时展示)</p>');
+        html.push('<p style="font-weight:600;margin-bottom:2px;margin-top:8px;">注意</p>');
+        html.push('<p style="color:#676a6c;">1. 单等号=自动按等于==处理 &nbsp;2. 不支持ES6语法(箭头函数/模板字符串等) &nbsp;3. 嵌套参数用点访问,如 user.age>18</p>');
+        html.push('</div>');
+        layer.open({
+            type: 1,
+            title: '展示逻辑语法说明',
+            area: ['500px', '440px'],
+            content: html.join(''),
+            shadeClose: true
+        });
+    }
+
+    // 渲染手机预览
+    function renderPreview() {
+        var html = [];
+        for (var i = 0; i < fields.length; i++) {
+            var f = fields[i];
+            html.push('<div class="p-field">');
+            var condIcon = f.show_condition ? '<i class="fa fa-filter" style="color:#23c6c8;margin-left:4px;" title="条件展示: ' + esc(f.show_condition) + '"></i>' : '';
+            html.push('<div class="p-label">' + (f.required ? '<span class="req">*</span>' : '') + (f.cn_name || f.name || '未命名字段') + condIcon + '</div>');
+            if (f.type === 'textarea') {
+                html.push('<div class="p-input p-textarea">请输入' + (f.cn_name || '') + '</div>');
+            } else if (f.type === 'select') {
+                var opts = (f.options || '').split(',');
+                html.push('<div class="p-input p-select">' + (opts[0] || '请选择') + '</div>');
+            } else {
+                var tip = f.type === 'number' ? '请输入数字' : (f.type === 'date' ? '请选择日期' : '请输入');
+                html.push('<div class="p-input">' + tip + (f.cn_name || '') + '</div>');
+            }
+            html.push('</div>');
+        }
+        if (fields.length === 0) {
+            html.push('<div class="text-muted text-center" style="padding:20px 0;">暂无字段</div>');
+        }
+        $('#preview_body').html(html.join(''));
+    }
+
+    // 保存配置
+    function saveConfig() {
+        // 校验
+        for (var i = 0; i < fields.length; i++) {
+            var f = fields[i];
+            if (is_empty(f.cn_name) || is_empty(f.name)) {
+                layer.msg('字段' + (i + 1) + '的显示名和字段名不能为空');
+                return;
+            }
+            if (f.type === 'select' && is_empty(f.options)) {
+                layer.msg('字段' + (i + 1) + '为下拉选择,选项不能为空');
+                return;
+            }
+            if (!is_empty(f.show_condition) && compileShowCondition(f.show_condition) === null) {
+                layer.msg('字段' + (i + 1) + '的展示逻辑表达式语法错误');
+                return;
+            }
+        }
+        $.ajax({
+            url: server_context + "/bpm_definition_mobile_form_save",
+            data: "id=" + definitionId + "&mobile_form_config=" + encodeURIComponent(JSON.stringify(fields)),
+            type: "post",
+            dataType: "json",
+            success: function (data) {
+                if (data.code == '200') {
+                    layer.msg("保存成功");
+                } else {
+                    layer.msg(data.msg || "保存失败");
+                }
+            },
+            error: function () {
+                layer.msg("保存失败");
+            }
+        });
+    }
+</script>
+
+</body>
+
+</html>

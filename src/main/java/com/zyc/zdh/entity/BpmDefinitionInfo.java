@@ -106,6 +106,12 @@ public class BpmDefinitionInfo extends BaseProductAuthInfo {
      */
     private String params_config;
 
+    /**
+     * 移动端表单配置,json数组
+     * 格式: [{"name":"order_no","cn_name":"订单编号","type":"text|textarea|number|date|select","required":true,"options":"A,B,C"}]
+     */
+    private String mobile_form_config;
+
     public String getId() {
         return id;
     }
@@ -258,5 +264,13 @@ public class BpmDefinitionInfo extends BaseProductAuthInfo {
 
     public void setParams_config(String params_config) {
         this.params_config = params_config;
+    }
+
+    public String getMobile_form_config() {
+        return mobile_form_config;
+    }
+
+    public void setMobile_form_config(String mobile_form_config) {
+        this.mobile_form_config = mobile_form_config;
     }
 }

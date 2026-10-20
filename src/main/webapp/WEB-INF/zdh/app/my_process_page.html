@@ -144,6 +144,17 @@ body {
     border-radius: 6px; color: #8a6d3b; font-size: 13px; word-break: break-all;
 }
 .step-agent { margin-top: 2px; color: #23c6c8; font-size: 12px; }
+/* 详情弹层 */
+.detail-summary { border-bottom: 1px solid #eee; padding-bottom: 8px; margin-bottom: 12px; }
+.detail-row { font-size: 13px; margin-bottom: 4px; color: #333; }
+.detail-label { color: #999; margin-right: 10px; }
+.p-field { margin-bottom: 12px; }
+.p-label { font-size: 13px; color: #333; margin-bottom: 4px; }
+.detail-value {
+    border: 1px solid #e5e5e5; border-radius: 6px; background: #fafafa;
+    padding: 7px 10px; font-size: 13px; color: #555; word-break: break-all;
+}
+.detail-block { min-height: 56px; }
 </style>
 </head>
 <body>
@@ -185,6 +196,18 @@ body {
         </div>
         <div class="dialog-footer">
             <button id="progress_close" class="ok">关闭</button>
+        </div>
+    </div>
+</div>
+
+<div class="mask" id="detail_mask">
+    <div class="dialog progress-dialog">
+        <div class="dialog-title">审批详情</div>
+        <div class="dialog-body progress-scroll" id="detail_body">
+            <div class="loading">加载中...</div>
+        </div>
+        <div class="dialog-footer">
+            <button id="detail_close" class="ok">关闭</button>
         </div>
     </div>
 </div>
@@ -282,19 +305,23 @@ body {
         if (row.comment) {
             html.push('<div class="card-row"><span class="label">意见:</span>' + esc(row.comment) + '</div>');
         }
-        // 待我审批tab下,未审批的可操作
-        if (listType === "audit" && status === "0") {
-            html.push('<div class="card-actions">');
-            html.push('<button class="btn-reject" data-id="' + esc(row.id) + '" data-act="2">驳回</button>');
-            html.push('<button class="btn-pass" data-id="' + esc(row.id) + '" data-act="1">通过</button>');
-            html.push('</div>');
-        }
-        // 我发起的tab下,可查看流程进度
-        // selectByOwner的SQL中flow_id被别名为id,实体flow_id属性为null,故兼容取row.flow_id||row.id
+        // 我发起的列表SQL中flow_id被别名为id,实体flow_id属性为null,故兼容取row.flow_id||row.id
         var flowId = row.flow_id || row.id;
+        // 操作区: 详情(有流程id时) / 审批(待我审批tab下未审批) / 进度(我发起的tab)
+        var actions = [];
+        if (flowId) {
+            actions.push('<button class="btn-detail" data-detail="' + esc(flowId) + '">详情</button>');
+        }
+        if (listType === "audit" && status === "0") {
+            actions.push('<button class="btn-reject" data-id="' + esc(row.id) + '" data-act="2">驳回</button>');
+            actions.push('<button class="btn-pass" data-id="' + esc(row.id) + '" data-act="1">通过</button>');
+        }
         if (listType === "owner" && flowId) {
+            actions.push('<button class="btn-progress" data-flow="' + esc(flowId) + '">查看进度</button>');
+        }
+        if (actions.length > 0) {
             html.push('<div class="card-actions">');
-            html.push('<button class="btn-progress" data-flow="' + esc(flowId) + '">查看进度</button>');
+            html.push(actions.join(""));
             html.push('</div>');
         }
         html.push('</div>');
@@ -459,6 +486,96 @@ body {
         document.getElementById("progress_mask").className = "mask";
     }
 
+    // 展示逻辑预处理:兼容单等号写法(xxx=1 转为 xxx==1),不影响 ==/!=/>=/<=
+    function normalizeShowCondition(expr) {
+        return String(expr).replace(/([^=!<>])\s*=\s*([^=])/g, "$1==$2");
+    }
+
+    // 评估字段展示逻辑(js表达式,参数名直接引用,内置contains包含判断函数),表达式错误默认不展示
+    function evalShowCondition(expr, params) {
+        try {
+            var fn = new Function("params", "contains", "with(params){return (" + normalizeShowCondition(expr) + ");}");
+            return !!fn(params, function (str, sub) {
+                if (str === undefined || str === null) {
+                    return false;
+                }
+                return String(str).indexOf(String(sub)) >= 0;
+            });
+        } catch (e) {
+            return false;
+        }
+    }
+
+    // 审批详情弹层(按移动端表单设计渲染,值从发起参数填充)
+    function showDetail(flowId) {
+        document.getElementById("detail_mask").className = "mask show";
+        document.getElementById("detail_body").innerHTML = '<div class="loading">加载中...</div>';
+        var data = "flow_id=" + encodeURIComponent(flowId)
+            + "&user_account=" + encodeURIComponent(user_account);
+        request("process_mobile_detail", "POST", data, function (err, result) {
+            var body = document.getElementById("detail_body");
+            if (err) {
+                body.innerHTML = '<div class="list-tip">' + esc(err) + '</div>';
+                return;
+            }
+            var formConfig = [];
+            try {
+                var parsedConfig = JSON.parse(result.form_config || "[]");
+                if (Object.prototype.toString.call(parsedConfig) === "[object Array]") {
+                    formConfig = parsedConfig;
+                }
+            } catch (e) {
+            }
+            var params = {};
+            try {
+                var parsedParam = JSON.parse(result.param || "{}");
+                if (parsedParam && typeof parsedParam === "object") {
+                    params = parsedParam;
+                }
+            } catch (e) {
+            }
+            var rows = result.rows || [];
+            var html = [];
+            // 流程摘要
+            if (rows.length > 0) {
+                var head = rows[0];
+                html.push('<div class="detail-summary">');
+                html.push('<div class="detail-row"><span class="detail-label">审批标题</span>' + esc(head.context) + '</div>');
+                html.push('<div class="detail-row"><span class="detail-label">发起人</span>' + esc(head.owner) + '</div>');
+                html.push('<div class="detail-row"><span class="detail-label">发起时间</span>' + esc(formatTime(head.create_time)) + '</div>');
+                html.push('</div>');
+            }
+            // 表单字段(按设计配置渲染)
+            if (formConfig.length === 0) {
+                html.push('<div class="list-tip">该流程未设计移动端表单</div>');
+            } else {
+                for (var i = 0; i < formConfig.length; i++) {
+                    var f = formConfig[i];
+                    // 展示逻辑:为空始终展示,否则按表达式(参数上下文)评估
+                    if (f.show_condition && !evalShowCondition(f.show_condition, params)) {
+                        continue;
+                    }
+                    var value = params[f.name];
+                    if (value === undefined || value === null) {
+                        value = "";
+                    }
+                    html.push('<div class="p-field">');
+                    html.push('<div class="p-label">' + esc(f.cn_name || f.name) + '</div>');
+                    if (f.type === "textarea") {
+                        html.push('<div class="detail-value detail-block">' + esc(String(value)) + '</div>');
+                    } else {
+                        html.push('<div class="detail-value">' + esc(String(value)) + '</div>');
+                    }
+                    html.push('</div>');
+                }
+            }
+            body.innerHTML = html.join("");
+        });
+    }
+    function hideDetail() {
+        document.getElementById("detail_mask").className = "mask";
+    }
+
     // 事件绑定
     document.getElementById("tabs").addEventListener("click", function (e) {
         var target = e.target;
@@ -497,6 +614,11 @@ body {
         var flowId = target.getAttribute("data-flow");
         if (flowId) {
             showProgress(flowId);
+            return;
+        }
+        var detailFlowId = target.getAttribute("data-detail");
+        if (detailFlowId) {
+            showDetail(detailFlowId);
         }
     });
 
@@ -512,6 +634,13 @@ body {
     document.getElementById("progress_mask").addEventListener("click", function (e) {
         if (e.target === this) {
             hideProgress();
+        }
+    });
+
+    document.getElementById("detail_close").onclick = hideDetail;
+    document.getElementById("detail_mask").addEventListener("click", function (e) {
+        if (e.target === this) {
+            hideDetail();
         }
     });
 

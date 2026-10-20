@@ -2,7 +2,9 @@ package com.zyc.zdh.api.auth;
 
 import com.zyc.zdh.annotation.AuthWhite;
 import com.zyc.zdh.api.ApiAuth;
+import com.zyc.zdh.dao.primary.BpmDefinitionMapper;
 import com.zyc.zdh.dao.primary.PermissionMapper;
+import com.zyc.zdh.dao.primary.ProcessFlowMapper;
 import com.zyc.zdh.entity.*;
 import com.zyc.zdh.service.BpmRuntimeService;
 import com.zyc.zdh.service.ProcessFlowService;
@@ -18,7 +20,10 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 
 import javax.servlet.http.HttpServletRequest;
+import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * api审批流服务
@@ -34,6 +39,10 @@ public class ProcessFlowApi extends ApiAuth {
 
     @Autowired
     private PermissionMapper permissionMapper;
+    @Autowired
+    private BpmDefinitionMapper bpmDefinitionMapper;
+    @Autowired
+    private ProcessFlowMapper processFlowMapper;
     @Autowired
     private BpmRuntimeService bpmRuntimeService;
     @Autowired
@@ -268,6 +277,56 @@ public class ProcessFlowApi extends ApiAuth {
     public String my_process_page(String product_code) {
 
         return "app/my_process_page";
+    }
+
+    /**
+     * 移动端审批详情:返回表单设计配置+发起参数+流程节点进度
+     * 发起人或审批人可查看
+     * @param flow_id 流程ID
+     * @param user_account 用户账号
+     * @return {form_config:表单配置json, param:发起参数json, rows:流程节点列表}
+     */
+    @RequestMapping(value = "process_mobile_detail", method = RequestMethod.POST, produces = "application/json;charset=UTF-8")
+    @ResponseBody
+    public ReturnInfo<Map<String, Object>> process_mobile_detail(String flow_id, String user_account) {
+        try {
+            if (StringUtils.isEmpty(flow_id) || StringUtils.isEmpty(user_account)) {
+                return ReturnInfo.build(RETURN_CODE.FAIL.getCode(), "flow_id和user_account不能为空", null);
+            }
+            List<ProcessFlowInfo> rows = processFlowMapper.selectByFlowId2(flow_id);
+            if (rows == null || rows.isEmpty()) {
+                return ReturnInfo.build(RETURN_CODE.FAIL.getCode(), "流程不存在或无权查看", null);
+            }
+            // 权限校验:发起人或审批人
+            boolean allowed = false;
+            for (ProcessFlowInfo row : rows) {
+                if (user_account.equals(row.getOwner())
+                        || (row.getAuditor_id() != null && Arrays.asList(row.getAuditor_id().split(",")).contains(user_account))) {
+                    allowed = true;
+                    break;
+                }
+            }
+            if (!allowed) {
+                return ReturnInfo.build(RETURN_CODE.FAIL.getCode(), "无权查看该流程详情", null);
+            }
+            Map<String, Object> result = new HashMap<>();
+            // 表单设计配置
+            String form_config = "";
+            ProcessFlowInfo first = rows.get(0);
+            if (!StringUtils.isEmpty(first.getDefinition_id())) {
+                BpmDefinitionInfo definition = bpmDefinitionMapper.selectByPrimaryKey(first.getDefinition_id());
+                if (definition != null && !StringUtils.isEmpty(definition.getMobile_form_config())) {
+                    form_config = definition.getMobile_form_config();
+                }
+            }
+            result.put("form_config", form_config);
+            result.put("param", first.getParam());
+            result.put("rows", rows);
+            return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(), "获取审批详情成功", result);
+        } catch (Exception e) {
+            LogUtil.error(this.getClass(), e);
+            return ReturnInfo.build(RETURN_CODE.FAIL.getCode(), "获取审批详情失败", e);
+        }
     }
 
 }

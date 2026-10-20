@@ -168,7 +168,8 @@
                 field: 'operate',
                 title: '操作',
                 formatter: function (value, row) {
-                    var btns = '<button class="btn btn-primary btn-xs" onclick="selectDiagram(\'' + row.id + '\')"><i class="fa fa-edit"></i> 编辑</button> ';
+                    var btns = '<button class="btn btn-primary btn-xs" style="margin-right:4px;" onclick="selectDiagram(\'' + row.id + '\')"><i class="fa fa-edit"></i> 编辑</button>';
+                    btns += '<button class="btn btn-default btn-xs" style="margin-right:4px;" onclick="mobileDesign(\'' + row.id + '\')"><i class="fa fa-mobile"></i> 移动端设计</button>';
                     if (row.deploy_status === '0') {
                         btns += '<button class="btn btn-success btn-xs" onclick="deployDiagram(\'' + row.id + '\')"><i class="fa fa-rocket"></i> 部署</button> ';
                     }
@@ -188,6 +189,11 @@
             $('#bpmTable').bootstrapTable('refresh');
         });
     });
+
+    // 移动端表单设计
+    function mobileDesign(id) {
+        window.open(server_context + "/bpm_mobile_design_index?id=" + id);
+    }
 
     function selectDiagram(id) {
         // 判断是否在iframe弹窗中(父窗口有设计器)

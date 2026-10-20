@@ -443,6 +443,10 @@ public class PushTemplateController extends BaseController {
                     draft.setTemplate_config(sourceInfo.getTemplate_config());
                 }
             }
+
+            params.put("template_name", draft.getTemplate_name());
+            params.put("push_server", draft.getPush_server());
+
             String flowId = processFlowService.createProcess(getUser().getUserName(), getUserGroup(), draft.getProduct_code(), EventCode.PUSH_TEMPLATE_APPROVE.getCode(), "消息模版审批-" + draft.getTemplate_id(), draft.getId(), JsonUtil.formatJsonString(params));
             // 更新草稿状态为审批中
             draft.setStatus("2");
