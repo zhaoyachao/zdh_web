@@ -284,7 +284,7 @@ public class ShiroConfig {
 		filterMap.put(project_pre+"/logout", "anon");
 		filterMap.put(project_pre+"/captcha", "anon");
 		filterMap.put(project_pre+"/check_captcha", "anon");
-		filterMap.put(project_pre+"/mobile_login_index", "anon");
+		filterMap.put(project_pre+"/app_login", "anon");
 		filterMap.put(project_pre+"/download/**", "anon");
 		filterMap.put(project_pre+"/login", "authc");
 		filterMap.put(project_pre+"/index", "authc");

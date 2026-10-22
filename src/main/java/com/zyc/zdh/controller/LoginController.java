@@ -230,7 +230,7 @@ public class LoginController extends BaseController{
             ((HttpServletRequest) request).getSession().setAttribute("error", e.getMessage());
             // 移动端登录失败,重定向回移动登录页(错误信息由get_error_msg接口返回展示)
             if (!StringUtils.isEmpty(WebUtils.getCleanParam(request, "mobile_login"))) {
-                return "redirect:/api/mobile_login_index";
+                return "redirect:/api/app_login";
             }
             return "login";
             //return ReturnInfo.createInfo(RETURN_CODE.FAIL.getCode(),e.getMessage(),"login.html");
@@ -487,7 +487,7 @@ public class LoginController extends BaseController{
         //WebUtils.issueRedirect(req, resp, "/login");
         // 移动端退出(带mobile_login标识),重定向回移动登录页
         if (!StringUtils.isEmpty(WebUtils.getCleanParam(req, "mobile_login"))) {
-            return "redirect:/api/mobile_login_index";
+            return "redirect:/api/app_login";
         }
         return "redirect:login";
     }

@@ -106,7 +106,7 @@
     <div id="toast"></div>
 
     <script>
-        // 计算应用根路径(页面URL为 {root}/api/mobile_login_index, 截去 /api/... 后缀得到 {root}, 兼容子路径部署)
+        // 计算应用根路径(页面URL为 {root}/api/app_login, 截去 /api/... 后缀得到 {root}, 兼容子路径部署)
         var BASE = (function () {
             var path = window.location.pathname;
             var idx = path.lastIndexOf('/api/');

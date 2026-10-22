@@ -18,6 +18,7 @@ import org.apache.shiro.subject.support.DefaultSubjectContext;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 
 import java.util.List;
@@ -43,9 +44,14 @@ public class LoginService {
     /**
      * 移动端登录页面
      */
-    @RequestMapping("/mobile_login_index")
-    public String mobile_login_index() {
-        return "app/mobile_login";
+    @RequestMapping(value = "/app_login", method = RequestMethod.GET)
+    public String app_login() {
+        Subject currentUser = SecurityUtils.getSubject();
+        // 严格校验：必须是本次会话登录成功
+        if (currentUser.isAuthenticated()) {
+            return "redirect:/api/app_index";
+        }
+        return "app/app_login";
     }
 
     /**
@@ -53,7 +59,7 @@ public class LoginService {
      */
     @RequestMapping("/app_index")
     public String app_index() {
-        return "app/mobile_index";
+        return "app/app_index";
     }
 
     /**
@@ -61,7 +67,7 @@ public class LoginService {
      * @param user
      * @return
      */
-    @RequestMapping("login")
+    @RequestMapping(value = "/login", method = RequestMethod.POST)
     @ResponseBody
     public ReturnInfo login(User user) {
 

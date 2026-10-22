@@ -218,7 +218,7 @@
                 }
                 if (user_name === '') {
                     // 会话无效,回移动登录页
-                    window.location.replace(BASE + '/api/mobile_login_index');
+                    window.location.replace(BASE + '/api/app_login');
                     return;
                 }
                 document.getElementById('user_name').innerHTML = esc(user_name);
