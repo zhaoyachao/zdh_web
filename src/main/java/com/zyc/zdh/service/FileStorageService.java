@@ -3,6 +3,8 @@ package com.zyc.zdh.service;
 import com.zyc.zdh.entity.FileStorageInfo;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.io.File;
+
 /**
  * 文件存储服务接口
  * 通过file_token访问文件，兼容本地存储和对象存储
@@ -43,4 +45,12 @@ public interface FileStorageService {
      * @return 文件字节数组，文件不存在返回null
      */
     byte[] download(String fileToken);
+
+    /**
+     * 通过token下载文件并生成本地文件
+     * @param fileToken 文件令牌
+     * @param localFilePath 本地目标文件完整路径(含文件名)
+     * @return 生成的本地文件File对象，文件不存在返回null
+     */
+    File downloadToLocal(String fileToken, String localFilePath);
 }

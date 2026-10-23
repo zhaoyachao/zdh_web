@@ -14,10 +14,13 @@ import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
+import org.springframework.util.FileCopyUtils;
 import org.springframework.web.multipart.MultipartFile;
 import tk.mybatis.mapper.entity.Example;
 
 import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.IOException;
 import java.io.InputStream;
 import java.sql.Timestamp;
 import java.time.LocalDate;
@@ -177,6 +180,26 @@ public class MinioFileStorageServiceImpl implements FileStorageService {
         } catch (Exception e) {
             LogUtil.error(this.getClass(), "文件下载失败: " + e.getMessage(), e);
             throw new RuntimeException("文件下载失败", e);
+        }
+    }
+
+    @Override
+    public File downloadToLocal(String fileToken, String localFilePath) {
+        byte[] fileBytes = download(fileToken);
+        if (fileBytes == null) {
+            return null;
+        }
+        File localFile = new File(localFilePath);
+        File parent = localFile.getParentFile();
+        if (parent != null && !parent.exists()) {
+            parent.mkdirs();
+        }
+        try {
+            FileCopyUtils.copy(fileBytes, localFile);
+            return localFile;
+        } catch (IOException e) {
+            LogUtil.error(this.getClass(), "生成本地文件失败: " + e.getMessage(), e);
+            throw new RuntimeException("生成本地文件失败", e);
         }
     }
 

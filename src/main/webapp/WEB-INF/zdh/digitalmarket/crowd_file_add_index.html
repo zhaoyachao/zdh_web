@@ -363,21 +363,52 @@
             return;
         }
 
-        var formData = new FormData(document.getElementById("crowd_file_form"));//获取表单中的文件
-
-        formData.delete("jar_files");
-        // 追加文件（支持多文件）
-        selectedFiles.forEach((file, index) => {
-            formData.set("jar_files", file);
-        });
-
         var index1 = layer.load(1, {
             shade: [0.1,'#fff'] //0.1透明度的白色背景
         });
+
+        if (selectedFiles.length > 0) {
+            // 先上传文件到统一文件上传接口/file/upload,保存时仅提交file_token
+            var uploadData = new FormData();
+            uploadData.append("file", selectedFiles[0]);
+            uploadData.append("directory", "crowd_file");
+            $.ajax({
+                type: 'POST',
+                url: server_context + "/file/upload",
+                data: uploadData,
+                processData: false,
+                contentType: false,
+                dataType: 'json',
+                success: function (data) {
+                    if (data.code != "200") {
+                        layer.msg(data.msg);
+                        layer.close(index1);
+                        return;
+                    }
+                    do_save(data.result.fileToken, index1);
+                },
+                error: function (data) {
+                    layer.close(index1);
+                    console.info("error: " + data.responseText);
+                }
+            });
+        } else {
+            do_save("", index1);
+        }
+
+    });
+
+    // 保存表单(携带文件token)
+    function do_save(fileToken, index1) {
+        var formData = new FormData(document.getElementById("crowd_file_form"));//获取表单中的文件
+        formData.delete("jar_files");
+        if (fileToken) {
+            formData.append("jar_file_token", fileToken);
+        }
+
         $.ajax({
             type: 'POST',
             url: server_context+"/crowd_file_add",
-            async: false,
             data:formData,
             processData: false,
             contentType: false,
@@ -407,8 +438,7 @@
                 console.info("error: " + data.responseText);
             }
         });
-
-    });
+    }
 
     $('#update_etl_task').click(function () {
 

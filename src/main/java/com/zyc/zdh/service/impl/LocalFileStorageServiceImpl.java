@@ -11,6 +11,7 @@ import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
+import org.springframework.util.FileCopyUtils;
 import org.springframework.web.multipart.MultipartFile;
 import tk.mybatis.mapper.entity.Example;
 
@@ -159,6 +160,27 @@ public class LocalFileStorageServiceImpl implements FileStorageService {
         } catch (java.io.IOException e) {
             LogUtil.error(this.getClass(), "文件读取失败: " + e.getMessage(), e);
             throw new RuntimeException("文件读取失败", e);
+        }
+    }
+
+    @Override
+    public File downloadToLocal(String fileToken, String localFilePath) {
+        // 统一走download获取文件内容(多机部署时本地磁盘不一定存在该文件),再写入目标本地文件
+        byte[] fileBytes = download(fileToken);
+        if (fileBytes == null) {
+            return null;
+        }
+        File localFile = new File(localFilePath);
+        File parent = localFile.getParentFile();
+        if (parent != null && !parent.exists()) {
+            parent.mkdirs();
+        }
+        try {
+            FileCopyUtils.copy(fileBytes, localFile);
+            return localFile;
+        } catch (IOException e) {
+            LogUtil.error(this.getClass(), "生成本地文件失败: " + e.getMessage(), e);
+            throw new RuntimeException("生成本地文件失败", e);
         }
     }
 

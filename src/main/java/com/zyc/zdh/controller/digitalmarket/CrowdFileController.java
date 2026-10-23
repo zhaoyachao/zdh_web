@@ -5,14 +5,13 @@ import com.alibaba.csp.sentinel.annotation.SentinelResource;
 import com.google.common.collect.Lists;
 import com.zyc.zdh.controller.BaseController;
 import com.zyc.zdh.dao.primary.CrowdFileMapper;
-import com.zyc.zdh.entity.CrowdFileInfo;
-import com.zyc.zdh.entity.PageResult;
-import com.zyc.zdh.entity.RETURN_CODE;
-import com.zyc.zdh.entity.ReturnInfo;
+import com.zyc.zdh.entity.*;
+import com.zyc.zdh.service.FileStorageService;
 import com.zyc.zdh.service.ZdhPermissionService;
 import com.zyc.zdh.shiro.RedisUtil;
-import com.zyc.zdh.util.*;
-import io.minio.MinioClient;
+import com.zyc.zdh.util.Const;
+import com.zyc.zdh.util.LogUtil;
+import com.zyc.zdh.util.ResoveExcel;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.ibatis.session.RowBounds;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -22,16 +21,13 @@ import org.springframework.stereotype.Controller;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.interceptor.TransactionAspectSupport;
-import org.springframework.util.FileCopyUtils;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
-import org.springframework.web.multipart.MultipartFile;
 import tk.mybatis.mapper.entity.Example;
 
 import javax.servlet.http.HttpServletResponse;
 import java.io.*;
-import java.nio.file.Files;
 import java.sql.Timestamp;
 import java.util.ArrayList;
 import java.util.List;
@@ -51,6 +47,9 @@ public class CrowdFileController extends BaseController {
 
     @Autowired
     private RedisUtil redisUtil;
+
+    @Autowired
+    private FileStorageService fileStorageService;
 
 
     /**
@@ -179,14 +178,16 @@ public class CrowdFileController extends BaseController {
 
     /**
      * 过滤新增
+     * 文件通过统一文件上传接口/file/upload上传,此处仅接收file_token
      * @param crowdFile
+     * @param jar_file_token 文件token(由/file/upload接口返回)
      * @return
      */
     @SentinelResource(value = "crowd_file_add", blockHandler = "handleReturn")
     @RequestMapping(value = "/crowd_file_add", method = RequestMethod.POST, produces = "application/json;charset=UTF-8")
     @ResponseBody
     @Transactional(propagation= Propagation.NESTED)
-    public ReturnInfo crowd_file_add(CrowdFileInfo crowdFile, MultipartFile[] jar_files) {
+    public ReturnInfo crowd_file_add(CrowdFileInfo crowdFile, String jar_file_token) {
         try {
 
             crowdFile.setOwner(getOwner());
@@ -196,89 +197,17 @@ public class CrowdFileController extends BaseController {
 
             checkAttrPermissionByProductAndDimGroup(zdhPermissionService, crowdFile.getProduct_code(), crowdFile.getDim_group(), getAttrAdd());
 
-            //校验文件名称是否已经存在
-            Example example=new Example(CrowdFileInfo.class);
-            Example.Criteria criteria=example.createCriteria();
-            criteria.andEqualTo("is_delete", Const.NOT_DELETE);
-            criteria.andEqualTo("file_name", crowdFile.getFile_name());
-            int count = crowdFileMapper.selectCountByExample(example);
-            if(count > 0){
-                return ReturnInfo.build(RETURN_CODE.FAIL.getCode(), "文件名重复", "文件名重复");
-            }
-
-            if (jar_files != null && jar_files.length > 0) {
-                for (MultipartFile jar_file : jar_files) {
-                    String fileName = MultipartFileUtil.getFileName(jar_file);
-                    if(fileName==null||fileName.trim().equalsIgnoreCase("")){
-                        continue;
-                    }
-
-                    int lastIndex = fileName.lastIndexOf(".");
-                    if(lastIndex>0){
-                        String fileExtension = fileName.substring(lastIndex + 1);
-                        if(!crowdFile.getFile_name().endsWith("."+fileExtension)){
-                            throw new Exception("特殊类型文件,文件名称必须以上传的文件类型后缀结尾,比如 xxx.xlsx");
-                        }
-                    }
-
-                    crowdFile.setFile_url(fileName);
-                    File tempFile = File.createTempFile("crowd_file-temp-", null);
-
-                    String crowdFileName = crowdFile.getFile_name();
-                    try {
-
-                        String store = ConfigUtil.getValue(ConfigUtil.DIGITALMARKET_STORE_TYPE, "local");//env.getProperty("digitalmarket.store.type","local");
-                        String host = ConfigUtil.getValue(ConfigUtil.DIGITALMARKET_SFTP_HOST, "");//env.getProperty("digitalmarket.sftp.host","");
-                        String port = ConfigUtil.getValue(ConfigUtil.DIGITALMARKET_SFTP_PORT, "22");//env.getProperty("digitalmarket.sftp.port","22");
-                        String username = ConfigUtil.getValue(ConfigUtil.DIGITALMARKET_SFTP_USERNAME, "");//env.getProperty("digitalmarket.sftp.username","");
-                        String password = ConfigUtil.getValue(ConfigUtil.DIGITALMARKET_SFTP_PASSWORD, "");//env.getProperty("digitalmarket.sftp.password","");
-                        String localPath = ConfigUtil.getValue(ConfigUtil.DIGITALMARKET_LOCAL_PATH, "/home/data/file");//env.getProperty("digitalmarket.local.path","/home/data/file");
-                        String stppath = ConfigUtil.getValue(ConfigUtil.DIGITALMARKET_SFTP_PATH, "");//env.getProperty("digitalmarket.sftp.path","");
-                        String path = localPath+"/crowd_file";
-
-                        if(store.equalsIgnoreCase("local")){
-                            //本地目录
-                            File fileDir = new File(path);
-                            if (!fileDir.exists()) {
-                                fileDir.mkdirs();
-                            }
-                            File localFile = new File( path + "/" +crowdFileName);
-                            LogUtil.info(this.getClass(), "crowd file upload store type: {}, path: {}", store, localFile.getAbsolutePath());
-                            FileCopyUtils.copy(jar_file.getInputStream(), Files.newOutputStream(localFile.toPath()));
-
-                        }else if(store.equalsIgnoreCase("sftp")){
-                            LogUtil.info(this.getClass(), "crowd file upload store type: {}, path: {}", store, path + "/" + crowdFileName);
-
-                            FileCopyUtils.copy(jar_file.getInputStream(), Files.newOutputStream(tempFile.toPath()));
-                            //sftp
-                            SFTPUtil sftp = new SFTPUtil(username, password,
-                                    host, new Integer(port));
-                            sftp.login();
-                            InputStream is = new FileInputStream(tempFile);
-                            sftp.upload(stppath+"/crowd_file", fileName, is);
-                            sftp.logout();
-                        }else if(store.equalsIgnoreCase("minio")){
-                            LogUtil.info(this.getClass(), "crowd file upload store type: {}, path: {}", store, path + "/" + crowdFile.getFile_name());
-                            String object_name = path+"/"+crowdFile.getFile_name();
-                            String ak = ConfigUtil.getValue(ConfigUtil.DIGITALMARKET_MINIO_AK);//env.getProperty("digitalmarket.minio.ak");
-                            String sk = ConfigUtil.getValue(ConfigUtil.DIGITALMARKET_MINIO_SK);//env.getProperty("digitalmarket.minio.sk");
-                            String endpoint = ConfigUtil.getValue(ConfigUtil.DIGITALMARKET_MINIO_ENDPOINT);//env.getProperty("digitalmarket.minio.endpoint");
-                            String region = ConfigUtil.getValue(ConfigUtil.DIGITALMARKET_MINIO_REGION);//env.getProperty("digitalmarket.minio.region");
-                            String bucket = ConfigUtil.getValue(ConfigUtil.DIGITALMARKET_MINIO_BUCKET);//env.getProperty("digitalmarket.minio.bucket");
-                            MinioClient minioClient = MinioUtil.buildMinioClient(ak, sk, endpoint);
-                            MinioUtil.putObject(minioClient, bucket, region, "application/octet-stream", object_name, jar_file.getInputStream(), null);
-                        }
-
-                        crowdFileMapper.insertSelective(crowdFile);
-                    } catch (Exception e) {
-                        LogUtil.error(this.getClass(), e);
-                        throw e;
-                    }finally {
-                        if (tempFile.exists()) {
-                            tempFile.delete();
-                        }
-                    }
+            if (StringUtils.isNotEmpty(jar_file_token)) {
+                //通过token获取文件信息及内容
+                FileStorageInfo storageInfo = fileStorageService.getByToken(jar_file_token);
+                if (storageInfo == null) {
+                    throw new Exception("文件不存在,请重新上传");
                 }
+
+                crowdFile.setFile_url(jar_file_token);
+                crowdFileMapper.insertSelective(crowdFile);
+            }else{
+                throw new Exception("文件token不可为空");
             }
 
             return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(), "新增成功", null);
@@ -319,51 +248,18 @@ public class CrowdFileController extends BaseController {
             CrowdFileInfo oldCrowdFileInfo = crowdFileMapper.selectByPrimaryKey(id);
             checkAttrPermissionByProductAndDimGroup(zdhPermissionService, oldCrowdFileInfo.getProduct_code(), oldCrowdFileInfo.getDim_group(), getAttrEdit());
 
-            //读取数据
-            String store =  ConfigUtil.getValue(ConfigUtil.DIGITALMARKET_STORE_TYPE, "local");
-            //env.getProperty("digitalmarket.store.type","local");
-//            String host = env.getProperty("digitalmarket.sftp.host","");
-//            String port = env.getProperty("digitalmarket.sftp.port","22");
-//            String username = env.getProperty("digitalmarket.sftp.username","");
-//            String password = env.getProperty("digitalmarket.sftp.password","");
-            String host =  ConfigUtil.getValue(ConfigUtil.DIGITALMARKET_SFTP_HOST, ""); //env.getProperty("digitalmarket.sftp.host");
-            String port =  ConfigUtil.getValue(ConfigUtil.DIGITALMARKET_SFTP_PORT, "22");//env.getProperty("digitalmarket.sftp.port");
-            String username =  ConfigUtil.getValue(ConfigUtil.DIGITALMARKET_SFTP_USERNAME, "");//env.getProperty("digitalmarket.sftp.username");
-            String password =  ConfigUtil.getValue(ConfigUtil.DIGITALMARKET_SFTP_PASSWORD, "");//env.getProperty("digitalmarket.sftp.password");
-
-            String path = ConfigUtil.getValue(ConfigUtil.DIGITALMARKET_SFTP_PATH, "");//env.getProperty("digitalmarket.sftp.path","");
-            File localFile = null;
+            String tmpDir = System.getProperty("java.io.tmpdir");
+            String tmpFilePath = tmpDir + "/crowd_file/" +oldCrowdFileInfo.getFile_name();
+            fileStorageService.downloadToLocal(oldCrowdFileInfo.getFile_url(), tmpFilePath);
             List<List<String>> lines = new ArrayList<>();
-            if(store.equalsIgnoreCase("local")){
-                //本地目录
-                String localPath =  ConfigUtil.getValue(ConfigUtil.DIGITALMARKET_LOCAL_PATH, "/home/data/file");//env.getProperty("digitalmarket.local.path","/home/data/file");
-                File fileDir = new File(localPath);
-                if (!fileDir.exists()) {
-                    fileDir.mkdirs();
-                }
-
-                localFile = new File( fileDir + "/crowd_file/" +oldCrowdFileInfo.getFile_name());
-                LogUtil.info(this.getClass(), "crowd file upload store type: {}, path: {}", store, localFile.getAbsolutePath());
-
-            }else if(store.equalsIgnoreCase("sftp")){
-                LogUtil.info(this.getClass(), "crowd file upload store type: {}, path: {}", store, path + oldCrowdFileInfo.getFile_url());
-                //sftp
-                SFTPUtil sftp = new SFTPUtil(username, password,
-                        host, new Integer(port));
-                sftp.login();
-                sftp.download(path+"/crowd_file", oldCrowdFileInfo.getFile_name(), "/tmp/"+oldCrowdFileInfo.getFile_name());
-                //lines = FileUtil.readLines("/tmp/"+oldCrowdFileInfo.getFile_name(), "utf-8");
-                sftp.logout();
-                localFile = new File( "/tmp/"+oldCrowdFileInfo.getFile_name());
-            }
 
             if(oldCrowdFileInfo.getFile_name().endsWith("xlsx")){
                 //excel 文件
-                lines = ResoveExcel.readExcel2List(new FileInputStream(localFile), 1);
+                lines = ResoveExcel.readExcel2List(new FileInputStream(tmpFilePath), 1);
             }else if(oldCrowdFileInfo.getFile_name().endsWith("xls")){
-                lines = ResoveExcel.readExcel2List(new FileInputStream(localFile), 1);
+                lines = ResoveExcel.readExcel2List(new FileInputStream(tmpFilePath), 1);
             }else{
-                List<String> tmp = FileUtil.readLines(localFile, "utf-8");
+                List<String> tmp = FileUtil.readLines(tmpFilePath, "utf-8");
                 lines = tmp.parallelStream().map(s -> Lists.newArrayList(s.split("\t"))).collect(Collectors.toList());
             }
 
