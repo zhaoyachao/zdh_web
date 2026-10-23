@@ -1,6 +1,9 @@
 package com.zyc.zdh.api;
 
+import com.zyc.zdh.annotation.White;
 import com.zyc.zdh.entity.FileStorageInfo;
+import com.zyc.zdh.entity.RETURN_CODE;
+import com.zyc.zdh.entity.ReturnInfo;
 import com.zyc.zdh.service.FileStorageService;
 import com.zyc.zdh.util.LogUtil;
 import org.apache.commons.lang3.StringUtils;
@@ -10,11 +13,12 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.ResponseBody;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.net.URLEncoder;
+import java.util.HashMap;
+import java.util.Map;
 
 /**
  * api 下载文件服务
@@ -30,6 +34,32 @@ public class FileApi {
     @Autowired
     private FileStorageService fileStorageService;
 
+    /**
+     * 通用文件上传接口
+     * @param file 文件
+     * @param file_token 文件令牌，用于后续下载
+     * @param directory 子目录（可选，如 sms_signature, bpm 等）
+     * @return 包含file_token和访问URL的信息
+     */
+    @RequestMapping(value = "/file/upload", method = RequestMethod.POST)
+    @ResponseBody
+    @White
+    public ReturnInfo upload(@RequestParam("file") MultipartFile file, @RequestParam(value = "file_token", required = false, defaultValue = "") String file_token,
+                             @RequestParam(value = "directory", required = false, defaultValue = "common") String directory) {
+        try {
+            FileStorageInfo info = fileStorageService.upload(file, file_token, directory);
+            Map<String, String> result = new HashMap<>();
+            result.put("fileToken", info.getFile_token());
+            result.put("url", info.getUrl());
+            result.put("originalName", info.getOriginal_name());
+            result.put("fileSize", String.valueOf(info.getFile_size()));
+            result.put("contentType", info.getContent_type());
+            return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(), "",result);
+        } catch (Exception e) {
+            LogUtil.error(this.getClass(), "文件上传失败: " + e.getMessage(), e);
+            return ReturnInfo.build(RETURN_CODE.FAIL.getCode(), "文件上传失败: " , e.getMessage());
+        }
+    }
 
     @RequestMapping("file/s/{token}")
     @ResponseBody

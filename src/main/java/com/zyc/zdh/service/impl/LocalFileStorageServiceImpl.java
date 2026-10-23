@@ -36,7 +36,7 @@ public class LocalFileStorageServiceImpl implements FileStorageService {
     private FileStorageMapper fileStorageMapper;
 
     @Override
-    public FileStorageInfo upload(MultipartFile file, String directory) {
+    public FileStorageInfo upload(MultipartFile file, String file_token, String directory) {
         if (file == null || file.isEmpty()) {
             throw new IllegalArgumentException("上传文件不能为空");
         }
@@ -58,7 +58,7 @@ public class LocalFileStorageServiceImpl implements FileStorageService {
         String fileName = UUID.randomUUID().toString().replace("-", "") + ext;
 
         // 生成file_token
-        String fileToken = UUID.randomUUID().toString().replace("-", "");
+        String fileToken = StringUtils.isEmpty(file_token)?UUID.randomUUID().toString().replace("-", ""):file_token;
 
         // 存储到磁盘
         File destDir = new File(basePath, subDir);

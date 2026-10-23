@@ -13,6 +13,7 @@ import com.zyc.zdh.dao.primary.StrategyInstanceMapper;
 import com.zyc.zdh.entity.*;
 import com.zyc.zdh.job.*;
 import com.zyc.zdh.quartz.QuartzManager2;
+import com.zyc.zdh.service.FileStorageService;
 import com.zyc.zdh.service.ZdhPermissionService;
 import com.zyc.zdh.shiro.RedisUtil;
 import com.zyc.zdh.util.*;
@@ -61,9 +62,12 @@ public class StrategyGroupController extends BaseController {
     @Autowired
     private StrategyGroupLogMapper strategyGroupLogMapper;
 
+    @Autowired
+    private FileStorageService fileStorageService;
+
     private static List<String> delRunJsmindDataKeys = Lists.newArrayList(Const.STRATEGY_INSTANCE_SUCCESS_NUM, Const.STRATEGY_INSTANCE_FAILED_NUM,
             Const.STRATEGY_INSTANCE_RETRY_COUNT, Const.STRATEGY_INSTANCE_DOUBLECHECK_TIME, Const.STRATEGY_INSTANCE_ASYNC_TASK_ID,
-            Const.STRATEGY_INSTANCE_ASYNC_TASK_STATUS, Const.STRATEGY_INSTANCE_ASYNC_TASK_EXT);
+            Const.STRATEGY_INSTANCE_ASYNC_TASK_STATUS, Const.STRATEGY_INSTANCE_ASYNC_TASK_EXT, Const.STRATEGY_INSTANCE_FILE_TOKEN);
 
     @RequestMapping(value = "/get_id", method = RequestMethod.GET)
     @ResponseBody
@@ -634,14 +638,9 @@ public class StrategyGroupController extends BaseController {
 
         //根据id 获取策略任务信息
         StrategyInstance strategyInstance = strategyInstanceMapper.selectByPrimaryKey(id);
-        String basePath = ConfigUtil.getValue(ConfigUtil.DIGITALMARKET_LOCAL_PATH, "/home/data/label/");
-        String cur_date = DateUtil.format(strategyInstance.getCur_time());
-        if(!basePath.endsWith("/")){
-            basePath = basePath + "/"+ cur_date;
-        }else{
-            basePath = basePath + cur_date;
-        }
-        String url = String.format("%s/%s/%s/%s", basePath, strategyInstance.getGroup_id(),strategyInstance.getGroup_instance_id(),strategyInstance.getId());
+        Map<String, Object> run_jsmind_data = JsonUtil.toJavaMap(strategyInstance.getRun_jsmind_data());
+
+        String url = run_jsmind_data.getOrDefault(Const.STRATEGY_INSTANCE_FILE_TOKEN, "").toString();
 
         return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(), "",url);
     }
@@ -662,28 +661,18 @@ public class StrategyGroupController extends BaseController {
             //根据id 获取策略任务信息
             StrategyInstance strategyInstance = strategyInstanceMapper.selectByPrimaryKey(id);
             String cur_date = DateUtil.format(strategyInstance.getCur_time());
-            String basePath = ConfigUtil.getValue(ConfigUtil.DIGITALMARKET_LOCAL_PATH, "/home/data/label/");
-            if(!basePath.endsWith("/")){
-                basePath = basePath + "/"+ cur_date;
-            }else{
-                basePath = basePath + cur_date;
-            }
 
-            String dir =  String.format("%s/%s/%s", basePath, strategyInstance.getGroup_id(),strategyInstance.getGroup_instance_id());
             String fileName = strategyInstance.getId();
-            String url = String.format("%s/%s/%s/%s", basePath, strategyInstance.getGroup_id(),strategyInstance.getGroup_instance_id(),strategyInstance.getId());
             byte[] buff = new byte[4096];
-            //byte[] bom = new byte[]{(byte) 0xEF, (byte) 0xBB, (byte) 0xBF};
             response.setHeader("Content-Disposition", "attachment;filename=" + java.net.URLEncoder.encode("日志_"+ cur_date +"_"+ strategyInstance.getStrategy_context() + ".log", "UTF-8"));
 
+            Map<String, Object> run_jsmind_data = JsonUtil.toJavaMap(strategyInstance.getRun_jsmind_data());
+            String url = run_jsmind_data.getOrDefault(Const.STRATEGY_INSTANCE_FILE_TOKEN, "").toString();
 
-            String storeType = ConfigUtil.getValue(ConfigUtil.DIGITALMARKET_STORE_TYPE);
-
+            File logFile = new File(url);
             //判断是本地存储
-            if(storeType.equalsIgnoreCase("local")){
-                File logFile = new File(url);
+            if(logFile.exists()){
                 os = response.getOutputStream();
-                //os.write(bom, 0, bom.length);
                 bis = new BufferedInputStream(new FileInputStream(logFile));
                 int i = bis.read(buff);
                 while (i != -1) {
@@ -691,36 +680,11 @@ public class StrategyGroupController extends BaseController {
                     os.flush();
                     i = bis.read(buff);
                 }
-            }else if(storeType.equalsIgnoreCase("sftp")){
-                String host =  ConfigUtil.getValue(ConfigUtil.DIGITALMARKET_SFTP_HOST); //env.getProperty("digitalmarket.sftp.host");
-                String port =  ConfigUtil.getValue(ConfigUtil.DIGITALMARKET_SFTP_PORT, "22");//env.getProperty("digitalmarket.sftp.port");
-                String username =  ConfigUtil.getValue(ConfigUtil.DIGITALMARKET_SFTP_USERNAME);//env.getProperty("digitalmarket.sftp.username");
-                String password =  ConfigUtil.getValue(ConfigUtil.DIGITALMARKET_SFTP_PASSWORD);//env.getProperty("digitalmarket.sftp.password");
-
-                SFTPUtil sftp = new SFTPUtil(username, password,
-                        host, new Integer(port));
-                sftp.login();
-                byte[] buff1 = sftp.download(dir, fileName);
+            }else{
+                byte[] buff1 = fileStorageService.download(url);
                 os = response.getOutputStream();
-                //os.write(bom, 0, bom.length);
                 os.write(buff1, 0, buff1.length);
                 os.flush();
-            }else if(storeType.equalsIgnoreCase("minio")){
-                String ak = ConfigUtil.getValue(ConfigUtil.DIGITALMARKET_MINIO_AK);//env.getProperty("digitalmarket.minio.ak");
-                String sk = ConfigUtil.getValue(ConfigUtil.DIGITALMARKET_MINIO_SK);//env.getProperty("digitalmarket.minio.sk");
-                String endpoint = ConfigUtil.getValue(ConfigUtil.DIGITALMARKET_MINIO_ENDPOINT);//env.getProperty("digitalmarket.minio.endpoint");
-                String region = ConfigUtil.getValue(ConfigUtil.DIGITALMARKET_MINIO_REGION);//env.getProperty("digitalmarket.minio.region");
-                String bucket = ConfigUtil.getValue(ConfigUtil.DIGITALMARKET_MINIO_BUCKET);//env.getProperty("digitalmarket.minio.bucket");
-                MinioClient minioClient = MinioUtil.buildMinioClient(ak, sk, endpoint);
-                bis = MinioUtil.getObject(minioClient, bucket, region, url);
-                os = response.getOutputStream();
-                //os.write(bom, 0, bom.length);
-                int i = bis.read(buff);
-                while (i != -1) {
-                    os.write(buff, 0, buff.length);
-                    os.flush();
-                    i = bis.read(buff);
-                }
             }
         }catch (Exception e){
             LogUtil.error(this.getClass(), e);

@@ -30,16 +30,17 @@ public class FileUploadController extends BaseController {
     /**
      * 通用文件上传接口
      * @param file 文件
+     * @param file_token 文件令牌，用于后续下载
      * @param directory 子目录（可选，如 sms_signature, bpm 等）
      * @return 包含file_token和访问URL的信息
      */
     @RequestMapping(value = "/upload", method = RequestMethod.POST)
     @ResponseBody
     @White
-    public ReturnInfo upload(@RequestParam("file") MultipartFile file,
+    public ReturnInfo upload(@RequestParam("file") MultipartFile file, @RequestParam(value = "file_token", required = false, defaultValue = "") String file_token,
                              @RequestParam(value = "directory", required = false, defaultValue = "common") String directory) {
         try {
-            FileStorageInfo info = fileStorageService.upload(file, directory);
+            FileStorageInfo info = fileStorageService.upload(file, file_token, directory);
             Map<String, String> result = new HashMap<>();
             result.put("fileToken", info.getFile_token());
             result.put("url", info.getUrl());

@@ -14,10 +14,11 @@ public interface FileStorageService {
     /**
      * 上传文件，返回包含file_token的存储信息
      * @param file 文件
+     * @param file_token 文件令牌，用于访问文件
      * @param directory 子目录（如 sms_signature, bpm 等）
      * @return 文件存储信息（含file_token和访问URL）
      */
-    FileStorageInfo upload(MultipartFile file, String directory);
+    FileStorageInfo upload(MultipartFile file, String file_token, String directory);
 
     /**
      * 通过token获取文件存储信息
