@@ -1,8 +1,9 @@
 package com.zyc.zdh.entity;
 
+import javax.persistence.Id;
+import javax.persistence.Table;
 import java.sql.Timestamp;
 import java.util.Date;
-import javax.persistence.*;
 
 @Table(name = "push_scene_exec_log")
 public class PushSceneExecLog extends BaseProductAuthInfo{

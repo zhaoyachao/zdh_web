@@ -12,7 +12,6 @@ import com.zyc.zdh.pushx.PushxWechatQrcodeService;
 import com.zyc.zdh.pushx.entity.WechatQrcodeResponse;
 import com.zyc.zdh.service.ZdhPermissionService;
 import com.zyc.zdh.util.Const;
-import com.zyc.zdh.util.DateUtil;
 import com.zyc.zdh.util.ImageUtils;
 import com.zyc.zdh.util.LogUtil;
 import org.apache.commons.lang3.StringUtils;

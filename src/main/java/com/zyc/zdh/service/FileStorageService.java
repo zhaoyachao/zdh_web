@@ -11,6 +11,8 @@ import java.io.File;
  */
 public interface FileStorageService {
 
+    String getStorageType();
+
     /**
      * 上传文件，返回包含file_token的存储信息
      * @param file 文件

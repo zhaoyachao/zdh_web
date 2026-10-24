@@ -9,7 +9,7 @@ import com.zyc.zdh.util.LogUtil;
 import com.zyc.zdh.util.MultipartFileUtil;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.context.annotation.Primary;
 import org.springframework.stereotype.Service;
 import org.springframework.util.FileCopyUtils;
 import org.springframework.web.multipart.MultipartFile;
@@ -24,7 +24,7 @@ import java.util.List;
 import java.util.UUID;
 
 @Service
-@ConditionalOnProperty(name = "file.storage.type", havingValue = "local", matchIfMissing = true)
+@Primary
 public class LocalFileStorageServiceImpl implements FileStorageService {
 
     private static final String DEFAULT_BASE_PATH = "/data/zdh/files";
@@ -34,6 +34,11 @@ public class LocalFileStorageServiceImpl implements FileStorageService {
 
     @Autowired
     private FileStorageMapper fileStorageMapper;
+
+    @Override
+    public String getStorageType() {
+        return "local";
+    }
 
     @Override
     public FileStorageInfo upload(MultipartFile file, String file_token, String directory) {

@@ -12,7 +12,6 @@ import io.minio.MinioClient;
 import io.minio.errors.ErrorResponseException;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 import org.springframework.util.FileCopyUtils;
 import org.springframework.web.multipart.MultipartFile;
@@ -42,7 +41,6 @@ import java.util.UUID;
  *   file.storage.dns (访问URL域名,与本地存储共用)
  */
 @Service
-@ConditionalOnProperty(name = "file.storage.type", havingValue = "minio")
 public class MinioFileStorageServiceImpl implements FileStorageService {
 
     private static final String DEFAULT_ENDPOINT = "http://127.0.0.1:9000";
@@ -56,6 +54,11 @@ public class MinioFileStorageServiceImpl implements FileStorageService {
      * MinIO客户端缓存(懒加载,复用连接)
      */
     private volatile MinioClient minioClient;
+
+    @Override
+    public String getStorageType() {
+        return "minio";
+    }
 
     @Override
     public FileStorageInfo upload(MultipartFile file, String file_token, String directory) {

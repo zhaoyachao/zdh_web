@@ -1,11 +1,11 @@
 package com.zyc.zdh.api.auth;
 
-import com.zyc.zdh.annotation.White;
 import com.zyc.zdh.api.ApiAuth;
 import com.zyc.zdh.entity.FileStorageInfo;
 import com.zyc.zdh.entity.RETURN_CODE;
 import com.zyc.zdh.entity.ReturnInfo;
-import com.zyc.zdh.service.FileStorageService;
+import com.zyc.zdh.service.FileStorageFactory;
+import com.zyc.zdh.util.ConfigUtil;
 import com.zyc.zdh.util.LogUtil;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -33,7 +33,7 @@ import java.util.Map;
 public class FileApi extends ApiAuth {
 
     @Autowired
-    private FileStorageService fileStorageService;
+    private FileStorageFactory fileStorageFactory;
 
     /**
      * 通用文件上传接口
@@ -47,7 +47,7 @@ public class FileApi extends ApiAuth {
     public ReturnInfo upload(@RequestParam("file") MultipartFile file, @RequestParam(value = "file_token", required = false, defaultValue = "") String file_token,
                              @RequestParam(value = "directory", required = false, defaultValue = "common") String directory) {
         try {
-            FileStorageInfo info = fileStorageService.upload(file, file_token, directory);
+            FileStorageInfo info = fileStorageFactory.getByType(ConfigUtil.getValue("file.storage.type", "local")).upload(file, file_token, directory);
             Map<String, String> result = new HashMap<>();
             result.put("fileToken", info.getFile_token());
             result.put("url", info.getUrl());
@@ -65,12 +65,12 @@ public class FileApi extends ApiAuth {
     @ResponseBody
     public ResponseEntity<?> shortDownload(@PathVariable("token") String token)  {
         try{
-            FileStorageInfo info = fileStorageService.getByToken(token);
+            FileStorageInfo info =  fileStorageFactory.getByType(ConfigUtil.getValue("file.storage.type", "local")).getByToken(token);
             if (info == null) {
                 return ResponseEntity.status(HttpStatus.NOT_FOUND).body("文件不存在");
             }
 
-            byte[] fileBytes = fileStorageService.download(token);
+            byte[] fileBytes =  fileStorageFactory.getByType(info.getStorage_type()).download(token);
             if (fileBytes == null) {
                 return ResponseEntity.status(HttpStatus.NOT_FOUND).body("文件不存在");
             }
