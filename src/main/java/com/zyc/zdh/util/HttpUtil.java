@@ -528,21 +528,25 @@ public class HttpUtil {
         private Map<String, String> headers = new HashMap<>();
         private Map<String, String> cookies = new HashMap<>();
 
-        private static Cache<String, HttpUtil> cache = CacheBuilder.newBuilder()
+        /**
+         * 连接级配置(retry/timeout/proxy)对应的CloseableHttpClient缓存,
+         * headers/cookies为请求级配置,不参与缓存,随HttpUtil实例创建
+         */
+        private static Cache<String, CloseableHttpClient> cache = CacheBuilder.newBuilder()
                 .maximumSize(10000) // 最大缓存容量（超过则按 LRU 回收）
-                .expireAfterWrite(6, TimeUnit.HOURS) // 写入后 5 秒过期
-                .expireAfterAccess(6, TimeUnit.HOURS) // 访问后 3 秒过期（优先级高于写入过期）
-                .removalListener(new RemovalListener<String, HttpUtil>() {
+                .expireAfterWrite(6, TimeUnit.HOURS) // 写入后 6 小时过期
+                .expireAfterAccess(6, TimeUnit.HOURS) // 访问后 6 小时过期
+                .removalListener(new RemovalListener<String, CloseableHttpClient>() {
 
                     @Override
-                    public void onRemoval(RemovalNotification<String, HttpUtil> removalNotification) {
+                    public void onRemoval(RemovalNotification<String, CloseableHttpClient> removalNotification) {
                         try{
-                            HttpUtil httpUtil = removalNotification.getValue();
-                            if(httpUtil != null){
-                                httpUtil.shutdownCustom();
+                            CloseableHttpClient httpClientCustom = removalNotification.getValue();
+                            if(httpClientCustom != null){
+                                httpClientCustom.close();
                             }
                         }catch (Exception e){
-                            LogUtil.error(this.getClass(), "Http cache remove error", e);
+                            LogUtil.error(HttpUtil.class, "Failed to close HTTP Custom client", e);
                         }
                     }
                 })
@@ -566,33 +570,31 @@ public class HttpUtil {
 
             String cacheKey = String.format("retryCount:%s_retryInterval:%s_connectionTimeout:%s_socketTimeout:%s_connectionRequestTimeout:%s_proxy:%s", retryCount, retryInterval, connectionTimeout, socketTimeout, connectionRequestTimeout, proxy!=null?proxy.toString():"");
 
-            if(cache.getIfPresent(cacheKey) != null){
-                return cache.getIfPresent(cacheKey);
-            }
+            CloseableHttpClient httpClientCustom = cache.getIfPresent(cacheKey);
+            if(httpClientCustom == null){
+                synchronized (cacheKey.intern()){
+                    httpClientCustom = cache.getIfPresent(cacheKey);
+                    if(httpClientCustom == null){
+                        HttpRequestRetryStrategy retryStrategy = new HttpRequestRetryStrategy(
+                                retryCount, retryInterval);
 
-            synchronized (cacheKey.intern()){
-                if(cache.getIfPresent(cacheKey) != null){
-                    return cache.getIfPresent(cacheKey);
+                        httpClientCustom = HttpClients.custom()
+                                .setConnectionManager(connectionManager)
+                                .setConnectionManagerShared(true)
+                                .setRetryHandler(retryStrategy)
+                                .setProxy(proxy)
+                                .setDefaultRequestConfig(RequestConfig.custom()
+                                        .setConnectTimeout(connectionTimeout)
+                                        .setSocketTimeout(socketTimeout)
+                                        .setConnectionRequestTimeout(connectionRequestTimeout) // 从连接池获取连接的超时时间
+                                        .build())
+                                .build();
+                        cache.put(cacheKey, httpClientCustom);
+                    }
                 }
-
-                HttpRequestRetryStrategy retryStrategy = new HttpRequestRetryStrategy(
-                        retryCount, retryInterval);
-
-                CloseableHttpClient httpclientCustom = HttpClients.custom()
-                        .setConnectionManager(connectionManager)
-                        .setConnectionManagerShared(true)
-                        .setRetryHandler(retryStrategy)
-                        .setProxy(proxy)
-                        .setDefaultRequestConfig(RequestConfig.custom()
-                                .setConnectTimeout(connectionTimeout)
-                                .setSocketTimeout(socketTimeout)
-                                .setConnectionRequestTimeout(connectionRequestTimeout) // 从连接池获取连接的超时时间
-                                .build())
-                        .build();
-                HttpUtil httpUtil = new HttpUtil(httpclientCustom, headers, cookies);
-                cache.put(cacheKey, httpUtil);
             }
-            return cache.getIfPresent(cacheKey);
+            //headers/cookies为请求级配置,每次随实例携带,不参与缓存
+            return new HttpUtil(httpClientCustom, headers, cookies);
         }
 
         public Builder header(String name, String value) {

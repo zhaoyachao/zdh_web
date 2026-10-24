@@ -1,6 +1,7 @@
-package com.zyc.zdh.api;
+package com.zyc.zdh.api.auth;
 
 import com.zyc.zdh.annotation.White;
+import com.zyc.zdh.api.ApiAuth;
 import com.zyc.zdh.entity.FileStorageInfo;
 import com.zyc.zdh.entity.RETURN_CODE;
 import com.zyc.zdh.entity.ReturnInfo;
@@ -28,8 +29,8 @@ import java.util.Map;
  * @Description: cloud.api包下的服务 不需要通过shiro验证拦截，需要自定义的token验证
  */
 @Controller("fileApi")
-@RequestMapping("api")
-public class FileApi {
+@RequestMapping("auth/api")
+public class FileApi extends ApiAuth {
 
     @Autowired
     private FileStorageService fileStorageService;
@@ -43,7 +44,6 @@ public class FileApi {
      */
     @RequestMapping(value = "/file/upload", method = RequestMethod.POST)
     @ResponseBody
-    @White
     public ReturnInfo upload(@RequestParam("file") MultipartFile file, @RequestParam(value = "file_token", required = false, defaultValue = "") String file_token,
                              @RequestParam(value = "directory", required = false, defaultValue = "common") String directory) {
         try {
@@ -61,7 +61,7 @@ public class FileApi {
         }
     }
 
-    @RequestMapping("file/s/{token}")
+    @RequestMapping("/file/s/{token}")
     @ResponseBody
     public ResponseEntity<?> shortDownload(@PathVariable("token") String token)  {
         try{
