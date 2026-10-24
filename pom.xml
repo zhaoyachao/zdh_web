@@ -78,7 +78,7 @@
         <groovy-all.version>2.4.17</groovy-all.version>
         <groovy-sandbox.version>1.7</groovy-sandbox.version>
         <kettle.version>9.4.0.1-467</kettle.version>
-        <minio.version>8.5.10</minio.version>
+        <minio.version>8.4.5</minio.version>
         <commons-beanutils.version>1.9.4</commons-beanutils.version>
         <jedis.version>3.7.1</jedis.version>
         <c3p0.version>0.10.1</c3p0.version>
@@ -845,8 +845,32 @@
                     <groupId>org.bouncycastle</groupId>
                     <artifactId>bcprov-jdk18on</artifactId>
                 </exclusion>
+                <!-- 排除自带的 okhttp3 3.14.9 -->
+                <exclusion>
+                    <groupId>com.squareup.okhttp3</groupId>
+                    <artifactId>okhttp</artifactId>
+                </exclusion>
+                <!-- 连带把旧 okio1.x 也排除，4.x okhttp 需要 okio3.x -->
+                <exclusion>
+                    <groupId>com.squareup.okio</groupId>
+                    <artifactId>okio</artifactId>
+                </exclusion>
             </exclusions>
         </dependency>
+
+        <!-- 手动指定 okhttp 4.9.3(满足minio8.4.5最低4.8.1要求) -->
+        <dependency>
+            <groupId>com.squareup.okhttp3</groupId>
+            <artifactId>okhttp</artifactId>
+            <version>4.9.3</version>
+        </dependency>
+        <!-- okhttp4.9.3 配套 okio 版本 -->
+        <dependency>
+            <groupId>com.squareup.okio</groupId>
+            <artifactId>okio</artifactId>
+            <version>2.10.0</version>
+        </dependency>
+
         <!-- ZXing QRCode Library -->
         <dependency>
             <groupId>com.google.zxing</groupId>
