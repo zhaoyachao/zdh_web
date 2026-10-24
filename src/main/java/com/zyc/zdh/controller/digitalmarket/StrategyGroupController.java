@@ -13,7 +13,7 @@ import com.zyc.zdh.dao.primary.StrategyInstanceMapper;
 import com.zyc.zdh.entity.*;
 import com.zyc.zdh.job.*;
 import com.zyc.zdh.quartz.QuartzManager2;
-import com.zyc.zdh.service.FileStorageService;
+import com.zyc.zdh.service.FileStorageFactory;
 import com.zyc.zdh.service.ZdhPermissionService;
 import com.zyc.zdh.shiro.RedisUtil;
 import com.zyc.zdh.util.*;
@@ -62,7 +62,7 @@ public class StrategyGroupController extends BaseController {
     private StrategyGroupLogMapper strategyGroupLogMapper;
 
     @Autowired
-    private FileStorageService fileStorageService;
+    private FileStorageFactory fileStorageFactory;
 
     private static List<String> delRunJsmindDataKeys = Lists.newArrayList(Const.STRATEGY_INSTANCE_SUCCESS_NUM, Const.STRATEGY_INSTANCE_FAILED_NUM,
             Const.STRATEGY_INSTANCE_RETRY_COUNT, Const.STRATEGY_INSTANCE_DOUBLECHECK_TIME, Const.STRATEGY_INSTANCE_ASYNC_TASK_ID,
@@ -680,7 +680,7 @@ public class StrategyGroupController extends BaseController {
                     i = bis.read(buff);
                 }
             }else{
-                byte[] buff1 = fileStorageService.download(url);
+                byte[] buff1 = fileStorageFactory.getByType(ConfigUtil.getValue("file.storage.type")).download(url);
                 os = response.getOutputStream();
                 os.write(buff1, 0, buff1.length);
                 os.flush();

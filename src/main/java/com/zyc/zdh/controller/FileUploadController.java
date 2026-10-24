@@ -1,6 +1,5 @@
 package com.zyc.zdh.controller;
 
-import com.zyc.zdh.annotation.White;
 import com.zyc.zdh.entity.FileStorageInfo;
 import com.zyc.zdh.entity.RETURN_CODE;
 import com.zyc.zdh.entity.ReturnInfo;
@@ -10,14 +9,16 @@ import com.zyc.zdh.util.ConfigUtil;
 import com.zyc.zdh.util.LogUtil;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.HttpHeaders;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
-import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
+import org.springframework.util.FileCopyUtils;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
+import javax.servlet.http.HttpServletResponse;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.UnsupportedEncodingException;
 import java.net.URLEncoder;
 import java.util.HashMap;
 import java.util.Map;
@@ -38,10 +39,17 @@ public class FileUploadController extends BaseController {
      */
     @RequestMapping(value = "/upload", method = RequestMethod.POST)
     @ResponseBody
-    @White
     public ReturnInfo upload(@RequestParam("file") MultipartFile file, @RequestParam(value = "file_token", required = false, defaultValue = "") String file_token,
                              @RequestParam(value = "directory", required = false, defaultValue = "common") String directory) {
         try {
+            // directory级别大小限制(单位MB),可通过file.upload.size.limit.{directory}配置,默认200MB
+            String limitStr = ConfigUtil.getValue("file.upload.size.limit." + directory, "200");
+            if (!StringUtils.isNumeric(limitStr)) {
+                limitStr = "200";
+            }
+            if (file.getSize() > Long.parseLong(limitStr) * 1024 * 1024) {
+                return ReturnInfo.build(RETURN_CODE.FAIL.getCode(), "文件大小超过限制:" + limitStr + "MB", null);
+            }
 
             FileStorageService fileStorageService = fileStorageFactory.getByType(ConfigUtil.getValue("file.storage.type", "local"));
 
@@ -62,51 +70,46 @@ public class FileUploadController extends BaseController {
     /**
      * 通过token下载/访问文件（短路径，兼容前端 <img src="/files/{token}">）
      */
-    @RequestMapping(value = "/s/{token}", method = RequestMethod.GET)
-    @White
-    public ResponseEntity<?> shortDownload(@PathVariable("token") String token) {
-        return download(token);
-    }
-
-    /**
-     * 通过token下载/访问文件
-     * 浏览器中可直接使用 <img src="/file/download/{token}"> 或 <a href="/file/download/{token}">
-     */
-    @RequestMapping(value = "/download/{token}", method = RequestMethod.GET)
-    @White
-    public ResponseEntity<?> download(@PathVariable("token") String token) {
+    @RequestMapping(value = {"/s/{token}", "/download/{token}"}, method = RequestMethod.GET)
+    public void download(@PathVariable("token") String token, HttpServletResponse response) throws IOException {
         try {
             FileStorageService fileStorageService = fileStorageFactory.getByType(ConfigUtil.getValue("file.storage.type", "local"));
             FileStorageInfo info = fileStorageService.getByToken(token);
             if (info == null) {
-                return ResponseEntity.status(HttpStatus.NOT_FOUND).body("文件不存在");
+                response.sendError(HttpServletResponse.SC_NOT_FOUND, "文件不存在");
+                return;
             }
 
-            byte[] fileBytes = fileStorageService.download(token);
-            if (fileBytes == null) {
-                return ResponseEntity.status(HttpStatus.NOT_FOUND).body("文件不存在");
+            setFileResponseHeaders(response, info);
+
+            // 流式透传,避免大文件全量读入内存
+            try (InputStream in = fileStorageService.downloadStream(token)) {
+                if (in == null) {
+                    response.sendError(HttpServletResponse.SC_NOT_FOUND, "文件不存在");
+                    return;
+                }
+                FileCopyUtils.copy(in, response.getOutputStream());
             }
-
-            String contentType = StringUtils.isNotBlank(info.getContent_type())
-                    ? info.getContent_type() : MediaType.APPLICATION_OCTET_STREAM_VALUE;
-
-            HttpHeaders headers = new HttpHeaders();
-            headers.setContentType(MediaType.parseMediaType(contentType));
-
-            if (contentType.startsWith("image/") || contentType.equals("application/pdf")
-                    || contentType.startsWith("text/")) {
-                headers.setContentDispositionFormData("inline",
-                        URLEncoder.encode(info.getOriginal_name(), "UTF-8"));
-            } else {
-                headers.setContentDispositionFormData("attachment",
-                        URLEncoder.encode(info.getOriginal_name(), "UTF-8"));
-            }
-
-            return new ResponseEntity<>(fileBytes, headers, HttpStatus.OK);
         } catch (Exception e) {
             LogUtil.error(this.getClass(), "文件读取失败: " + e.getMessage(), e);
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("文件读取失败");
+            if (!response.isCommitted()) {
+                response.sendError(HttpServletResponse.SC_INTERNAL_SERVER_ERROR, "文件读取失败");
+            }
         }
+    }
+
+    /**
+     * 设置文件响应头(内容类型与下载方式)
+     */
+    private void setFileResponseHeaders(HttpServletResponse response, FileStorageInfo info) throws UnsupportedEncodingException {
+        String contentType = StringUtils.isNotBlank(info.getContent_type())
+                ? info.getContent_type() : MediaType.APPLICATION_OCTET_STREAM_VALUE;
+        response.setContentType(contentType);
+        boolean inline = contentType.startsWith("image/") || contentType.equals("application/pdf")
+                || contentType.startsWith("text/");
+        String encoded = URLEncoder.encode(info.getOriginal_name(), "UTF-8");
+        response.setHeader("Content-Disposition",
+                (inline ? "inline" : "attachment") + "; filename=\"" + encoded + "\"");
     }
 
     /**
@@ -116,7 +119,6 @@ public class FileUploadController extends BaseController {
      */
     @RequestMapping(value = "/delete", method = RequestMethod.POST)
     @ResponseBody
-    @White
     public ReturnInfo delete(@RequestParam("fileToken") String fileToken) {
         try {
             fileStorageFactory.getByType(ConfigUtil.getValue("file.storage.type", "local")).deleteByToken(fileToken);
@@ -134,7 +136,6 @@ public class FileUploadController extends BaseController {
      */
     @RequestMapping(value = "/info", method = RequestMethod.GET)
     @ResponseBody
-    @White
     public ReturnInfo info(@RequestParam("fileToken") String fileToken) {
         try {
             FileStorageInfo info = fileStorageFactory.getByType(ConfigUtil.getValue("file.storage.type", "local")).getByToken(fileToken);

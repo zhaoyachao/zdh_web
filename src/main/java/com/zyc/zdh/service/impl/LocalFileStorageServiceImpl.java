@@ -9,7 +9,6 @@ import com.zyc.zdh.util.LogUtil;
 import com.zyc.zdh.util.MultipartFileUtil;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.context.annotation.Primary;
 import org.springframework.stereotype.Service;
 import org.springframework.util.FileCopyUtils;
 import org.springframework.web.multipart.MultipartFile;
@@ -17,6 +16,7 @@ import tk.mybatis.mapper.entity.Example;
 
 import java.io.File;
 import java.io.IOException;
+import java.io.InputStream;
 import java.sql.Timestamp;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
@@ -24,7 +24,6 @@ import java.util.List;
 import java.util.UUID;
 
 @Service
-@Primary
 public class LocalFileStorageServiceImpl implements FileStorageService {
 
     private static final String DEFAULT_BASE_PATH = "/data/zdh/files";
@@ -170,22 +169,39 @@ public class LocalFileStorageServiceImpl implements FileStorageService {
 
     @Override
     public File downloadToLocal(String fileToken, String localFilePath) {
-        // 统一走download获取文件内容(多机部署时本地磁盘不一定存在该文件),再写入目标本地文件
-        byte[] fileBytes = download(fileToken);
-        if (fileBytes == null) {
-            return null;
-        }
+        // 统一走downloadStream流式拷贝(多机部署时本地磁盘不一定存在该文件),避免大文件全量读入内存
         File localFile = new File(localFilePath);
         File parent = localFile.getParentFile();
         if (parent != null && !parent.exists()) {
             parent.mkdirs();
         }
-        try {
-            FileCopyUtils.copy(fileBytes, localFile);
+        try (InputStream in = downloadStream(fileToken)) {
+            if (in == null) {
+                return null;
+            }
+            FileCopyUtils.copy(in, java.nio.file.Files.newOutputStream(localFile.toPath()));
             return localFile;
         } catch (IOException e) {
             LogUtil.error(this.getClass(), "生成本地文件失败: " + e.getMessage(), e);
             throw new RuntimeException("生成本地文件失败", e);
+        }
+    }
+
+    @Override
+    public InputStream downloadStream(String fileToken) {
+        FileStorageInfo info = getByToken(fileToken);
+        if (info == null) {
+            return null;
+        }
+        File file = new File(getBasePath() + "/" + info.getFile_path());
+        if (!file.exists()) {
+            return null;
+        }
+        try {
+            return java.nio.file.Files.newInputStream(file.toPath());
+        } catch (IOException e) {
+            LogUtil.error(this.getClass(), "文件流打开失败: " + e.getMessage(), e);
+            throw new RuntimeException("文件流打开失败", e);
         }
     }
 

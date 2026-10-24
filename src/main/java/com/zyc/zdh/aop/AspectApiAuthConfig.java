@@ -16,6 +16,8 @@ import org.aspectj.lang.annotation.Aspect;
 import org.aspectj.lang.annotation.Pointcut;
 import org.aspectj.lang.reflect.MethodSignature;
 import org.springframework.core.Ordered;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
@@ -91,7 +93,17 @@ public class AspectApiAuthConfig implements Ordered {
 					demoService.check_aksk(auth);
 				}
 			}catch (Exception e){
-				return returnExceptionValue(signature.getReturnType(), e.getMessage());
+				Class<?> returnType = signature.getReturnType();
+				// ResponseEntity(二进制文件下载等)接口认证失败时,直接返回401状态码,避免反射实例化返回200空体
+				if (ResponseEntity.class.isAssignableFrom(returnType)) {
+					return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("认证失败: " + e.getMessage());
+				}
+				// void接口无返回体,直接设置401状态码
+				if (returnType == void.class) {
+					response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+					return null;
+				}
+				return returnExceptionValue(returnType, e.getMessage());
 			}
 
 		}

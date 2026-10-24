@@ -6,9 +6,10 @@ import com.google.common.collect.Lists;
 import com.zyc.zdh.controller.BaseController;
 import com.zyc.zdh.dao.primary.CrowdFileMapper;
 import com.zyc.zdh.entity.*;
-import com.zyc.zdh.service.FileStorageService;
+import com.zyc.zdh.service.FileStorageFactory;
 import com.zyc.zdh.service.ZdhPermissionService;
 import com.zyc.zdh.shiro.RedisUtil;
+import com.zyc.zdh.util.ConfigUtil;
 import com.zyc.zdh.util.Const;
 import com.zyc.zdh.util.LogUtil;
 import com.zyc.zdh.util.ResoveExcel;
@@ -49,7 +50,7 @@ public class CrowdFileController extends BaseController {
     private RedisUtil redisUtil;
 
     @Autowired
-    private FileStorageService fileStorageService;
+    private FileStorageFactory fileStorageFactory;
 
 
     /**
@@ -199,7 +200,7 @@ public class CrowdFileController extends BaseController {
 
             if (StringUtils.isNotEmpty(jar_file_token)) {
                 //通过token获取文件信息及内容
-                FileStorageInfo storageInfo = fileStorageService.getByToken(jar_file_token);
+                FileStorageInfo storageInfo = fileStorageFactory.getByType(ConfigUtil.getValue("file.storage.type")).getByToken(jar_file_token);
                 if (storageInfo == null) {
                     throw new Exception("文件不存在,请重新上传");
                 }
@@ -250,7 +251,7 @@ public class CrowdFileController extends BaseController {
 
             String tmpDir = System.getProperty("java.io.tmpdir");
             String tmpFilePath = tmpDir + "/crowd_file/" +oldCrowdFileInfo.getFile_name();
-            fileStorageService.downloadToLocal(oldCrowdFileInfo.getFile_url(), tmpFilePath);
+            fileStorageFactory.getByType(ConfigUtil.getValue("file.storage.type")).downloadToLocal(oldCrowdFileInfo.getFile_url(), tmpFilePath);
             List<List<String>> lines = new ArrayList<>();
 
             if(oldCrowdFileInfo.getFile_name().endsWith("xlsx")){

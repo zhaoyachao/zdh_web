@@ -188,21 +188,39 @@ public class MinioFileStorageServiceImpl implements FileStorageService {
 
     @Override
     public File downloadToLocal(String fileToken, String localFilePath) {
-        byte[] fileBytes = download(fileToken);
-        if (fileBytes == null) {
-            return null;
-        }
+        // 统一走downloadStream流式拷贝,避免大文件全量读入内存
         File localFile = new File(localFilePath);
         File parent = localFile.getParentFile();
         if (parent != null && !parent.exists()) {
             parent.mkdirs();
         }
-        try {
-            FileCopyUtils.copy(fileBytes, localFile);
+        try (InputStream in = downloadStream(fileToken)) {
+            if (in == null) {
+                return null;
+            }
+            FileCopyUtils.copy(in, java.nio.file.Files.newOutputStream(localFile.toPath()));
             return localFile;
         } catch (IOException e) {
             LogUtil.error(this.getClass(), "生成本地文件失败: " + e.getMessage(), e);
             throw new RuntimeException("生成本地文件失败", e);
+        }
+    }
+
+    @Override
+    public InputStream downloadStream(String fileToken) {
+        FileStorageInfo info = getByToken(fileToken);
+        if (info == null) {
+            return null;
+        }
+        try {
+            return MinioUtil.getObject(getMinioClient(), getBucket(), getRegion(), info.getFile_path());
+        } catch (ErrorResponseException e) {
+            // 对象不存在
+            LogUtil.error(this.getClass(), "MinIO对象不存在: " + info.getFile_path(), e);
+            return null;
+        } catch (Exception e) {
+            LogUtil.error(this.getClass(), "文件流打开失败: " + e.getMessage(), e);
+            throw new RuntimeException("文件流打开失败", e);
         }
     }
 

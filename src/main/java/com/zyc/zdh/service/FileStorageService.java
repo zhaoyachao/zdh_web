@@ -4,6 +4,7 @@ import com.zyc.zdh.entity.FileStorageInfo;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.File;
+import java.io.InputStream;
 
 /**
  * 文件存储服务接口
@@ -56,4 +57,11 @@ public interface FileStorageService {
      * @return 生成的本地文件File对象，文件不存在返回null
      */
     File downloadToLocal(String fileToken, String localFilePath);
+
+    /**
+     * 通过token获取文件输入流(流式下载,避免大文件全量读入内存)
+     * @param fileToken 文件令牌
+     * @return 文件输入流，文件不存在返回null,调用方负责关闭流
+     */
+    InputStream downloadStream(String fileToken);
 }
