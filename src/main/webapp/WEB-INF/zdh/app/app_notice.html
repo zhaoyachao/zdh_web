@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+
+    <title>ZDH 消息通知</title>
+
+    <script>
+        // 计算应用根路径(页面URL为 {root}/api/app_notice, 截去 /api/... 后缀得到 {root}, 兼容子路径部署)
+        var BASE = (function () {
+            var path = window.location.pathname;
+            var idx = path.lastIndexOf('/api/');
+            if (idx > -1) {
+                return path.substring(0, idx);
+            }
+            return '';
+        })();
+    </script>
+
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html, body { height: 100%; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif;
+            background: #f5f6fa;
+            padding-top: env(safe-area-inset-top);
+            padding-bottom: env(safe-area-inset-bottom);
+        }
+        /* 顶部渐变头 */
+        .app-head {
+            background: linear-gradient(135deg, #4a7cf7, #6a5af9);
+            padding: calc(14px + env(safe-area-inset-top)) 16px 14px;
+            color: #fff;
+            display: flex;
+            align-items: center;
+        }
+        .app-head .head-back {
+            color: #fff; text-decoration: none; font-size: 14px;
+            margin-right: 12px; padding: 4px 10px;
+            border: 1px solid rgba(255,255,255,.5); border-radius: 20px;
+        }
+        .app-head .head-back:active { opacity: .6; }
+        .app-head .head-title { font-size: 17px; font-weight: 600; letter-spacing: 1px; }
+        /* 搜索栏 */
+        .search-bar {
+            position: sticky; top: 0; z-index: 9;
+            margin: 12px 16px;
+            display: flex;
+        }
+        .search-bar input {
+            flex: 1;
+            font-size: 14px; color: #333;
+            padding: 10px 14px;
+            border: 1px solid #e3e8f0; border-radius: 10px 0 0 10px;
+            background: #fff;
+            -webkit-appearance: none; appearance: none;
+            font-family: inherit;
+        }
+        .search-bar input:focus { outline: none; border-color: #4a7cf7; }
+        .search-bar button {
+            border: none;
+            background: linear-gradient(135deg, #4a7cf7, #6a5af9);
+            color: #fff; font-size: 14px; padding: 0 18px;
+            border-radius: 0 10px 10px 0;
+        }
+        .search-bar button:active { opacity: .85; }
+        /* 消息卡片流 */
+        .list { padding: 0 16px 24px; }
+        .card {
+            background: #fff;
+            border-radius: 12px;
+            padding: 14px 16px;
+            margin-bottom: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,.04);
+        }
+        .card:active { background: #fafbff; }
+        .card-top { display: flex; align-items: center; margin-bottom: 8px; }
+        .dot { width: 8px; height: 8px; border-radius: 50%; background: #4a7cf7; margin-right: 8px; flex-shrink: 0; }
+        .dot.read { background: #d5dae2; }
+        .card-title {
+            flex: 1; font-size: 15px; font-weight: 600; color: #333;
+            overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+        }
+        .card.is-read .card-title { font-weight: normal; color: #6b7688; }
+        .badge {
+            font-size: 11px; padding: 2px 8px; border-radius: 10px;
+            background: #eef2ff; color: #4a7cf7; flex-shrink: 0; margin-left: 8px;
+        }
+        .card-msg {
+            font-size: 13px; color: #6b7688; line-height: 1.6;
+            display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+            overflow: hidden;
+            margin-bottom: 8px;
+        }
+        .card-foot { font-size: 12px; color: #98a3b3; display: flex; justify-content: space-between; }
+        .load-more {
+            display: block; width: 100%;
+            margin: 4px 0 8px;
+            padding: 12px 0;
+            border: none; border-radius: 10px;
+            background: #fff; color: #4a7cf7;
+            font-size: 14px;
+            box-shadow: 0 2px 10px rgba(0,0,0,.04);
+        }
+        .load-more[disabled] { color: #b6bfcc; }
+        .empty { text-align: center; color: #98a3b3; font-size: 14px; padding: 60px 0; }
+        .loading { text-align: center; color: #98a3b3; font-size: 13px; padding: 12px 0; }
+        /* 详情弹层 */
+        .mask {
+            display: none;
+            position: fixed; left: 0; top: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,.5);
+            z-index: 50;
+            align-items: center; justify-content: center;
+            padding: 24px;
+        }
+        .mask.show { display: flex; }
+        .dialog {
+            width: 100%; max-height: 76%;
+            background: #fff; border-radius: 14px;
+            display: flex; flex-direction: column;
+            overflow: hidden;
+        }
+        .dialog-title {
+            padding: 16px 18px 12px;
+            font-size: 16px; font-weight: 600; color: #333;
+            border-bottom: 1px solid #f0f2f7;
+        }
+        .dialog-body { padding: 14px 18px; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+        .dialog-body .d-meta { display: flex; align-items: center; margin-bottom: 12px; }
+        .dialog-body .d-meta .badge { margin-left: 0; margin-right: 10px; }
+        .dialog-body .d-meta .d-time { font-size: 12px; color: #98a3b3; }
+        .dialog-body .d-num { font-size: 13px; color: #6b7688; margin-bottom: 10px; }
+        .dialog-body .d-content {
+            font-size: 14px; color: #333; line-height: 1.8;
+            white-space: pre-wrap; word-break: break-all;
+        }
+        .dialog-footer { padding: 12px 18px 16px; text-align: right; border-top: 1px solid #f0f2f7; }
+        .dialog-footer button {
+            border: none; border-radius: 8px;
+            padding: 9px 26px; font-size: 14px;
+            background: linear-gradient(135deg, #4a7cf7, #6a5af9); color: #fff;
+        }
+        .dialog-footer button:active { opacity: .85; }
+        /* toast */
+        #toast {
+            position: fixed; left: 50%; top: 20%; transform: translateX(-50%);
+            background: rgba(0,0,0,.75); color: #fff;
+            padding: 10px 18px; border-radius: 8px; font-size: 14px;
+            display: none; z-index: 99; max-width: 80%;
+        }
+    </style>
+
+</head>
+
+<body>
+    <div class="app-head">
+        <a class="head-back" href="javascript:void(0)" onclick="goto_page(BASE + '/api/app_index')">返回</a>
+        <div class="head-title">消息通知</div>
+    </div>
+
+    <div class="search-bar">
+        <input id="keyword" type="text" placeholder="搜索消息标题/内容/类型">
+        <button id="btn_search" type="button">查询</button>
+    </div>
+
+    <div class="list" id="list">
+        <div class="loading">加载中...</div>
+    </div>
+
+    <div class="mask" id="detail_mask">
+        <div class="dialog">
+            <div class="dialog-title" id="d_title">消息详情</div>
+            <div class="dialog-body">
+                <div class="d-meta">
+                    <span class="badge" id="d_type">--</span>
+                    <span class="d-time" id="d_time">--</span>
+                </div>
+                <div class="d-num" id="d_num" style="display:none;"></div>
+                <div class="d-content" id="d_content">--</div>
+            </div>
+            <div class="dialog-footer">
+                <button id="detail_close" type="button">关闭</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast"></div>
+
+    <script>
+    (function () {
+
+        var limit = 15;
+        var offset = 0;
+        var total = 0;
+        var hasMore = false;
+        var loading = false;
+        var keyword = '';
+        // 消息数据缓存(id -> row),供详情弹层读取完整内容
+        var rowsCache = {};
+
+        // html转义
+        function esc(str) {
+            if (str === undefined || str === null) { return ""; }
+            return String(str)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#39;");
+        }
+
+        // 显示toast
+        function show_toast(msg) {
+            var t = document.getElementById('toast');
+            t.innerHTML = esc(msg);
+            t.style.display = 'block';
+            setTimeout(function () { t.style.display = 'none'; }, 2000);
+        }
+
+        // 页面跳转
+        function goto_page(url) {
+            window.location.href = url;
+        }
+
+        // 会话失效,回移动登录页
+        function relogin() {
+            window.location.replace(BASE + '/api/app_login');
+        }
+
+        // 简易POST请求(登录会话内,接口自动凭session放行)
+        function request(url, data, callback) {
+            var xhr = new XMLHttpRequest();
+            xhr.open('POST', url, true);
+            xhr.setRequestHeader('Content-Type', 'application/x-www-form-urlencoded;charset=UTF-8');
+            xhr.onreadystatechange = function () {
+                if (xhr.readyState !== 4) { return; }
+                if (xhr.status !== 200) { callback('请求失败:' + xhr.status, null); return; }
+                var res;
+                try {
+                    res = JSON.parse(xhr.responseText);
+                } catch (e) {
+                    // 会话失效时后端302到PC登录页返回HTML,解析失败视为登录态丢失
+                    show_toast('登录态已失效,请重新登录');
+                    setTimeout(relogin, 1200);
+                    return;
+                }
+                if (res.code !== '200' && res.code !== 200) {
+                    callback(res.msg || '请求失败', null);
+                    return;
+                }
+                callback(null, res.result);
+            };
+            // 对象序列化
+            var body = [];
+            for (var k in data) {
+                if (data.hasOwnProperty(k) && data[k] !== undefined && data[k] !== null) {
+                    body.push(encodeURIComponent(k) + '=' + encodeURIComponent(data[k]));
+                }
+            }
+            xhr.send(body.join('&'));
+        }
+
+        // 时间格式化(兼容时间戳数字与字符串)
+        function formatTime(value) {
+            if (value === null || value === undefined || value === "") {
+                return "";
+            }
+            if (typeof value === "number" || /^\d+$/.test(value)) {
+                var d = new Date(Number(value));
+                function p(n) { return n < 10 ? "0" + n : n; }
+                return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate())
+                    + " " + p(d.getHours()) + ":" + p(d.getMinutes()) + ":" + p(d.getSeconds());
+            }
+            return String(value).replace("T", " ").substring(0, 19);
+        }
+
+        // 渲染单张消息卡片
+        function renderCard(row) {
+            var isRead = row.is_see === 'true';
+            var html = [];
+            html.push('<div class="card' + (isRead ? ' is-read' : '') + '" data-id="' + esc(row.id) + '" data-see="' + esc(row.is_see) + '">');
+            html.push('<div class="card-top">');
+            html.push('<span class="dot' + (isRead ? ' read' : '') + '"></span>');
+            html.push('<div class="card-title">' + esc(row.msg_title || row.msg_type) + '</div>');
+            html.push('<span class="badge">' + esc(row.msg_type) + '</span>');
+            html.push('</div>');
+            html.push('<div class="card-msg">' + esc(row.msg) + '</div>');
+            html.push('<div class="card-foot"><span>' + (isRead ? '已读' : '点击标记已读') + '</span><span>' + esc(formatTime(row.update_time || row.create_time)) + '</span></div>');
+            html.push('</div>');
+            return html.join('');
+        }
+
+        // 加载消息列表(分页追加)
+        function loadList(append) {
+            if (loading) { return; }
+            loading = true;
+            var listEl = document.getElementById('list');
+            if (!append) {
+                listEl.innerHTML = '<div class="loading">加载中...</div>';
+            }
+            var moreBtn = document.getElementById('btn_more');
+            if (moreBtn) { moreBtn.disabled = true; }
+            request(BASE + '/notice_list2', {
+                message: keyword,
+                limit: limit,
+                offset: offset
+            }, function (err, result) {
+                loading = false;
+                if (err) {
+                    listEl.innerHTML = '<div class="empty">' + esc(err) + '</div>';
+                    return;
+                }
+                var rows = (result && result.rows) || [];
+                total = (result && result.total) || 0;
+                for (var c = 0; c < rows.length; c++) {
+                    rowsCache[rows[c].id] = rows[c];
+                }
+                if (!append) {
+                    listEl.innerHTML = '';
+                }
+                // 移除旧加载更多按钮
+                if (moreBtn) { moreBtn.parentNode.removeChild(moreBtn); }
+                if (rows.length === 0 && !append) {
+                    listEl.innerHTML = '<div class="empty">暂无消息通知</div>';
+                    return;
+                }
+                var html = [];
+                for (var i = 0; i < rows.length; i++) {
+                    html.push(renderCard(rows[i]));
+                }
+                offset += rows.length;
+                hasMore = offset < total;
+                if (hasMore) {
+                    html.push('<button id="btn_more" class="load-more" type="button">加载更多</button>');
+                } else if (rows.length > 0) {
+                    html.push('<div class="empty">没有更多了</div>');
+                }
+                listEl.insertAdjacentHTML('beforeend', html.join(''));
+                var newBtn = document.getElementById('btn_more');
+                if (newBtn) {
+                    newBtn.addEventListener('click', function () { loadList(true); });
+                }
+            });
+        }
+
+        // 标记单条已读(与PC端/notice_update_see一致)
+        function markRead(cardEl) {
+            var id = cardEl.getAttribute('data-id');
+            request(BASE + '/notice_update_see', { 'ids': id }, function (err) {
+                if (err) { show_toast(err); return; }
+                // 本地更新样式,不重新拉列表
+                cardEl.setAttribute('data-see', 'true');
+                cardEl.className = 'card is-read';
+                var dot = cardEl.querySelector('.dot');
+                if (dot) { dot.className = 'dot read'; }
+                var foot = cardEl.querySelector('.card-foot span');
+                if (foot) { foot.innerHTML = '已读'; }
+            });
+        }
+
+        // 打开详情弹层(未读时顺带标记已读)
+        function openDetail(cardEl) {
+            var row = rowsCache[cardEl.getAttribute('data-id')];
+            if (!row) { show_toast('消息数据缺失,请刷新列表'); return; }
+            document.getElementById('d_title').innerHTML = esc(row.msg_title || row.msg_type || '消息详情');
+            document.getElementById('d_type').innerHTML = esc(row.msg_type);
+            document.getElementById('d_time').innerHTML = esc(formatTime(row.update_time || row.create_time));
+            var numEl = document.getElementById('d_num');
+            if (row.msg_num) {
+                numEl.style.display = '';
+                numEl.innerHTML = '编号: ' + esc(row.msg_num);
+            } else {
+                numEl.style.display = 'none';
+            }
+            document.getElementById('d_content').innerHTML = esc(row.msg);
+            document.getElementById('detail_mask').className = 'mask show';
+            if (cardEl.getAttribute('data-see') !== 'true') {
+                markRead(cardEl);
+            }
+        }
+
+        // 关闭详情弹层
+        document.getElementById('detail_close').addEventListener('click', function () {
+            document.getElementById('detail_mask').className = 'mask';
+        });
+
+        // 点击遮罩关闭弹层
+        document.getElementById('detail_mask').addEventListener('click', function (e) {
+            if (e.target === this) {
+                this.className = 'mask';
+            }
+        });
+
+        // 事件绑定:点击卡片打开详情(事件委托,ES5版closest)
+        document.getElementById('list').addEventListener('click', function (e) {
+            var el = e.target;
+            while (el && el !== this) {
+                var cls = ' ' + (el.className || '') + ' ';
+                if (cls.indexOf(' card ') > -1) { break; }
+                el = el.parentNode;
+            }
+            if (el && el !== this && el.getAttribute('data-id')) {
+                openDetail(el);
+            }
+        });
+
+        // 搜索
+        document.getElementById('btn_search').addEventListener('click', function () {
+            keyword = document.getElementById('keyword').value;
+            offset = 0;
+            total = 0;
+            loadList(false);
+        });
+
+        // 初始化
+        loadList(false);
+    })();
+    </script>
+
+</body>
+
+</html>

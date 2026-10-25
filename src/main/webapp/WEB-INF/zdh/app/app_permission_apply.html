@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+
+    <title>ZDH 权限申请</title>
+
+    <script>
+        // 计算应用根路径(页面URL为 {root}/api/app_permission_apply, 截去 /api/... 后缀得到 {root}, 兼容子路径部署)
+        var BASE = (function () {
+            var path = window.location.pathname;
+            var idx = path.lastIndexOf('/api/');
+            if (idx > -1) {
+                return path.substring(0, idx);
+            }
+            return '';
+        })();
+    </script>
+
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html, body { height: 100%; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif;
+            background: #f5f6fa;
+            padding-top: env(safe-area-inset-top);
+            padding-bottom: env(safe-area-inset-bottom);
+        }
+        /* 顶部渐变头 */
+        .app-head {
+            background: linear-gradient(135deg, #4a7cf7, #6a5af9);
+            padding: calc(14px + env(safe-area-inset-top)) 16px 14px;
+            color: #fff;
+            display: flex;
+            align-items: center;
+        }
+        .app-head .head-back {
+            color: #fff; text-decoration: none; font-size: 14px;
+            margin-right: 12px; padding: 4px 10px;
+            border: 1px solid rgba(255,255,255,.5); border-radius: 20px;
+        }
+        .app-head .head-back:active { opacity: .6; }
+        .app-head .head-title { font-size: 17px; font-weight: 600; letter-spacing: 1px; }
+        /* 表单卡片 */
+        .form-card {
+            margin: 16px 16px 20px;
+            background: #fff;
+            border-radius: 12px;
+            padding: 8px 16px 20px;
+            box-shadow: 0 4px 14px rgba(0,0,0,.04);
+        }
+        .form-item { padding: 14px 0 2px; }
+        .form-item .fi-label {
+            display: block; font-size: 13px; color: #333; margin-bottom: 8px; font-weight: 600;
+        }
+        .form-item .fi-label .required { color: #fc5a5a; margin-right: 2px; }
+        .form-item select, .form-item textarea {
+            width: 100%;
+            font-size: 15px; color: #333;
+            padding: 10px 12px;
+            border: 1px solid #e3e8f0; border-radius: 8px;
+            background: #f8fafc;
+            -webkit-appearance: none; appearance: none;
+            font-family: inherit;
+        }
+        .form-item select {
+            background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%2398a3b3' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 12px center;
+            padding-right: 32px;
+        }
+        .form-item textarea { min-height: 88px; resize: vertical; }
+        .form-item select:focus, .form-item textarea:focus { outline: none; border-color: #4a7cf7; background: #fff; }
+        .form-tip { font-size: 12px; color: #98a3b3; margin-top: 6px; line-height: 1.5; }
+        /* 提交按钮 */
+        .btn-submit {
+            display: block; width: 100%;
+            margin-top: 22px;
+            padding: 13px 0;
+            border: none; border-radius: 10px;
+            background: linear-gradient(135deg, #4a7cf7, #6a5af9);
+            color: #fff; font-size: 16px; font-weight: 600; letter-spacing: 2px;
+        }
+        .btn-submit:active { opacity: .85; }
+        .btn-submit[disabled] { opacity: .5; }
+        /* toast */
+        #toast {
+            position: fixed; left: 50%; top: 20%; transform: translateX(-50%);
+            background: rgba(0,0,0,.75); color: #fff;
+            padding: 10px 18px; border-radius: 8px; font-size: 14px;
+            display: none; z-index: 99; max-width: 80%;
+        }
+    </style>
+
+</head>
+
+<body>
+    <div class="app-head">
+        <a class="head-back" href="javascript:void(0)" onclick="goto_page(BASE + '/api/app_index')">返回</a>
+        <div class="head-title">权限申请</div>
+    </div>
+
+    <div class="form-card">
+        <div class="form-item">
+            <label class="fi-label"><span class="required">*</span>归属产品</label>
+            <select id="product_code">
+                <option value="">请选择</option>
+            </select>
+        </div>
+
+        <div class="form-item">
+            <label class="fi-label"><span class="required">*</span>申请类型</label>
+            <select id="apply_type">
+                <option value="">请选择</option>
+                <option value="user_group">用户组</option>
+                <option value="data_group">数据组</option>
+                <option value="role">角色</option>
+                <option value="product_admin">产品管理员</option>
+            </select>
+        </div>
+
+        <div class="form-item">
+            <label class="fi-label"><span class="required">*</span>申请对象</label>
+            <select id="apply_code">
+                <option value="">请先选择产品和申请类型</option>
+            </select>
+        </div>
+
+        <div class="form-item">
+            <label class="fi-label">申请原因</label>
+            <textarea id="reason" placeholder="请填写申请原因"></textarea>
+        </div>
+
+        <button id="btn_submit" class="btn-submit" type="button">提交申请</button>
+    </div>
+
+    <div id="toast"></div>
+
+    <script>
+        // html转义
+        function esc(str) {
+            if (str === undefined || str === null) { return ""; }
+            return String(str)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#39;");
+        }
+
+        // 显示toast
+        function show_toast(msg) {
+            var t = document.getElementById('toast');
+            t.innerHTML = esc(msg);
+            t.style.display = 'block';
+            setTimeout(function () { t.style.display = 'none'; }, 2000);
+        }
+
+        // 页面跳转
+        function goto_page(url) {
+            window.location.href = url;
+        }
+
+        // 会话失效,回移动登录页
+        function relogin() {
+            window.location.replace(BASE + '/api/app_login');
+        }
+
+        // 简易POST请求(登录会话内,接口自动凭session放行)
+        // data为对象,自动序列化为form-urlencoded; resCode为false时不校验业务code
+        function request(url, data, callback, resCode) {
+            var xhr = new XMLHttpRequest();
+            xhr.open('POST', url, true);
+            xhr.setRequestHeader('Content-Type', 'application/x-www-form-urlencoded;charset=UTF-8');
+            xhr.onreadystatechange = function () {
+                if (xhr.readyState !== 4) { return; }
+                if (xhr.status !== 200) { callback('请求失败:' + xhr.status, null); return; }
+                var res;
+                try {
+                    res = JSON.parse(xhr.responseText);
+                } catch (e) {
+                    // 会话失效时后端302到PC登录页返回HTML,解析失败视为登录态丢失
+                    show_toast('登录态已失效,请重新登录');
+                    setTimeout(relogin, 1200);
+                    return;
+                }
+                if (resCode !== false && res.code !== '200' && res.code !== 200) {
+                    callback(res.msg || '请求失败', res);
+                    return;
+                }
+                callback(null, res);
+            };
+            // 对象序列化
+            var body = [];
+            for (var k in data) {
+                if (data.hasOwnProperty(k) && data[k] !== undefined && data[k] !== null) {
+                    body.push(encodeURIComponent(k) + '=' + encodeURIComponent(data[k]));
+                }
+            }
+            xhr.send(body.join('&'));
+        }
+
+        // 加载产品列表(与PC端/product_tag_all一致)
+        function loadProducts() {
+            request(BASE + '/product_tag_all', {}, function (err, res) {
+                if (err) { show_toast(err); return; }
+                var list = res.result || [];
+                var html = ['<option value="">请选择</option>'];
+                for (var i = 0; i < list.length; i++) {
+                    html.push('<option value="' + esc(list[i].product_code) + '">' + esc(list[i].product_name) + '</option>');
+                }
+                var sel = document.getElementById('product_code');
+                sel.innerHTML = html.join('');
+            }, true);
+        }
+
+        // 加载申请对象列表(与PC端/permission_apply_by_product_code一致,联动产品和申请类型)
+        function loadApplyOptions() {
+            var product_code = document.getElementById('product_code').value;
+            var apply_type = document.getElementById('apply_type').value;
+            var sel = document.getElementById('apply_code');
+            if (product_code === '' || apply_type === '') {
+                sel.innerHTML = '<option value="">请先选择产品和申请类型</option>';
+                return;
+            }
+            request(BASE + '/permission_apply_by_product_code', { product_code: product_code, apply_type: apply_type }, function (err, res) {
+                if (err) {
+                    sel.innerHTML = '<option value="">加载失败</option>';
+                    show_toast(err);
+                    return;
+                }
+                var list = res.result || [];
+                var html = ['<option value="">请选择</option>'];
+                for (var i = 0; i < list.length; i++) {
+                    html.push('<option value="' + esc(list[i].code) + '">' + esc(list[i].name) + '</option>');
+                }
+                sel.innerHTML = html.join('');
+                if (list.length === 0) {
+                    show_toast('该产品下暂无可申请对象');
+                }
+            }, true);
+        }
+
+        // 提交申请(与PC端/permission_apply_add一致,apply_context为申请对象显示名)
+        function submitApply() {
+            var product_code = document.getElementById('product_code').value;
+            var apply_type = document.getElementById('apply_type').value;
+            var applySel = document.getElementById('apply_code');
+            var apply_code = applySel.value;
+            var reason = document.getElementById('reason').value;
+
+            if (product_code === '') { show_toast('产品code不能为空'); return; }
+            if (apply_type === '') { show_toast('申请类型不能为空'); return; }
+            if (apply_code === '') { show_toast('申请对象不能为空'); return; }
+
+            var apply_context = applySel.selectedIndex > -1 ? applySel.options[applySel.selectedIndex].text : '';
+
+            var btn = document.getElementById('btn_submit');
+            btn.disabled = true;
+            request(BASE + '/permission_apply_add', {
+                product_code: product_code,
+                apply_type: apply_type,
+                apply_code: apply_code,
+                reason: reason,
+                apply_context: apply_context
+            }, function (err) {
+                btn.disabled = false;
+                if (err) { show_toast('提交失败:' + err); return; }
+                show_toast('提交成功,等待管理员审批');
+                setTimeout(function () { goto_page(BASE + '/api/app_index'); }, 1500);
+            }, true);
+        }
+
+        // 事件绑定(产品/类型变更联动申请对象)
+        document.getElementById('product_code').addEventListener('change', loadApplyOptions);
+        document.getElementById('apply_type').addEventListener('change', loadApplyOptions);
+        document.getElementById('btn_submit').addEventListener('click', submitApply);
+
+        // 初始化
+        loadProducts();
+    </script>
+
+</body>
+
+</html>

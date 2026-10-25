@@ -63,6 +63,22 @@ public class LoginService {
     }
 
     /**
+     * 移动端权限申请页面
+     */
+    @RequestMapping("/app_permission_apply")
+    public String app_permission_apply() {
+        return "app/app_permission_apply";
+    }
+
+    /**
+     * 移动端消息通知页面
+     */
+    @RequestMapping("/app_notice")
+    public String app_notice() {
+        return "app/app_notice";
+    }
+
+    /**
      * 登录
      * @param user
      * @return

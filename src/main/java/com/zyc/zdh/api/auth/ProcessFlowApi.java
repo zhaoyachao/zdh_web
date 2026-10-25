@@ -61,7 +61,6 @@ public class ProcessFlowApi extends ApiAuth {
     @ResponseBody
     public ReturnInfo call_back_test(@RequestBody ProcessFlowInfo processFlowInfo, HttpServletRequest request) {
         try{
-            System.out.println(JsonUtil.formatJsonString(request.getParameterMap()));
             return ReturnInfo.build(RETURN_CODE.FAIL.getCode(), "审批流回调成功", processFlowInfo);
         }catch (Exception e){
             return ReturnInfo.build(RETURN_CODE.FAIL.getCode(), "审批流回调失败", e.getMessage());
