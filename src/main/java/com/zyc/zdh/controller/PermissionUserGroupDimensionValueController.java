@@ -298,19 +298,19 @@ public class PermissionUserGroupDimensionValueController extends BaseController 
             Map<String, Object> ext = JsonUtil.createEmptyMap();
 
             if(!StringUtils.isEmpty(add)){
-                add=add.equalsIgnoreCase("on")?"true":"";
+                add=add.equalsIgnoreCase(Const.SWITCH_ON)?"true":"";
                 ext.put("add",add);
             }
             if(!StringUtils.isEmpty(edit)){
-                edit=edit.equalsIgnoreCase("on")?"true":"";
+                edit=edit.equalsIgnoreCase(Const.SWITCH_ON)?"true":"";
                 ext.put("edit",edit);
             }
             if(!StringUtils.isEmpty(del)){
-                del=del.equalsIgnoreCase("on")?"true":"";
+                del=del.equalsIgnoreCase(Const.SWITCH_ON)?"true":"";
                 ext.put("del",del);
             }
             if(!StringUtils.isEmpty(approve)){
-                approve=approve.equalsIgnoreCase("on")?"true":"";
+                approve=approve.equalsIgnoreCase(Const.SWITCH_ON)?"true":"";
                 ext.put("approve",approve);
             }
             if(!StringUtils.isEmpty(auto_attr)){

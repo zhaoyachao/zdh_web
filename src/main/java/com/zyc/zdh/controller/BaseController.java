@@ -37,6 +37,9 @@ public class BaseController {
 
     private String ZDH_PERMISSION_WECHAT_CHANNEL="zdh_permission_wechat_channel";
 
+    /** 数据权限过滤:无权限时用于占位过滤的值(不存在的维度值,保证查询结果为空) */
+    private static final String PERM_FILTER_NONE = "-1";
+
     @InitBinder
     public void initBinder(WebDataBinder binder) {
         binder.registerCustomEditor(Timestamp.class, new PropertyEditorSupport() {
@@ -138,13 +141,13 @@ public class BaseController {
         List<String> dim_groups = dim_permission.getDim_groups();
 
         if(dim_groups != null && dim_groups.size() == 0){
-            dim_groups.add("-1");
+            dim_groups.add(PERM_FILTER_NONE);
         }
 
         List<String> dim_products = dim_permission.getDim_products();
 
         if(dim_products != null && dim_products.size() == 0){
-            dim_products.add("-1");
+            dim_products.add(PERM_FILTER_NONE);
         }
 
         dimMap.put("dim_groups", dim_groups);
@@ -170,8 +173,8 @@ public class BaseController {
         String cache = getCache(cacheKey);
         if(!StringUtils.isEmpty(cache)){
             dimMap = JsonUtil.toJavaObj(cache, new TypeReference<Map<String,List<String>>>(){});
-            criteria.andIn("dim_group", dimMap.getOrDefault("dim_groups", Lists.newArrayList("-1")));
-            criteria.andIn("product_code", dimMap.getOrDefault("product_codes", Lists.newArrayList("-1")));
+            criteria.andIn("dim_group", dimMap.getOrDefault("dim_groups", Lists.newArrayList(PERM_FILTER_NONE)));
+            criteria.andIn("product_code", dimMap.getOrDefault("product_codes", Lists.newArrayList(PERM_FILTER_NONE)));
             return;
         }
 
@@ -181,13 +184,13 @@ public class BaseController {
         List<String> dim_groups = dim_permission.getDim_groups();
 
         if(dim_groups != null && dim_groups.size() == 0){
-            dim_groups.add("-1");
+            dim_groups.add(PERM_FILTER_NONE);
         }
 
         List<String> dim_products = dim_permission.getDim_products();
 
         if(dim_products != null && dim_products.size() == 0){
-            dim_products.add("-1");
+            dim_products.add(PERM_FILTER_NONE);
         }
 
 
@@ -212,7 +215,7 @@ public class BaseController {
 
         List<String> dim_products = dim_permission.getDim_products();
         if(dim_products != null && dim_products.size() == 0){
-            dim_products.add("-1");
+            dim_products.add(PERM_FILTER_NONE);
         }
         criteria.andIn("product_code", dim_products);
     }
@@ -230,7 +233,7 @@ public class BaseController {
 
         List<String> dim_products = dim_permission.getDim_products();
         if(dim_products != null && dim_products.size() == 0){
-            dim_products.add("-1");
+            dim_products.add(PERM_FILTER_NONE);
         }
         return dim_products;
     }
@@ -248,7 +251,7 @@ public class BaseController {
 
         List<String> dim_products = dim_permission.getDim_products();
         if(dim_products != null && dim_products.size() == 0){
-            dim_products.add("-1");
+            dim_products.add(PERM_FILTER_NONE);
         }
 
         criteria.andIn("product_code", dim_products);

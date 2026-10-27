@@ -78,6 +78,14 @@ public class Const {
     /** 字符编码:UTF-8 */
     public static String UTF_8 = "UTF-8";
 
+    /** 计划执行次数:不限次 */
+    public static String PLAN_COUNT_UNLIMITED = "-1";
+
+    /** 开关启用值(告警/通知/复选框等开关字段的存值) */
+    public static String SWITCH_ON = "on";
+    /** 开关关闭值 */
+    public static String SWITCH_OFF = "off";
+
     public static String STRATEGY_JOB_KEY_GROUP = "strategy_group"; //智能策略job_key 对应的group信息
     public static String BEACONFIRE_JOB_KEY_GROUP = "beaconfire"; //烽火台job_key 对应的group信息
 

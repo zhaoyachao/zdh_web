@@ -232,9 +232,9 @@ public class QuickSetupServiceImpl implements QuickSetupService {
         user.setUser_name(user_account);
         user.setUser_password(encryptedPwd);
         user.setEmail(email);
-        user.setIs_use_email("on");
+        user.setIs_use_email(Const.SWITCH_ON);
         user.setPhone("");
-        user.setIs_use_phone("off");
+        user.setIs_use_phone(Const.SWITCH_OFF);
         user.setUser_group(groupCode);
         user.setEnable("true");
         user.setRoles(rolesToBind);

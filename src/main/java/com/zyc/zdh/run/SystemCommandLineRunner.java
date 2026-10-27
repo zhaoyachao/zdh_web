@@ -580,7 +580,7 @@ public class SystemCommandLineRunner implements CommandLineRunner {
             LogUtil.info(this.getClass(), "已经存在[EMAIL]历史监控任务...");
         }else{
             String expr = ConfigUtil.getValue(ConfigUtil.EMAIL_SCHEDULE_INTERVAL, "30s");
-            QuartzJobInfo quartzJobInfo = quartzManager2.createQuartzJobInfo(JobType.EMAIL.getCode(), JobModel.REPEAT.getValue(), new Date(), DateUtil.pase("2999-12-31"), "检查告警任务", expr, "-1", "", JobType.EMAIL.getCode());
+            QuartzJobInfo quartzJobInfo = quartzManager2.createQuartzJobInfo(JobType.EMAIL.getCode(), JobModel.REPEAT.getValue(), new Date(), DateUtil.pase("2999-12-31"), "检查告警任务", expr, Const.PLAN_COUNT_UNLIMITED, "", JobType.EMAIL.getCode());
             quartzJobInfo.setJob_id(SnowflakeIdWorker.getInstance().nextId() + "");
             quartzManager2.addQuartzJobInfo(quartzJobInfo);
             quartzManager2.addTaskToQuartz(quartzJobInfo);
@@ -595,7 +595,7 @@ public class SystemCommandLineRunner implements CommandLineRunner {
             LogUtil.info(this.getClass(), "已经存在[RETRY]历史监控任务...");
         }else{
             String expr = ConfigUtil.getValue(ConfigUtil.RETRY_SCHEDULE_INTERVAL, "30s");
-            QuartzJobInfo quartzJobInfo = quartzManager2.createQuartzJobInfo(JobType.RETRY.getCode(), JobModel.REPEAT.getValue(), new Date(), DateUtil.pase("2999-12-31"), "检查失败重试任务", expr, "-1", "", JobType.RETRY.getCode());
+            QuartzJobInfo quartzJobInfo = quartzManager2.createQuartzJobInfo(JobType.RETRY.getCode(), JobModel.REPEAT.getValue(), new Date(), DateUtil.pase("2999-12-31"), "检查失败重试任务", expr, Const.PLAN_COUNT_UNLIMITED, "", JobType.RETRY.getCode());
             quartzJobInfo.setJob_id(SnowflakeIdWorker.getInstance().nextId() + "");
             quartzManager2.addQuartzJobInfo(quartzJobInfo);
             quartzManager2.addTaskToQuartz(quartzJobInfo);
@@ -610,7 +610,7 @@ public class SystemCommandLineRunner implements CommandLineRunner {
             LogUtil.info(this.getClass(), "已经存在[CHECK]历史监控任务...");
         }else{
             String expr = ConfigUtil.getValue(ConfigUtil.CHECK_SCHEDULE_INTERVAL, "30s");
-            QuartzJobInfo quartzJobInfo = quartzManager2.createQuartzJobInfo(JobType.CHECK.getCode(), JobModel.REPEAT.getValue(), new Date(), DateUtil.pase("2999-12-31"), "检查依赖任务", expr, "-1", "", JobType.CHECK.getCode());
+            QuartzJobInfo quartzJobInfo = quartzManager2.createQuartzJobInfo(JobType.CHECK.getCode(), JobModel.REPEAT.getValue(), new Date(), DateUtil.pase("2999-12-31"), "检查依赖任务", expr, Const.PLAN_COUNT_UNLIMITED, "", JobType.CHECK.getCode());
             quartzJobInfo.setJob_id(SnowflakeIdWorker.getInstance().nextId() + "");
             quartzManager2.addQuartzJobInfo(quartzJobInfo);
             quartzManager2.addTaskToQuartz(quartzJobInfo);

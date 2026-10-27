@@ -26,8 +26,8 @@ public class EmailJob {
 
     public static String jobType = "EMAIL";
 
-    private static String MSG_TYPE_NOTICE = "通知";
-    private static String MSG_TYPE_ALARM = "告警";
+    public static String MSG_TYPE_NOTICE = "通知";
+    public static String MSG_TYPE_ALARM = "告警";
     public static List<ZdhDownloadInfo> zdhDownloadInfos=new ArrayList<>();
 
     public static void run(QuartzJobInfo quartzJobInfo) {
@@ -195,7 +195,7 @@ public class EmailJob {
             if(!StringUtils.isEmpty(si.getOwner())){
                 for(User user:users){
                     NoticeInfo ni=new NoticeInfo();
-                    ni.setMsg_type("通知");
+                    ni.setMsg_type(MSG_TYPE_NOTICE);
                     ni.setMsg_title(title);
                     ni.setMsg_url("log_txt.html?task_log_id="+si.getId()+"&start_time="+si.getRun_time().getTime());
                     ni.setMsg(msg);
@@ -238,10 +238,10 @@ public class EmailJob {
                 }
             }
 
-            if(emails.size()>0 && tli.getAlarm_email()!=null  && tli.getAlarm_email().equalsIgnoreCase("on")){
+            if(emails.size()>0 && tli.getAlarm_email()!=null  && tli.getAlarm_email().equalsIgnoreCase(Const.SWITCH_ON)){
                 jemailService.sendEmail(emails.toArray(new String[0]),title,msg);
             }
-            if(phones.size()>0&& tli.getAlarm_sms()!=null && tli.getAlarm_sms().equalsIgnoreCase("on")){
+            if(phones.size()>0&& tli.getAlarm_sms()!=null && tli.getAlarm_sms().equalsIgnoreCase(Const.SWITCH_ON)){
                 LogUtil.info(EmailJob.class, "手机短信监控,暂时未开通,需要连接第三方短信服务");
                 try{
                     //此处信息写入短信表,待平台接入短信服务
@@ -264,7 +264,7 @@ public class EmailJob {
 
             }
 
-            if( !StringUtils.isEmpty(tli.getAlarm_account()) && tli.getAlarm_zdh()!=null  && tli.getAlarm_zdh().equalsIgnoreCase("on")){
+            if( !StringUtils.isEmpty(tli.getAlarm_account()) && tli.getAlarm_zdh()!=null  && tli.getAlarm_zdh().equalsIgnoreCase(Const.SWITCH_ON)){
                 for(User user:users){
                     NoticeInfo ni=new NoticeInfo();
                     ni.setMsg_type(msg_type);
@@ -319,7 +319,7 @@ public class EmailJob {
                     alarmSmsInfo.setTitle(title);
                     alarmSmsInfo.setMsg(msg);
                     alarmSmsInfo.setMsg_url("");
-                    alarmSmsInfo.setMsg_type("通知");
+                    alarmSmsInfo.setMsg_type(MSG_TYPE_NOTICE);
                     alarmSmsInfo.setStatus(Const.SMS_INIT);
                     alarmSmsInfo.setCreate_time(new Timestamp(System.currentTimeMillis()));
                     alarmSmsInfo.setUpdate_time(new Timestamp(System.currentTimeMillis()));
@@ -333,10 +333,10 @@ public class EmailJob {
 
             }
 
-            if( !StringUtils.isEmpty(qji.getAlarm_account()) && qji.getAlarm_zdh()!=null  && qji.getAlarm_zdh().equalsIgnoreCase("on")){
+            if( !StringUtils.isEmpty(qji.getAlarm_account()) && qji.getAlarm_zdh()!=null  && qji.getAlarm_zdh().equalsIgnoreCase(Const.SWITCH_ON)){
                 for(User user:users){
                     NoticeInfo ni=new NoticeInfo();
-                    ni.setMsg_type("通知");
+                    ni.setMsg_type(MSG_TYPE_NOTICE);
                     ni.setMsg_title(title);
                     ni.setMsg_url("");
                     ni.setMsg(msg);

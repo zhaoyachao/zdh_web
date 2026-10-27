@@ -660,11 +660,11 @@ public class ZdhDispatchController extends BaseController {
         try{
 
             QuartzJobInfo qji = quartzManager2.createQuartzJobInfo(quartzJobInfo.getJob_type(),quartzJobInfo.getJob_model(),new Date(), DateUtil.pase("2999-12-31"),
-                    quartzJobInfo.getJob_context(), quartzJobInfo.getExpr(),"-1","",  quartzJobInfo.getJob_type());
+                    quartzJobInfo.getJob_context(), quartzJobInfo.getExpr(), Const.PLAN_COUNT_UNLIMITED, "",  quartzJobInfo.getJob_type());
             qji.setAlarm_account(getUser().getUserName());
-            qji.setAlarm_email("on");
-            qji.setAlarm_zdh("on");
-            qji.setAlarm_sms("on");
+            qji.setAlarm_email(Const.SWITCH_ON);
+            qji.setAlarm_zdh(Const.SWITCH_ON);
+            qji.setAlarm_sms(Const.SWITCH_ON);
             quartzManager2.addQuartzJobInfo(qji);
             return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(),"新增成功", null);
         }catch (Exception e){

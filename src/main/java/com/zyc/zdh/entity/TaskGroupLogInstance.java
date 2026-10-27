@@ -124,13 +124,13 @@ public class TaskGroupLogInstance extends BaseProductAndDimGroupAuthInfo impleme
 
     private String schedule_source;//调度来源,1:例行,2:手动
 
-    private String alarm_email="off";
-    private String alarm_sms="off";
-    private String alarm_zdh="off";
+    private String alarm_email=Const.SWITCH_OFF;
+    private String alarm_sms=Const.SWITCH_OFF;
+    private String alarm_zdh=Const.SWITCH_OFF;
 
-    private String notice_error="off";
-    private String notice_finish="off";
-    private String notice_timeout="off";
+    private String notice_error=Const.SWITCH_OFF;
+    private String notice_finish=Const.SWITCH_OFF;
+    private String notice_timeout=Const.SWITCH_OFF;
 
     /**
      * 归属组

@@ -157,10 +157,10 @@ public class ProcessFlowServiceImpl implements ProcessFlowService {
                 if (!StringUtils.isEmpty(f.getAuditor_id())) {
                     String[] auditors = f.getAuditor_id().split(",");
                     for (String auditor : auditors) {
-                        EmailJob.send_notice(auditor, "审批通知", "你有一条审批待处理, 流程名: 【" + context + "】 请登录平台审批, " + url, "通知");
+                        EmailJob.send_notice(auditor, "审批通知", "你有一条审批待处理, 流程名: 【" + context + "】 请登录平台审批, " + url, EmailJob.MSG_TYPE_NOTICE);
                     }
                 }
-                EmailJob.send_notice(f.getOwner(), "流程进度", "你的流程【" + context + "】 已到下一环节, 审批人: " + f.getAuditor_id(), "通知");
+                EmailJob.send_notice(f.getOwner(), "流程进度", "你的流程【" + context + "】 已到下一环节, 审批人: " + f.getAuditor_id(), EmailJob.MSG_TYPE_NOTICE);
             }
         }
 
@@ -393,10 +393,10 @@ public class ProcessFlowServiceImpl implements ProcessFlowService {
         String url = ConfigUtil.getValue(Const.ZDH_SYSTEM_DNS, "http://127.0.0.1:8081/").toString();
         if (!StringUtils.isEmpty(auditors)) {
             for (String audit : auditors.split(",")) {
-                EmailJob.send_notice(audit, "审批通知", "你有一条审批待处理, 流程名: 【" + context + "】 请登录平台审批, " + url, "通知");
+                EmailJob.send_notice(audit, "审批通知", "你有一条审批待处理, 流程名: 【" + context + "】 请登录平台审批, " + url, EmailJob.MSG_TYPE_NOTICE);
             }
         }
-        EmailJob.send_notice(userAccount, "流程进度", "你的流程【" + context + "】 已到下一环节, 审批人: " + auditors, "通知");
+        EmailJob.send_notice(userAccount, "流程进度", "你的流程【" + context + "】 已到下一环节, 审批人: " + auditors, EmailJob.MSG_TYPE_NOTICE);
         return uid;
     }
 
@@ -543,7 +543,7 @@ public class ProcessFlowServiceImpl implements ProcessFlowService {
                 String auditors = firstPfi.getAuditor_id();
                 if (!StringUtils.isEmpty(auditors)) {
                     for (String auditor : auditors.split(",")) {
-                        EmailJob.send_notice(auditor, "审批通知", "你有一条审批待处理, 流程名: 【" + context + "】 请登录平台审批, " + url, "通知");
+                        EmailJob.send_notice(auditor, "审批通知", "你有一条审批待处理, 流程名: 【" + context + "】 请登录平台审批, " + url, EmailJob.MSG_TYPE_NOTICE);
                     }
                 }
             }
@@ -615,10 +615,10 @@ public class ProcessFlowServiceImpl implements ProcessFlowService {
         String url = ConfigUtil.getValue(Const.ZDH_SYSTEM_DNS, "http://127.0.0.1:8081/").toString();
         if (!StringUtils.isEmpty(auditors)) {
             for (String auditor : auditors.split(",")) {
-                EmailJob.send_notice(auditor, "审批通知", "你有一条审批待处理, 流程名: 【" + context + "】 请登录平台审批, " + url, "通知");
+                EmailJob.send_notice(auditor, "审批通知", "你有一条审批待处理, 流程名: 【" + context + "】 请登录平台审批, " + url, EmailJob.MSG_TYPE_NOTICE);
             }
         }
-        EmailJob.send_notice(userAccount, "流程进度", "你的流程【" + context + "】 已到下一环节, 审批人: " + auditors, "通知");
+        EmailJob.send_notice(userAccount, "流程进度", "你的流程【" + context + "】 已到下一环节, 审批人: " + auditors, EmailJob.MSG_TYPE_NOTICE);
         return flow_id;
     }
 

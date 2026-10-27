@@ -107,12 +107,12 @@ public class JobCommon2 {
         //设置执行的进度
         tli.setProcess(ProcessEnum.CHECK_COUNT);
 
-        if (tli.getPlan_count().trim().equals("-1")) {
+        if (tli.getPlan_count().trim().equals(Const.PLAN_COUNT_UNLIMITED)) {
             LogUtil.info(JobCommon2.class, "[" + jobType + "] JOB ,当前任务未设置执行次数限制");
             insertLog(tli, "INFO", "[" + jobType + "] JOB ,当前任务未设置执行次数限制");
         }
 
-        if (!tli.getPlan_count().trim().equals("") && !tli.getPlan_count().trim().equals("-1")) {
+        if (!tli.getPlan_count().trim().equals("") && !tli.getPlan_count().trim().equals(Const.PLAN_COUNT_UNLIMITED)) {
             //任务有次数限制,重试多次后仍失败会删除任务
             if (tli.getCount() - 1 > Long.parseLong(tli.getPlan_count().trim())) {
                 LogUtil.info(JobCommon2.class, "[" + jobType + "] JOB 检任务次测到重试数超过限制,删除任务并直接返回结束");
@@ -2643,7 +2643,7 @@ public class JobCommon2 {
         TaskLogInstanceMapper tlim = (TaskLogInstanceMapper) SpringContext.getBean("taskLogInstanceMapper");
         TaskGroupLogInstanceMapper tglim = (TaskGroupLogInstanceMapper) SpringContext.getBean("taskGroupLogInstanceMapper");
         //检查任务依赖
-        if (tli.getJump_dep() != null && tli.getJump_dep().equalsIgnoreCase("on")) {
+        if (tli.getJump_dep() != null && tli.getJump_dep().equalsIgnoreCase(Const.SWITCH_ON)) {
             String msg2 = "[" + jobType + "] JOB ,跳过依赖任务,任务id: "+tli.getId();
             LogUtil.info(JobCommon2.class, msg2);
             insertLog(tli, "INFO", msg2);
@@ -3115,11 +3115,11 @@ public class JobCommon2 {
         insertLog(tli, "INFO", "[" + jobType + "] JOB ,调度命令执行失败未能发往任务到后台ETL执行");
         String msg = "[" + jobType + "] JOB ,调度命令执行失败未能发往任务到后台ETL执行,重试次数已达到最大,状态设置为error";
         String status = "error";
-        if (tli.getPlan_count().equalsIgnoreCase("-1") || Long.parseLong(tli.getPlan_count()) > tli.getCount()) {
+        if (tli.getPlan_count().equalsIgnoreCase(Const.PLAN_COUNT_UNLIMITED) || Long.parseLong(tli.getPlan_count()) > tli.getCount()) {
             //重试
             status = "wait_retry";
             msg = "[" + jobType + "] JOB ,调度命令执行失败未能发往任务到后台ETL执行,状态设置为wait_retry等待重试";
-            if (tli.getPlan_count().equalsIgnoreCase("-1")) {
+            if (tli.getPlan_count().equalsIgnoreCase(Const.PLAN_COUNT_UNLIMITED)) {
                 msg = msg + ",并检测到重试次数为无限次";
             }
         }
@@ -3134,11 +3134,11 @@ public class JobCommon2 {
         QuartzManager2 quartzManager2 = (QuartzManager2) SpringContext.getBean("quartzManager2");
         String status = "error";
         String msg = "发送ETL任务到zdh处理引擎,存在问题,重试次数已达到最大,状态设置为error";
-        if (tli.getPlan_count().equalsIgnoreCase("-1") || Long.parseLong(tli.getPlan_count()) > tli.getCount()) {
+        if (tli.getPlan_count().equalsIgnoreCase(Const.PLAN_COUNT_UNLIMITED) || Long.parseLong(tli.getPlan_count()) > tli.getCount()) {
             //重试
             status = "wait_retry";
             msg = "发送ETL任务到zdh处理引擎,存在问题,状态设置为wait_retry等待重试";
-            if (tli.getPlan_count().equalsIgnoreCase("-1")) {
+            if (tli.getPlan_count().equalsIgnoreCase(Const.PLAN_COUNT_UNLIMITED)) {
                 msg = msg + ",并检测到重试次数为无限次";
             }
         }
@@ -3621,7 +3621,7 @@ public class JobCommon2 {
             dates = TriggerUtils.computeFireTimesBetween(cronTriggerImpl, null, DateUtil.pase(start_time, Const.DATE_TIME_FORMAT), DateUtil.pase(end_time, Const.DATE_TIME_FORMAT));
         }
 
-        if (use_quartz_time.equalsIgnoreCase("on")) {
+        if (use_quartz_time.equalsIgnoreCase(Const.SWITCH_ON)) {
             return dates;
         }
 

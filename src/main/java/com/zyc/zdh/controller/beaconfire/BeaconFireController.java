@@ -232,7 +232,7 @@ public class BeaconFireController extends BaseController {
             if(status.equalsIgnoreCase(Const.ON)){
                 BeaconFireInfo oldBeaconFireInfo = beaconFireMapper.selectByPrimaryKey(id);
                 String expr = oldBeaconFireInfo.getExpr();
-                QuartzJobInfo quartzJobInfo = quartzManager2.createQuartzJobInfo(JobType.BEACONFIRE.getCode(), JobModel.REPEAT.getValue(), new Date(), new Date(), "烽火台告警任务", expr, "-1", "", "beaconfire");
+                QuartzJobInfo quartzJobInfo = quartzManager2.createQuartzJobInfo(JobType.BEACONFIRE.getCode(), JobModel.REPEAT.getValue(), new Date(), new Date(), "烽火台告警任务", expr, Const.PLAN_COUNT_UNLIMITED, "", "beaconfire");
                 quartzJobInfo.setJob_id(beaconFireInfo.getId());
                 quartzManager2.addBeaconFireTaskToQuartz(quartzJobInfo);
             }else{

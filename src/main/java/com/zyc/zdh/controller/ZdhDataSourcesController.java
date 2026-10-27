@@ -229,7 +229,7 @@ public class ZdhDataSourcesController extends BaseController{
             dataSourcesInfo.setOwner(getOwner());
             dataSourcesInfo.setIs_delete(Const.NOT_DELETE);
             dataSourcesInfo.setUpdate_time(new Timestamp(System.currentTimeMillis()));
-            if(StringUtils.isEmpty(check_password) || check_password.equalsIgnoreCase("off")){
+            if(StringUtils.isEmpty(check_password) || check_password.equalsIgnoreCase(Const.SWITCH_OFF)){
                 dataSourcesInfo.setPassword(null);
             }
 
@@ -257,7 +257,7 @@ public class ZdhDataSourcesController extends BaseController{
             checkAttrPermissionByProductAndDimGroup(zdhPermissionService, dataSourcesInfo.getProduct_code(), dataSourcesInfo.getDim_group(), getAttrEdit());
             checkAttrPermissionByProductAndDimGroup(zdhPermissionService, oldDataSourcesInfo.getProduct_code(), oldDataSourcesInfo.getDim_group(), getAttrEdit());
 
-            if(StringUtils.isEmpty(check_password) || check_password.equalsIgnoreCase("off")){
+            if(StringUtils.isEmpty(check_password) || check_password.equalsIgnoreCase(Const.SWITCH_OFF)){
                 dataSourcesInfo.setPassword(null);
             }
             dataSourcesInfo.setOwner(oldDataSourcesInfo.getOwner());
