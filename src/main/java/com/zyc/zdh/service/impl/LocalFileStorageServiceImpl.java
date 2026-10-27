@@ -211,7 +211,7 @@ public class LocalFileStorageServiceImpl implements FileStorageService {
         if (resolvedBasePath != null) {
             return resolvedBasePath;
         }
-        String configPath = ConfigUtil.getValue("file.storage.local.path", DEFAULT_BASE_PATH);
+        String configPath = ConfigUtil.getValue(ConfigUtil.FILE_STORAGE_LOCAL_PATH, DEFAULT_BASE_PATH);
         File dir = new File(configPath);
         // 确保转换为绝对路径,避免Windows下相对路径解析到Tomcat临时目录
         resolvedBasePath = dir.getAbsolutePath().replace('\\', '/');
@@ -219,10 +219,10 @@ public class LocalFileStorageServiceImpl implements FileStorageService {
     }
 
     private String getUrlPrefix() {
-        return ConfigUtil.getValue("file.storage.local.url-prefix", DEFAULT_URL_PREFIX);
+        return ConfigUtil.getValue(ConfigUtil.FILE_STORAGE_LOCAL_URL_PREFIX, DEFAULT_URL_PREFIX);
     }
 
     private String getDns(){
-        return ConfigUtil.getValue("file.storage.dns", DEFAULT_DNS);
+        return ConfigUtil.getValue(ConfigUtil.FILE_STORAGE_DNS, DEFAULT_DNS);
     }
 }

@@ -104,13 +104,13 @@ public class HttpPoolConfig {
     public void loadFromProperties() {
         try {
             // 可以从配置文件中读取配置，这里使用默认值
-            String maxTotalStr = ConfigUtil.getValue("http.pool.maxTotal", String.valueOf(maxTotal));
-            String maxPerRouteStr = ConfigUtil.getValue("http.pool.maxPerRoute", String.valueOf(maxPerRoute));
-            String connTimeoutStr = ConfigUtil.getValue("http.pool.connectionTimeout", String.valueOf(connectionTimeout));
-            String socketTimeoutStr = ConfigUtil.getValue("http.pool.socketTimeout", String.valueOf(socketTimeout));
-            String retryCountStr = ConfigUtil.getValue("http.pool.retryCount", String.valueOf(retryCount));
-            String evictIdleTimeStr = ConfigUtil.getValue("http.pool.evictIdleTime", String.valueOf(evictIdleTime));
-            String retryIntervalStr = ConfigUtil.getValue("http.pool.retryInterval", String.valueOf(retryInterval));
+            String maxTotalStr = ConfigUtil.getValue(ConfigUtil.HTTP_POOL_MAX_TOTAL, String.valueOf(maxTotal));
+            String maxPerRouteStr = ConfigUtil.getValue(ConfigUtil.HTTP_POOL_MAX_PER_ROUTE, String.valueOf(maxPerRoute));
+            String connTimeoutStr = ConfigUtil.getValue(ConfigUtil.HTTP_POOL_CONNECTION_TIMEOUT, String.valueOf(connectionTimeout));
+            String socketTimeoutStr = ConfigUtil.getValue(ConfigUtil.HTTP_POOL_SOCKET_TIMEOUT, String.valueOf(socketTimeout));
+            String retryCountStr = ConfigUtil.getValue(ConfigUtil.HTTP_POOL_RETRY_COUNT, String.valueOf(retryCount));
+            String evictIdleTimeStr = ConfigUtil.getValue(ConfigUtil.HTTP_POOL_EVICT_IDLE_TIME, String.valueOf(evictIdleTime));
+            String retryIntervalStr = ConfigUtil.getValue(ConfigUtil.HTTP_POOL_RETRY_INTERVAL, String.valueOf(retryInterval));
 
             this.maxTotal = Integer.parseInt(maxTotalStr);
             this.maxPerRoute = Integer.parseInt(maxPerRouteStr);

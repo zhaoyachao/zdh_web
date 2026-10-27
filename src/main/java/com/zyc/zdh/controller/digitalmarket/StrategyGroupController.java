@@ -680,7 +680,7 @@ public class StrategyGroupController extends BaseController {
                     i = bis.read(buff);
                 }
             }else{
-                byte[] buff1 = fileStorageFactory.getByType(ConfigUtil.getValue("file.storage.type")).download(url);
+                byte[] buff1 = fileStorageFactory.getByType(ConfigUtil.getValue(ConfigUtil.FILE_STORAGE_TYPE)).download(url);
                 os = response.getOutputStream();
                 os.write(buff1, 0, buff1.length);
                 os.flush();

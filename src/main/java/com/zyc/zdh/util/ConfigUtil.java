@@ -78,6 +78,25 @@ public class ConfigUtil {
     public static String RETRY_SCHEDULE_INTERVAL = "retry.schedule.interval";
     public static String CHECK_SCHEDULE_INTERVAL = "check.schedule.interval";
 
+    public static String FILE_STORAGE_TYPE = "file.storage.type";
+    public static String FILE_STORAGE_DNS = "file.storage.dns";
+    public static String FILE_STORAGE_LOCAL_PATH = "file.storage.local.path";
+    public static String FILE_STORAGE_LOCAL_URL_PREFIX = "file.storage.local.url-prefix";
+    public static String FILE_STORAGE_MINIO_ENDPOINT = "file.storage.minio.endpoint";
+    public static String FILE_STORAGE_MINIO_AK = "file.storage.minio.ak";
+    public static String FILE_STORAGE_MINIO_SK = "file.storage.minio.sk";
+    public static String FILE_STORAGE_MINIO_BUCKET = "file.storage.minio.bucket";
+    public static String FILE_STORAGE_MINIO_REGION = "file.storage.minio.region";
+    public static String FILE_UPLOAD_SIZE_LIMIT_PREFIX = "file.upload.size.limit.";
+
+    public static String HTTP_POOL_MAX_TOTAL = "http.pool.maxTotal";
+    public static String HTTP_POOL_MAX_PER_ROUTE = "http.pool.maxPerRoute";
+    public static String HTTP_POOL_CONNECTION_TIMEOUT = "http.pool.connectionTimeout";
+    public static String HTTP_POOL_SOCKET_TIMEOUT = "http.pool.socketTimeout";
+    public static String HTTP_POOL_RETRY_COUNT = "http.pool.retryCount";
+    public static String HTTP_POOL_EVICT_IDLE_TIME = "http.pool.evictIdleTime";
+    public static String HTTP_POOL_RETRY_INTERVAL = "http.pool.retryInterval";
+
     public static String QUEUE_SERVER_DB_URL = "queue.server.db.url";
     public static String QUEUE_SERVER_DB_DRIVER = "queue.server.db.driver";
     public static String QUEUE_SERVER_DB_USER = "queue.server.db.user";

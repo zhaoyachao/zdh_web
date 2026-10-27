@@ -43,7 +43,7 @@ public class FileUploadController extends BaseController {
                              @RequestParam(value = "directory", required = false, defaultValue = "common") String directory) {
         try {
             // directory级别大小限制(单位MB),可通过file.upload.size.limit.{directory}配置,默认200MB
-            String limitStr = ConfigUtil.getValue("file.upload.size.limit." + directory, "200");
+            String limitStr = ConfigUtil.getValue(ConfigUtil.FILE_UPLOAD_SIZE_LIMIT_PREFIX + directory, "200");
             if (!StringUtils.isNumeric(limitStr)) {
                 limitStr = "200";
             }
@@ -51,7 +51,7 @@ public class FileUploadController extends BaseController {
                 return ReturnInfo.build(RETURN_CODE.FAIL.getCode(), "文件大小超过限制:" + limitStr + "MB", null);
             }
 
-            FileStorageService fileStorageService = fileStorageFactory.getByType(ConfigUtil.getValue("file.storage.type", "local"));
+            FileStorageService fileStorageService = fileStorageFactory.getByType(ConfigUtil.getValue(ConfigUtil.FILE_STORAGE_TYPE, "local"));
 
             FileStorageInfo info = fileStorageService.upload(file, file_token, directory);
             Map<String, String> result = new HashMap<>();
@@ -73,7 +73,7 @@ public class FileUploadController extends BaseController {
     @RequestMapping(value = {"/s/{token}", "/download/{token}"}, method = RequestMethod.GET)
     public void download(@PathVariable("token") String token, HttpServletResponse response) throws IOException {
         try {
-            FileStorageService fileStorageService = fileStorageFactory.getByType(ConfigUtil.getValue("file.storage.type", "local"));
+            FileStorageService fileStorageService = fileStorageFactory.getByType(ConfigUtil.getValue(ConfigUtil.FILE_STORAGE_TYPE, "local"));
             FileStorageInfo info = fileStorageService.getByToken(token);
             if (info == null) {
                 response.sendError(HttpServletResponse.SC_NOT_FOUND, "文件不存在");
@@ -121,7 +121,7 @@ public class FileUploadController extends BaseController {
     @ResponseBody
     public ReturnInfo delete(@RequestParam("fileToken") String fileToken) {
         try {
-            fileStorageFactory.getByType(ConfigUtil.getValue("file.storage.type", "local")).deleteByToken(fileToken);
+            fileStorageFactory.getByType(ConfigUtil.getValue(ConfigUtil.FILE_STORAGE_TYPE, "local")).deleteByToken(fileToken);
             return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(), "删除成功", null);
         } catch (Exception e) {
             LogUtil.error(this.getClass(), "文件删除失败: " + e.getMessage(), e);
@@ -138,7 +138,7 @@ public class FileUploadController extends BaseController {
     @ResponseBody
     public ReturnInfo info(@RequestParam("fileToken") String fileToken) {
         try {
-            FileStorageInfo info = fileStorageFactory.getByType(ConfigUtil.getValue("file.storage.type", "local")).getByToken(fileToken);
+            FileStorageInfo info = fileStorageFactory.getByType(ConfigUtil.getValue(ConfigUtil.FILE_STORAGE_TYPE, "local")).getByToken(fileToken);
             if (info == null) {
                 return ReturnInfo.build(RETURN_CODE.FAIL.getCode(), "文件不存在", null);
             }

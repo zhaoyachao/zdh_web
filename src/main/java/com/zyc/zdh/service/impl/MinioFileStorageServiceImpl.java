@@ -230,9 +230,9 @@ public class MinioFileStorageServiceImpl implements FileStorageService {
         }
         synchronized (this) {
             if (minioClient == null) {
-                String endpoint = ConfigUtil.getValue("file.storage.minio.endpoint", DEFAULT_ENDPOINT);
-                String ak = ConfigUtil.getValue("file.storage.minio.ak", "");
-                String sk = ConfigUtil.getValue("file.storage.minio.sk", "");
+                String endpoint = ConfigUtil.getValue(ConfigUtil.FILE_STORAGE_MINIO_ENDPOINT, DEFAULT_ENDPOINT);
+                String ak = ConfigUtil.getValue(ConfigUtil.FILE_STORAGE_MINIO_AK, "");
+                String sk = ConfigUtil.getValue(ConfigUtil.FILE_STORAGE_MINIO_SK, "");
                 minioClient = MinioUtil.buildMinioClient(ak, sk, endpoint);
             }
             return minioClient;
@@ -240,15 +240,15 @@ public class MinioFileStorageServiceImpl implements FileStorageService {
     }
 
     private String getBucket() {
-        return ConfigUtil.getValue("file.storage.minio.bucket", DEFAULT_BUCKET);
+        return ConfigUtil.getValue(ConfigUtil.FILE_STORAGE_MINIO_BUCKET, DEFAULT_BUCKET);
     }
 
     private String getRegion() {
-        String region = ConfigUtil.getValue("file.storage.minio.region", "");
+        String region = ConfigUtil.getValue(ConfigUtil.FILE_STORAGE_MINIO_REGION, "");
         return StringUtils.isBlank(region) ? null : region;
     }
 
     private String getDns() {
-        return ConfigUtil.getValue("file.storage.dns", "http://127.0.0.1:8081");
+        return ConfigUtil.getValue(ConfigUtil.FILE_STORAGE_DNS, "http://127.0.0.1:8081");
     }
 }

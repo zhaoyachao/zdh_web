@@ -50,7 +50,7 @@ public class FileApi extends ApiAuth {
                              @RequestParam(value = "directory", required = false, defaultValue = "common") String directory) {
         try {
             // directory级别大小限制(单位MB),可通过file.upload.size.limit.{directory}配置,默认200MB
-            String limitStr = ConfigUtil.getValue("file.upload.size.limit." + directory, "200");
+            String limitStr = ConfigUtil.getValue(ConfigUtil.FILE_UPLOAD_SIZE_LIMIT_PREFIX + directory, "200");
             if (!StringUtils.isNumeric(limitStr)) {
                 limitStr = "200";
             }
@@ -58,7 +58,7 @@ public class FileApi extends ApiAuth {
                 return ReturnInfo.build(RETURN_CODE.FAIL.getCode(), "文件大小超过限制:" + limitStr + "MB", null);
             }
 
-            FileStorageInfo info = fileStorageFactory.getByType(ConfigUtil.getValue("file.storage.type", "local")).upload(file, file_token, directory);
+            FileStorageInfo info = fileStorageFactory.getByType(ConfigUtil.getValue(ConfigUtil.FILE_STORAGE_TYPE, "local")).upload(file, file_token, directory);
             Map<String, String> result = new HashMap<>();
             result.put("fileToken", info.getFile_token());
             result.put("url", info.getUrl());
@@ -75,7 +75,7 @@ public class FileApi extends ApiAuth {
     @RequestMapping("/file/s/{token}")
     public void shortDownload(@PathVariable("token") String token, HttpServletResponse response) throws IOException {
         try {
-            FileStorageInfo info = fileStorageFactory.getByType(ConfigUtil.getValue("file.storage.type", "local")).getByToken(token);
+            FileStorageInfo info = fileStorageFactory.getByType(ConfigUtil.getValue(ConfigUtil.FILE_STORAGE_TYPE, "local")).getByToken(token);
             if (info == null) {
                 response.sendError(HttpServletResponse.SC_NOT_FOUND, "文件不存在");
                 return;
