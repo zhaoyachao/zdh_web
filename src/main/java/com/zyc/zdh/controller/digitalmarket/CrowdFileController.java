@@ -297,7 +297,7 @@ public class CrowdFileController extends BaseController {
         response.setHeader("content-type", "text/html;charset=UTF-8");
         response.setContentType("text/html;charset=UTF-8");
         try {
-            response.setHeader("Content-Disposition", "attachment;filename=" + java.net.URLEncoder.encode(fileName, "UTF-8"));
+            response.setHeader("Content-Disposition", "attachment;filename=" + java.net.URLEncoder.encode(fileName, Const.UTF_8));
         } catch (UnsupportedEncodingException e2) {
             e2.printStackTrace();
         }

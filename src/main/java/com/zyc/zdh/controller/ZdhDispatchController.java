@@ -482,7 +482,7 @@ public class ZdhDispatchController extends BaseController {
         try{
             QuartzJobInfo dti = quartzJobMapper.selectByPrimaryKey(quartzJobInfo.getJob_id());
             checkAttrPermissionByProductAndDimGroup(zdhPermissionService, dti.getProduct_code(), dti.getDim_group(), getAttrEdit());
-            if (quartzJobInfo.getStatus().equals("running")) {
+            if (quartzJobInfo.getStatus().equals(JobStatus.RUNNING.getValue())) {
                 //需要恢复暂停任务
                 quartzManager2.resumeTask(dti);
                 quartzJobMapper.updateStatus(quartzJobInfo.getJob_id(), quartzJobInfo.getStatus());

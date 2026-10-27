@@ -20,6 +20,11 @@ public class CommandUtils {
 
     public static final String DEFAULT_CHARSET = "GBK";
 
+    /** shell执行结果标记:成功 */
+    public static final String RESULT_SUCCESS = "success";
+    /** shell执行结果标记:失败 */
+    public static final String RESULT_FAIL = "fail";
+
     public static final long DEFAULT_TIMEOUT = 60 * 60 * 24;
 
     /**
@@ -52,7 +57,7 @@ public class CommandUtils {
                 System.out.println("out:"+out_str);
                 System.out.println("error:"+err_str);
 
-                map.put("result","success");
+                map.put("result",RESULT_SUCCESS);
                 map.put("out",out_str);
                 map.put("error",err_str);
 
@@ -64,7 +69,7 @@ public class CommandUtils {
             }
             map.put("out",out.toString(DEFAULT_CHARSET));
             map.put("error",error.toString(DEFAULT_CHARSET));
-            map.put("result","fail");
+            map.put("result",RESULT_FAIL);
             return map;
         }catch (Exception e){
             throw e;
@@ -118,10 +123,10 @@ public class CommandUtils {
             }
 
             if (exitVal == 0) {
-                map.put("result","success");
+                map.put("result",RESULT_SUCCESS);
                 map.put("error","");
             } else {
-                map.put("result","fail");
+                map.put("result",RESULT_FAIL);
                 map.put("out","");
             }
 

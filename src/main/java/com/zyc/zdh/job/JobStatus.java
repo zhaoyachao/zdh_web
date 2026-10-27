@@ -12,6 +12,7 @@ public enum JobStatus {
     ETL("etl","数据采集中"),
     KILL("kill","杀死中"),
     KILLED("killed","以杀死"),
+    RUNNING("running","运行中(定时任务主状态)"),
     FINISH("finish","完成数据采集"),
     SUB_TASK_DISPATCH("sub_task_dispatch","子任务调度中"),
     SKIP("skip","跳过"),

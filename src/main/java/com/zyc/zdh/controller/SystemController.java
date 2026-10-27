@@ -407,7 +407,7 @@ public class SystemController extends BaseController{
             CronTriggerImpl cronTriggerImpl = new CronTriggerImpl();
             cronTriggerImpl.setCronExpression(crontab);//这里写要准备猜测的cron表达式
             List<Date> dates = TriggerUtils.computeFireTimes(cronTriggerImpl, null, 10);
-            SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
+            SimpleDateFormat dateFormat = new SimpleDateFormat(Const.DATE_TIME_FORMAT);
             for (Date date : dates) {
                 resultList.add(dateFormat.format(date));
             }

@@ -5,6 +5,7 @@ import com.zyc.zdh.entity.FileStorageInfo;
 import com.zyc.zdh.job.SnowflakeIdWorker;
 import com.zyc.zdh.service.FileStorageService;
 import com.zyc.zdh.util.ConfigUtil;
+import com.zyc.zdh.util.Const;
 import com.zyc.zdh.util.LogUtil;
 import com.zyc.zdh.util.MultipartFileUtil;
 import org.apache.commons.lang3.StringUtils;
@@ -28,7 +29,6 @@ public class LocalFileStorageServiceImpl implements FileStorageService {
 
     private static final String DEFAULT_BASE_PATH = "/data/zdh/files";
     private static final String DEFAULT_URL_PREFIX = "/files";
-    private static final String STORAGE_TYPE = "local";
     private static final String DEFAULT_DNS = "http://127.0.0.1:8081";
 
     @Autowired
@@ -36,7 +36,7 @@ public class LocalFileStorageServiceImpl implements FileStorageService {
 
     @Override
     public String getStorageType() {
-        return "local";
+        return STORAGE_TYPE_LOCAL;
     }
 
     @Override
@@ -91,12 +91,12 @@ public class LocalFileStorageServiceImpl implements FileStorageService {
         info.setOriginal_name(originalName);
         info.setFile_name(fileName);
         info.setFile_path(filePath);
-        info.setStorage_type(STORAGE_TYPE);
+        info.setStorage_type(STORAGE_TYPE_LOCAL);
         info.setFile_size(file.getSize());
         info.setContent_type(file.getContentType());
-        info.setDirectory(StringUtils.isBlank(directory) ? "common" : directory);
+        info.setDirectory(StringUtils.isBlank(directory) ? DIRECTORY_DEFAULT : directory);
         info.setUrl(url);
-        info.setIs_delete("0");
+        info.setIs_delete(Const.NOT_DELETE);
         info.setCreate_time(now);
         info.setUpdate_time(now);
 
@@ -113,7 +113,7 @@ public class LocalFileStorageServiceImpl implements FileStorageService {
         Example example = new Example(FileStorageInfo.class);
         example.createCriteria()
                 .andEqualTo("file_token", fileToken)
-                .andEqualTo("is_delete", "0");
+                .andEqualTo("is_delete", Const.NOT_DELETE);
         List<FileStorageInfo> list = fileStorageMapper.selectByExample(example);
         return list.isEmpty() ? null : list.get(0);
     }
@@ -133,7 +133,7 @@ public class LocalFileStorageServiceImpl implements FileStorageService {
         }
 
         // 逻辑删除数据库记录
-        info.setIs_delete("1");
+        info.setIs_delete(Const.DELETE);
         info.setUpdate_time(new Timestamp(System.currentTimeMillis()));
         fileStorageMapper.updateByPrimaryKeySelective(info);
     }

@@ -204,7 +204,7 @@ public class ZdhEtlController extends BaseController{
             etlTaskInfo.setCreate_time(new Timestamp(System.currentTimeMillis()));
             etlTaskInfo.setUpdate_time(new Timestamp(System.currentTimeMillis()));
             etlTaskInfo.setIs_delete(Const.NOT_DELETE);
-            if (etlTaskInfo.getData_source_type_input().equals("外部上传")) {
+            if (etlTaskInfo.getData_source_type_input().equals(Const.DATA_SOURCE_TYPE_EXTERNAL_UPLOAD)) {
                 ZdhNginx zdhNginx = zdhNginxMapper.selectByOwner(owner);
                 if (zdhNginx != null && !zdhNginx.getHost().equals("")) {
                     etlTaskInfo.setData_sources_file_name_input(zdhNginx.getNginx_dir() + "/" + owner + "/" + etlTaskInfo.getData_sources_file_name_input());
@@ -297,7 +297,7 @@ public class ZdhEtlController extends BaseController{
             checkAttrPermissionByProductAndDimGroup(zdhPermissionService, etlTaskInfo.getProduct_code(), etlTaskInfo.getDim_group(), getAttrEdit());
             checkAttrPermissionByProductAndDimGroup(zdhPermissionService, oldEtlTaskInfo.getProduct_code(), oldEtlTaskInfo.getDim_group(), getAttrEdit());
 
-            if (etlTaskInfo.getData_source_type_input().equals("外部上传")) {
+            if (etlTaskInfo.getData_source_type_input().equals(Const.DATA_SOURCE_TYPE_EXTERNAL_UPLOAD)) {
                 ZdhNginx zdhNginx = zdhNginxMapper.selectByOwner(owner);
                 String[] file_name_ary = etlTaskInfo.getData_sources_file_name_input().split("/");
                 String file_name = file_name_ary[0];

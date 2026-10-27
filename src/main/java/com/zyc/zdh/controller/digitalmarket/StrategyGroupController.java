@@ -663,7 +663,7 @@ public class StrategyGroupController extends BaseController {
 
             String fileName = strategyInstance.getId();
             byte[] buff = new byte[4096];
-            response.setHeader("Content-Disposition", "attachment;filename=" + java.net.URLEncoder.encode("日志_"+ cur_date +"_"+ strategyInstance.getStrategy_context() + ".log", "UTF-8"));
+            response.setHeader("Content-Disposition", "attachment;filename=" + java.net.URLEncoder.encode("日志_"+ cur_date +"_"+ strategyInstance.getStrategy_context() + ".log", Const.UTF_8));
 
             Map<String, Object> run_jsmind_data = JsonUtil.toJavaMap(strategyInstance.getRun_jsmind_data());
             String url = run_jsmind_data.getOrDefault(Const.STRATEGY_INSTANCE_FILE_TOKEN, "").toString();
@@ -972,7 +972,7 @@ public class StrategyGroupController extends BaseController {
 
         try{
 
-            if (strategyGroupInfo.getStatus().equals("running")) {
+            if (strategyGroupInfo.getStatus().equals(JobStatus.RUNNING.getValue())) {
                 //需要恢复暂停任务
                 quartzManager2.resumeTask(strategyGroupInfo);
                 strategyGroupMapper.updateByPrimaryKeySelective(strategyGroupInfo);

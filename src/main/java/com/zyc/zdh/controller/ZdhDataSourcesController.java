@@ -227,7 +227,7 @@ public class ZdhDataSourcesController extends BaseController{
     public ReturnInfo<Object> data_sources_add(DataSourcesInfo dataSourcesInfo, String check_password) {
         try{
             dataSourcesInfo.setOwner(getOwner());
-            dataSourcesInfo.setIs_delete("0");
+            dataSourcesInfo.setIs_delete(Const.NOT_DELETE);
             dataSourcesInfo.setUpdate_time(new Timestamp(System.currentTimeMillis()));
             if(StringUtils.isEmpty(check_password) || check_password.equalsIgnoreCase("off")){
                 dataSourcesInfo.setPassword(null);
@@ -261,7 +261,7 @@ public class ZdhDataSourcesController extends BaseController{
                 dataSourcesInfo.setPassword(null);
             }
             dataSourcesInfo.setOwner(oldDataSourcesInfo.getOwner());
-            dataSourcesInfo.setIs_delete("0");
+            dataSourcesInfo.setIs_delete(Const.NOT_DELETE);
             dataSourcesInfo.setUpdate_time(new Timestamp(System.currentTimeMillis()));
             dataSourcesMapper.updateByPrimaryKeySelective(dataSourcesInfo);
             return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(),"更新成功", null);

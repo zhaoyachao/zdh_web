@@ -718,7 +718,7 @@ public class ZdhMonitorController extends BaseController {
         OutputStream os = null;
         ByteArrayInputStream bis = null;
         try {
-            response.setHeader("Content-Disposition", "attachment;filename=" + java.net.URLEncoder.encode("日志" + task_log_id + ".log", "UTF-8"));
+            response.setHeader("Content-Disposition", "attachment;filename=" + java.net.URLEncoder.encode("日志" + task_log_id + ".log", Const.UTF_8));
             byte[] buff = new byte[]{(byte) 0xEF, (byte) 0xBB, (byte) 0xBF};
 
             List<ZdhLogs> zhdLogs = zdhLogsService.selectByTime(job_id, task_log_id, null, null, levels);

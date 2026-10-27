@@ -28,7 +28,7 @@ public class HttpJob extends JobCommon2 {
         //执行命令
         try {
             LogUtil.info(HttpJob.class, "http任务当前只支持同步http,异步http暂不支持");
-            insertLog(tli,"info","http任务当前只支持同步http,异步http暂不支持");
+            insertLog(tli,"INFO","http任务当前只支持同步http,异步http暂不支持");
             //当前只支持检查文件是否存在 if [ ! -f "/data/filename" ];then echo "文件不存在"; else echo "true"; fi
             //日期替换zdh.date => yyyy-MM-dd 模式
             //日期替换zdh.date.nodash=> yyyyMMdd 模式
@@ -90,14 +90,14 @@ public class HttpJob extends JobCommon2 {
             //post请求
             if(url_type.equalsIgnoreCase(Const.HTTP_POST)){
                 LogUtil.info(HttpJob.class, "[" + jobType + "] JOB ,开始执行[post]请求");
-                insertLog(tli, "info", "[" + jobType + "] JOB ,开始执行[post]请求,请求地址: "+url+" ,参数: "+params);
+                insertLog(tli, "INFO", "[" + jobType + "] JOB ,开始执行[post]请求,请求地址: "+url+" ,参数: "+params);
                 //校验是否有参数
                 result = HttpUtil.builder().proxy(httpHost).retryCount(0).postJSON(url, params, header_map, cookie_map);
-                insertLog(tli, "info", "[" + jobType + "] JOB ,请求结果: "+result);
+                insertLog(tli, "INFO", "[" + jobType + "] JOB ,请求结果: "+result);
             }
             if(url_type.equalsIgnoreCase(Const.HTTP_GET)){
                 LogUtil.info(HttpJob.class, "[" + jobType + "] JOB ,开始执行[get]请求");
-                insertLog(tli, "info", "[" + jobType + "] JOB ,开始执行[get]请求");
+                insertLog(tli, "INFO", "[" + jobType + "] JOB ,开始执行[get]请求");
                 List<NameValuePair> npl=new ArrayList<>();
                 if(!StringUtils.isEmpty(params)){
                     Map<String, Object> jsonObject = JsonUtil.toJavaMap(params);
@@ -111,11 +111,11 @@ public class HttpJob extends JobCommon2 {
                     }
                 }
                 result = HttpUtil.builder().retryCount(0).proxy(httpHost).getRequest(url, npl, header_map, cookie_map);
-                insertLog(tli, "info", "[" + jobType + "] JOB ,请求结果: "+result);
+                insertLog(tli, "INFO", "[" + jobType + "] JOB ,请求结果: "+result);
             }
 
             if(!StringUtils.isEmpty(res_expr)){
-                insertLog(tli, "info", "[" + jobType + "] JOB ,校验结果表达式: "+res_expr);
+                insertLog(tli, "INFO", "[" + jobType + "] JOB ,校验结果表达式: "+res_expr);
                 Map<String, Object> res_params = new HashMap<>();
                 res_params.put("res", result);
                 if(res_expr.contains("res.")){
@@ -132,7 +132,7 @@ public class HttpJob extends JobCommon2 {
             }
         } catch (Exception e) {
             LogUtil.error(HttpJob.class, e);
-            insertLog(tli, "error","[" + jobType + "] JOB ,"+ e.getMessage());
+            insertLog(tli, "ERROR","[" + jobType + "] JOB ,"+ e.getMessage());
             jobFail(jobType,tli);
             exe_status = false;
         }

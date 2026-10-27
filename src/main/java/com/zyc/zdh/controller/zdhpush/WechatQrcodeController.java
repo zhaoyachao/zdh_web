@@ -325,7 +325,7 @@ public class WechatQrcodeController extends BaseController {
                 }
                 wechatQrcodeInfo.setTicket(qrcodeResponse.getData().getTicket());
                 wechatQrcodeInfo.setUrl(qrcodeResponse.getData().getUrl());
-                String encodedTicket = URLEncoder.encode(qrcodeResponse.getData().getTicket(), "UTF-8").replaceAll("\\+", "%20");
+                String encodedTicket = URLEncoder.encode(qrcodeResponse.getData().getTicket(), Const.UTF_8).replaceAll("\\+", "%20");
                 String imageUrl = "https://mp.weixin.qq.com/cgi-bin/showqrcode?ticket=" + encodedTicket;
                 String image = ImageUtils.urlToBase64(imageUrl);
                 wechatQrcodeInfo.setQrcode_image(image);

@@ -265,7 +265,7 @@ public class QuickSetupServiceImpl implements QuickSetupService {
         userGroupDimensionValueInfo.setProduct_code(product_code);
         userGroupDimensionValueInfo.setOwner(user_account);
         userGroupDimensionValueInfo.setEnable("2");
-        userGroupDimensionValueInfo.setIs_delete("0");
+        userGroupDimensionValueInfo.setIs_delete(Const.NOT_DELETE);
         userGroupDimensionValueInfo.setExt("{\"add\":\"true\",\"edit\":\"true\",\"approve\":\"true\",\"del\":\"true\"}");
         userGroupDimensionValueInfo.setUpdate_time(now);
         userGroupDimensionValueInfo.setCreate_time(now);
@@ -278,7 +278,7 @@ public class QuickSetupServiceImpl implements QuickSetupService {
         userGroupDimensionValueInfo.setProduct_code(product_code);
         userGroupDimensionValueInfo.setOwner(user_account);
         userGroupDimensionValueInfo.setEnable("2");
-        userGroupDimensionValueInfo.setIs_delete("0");
+        userGroupDimensionValueInfo.setIs_delete(Const.NOT_DELETE);
         userGroupDimensionValueInfo.setExt("{\"add\":\"true\",\"edit\":\"true\",\"approve\":\"true\",\"del\":\"true\"}");
         userGroupDimensionValueInfo.setUpdate_time(now);
         userGroupDimensionValueInfo.setCreate_time(now);

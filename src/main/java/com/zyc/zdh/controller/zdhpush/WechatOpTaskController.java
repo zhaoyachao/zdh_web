@@ -219,7 +219,7 @@ public class WechatOpTaskController extends BaseController {
             CronTriggerImpl cronTriggerImpl = new CronTriggerImpl();
             cronTriggerImpl.setCronExpression(cronExpression);//这里写要准备猜测的cron表达式
             List<Date> dates = TriggerUtils.computeFireTimes(cronTriggerImpl, null, 1);
-            SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
+            SimpleDateFormat dateFormat = new SimpleDateFormat(Const.DATE_TIME_FORMAT);
 
             return new Timestamp(dates.get(0).getTime());
         } catch (Exception e) {

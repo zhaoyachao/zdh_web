@@ -1,5 +1,6 @@
 package com.zyc.zdh.hadoop;
 
+import com.zyc.zdh.util.Const;
 import org.apache.commons.io.IOUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.hadoop.conf.Configuration;
@@ -51,7 +52,7 @@ public class HadoopUtil {
                 FSDataOutputStream fsDataOutputStream = fs.create(hdfsWritePath,true);
 
                 BufferedWriter bufferedWriter = new BufferedWriter(new OutputStreamWriter(fsDataOutputStream, StandardCharsets.UTF_8));
-                bufferedWriter.write(IOUtils.toString(file, "UTF-8"));
+                bufferedWriter.write(IOUtils.toString(file, Const.UTF_8));
                 bufferedWriter.newLine();
                 bufferedWriter.close();
             }

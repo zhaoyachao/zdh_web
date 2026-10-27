@@ -1,6 +1,7 @@
 package com.zyc.zdh.entity;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
+import com.zyc.zdh.util.Const;
 import org.springframework.format.annotation.DateTimeFormat;
 
 import javax.persistence.Id;
@@ -25,15 +26,15 @@ public class StrategyGroupInfo extends BaseProductAndDimGroupAuthInfo{
     /**
      * 开始时间
      */
-    @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss")
-    @JsonFormat(pattern="yyyy-MM-dd HH:mm:ss",timezone = "GMT+8")
+    @DateTimeFormat(pattern = Const.DATE_TIME_FORMAT)
+    @JsonFormat(pattern=Const.DATE_TIME_FORMAT,timezone = Const.TIMEZONE_GMT8)
     private Timestamp start_time;
 
     /**
      * 结束时间
      */
-    @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss")
-    @JsonFormat(pattern="yyyy-MM-dd HH:mm:ss",timezone = "GMT+8")
+    @DateTimeFormat(pattern = Const.DATE_TIME_FORMAT)
+    @JsonFormat(pattern=Const.DATE_TIME_FORMAT,timezone = Const.TIMEZONE_GMT8)
     private Timestamp end_time;
 
     /**

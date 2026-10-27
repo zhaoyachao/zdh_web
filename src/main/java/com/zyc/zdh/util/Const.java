@@ -62,8 +62,21 @@ public class Const {
     public static String DELETE="1";
     public static String NOT_DELETE="0";
 
+    /** 数据源类型:外部上传 */
+    public static String DATA_SOURCE_TYPE_EXTERNAL_UPLOAD = "外部上传";
+    /** 数据源类型:外部下载 */
+    public static String DATA_SOURCE_TYPE_EXTERNAL_DOWNLOAD = "外部下载";
+
     public static String TASK_SCHEDULE_MODE_CRON="cron";//cron表达式
     public static String TASK_SCHEDULE_MODE_SIMPLE="simple";//简洁表达式
+
+    /** 日期时间格式,注解引用需编译期常量(final) */
+    public static final String DATE_TIME_FORMAT = "yyyy-MM-dd HH:mm:ss";
+    /** JSON序列化时区:东八区,注解引用需编译期常量(final) */
+    public static final String TIMEZONE_GMT8 = "GMT+8";
+
+    /** 字符编码:UTF-8 */
+    public static String UTF_8 = "UTF-8";
 
     public static String STRATEGY_JOB_KEY_GROUP = "strategy_group"; //智能策略job_key 对应的group信息
     public static String BEACONFIRE_JOB_KEY_GROUP = "beaconfire"; //烽火台job_key 对应的group信息

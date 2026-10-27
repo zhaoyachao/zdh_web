@@ -160,7 +160,7 @@ public class EmailJob {
                         "策略名:"+si.getStrategy_context()+",策略Id:"+si.getId()+"\r\n"+
                         "策略组名:"+si.getGroup_context()+",策略组实例ID:"+si.getGroup_instance_id()+"\r\n"+
                         "日期:"+si.getCur_time()+"\r\n"+
-                        "开始时间:"+DateUtil.format(si.getRun_time(), "yyyy-MM-dd HH:mm:ss")+"\r\n";
+                        "开始时间:"+DateUtil.format(si.getRun_time(), Const.DATE_TIME_FORMAT)+"\r\n";
                 alarm(si, "营销策略失败通知: "+si.getStrategy_context(),msg);
                 LogUtil.info(EmailJob.class, "检测失败任务:" + si.getStrategy_context() + ",对应主键:" + si.getId() + ",并完成更新");
             }
@@ -469,7 +469,7 @@ public class EmailJob {
         //执行命令
         try {
             LogUtil.info(EmailJob.class, "email任务当前只支持同步email,异步email暂不支持");
-            JobCommon2.insertLog(tli,"info","email任务当前只支持同步email,异步email暂不支持");
+            JobCommon2.insertLog(tli,"INFO","email任务当前只支持同步email,异步email暂不支持");
             //当前只支持检查文件是否存在 if [ ! -f "/data/filename" ];then echo "文件不存在"; else echo "true"; fi
             //日期替换zdh.date => yyyy-MM-dd 模式
             //日期替换zdh.date.nodash=> yyyyMMdd 模式
@@ -500,10 +500,10 @@ public class EmailJob {
                 throw new Exception("无法识别的email类型,系统只支持txt,html格式");
             }
 
-            JobCommon2.insertLog(tli, "info", "[" + jobType + "] JOB 发送成功");
+            JobCommon2.insertLog(tli, "INFO", "[" + jobType + "] JOB 发送成功");
         } catch (Exception e) {
             LogUtil.error(EmailJob.class, e.getMessage(), e);
-            JobCommon2.insertLog(tli, "error","[" + jobType + "] JOB ,"+ e.getMessage());
+            JobCommon2.insertLog(tli, "ERROR","[" + jobType + "] JOB ,"+ e.getMessage());
             JobCommon2.jobFail(jobType,tli);
             exe_status = false;
         }

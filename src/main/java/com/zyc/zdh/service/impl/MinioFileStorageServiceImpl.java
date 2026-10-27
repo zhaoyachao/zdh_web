@@ -5,6 +5,7 @@ import com.zyc.zdh.entity.FileStorageInfo;
 import com.zyc.zdh.job.SnowflakeIdWorker;
 import com.zyc.zdh.service.FileStorageService;
 import com.zyc.zdh.util.ConfigUtil;
+import com.zyc.zdh.util.Const;
 import com.zyc.zdh.util.LogUtil;
 import com.zyc.zdh.util.MinioUtil;
 import com.zyc.zdh.util.MultipartFileUtil;
@@ -45,7 +46,6 @@ public class MinioFileStorageServiceImpl implements FileStorageService {
 
     private static final String DEFAULT_ENDPOINT = "http://127.0.0.1:9000";
     private static final String DEFAULT_BUCKET = "zdh-files";
-    private static final String STORAGE_TYPE = "minio";
 
     @Autowired
     private FileStorageMapper fileStorageMapper;
@@ -57,7 +57,7 @@ public class MinioFileStorageServiceImpl implements FileStorageService {
 
     @Override
     public String getStorageType() {
-        return "minio";
+        return STORAGE_TYPE_MINIO;
     }
 
     @Override
@@ -104,12 +104,12 @@ public class MinioFileStorageServiceImpl implements FileStorageService {
         info.setOriginal_name(originalName);
         info.setFile_name(fileName);
         info.setFile_path(objectKey);
-        info.setStorage_type(STORAGE_TYPE);
+        info.setStorage_type(STORAGE_TYPE_MINIO);
         info.setFile_size(file.getSize());
         info.setContent_type(file.getContentType());
-        info.setDirectory(StringUtils.isBlank(directory) ? "common" : directory);
+        info.setDirectory(StringUtils.isBlank(directory) ? DIRECTORY_DEFAULT : directory);
         info.setUrl(url);
-        info.setIs_delete("0");
+        info.setIs_delete(Const.NOT_DELETE);
         info.setCreate_time(now);
         info.setUpdate_time(now);
 
@@ -146,7 +146,7 @@ public class MinioFileStorageServiceImpl implements FileStorageService {
         }
 
         // 逻辑删除数据库记录
-        info.setIs_delete("1");
+        info.setIs_delete(Const.DELETE);
         info.setUpdate_time(new Timestamp(System.currentTimeMillis()));
         fileStorageMapper.updateByPrimaryKeySelective(info);
     }

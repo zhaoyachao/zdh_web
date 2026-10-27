@@ -7,6 +7,7 @@ import com.zyc.zdh.dao.primary.SurveyQuestionMapper;
 import com.zyc.zdh.entity.*;
 import com.zyc.zdh.job.SnowflakeIdWorker;
 import com.zyc.zdh.survey.SurveyService;
+import com.zyc.zdh.util.Const;
 import com.zyc.zdh.util.JsonUtil;
 import com.zyc.zdh.util.LogUtil;
 import org.apache.commons.lang3.StringUtils;
@@ -151,7 +152,7 @@ public class SurveyController extends BaseController {
             }
             surveyData.setOwner(getOwner());
             surveyData.setUpdate_time(now);
-            surveyData.setIs_delete("0");
+            surveyData.setIs_delete(Const.NOT_DELETE);
 
             SurveyInfo existSurvey = surveyMapper.selectByPrimaryKey(surveyId);
             if (existSurvey != null) {

@@ -6,6 +6,7 @@ import com.zyc.zdh.entity.QuartzJobInfo;
 import com.zyc.zdh.entity.StrategyGroupInfo;
 import com.zyc.zdh.entity.TaskGroupLogInstance;
 import com.zyc.zdh.entity.TaskLogInstance;
+import com.zyc.zdh.job.JobStatus;
 import com.zyc.zdh.job.JobType;
 import com.zyc.zdh.job.MyJobBean;
 import com.zyc.zdh.job.SnowflakeIdWorker;
@@ -143,7 +144,7 @@ public class QuartzManager2 {
 			jobDataMap.put(MyJobBean.TASK_ID, quartzJobInfo.getJob_id());
 			jobDataMap.put(MyJobBean.TASK_TYPE, JobType.BEACONFIRE.getCode());//烽火台告警
 			jobDataMap.put(MyJobBean.TASK_SCHEDULE_MODE, task_schedule_mode);//调度表达式模式
-			quartzJobInfo.setStatus("running");
+			quartzJobInfo.setStatus(JobStatus.RUNNING.getValue());
 			schedulerFactoryBean.getScheduler().scheduleJob(jobDetail, trigger);
 
 		} catch (SecurityException e) {
@@ -227,7 +228,7 @@ public class QuartzManager2 {
 			JobDataMap jobDataMap = trigger.getJobDataMap();
 			jobDataMap.put(MyJobBean.TASK_ID, quartzJobInfo.getJob_id());
 			jobDataMap.put(MyJobBean.TASK_SCHEDULE_MODE, task_schedule_mode);//调度表达式模式
-			quartzJobInfo.setStatus("running");
+			quartzJobInfo.setStatus(JobStatus.RUNNING.getValue());
 			schedulerFactoryBean.getScheduler().scheduleJob(jobDetail, trigger);
 			//调度器,关闭自动启动
 //			if (!schedulerFactoryBean.getScheduler().isStarted()) {
@@ -297,7 +298,7 @@ public class QuartzManager2 {
 			jobDataMap.put(MyJobBean.TASK_ID, strategyGroupInfo.getId());
 			jobDataMap.put(MyJobBean.TASK_TYPE, "DIGITALMARKET");//智能营销
 			jobDataMap.put(MyJobBean.TASK_SCHEDULE_MODE, task_schedule_mode);//调度表达式模式
-			strategyGroupInfo.setStatus("running");
+			strategyGroupInfo.setStatus(JobStatus.RUNNING.getValue());
 			schedulerFactoryBean.getScheduler().scheduleJob(jobDetail, trigger);
 
 			strategyGroupMapper.updateByPrimaryKeySelective(strategyGroupInfo);
@@ -379,7 +380,7 @@ public class QuartzManager2 {
 	 * @return
 	 */
 	public void reStartTask2(QuartzJobInfo quartzJobInfo) throws Exception {
-		deleteTask(quartzJobInfo,"finish");
+		deleteTask(quartzJobInfo,JobStatus.FINISH.getValue());
 		addTaskToQuartz(quartzJobInfo);
 	}
 
@@ -416,7 +417,7 @@ public class QuartzManager2 {
 			scheduler.deleteJob(jobKey);
 			// 在自己定义的任务表中删除任务,状态删除
 			if(status.equals("")) {
-                status="finish";
+                status=JobStatus.FINISH.getValue();
             }
 			quartzJobInfo.setStatus(status);
 			quartzJobMapper.updateStatus(quartzJobInfo.getJob_id(),status);
@@ -438,7 +439,7 @@ public class QuartzManager2 {
 			qji.setJob_id(tli.getJob_id());
 			// 在自己定义的任务表中删除任务,状态删除
 			if(status.equals("")) {
-                status="finish";
+                status=JobStatus.FINISH.getValue();
             }
 			qji.setStatus(status);
 			quartzJobMapper.updateStatus2(tli.getJob_id(),status,last_status);
@@ -457,7 +458,7 @@ public class QuartzManager2 {
 			scheduler.pauseJob(jobKey);
 			scheduler.deleteJob(jobKey);
 			// 在自己定义的任务表中删除任务,状态删除
-			strategyGroupInfo.setStatus("finish");
+			strategyGroupInfo.setStatus(JobStatus.FINISH.getValue());
 			strategyGroupMapper.updateByPrimaryKeySelective(strategyGroupInfo);
 		} catch (SchedulerException e) {
 			LogUtil.error(this.getClass(), e);
@@ -478,7 +479,7 @@ public class QuartzManager2 {
 			qji.setJob_id(tgli.getJob_id());
 			// 在自己定义的任务表中删除任务,状态删除
 			if(status.equals("")) {
-                status="finish";
+                status=JobStatus.FINISH.getValue();
             }
 			qji.setStatus(status);
 			quartzJobMapper.updateStatus2(tgli.getJob_id(),status,last_status);

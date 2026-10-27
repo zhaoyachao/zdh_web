@@ -7,6 +7,7 @@ import com.zyc.zdh.entity.RETURN_CODE;
 import com.zyc.zdh.entity.ReturnInfo;
 import com.zyc.zdh.entity.ZdhDownloadInfo;
 import com.zyc.zdh.entity.ZdhNginx;
+import com.zyc.zdh.util.Const;
 import com.zyc.zdh.util.LogUtil;
 import com.zyc.zdh.util.SFTPUtil;
 import org.apache.commons.lang3.StringUtils;
@@ -114,7 +115,7 @@ public class ZdhDownController extends BaseController{
         response.setHeader("content-type", "text/html;charset=UTF-8");
         response.setContentType("text/html;charset=UTF-8");
         try {
-            response.setHeader("Content-Disposition", "attachment;filename=" + java.net.URLEncoder.encode(fileName, "UTF-8"));
+            response.setHeader("Content-Disposition", "attachment;filename=" + java.net.URLEncoder.encode(fileName, Const.UTF_8));
         } catch (UnsupportedEncodingException e2) {
             e2.printStackTrace();
         }

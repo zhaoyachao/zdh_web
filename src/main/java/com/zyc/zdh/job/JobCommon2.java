@@ -15,6 +15,7 @@ import com.zyc.zdh.dao.primary.*;
 import com.zyc.zdh.datax_generator.*;
 import com.zyc.zdh.entity.*;
 import com.zyc.zdh.quartz.QuartzManager2;
+import com.zyc.zdh.util.Const;
 import com.zyc.zdh.run.SystemCommandLineRunner;
 import com.zyc.zdh.run.ZdhRunableTask;
 import com.zyc.zdh.run.ZdhThreadFactory;
@@ -98,7 +99,7 @@ public class JobCommon2 {
         QuartzManager2 quartzManager2 = (QuartzManager2) SpringContext.getBean("quartzManager2");
         TaskLogInstanceMapper taskLogInstanceMapper = (TaskLogInstanceMapper) SpringContext.getBean("taskLogInstanceMapper");
         //判断次数,上次任务完成重置次数
-        if (tli.getLast_status() == null || tli.getLast_status().equals("finish")) {
+        if (tli.getLast_status() == null || tli.getLast_status().equals(JobStatus.FINISH.getValue())) {
             tli.setCount(0);
         }
         tli.setCount(tli.getCount() + 1);
@@ -108,21 +109,21 @@ public class JobCommon2 {
 
         if (tli.getPlan_count().trim().equals("-1")) {
             LogUtil.info(JobCommon2.class, "[" + jobType + "] JOB ,当前任务未设置执行次数限制");
-            insertLog(tli, "info", "[" + jobType + "] JOB ,当前任务未设置执行次数限制");
+            insertLog(tli, "INFO", "[" + jobType + "] JOB ,当前任务未设置执行次数限制");
         }
 
         if (!tli.getPlan_count().trim().equals("") && !tli.getPlan_count().trim().equals("-1")) {
             //任务有次数限制,重试多次后仍失败会删除任务
             if (tli.getCount() - 1 > Long.parseLong(tli.getPlan_count().trim())) {
                 LogUtil.info(JobCommon2.class, "[" + jobType + "] JOB 检任务次测到重试数超过限制,删除任务并直接返回结束");
-                insertLog(tli, "info", "[" + jobType + "] JOB 检任务次测到重试数超过限制,删除任务并直接返回结束");
+                insertLog(tli, "INFO", "[" + jobType + "] JOB 检任务次测到重试数超过限制,删除任务并直接返回结束");
                 QuartzJobInfo qji = new QuartzJobInfo();
                 qji.setJob_id(tli.getJob_id());
                 qji.setEtl_task_id(tli.getEtl_task_id());
-                quartzManager2.deleteTask(tli, "finish", "error");
+                quartzManager2.deleteTask(tli, JobStatus.FINISH.getValue(), JobStatus.ERROR.getValue());
                 quartzJobMapper.updateLastStatus(tli.getJob_id(), "error");
 
-                insertLog(tli, "info", "[" + jobType + "] JOB ,结束调度任务");
+                insertLog(tli, "INFO", "[" + jobType + "] JOB ,结束调度任务");
                 tli.setStatus(JobStatus.ERROR.getValue());
                 updateTaskLog(tli, taskLogInstanceMapper);
                 return true;
@@ -190,7 +191,7 @@ public class JobCommon2 {
             throw new Exception("[单源任务]无法找到对应的[输出]数据源,任务id:" + etl_task_id + ",数据源id:" + data_sources_choose_output);
         }
 
-        if (dataSourcesInfoInput.getData_source_type() != null && dataSourcesInfoInput.getData_source_type().equals("外部上传")) {
+        if (dataSourcesInfoInput.getData_source_type() != null && dataSourcesInfoInput.getData_source_type().equals(Const.DATA_SOURCE_TYPE_EXTERNAL_UPLOAD)) {
             //获取文件服务器信息 配置到数据源选项
             ZdhNginx zdhNginx = zdhNginxMapper.selectByOwner(dataSourcesInfoInput.getOwner());
             if (zdhNginx != null && !zdhNginx.getHost().equals("")) {
@@ -200,7 +201,7 @@ public class JobCommon2 {
             }
         }
 
-        if (dataSourcesInfoOutput.getData_source_type() != null && dataSourcesInfoOutput.getData_source_type().equals("外部下载")) {
+        if (dataSourcesInfoOutput.getData_source_type() != null && dataSourcesInfoOutput.getData_source_type().equals(Const.DATA_SOURCE_TYPE_EXTERNAL_DOWNLOAD)) {
             //获取文件服务器信息 配置到数据源选项
             ZdhNginx zdhNginx = zdhNginxMapper.selectByOwner(dataSourcesInfoOutput.getOwner());
             if(zdhNginx == null){
@@ -267,7 +268,7 @@ public class JobCommon2 {
                 dataSourcesInfoOutput = new DataSourcesInfo();
             }
 
-            if (dataSourcesInfoOutput.getData_source_type() != null && dataSourcesInfoOutput.getData_source_type().equals("外部下载")) {
+            if (dataSourcesInfoOutput.getData_source_type() != null && dataSourcesInfoOutput.getData_source_type().equals(Const.DATA_SOURCE_TYPE_EXTERNAL_DOWNLOAD)) {
                 //获取文件服务器信息 配置到数据源选项
                 ZdhNginx zdhNginx = zdhNginxMapper.selectByOwner(dataSourcesInfoOutput.getOwner());
                 if(zdhNginx == null){
@@ -317,7 +318,7 @@ public class JobCommon2 {
                     JobCommon2.insertLog(tli, "ERROR", "[多源任务]无法找到对应的[输入]数据源,任务id:" + etl_task_id + ",数据源id:" + data_sources_choose_input);
                     throw new Exception("[多源任务]无法找到对应的[输入]数据源,任务id:" + etl_task_id + ",数据源id:" + data_sources_choose_input);
                 }
-                if (dataSourcesInfoInput.getData_source_type().equals("外部上传")) {
+                if (dataSourcesInfoInput.getData_source_type().equals(Const.DATA_SOURCE_TYPE_EXTERNAL_UPLOAD)) {
                     //获取文件服务器信息 配置到数据源选项
                     ZdhNginx zdhNginx = zdhNginxMapper.selectByOwner(dataSourcesInfoInput.getOwner());
                     if (zdhNginx != null && !zdhNginx.getHost().equals("")) {
@@ -374,7 +375,7 @@ public class JobCommon2 {
                 //throw new Exception("[SQL]无法找到对应的[输出]数据源,任务id:" + etl_task_id+",数据源id:"+data_sources_choose_output);
             }
 
-            if (dataSourcesInfoOutput.getData_source_type() != null && dataSourcesInfoOutput.getData_source_type().equals("外部下载")) {
+            if (dataSourcesInfoOutput.getData_source_type() != null && dataSourcesInfoOutput.getData_source_type().equals(Const.DATA_SOURCE_TYPE_EXTERNAL_DOWNLOAD)) {
                 //获取文件服务器信息 配置到数据源选项
                 ZdhNginx zdhNginx = zdhNginxMapper.selectByOwner(dataSourcesInfoOutput.getOwner());
                 if (zdhNginx != null && !zdhNginx.getHost().equals("")) {
@@ -473,7 +474,7 @@ public class JobCommon2 {
                 LogUtil.info(JobCommon2.class, "无法找到对应的数据源,任务id:" + etl_task_id + ",数据源id:" + data_sources_choose_output);
                 throw new Exception("无法找到对应的数据源,任务id:" + etl_task_id + ",数据源id:" + data_sources_choose_output);
             }
-            if (dataSourcesInfoOutput.getData_source_type() != null && dataSourcesInfoOutput.getData_source_type().equals("外部下载")) {
+            if (dataSourcesInfoOutput.getData_source_type() != null && dataSourcesInfoOutput.getData_source_type().equals(Const.DATA_SOURCE_TYPE_EXTERNAL_DOWNLOAD)) {
                 //获取文件服务器信息 配置到数据源选项
                 ZdhNginx zdhNginx = zdhNginxMapper.selectByOwner(dataSourcesInfoOutput.getOwner());
                 if (zdhNginx != null && !zdhNginx.getHost().equals("")) {
@@ -526,7 +527,7 @@ public class JobCommon2 {
                     LogUtil.info(JobCommon2.class, "无法找到对应的数据源,任务id:" + etl_task_id + ",数据源id:" + data_sources_choose_input);
                     throw new Exception("无法找到对应的数据源,任务id:" + etl_task_id + ",数据源id:" + data_sources_choose_input);
                 }
-                if (dataSourcesInfoInput.getData_source_type().equals("外部上传")) {
+                if (dataSourcesInfoInput.getData_source_type().equals(Const.DATA_SOURCE_TYPE_EXTERNAL_UPLOAD)) {
                     //获取文件服务器信息 配置到数据源选项
                     ZdhNginx zdhNginx = zdhNginxMapper.selectByOwner(dataSourcesInfoInput.getOwner());
                     if (zdhNginx != null && !zdhNginx.getHost().equals("")) {
@@ -565,7 +566,7 @@ public class JobCommon2 {
                     }
 
 
-                    if (dataSourcesInfoInput.getData_source_type().equals("外部上传")) {
+                    if (dataSourcesInfoInput.getData_source_type().equals(Const.DATA_SOURCE_TYPE_EXTERNAL_UPLOAD)) {
                         //获取文件服务器信息 配置到数据源选项
                         ZdhNginx zdhNginx = zdhNginxMapper.selectByOwner(dataSourcesInfoInput.getOwner());
                         if (zdhNginx != null && !zdhNginx.getHost().equals("")) {
@@ -665,7 +666,7 @@ public class JobCommon2 {
             throw new Exception("[申请源任务]无法找到对应的[输出]数据源,任务id:" + etl_task_id + ",数据源id:" + data_sources_choose_output);
         }
 
-        if (dataSourcesInfoOutput.getData_source_type() != null && dataSourcesInfoOutput.getData_source_type().equals("外部下载")) {
+        if (dataSourcesInfoOutput.getData_source_type() != null && dataSourcesInfoOutput.getData_source_type().equals(Const.DATA_SOURCE_TYPE_EXTERNAL_DOWNLOAD)) {
             //获取文件服务器信息 配置到数据源选项
             ZdhNginx zdhNginx = zdhNginxMapper.selectByOwner(dataSourcesInfoOutput.getOwner());
             if (zdhNginx != null && !zdhNginx.getHost().equals("")) {
@@ -773,7 +774,7 @@ public class JobCommon2 {
                 //throw new Exception("[SQL]无法找到对应的[输出]数据源,任务id:" + etl_task_id+",数据源id:"+data_sources_choose_output);
             }
 
-            if (dataSourcesInfoOutput.getData_source_type() != null && dataSourcesInfoOutput.getData_source_type().equals("外部下载")) {
+            if (dataSourcesInfoOutput.getData_source_type() != null && dataSourcesInfoOutput.getData_source_type().equals(Const.DATA_SOURCE_TYPE_EXTERNAL_DOWNLOAD)) {
                 //获取文件服务器信息 配置到数据源选项
                 ZdhNginx zdhNginx = zdhNginxMapper.selectByOwner(dataSourcesInfoOutput.getOwner());
                 if (zdhNginx != null && !zdhNginx.getHost().equals("")) {
@@ -910,7 +911,7 @@ public class JobCommon2 {
             }
             DataSourcesInfo dataSourcesInfoOutput = null;
 
-            if (dataSourcesInfoInput.getData_source_type() != null && dataSourcesInfoInput.getData_source_type().equals("外部上传")) {
+            if (dataSourcesInfoInput.getData_source_type() != null && dataSourcesInfoInput.getData_source_type().equals(Const.DATA_SOURCE_TYPE_EXTERNAL_UPLOAD)) {
                 //获取文件服务器信息 配置到数据源选项
                 ZdhNginx zdhNginx = zdhNginxMapper.selectByOwner(dataSourcesInfoInput.getOwner());
                 if (zdhNginx != null && !zdhNginx.getHost().equals("")) {
@@ -1119,7 +1120,7 @@ public class JobCommon2 {
                 ",{{zdh_date_time}}=> yyyy-MM-dd HH:mm:ss,{{zdh_year}}=> yyyy年,{{zdh_month}}=> 月,{{zdh_day}}=> 日," +
                 "{{zdh_hour}}=>24小时制,{{zdh_minute}}=>分钟,{{zdh_second}}=>秒,{{zdh_time}}=>时间戳, 更多参数可参考【系统内置参数】点击链接查看具体使用例子";
         LogUtil.info(JobCommon2.class, msg);
-        insertLog(tli, "info", msg);
+        insertLog(tli, "INFO", msg);
         Timestamp cur_time = tli.getCur_time();
         String date_nodash = DateUtil.formatNodash(cur_time);
         String date_time = DateUtil.formatTime(cur_time);
@@ -1165,7 +1166,7 @@ public class JobCommon2 {
 
             String msg = "目前支持日期操作: {{add_day('2021-12-01 00:00:00', 1)}} => 2021-12-02 00:00:00 ,{{add_hour('2021-12-01 00:00:00', 1)}} => 2021-12-01 01:00:00,{{add_minute('2021-12-01 00:00:00', 1)}} => 2021-12-01 00:01:00, 更多高级函数, 可参考【系统内置参数】点击链接查看具体使用例子";
             LogUtil.info(JobCommon2.class, msg);
-            insertLog(tli, "info", msg);
+            insertLog(tli, "INFO", msg);
 
             map.forEach((k, v) -> {
                 LogUtil.info(JobCommon2.class, "key:" + k + ",value:" + v);
@@ -1714,7 +1715,7 @@ public class JobCommon2 {
                     updateTaskLog(tli, tlim);
                     boolean rs = ssh_exec(tli, zdhSshInfo);
                     if (rs) {
-                        tli.setLast_status("finish");
+                        tli.setLast_status(JobStatus.FINISH.getValue());
                         //此处是按照同步方式设计的,如果执行的命令是异步命令那些需要用户自己维护这个状态
                         tli.setStatus(JobStatus.FINISH.getValue());
                         tli.setProcess(ProcessEnum.FINISH);
@@ -1754,7 +1755,7 @@ public class JobCommon2 {
                         insertLog(tli, "INFO", "FLINK 任务,判断当前集群为windows, 将使用本地shell命令方式执行");
                         String cmd = zdhFlinkSqlInfo.getEtlTaskFlinkInfo().getCommand();
                         Map result = CommandUtils.exeCommand2(tli, "cmd.exe", "/c", cmd, "GBK");
-                        if (result.get("result").toString().equalsIgnoreCase("success")) {
+                        if (result.get("result").toString().equalsIgnoreCase(CommandUtils.RESULT_SUCCESS)) {
 //                            tli.setStatus(JobStatus.FINISH.getValue());
 //                            tli.setProcess("100");
 //                            tli.setUpdate_time(new Timestamp(System.currentTimeMillis()));
@@ -1808,7 +1809,7 @@ public class JobCommon2 {
                     updateTaskLog(tli, tlim);
                     boolean rs = datax_exec(tli, zdhDataxInfo);
                     if (rs) {
-                        tli.setLast_status("finish");
+                        tli.setLast_status(JobStatus.FINISH.getValue());
                         //此处是按照同步方式设计的,如果执行的命令是异步命令那些需要用户自己维护这个状态
                         tli.setStatus(JobStatus.FINISH.getValue());
                         tli.setProcess(ProcessEnum.FINISH);
@@ -1827,7 +1828,7 @@ public class JobCommon2 {
                     //todo 未完成
                     boolean rs = unstructure_exec(tli, zdhUnstructureInfo);
                     if (rs) {
-                        tli.setLast_status("finish");
+                        tli.setLast_status(JobStatus.FINISH.getValue());
                         //此处是按照同步方式设计的,如果执行的命令是异步命令那些需要用户自己维护这个状态
                         tli.setStatus(JobStatus.FINISH.getValue());
                         tli.setProcess(ProcessEnum.FINISH);
@@ -1844,7 +1845,7 @@ public class JobCommon2 {
                     updateTaskLog(tli, tlim);
                     boolean rs = datax_auto_exec(tli, zdhDataxAutoInfo);
                     if (rs) {
-                        tli.setLast_status("finish");
+                        tli.setLast_status(JobStatus.FINISH.getValue());
                         //此处是按照同步方式设计的,如果执行的命令是异步命令那些需要用户自己维护这个状态
                         tli.setStatus(JobStatus.FINISH.getValue());
                         tli.setProcess(ProcessEnum.FINISH);
@@ -1861,7 +1862,7 @@ public class JobCommon2 {
                     updateTaskLog(tli, tlim);
                     boolean rs = KettleJob.kettleCommand(tli, zdhKettleAutoInfo);
                     if (rs) {
-                        tli.setLast_status("finish");
+                        tli.setLast_status(JobStatus.FINISH.getValue());
                         //此处是按照同步方式设计的,如果执行的命令是异步命令那些需要用户自己维护这个状态
                         tli.setStatus(JobStatus.FINISH.getValue());
                         tli.setProcess(ProcessEnum.FINISH);
@@ -2098,7 +2099,7 @@ public class JobCommon2 {
                 }
                 long t2 = System.currentTimeMillis();
                 insertLog(tli, "DEBUG", "[调度平台]:DATAX,DATAX任务执行结束,耗时:" + (t2 - t1) / 1000 + "s");
-                if (result.get("result").equals("success")) {
+                if (result.get("result").equals(CommandUtils.RESULT_SUCCESS)) {
                     return true;
                 }
                 return false;
@@ -2231,7 +2232,7 @@ public class JobCommon2 {
                 }
                 long t2 = System.currentTimeMillis();
                 insertLog(tli, "DEBUG", "[调度平台]:DATAX,DATAX任务执行结束,耗时:" + (t2 - t1) / 1000 + "s");
-                if (result.get("result").equals("success")) {
+                if (result.get("result").equals(CommandUtils.RESULT_SUCCESS)) {
                     return true;
                 }
                 return false;
@@ -2526,7 +2527,7 @@ public class JobCommon2 {
                 FSDataOutputStream fsDataOutputStream = fs.create(hdfsWritePath,true);
 
                 BufferedWriter bufferedWriter = new BufferedWriter(new OutputStreamWriter(fsDataOutputStream, StandardCharsets.UTF_8));
-                bufferedWriter.write(IOUtils.toString(file, "UTF-8"));
+                bufferedWriter.write(IOUtils.toString(file, Const.UTF_8));
                 bufferedWriter.newLine();
                 bufferedWriter.close();
             }
@@ -2903,13 +2904,13 @@ public class JobCommon2 {
 
             } catch (Exception e) {
                 LogUtil.error(JobCommon2.class, e);
-                insertLog(tli, "error", "JDBC依赖检查异常," + e.getMessage());
+                insertLog(tli, "ERROR", "JDBC依赖检查异常," + e.getMessage());
                 jobFail(tli.getJob_type(), tli);
                 return false;
             }
 
         } else {
-            insertLog(tli, "error", "请检查jdbc链接需要的基础参数是否缺少");
+            insertLog(tli, "ERROR", "请检查jdbc链接需要的基础参数是否缺少");
             jobFail(tli.getJob_type(), tli);
         }
 
@@ -2949,7 +2950,7 @@ public class JobCommon2 {
         boolean result = true;
         try {
             LogUtil.info(JobCommon2.class, "[" + jobType + "] JOB ,开始连接hadoop,参数url:" + fs_defaultFS + ",用户:" + hadoop_user_name + " ,路径:" + path_str);
-            insertLog(tli, "info", "[" + jobType + "] JOB ,开始连接hadoop,参数url:" + fs_defaultFS + ",用户:" + hadoop_user_name + " ,路径:" + path_str);
+            insertLog(tli, "INFO", "[" + jobType + "] JOB ,开始连接hadoop,参数url:" + fs_defaultFS + ",用户:" + hadoop_user_name + " ,路径:" + path_str);
             FileSystem fs = FileSystem.getLocal(conf);
             if (!StringUtils.isEmpty(fs_defaultFS)) {
                 fs = FileSystem.get(new URI(fs_defaultFS), conf, hadoop_user_name);
@@ -2960,17 +2961,17 @@ public class JobCommon2 {
             }
 
             if (!StringUtils.isEmpty(hdfs_mode) && hdfs_mode.equalsIgnoreCase("0")) {
-                insertLog(tli, "info", "[" + jobType + "] JOB , 开始检查文件:" + path_str + " ,是否存在");
+                insertLog(tli, "INFO", "[" + jobType + "] JOB , 开始检查文件:" + path_str + " ,是否存在");
                 result = fs.exists(new Path(path_str));
 
             } else if (!StringUtils.isEmpty(hdfs_mode) && hdfs_mode.equalsIgnoreCase("1")) {
-                insertLog(tli, "info", "[" + jobType + "] JOB , 开始生成文件:" + path_str);
+                insertLog(tli, "INFO", "[" + jobType + "] JOB , 开始生成文件:" + path_str);
                 result = fs.createNewFile(new Path(path_str));
             }
             if (result) {
-                insertLog(tli, "info", "[" + jobType + "] JOB , 完成检查文件/生成文件:" + path_str);
+                insertLog(tli, "INFO", "[" + jobType + "] JOB , 完成检查文件/生成文件:" + path_str);
             } else {
-                insertLog(tli, "info", "[" + jobType + "] JOB , 检查文件/生成文件:" + path_str + ", 未完成,将再次检查/生成");
+                insertLog(tli, "INFO", "[" + jobType + "] JOB , 检查文件/生成文件:" + path_str + ", 未完成,将再次检查/生成");
             }
             return result;
 
@@ -3006,20 +3007,20 @@ public class JobCommon2 {
     public static boolean runTimeSeq(String jobType, String task_logs_id, boolean exe_status, TaskLogInstance tli) {
 
         LogUtil.info(JobCommon2.class, "[" + jobType + "] JOB,任务模式为[时间序列]");
-        insertLog(tli, "info", "[" + jobType + "] JOB,任务模式为[时间序列]");
+        insertLog(tli, "INFO", "[" + jobType + "] JOB,任务模式为[时间序列]");
 
         TaskLogInstanceMapper tlim = (TaskLogInstanceMapper) SpringContext.getBean("taskLogInstanceMapper");
         LogUtil.info(JobCommon2.class, "[" + jobType + "] JOB ,调度命令执行成功,准备发往任务到后台ETL执行");
-        insertLog(tli, "info", "[" + jobType + "] JOB ,调度命令执行成功,准备发往任务到后台ETL执行");
+        insertLog(tli, "INFO", "[" + jobType + "] JOB ,调度命令执行成功,准备发往任务到后台ETL执行");
         exe_status = sendZdh(task_logs_id, "[" + jobType + "]", exe_status, tli);
 
         if (exe_status) {
             LogUtil.info(JobCommon2.class, "[" + jobType + "] JOB ,执行命令成功");
-            insertLog(tli, "info", "[" + jobType + "] JOB ,执行命令成功");
+            insertLog(tli, "INFO", "[" + jobType + "] JOB ,执行命令成功");
 
             if (tli.getEnd_time() == null) {
                 LogUtil.info(JobCommon2.class, "[" + jobType + "] JOB ,结束日期为空设置当前日期为结束日期");
-                insertLog(tli, "info", "[" + jobType + "] JOB ,结束日期为空设置当前日期为结束日期");
+                insertLog(tli, "INFO", "[" + jobType + "] JOB ,结束日期为空设置当前日期为结束日期");
                 tli.setEnd_time(new Timestamp(System.currentTimeMillis()));
             }
 
@@ -3040,32 +3041,32 @@ public class JobCommon2 {
      */
     public static boolean runOnce(String jobType, String task_logs_id, boolean exe_status, TaskLogInstance tli) {
         LogUtil.info(JobCommon2.class, "[" + jobType + "] JOB,任务模式为[ONCE]");
-        insertLog(tli, "info", "[" + jobType + "] JOB,任务模式为[ONCE]");
+        insertLog(tli, "INFO", "[" + jobType + "] JOB,任务模式为[ONCE]");
 
         QuartzManager2 quartzManager2 = (QuartzManager2) SpringContext.getBean("quartzManager2");
         TaskLogInstanceMapper tlim = (TaskLogInstanceMapper) SpringContext.getBean("taskLogInstanceMapper");
         LogUtil.info(JobCommon2.class, "[" + jobType + "] JOB ,调度命令执行成功,准备发往任务到后台ETL执行");
-        insertLog(tli, "info", "[" + jobType + "] JOB ,调度命令执行成功,准备发往任务到后台ETL执行");
+        insertLog(tli, "INFO", "[" + jobType + "] JOB ,调度命令执行成功,准备发往任务到后台ETL执行");
         exe_status = sendZdh(task_logs_id, "[" + jobType + "]", exe_status, tli);
 
         if (exe_status) {
             LogUtil.info(JobCommon2.class, "[" + jobType + "] JOB ,执行命令成功");
-            insertLog(tli, "info", "[" + jobType + "] JOB ,执行命令成功");
+            insertLog(tli, "INFO", "[" + jobType + "] JOB ,执行命令成功");
 
             if (tli.getEnd_time() == null) {
                 LogUtil.info(JobCommon2.class, "[" + jobType + "] JOB ,结束日期为空设置当前日期为结束日期");
-                insertLog(tli, "info", "[" + jobType + "] JOB ,结束日期为空设置当前日期为结束日期");
+                insertLog(tli, "INFO", "[" + jobType + "] JOB ,结束日期为空设置当前日期为结束日期");
                 tli.setEnd_time(new Timestamp(System.currentTimeMillis()));
             }
-            tli.setStatus("finish");
+            tli.setStatus(JobStatus.FINISH.getValue());
             //插入日志
             LogUtil.info(JobCommon2.class, "[" + jobType + "] JOB ,结束调度任务");
-            insertLog(tli, "info", "[" + jobType + "] JOB ,结束调度任务");
+            insertLog(tli, "INFO", "[" + jobType + "] JOB ,结束调度任务");
 
         } else {
             setJobLastStatus(tli, task_logs_id, tlim);
         }
-        quartzManager2.deleteTask(tli, "finish", "finish");
+        quartzManager2.deleteTask(tli, JobStatus.FINISH.getValue(), JobStatus.FINISH.getValue());
         return exe_status;
     }
 
@@ -3080,11 +3081,11 @@ public class JobCommon2 {
      */
     public static boolean runRepeat(String jobType, String task_logs_id, boolean exe_status, TaskLogInstance tli) {
         LogUtil.info(JobCommon2.class, "[" + jobType + "] JOB,任务模式为[重复执行模式]");
-        insertLog(tli, "info", "[" + jobType + "] JOB,任务模式为[重复执行模式]");
+        insertLog(tli, "INFO", "[" + jobType + "] JOB,任务模式为[重复执行模式]");
 
         TaskLogInstanceMapper tlim = (TaskLogInstanceMapper) SpringContext.getBean("taskLogInstanceMapper");
         LogUtil.info(JobCommon2.class, "[" + jobType + "] JOB ,调度命令执行成功,准备发往任务到后台ETL执行");
-        insertLog(tli, "info", "[" + jobType + "] JOB ,调度命令执行成功,准备发往任务到后台ETL执行");
+        insertLog(tli, "INFO", "[" + jobType + "] JOB ,调度命令执行成功,准备发往任务到后台ETL执行");
         exe_status = sendZdh(task_logs_id, "[" + jobType + "]", exe_status, tli);
         if (exe_status) {
             LogUtil.info(JobCommon2.class, "[" + jobType + "] JOB ,执行命令成功");
@@ -3111,7 +3112,7 @@ public class JobCommon2 {
         QuartzManager2 quartzManager2 = (QuartzManager2) SpringContext.getBean("quartzManager2");
         TaskLogInstanceMapper tlim = (TaskLogInstanceMapper) SpringContext.getBean("taskLogInstanceMapper");
         LogUtil.info(JobCommon2.class, "[" + jobType + "] JOB ,调度命令执行失败未能发往任务到后台ETL执行");
-        insertLog(tli, "info", "[" + jobType + "] JOB ,调度命令执行失败未能发往任务到后台ETL执行");
+        insertLog(tli, "INFO", "[" + jobType + "] JOB ,调度命令执行失败未能发往任务到后台ETL执行");
         String msg = "[" + jobType + "] JOB ,调度命令执行失败未能发往任务到后台ETL执行,重试次数已达到最大,状态设置为error";
         String status = "error";
         if (tli.getPlan_count().equalsIgnoreCase("-1") || Long.parseLong(tli.getPlan_count()) > tli.getCount()) {
@@ -3603,8 +3604,8 @@ public class JobCommon2 {
             }
 
             boolean if_end = true;
-            Timestamp st = new Timestamp(DateUtil.pase(start_time, "yyyy-MM-dd HH:mm:ss").getTime());
-            Timestamp end = new Timestamp(DateUtil.pase(end_time, "yyyy-MM-dd HH:mm:ss").getTime());
+            Timestamp st = new Timestamp(DateUtil.pase(start_time, Const.DATE_TIME_FORMAT).getTime());
+            Timestamp end = new Timestamp(DateUtil.pase(end_time, Const.DATE_TIME_FORMAT).getTime());
             dates.add(st);
             while (if_end) {
                 st = DateUtil.add(st, dateType, num);
@@ -3617,7 +3618,7 @@ public class JobCommon2 {
         } else {
             CronTriggerImpl cronTriggerImpl = new CronTriggerImpl();
             cronTriggerImpl.setCronExpression(expr);//这里写要准备猜测的cron表达式
-            dates = TriggerUtils.computeFireTimesBetween(cronTriggerImpl, null, DateUtil.pase(start_time, "yyyy-MM-dd HH:mm:ss"), DateUtil.pase(end_time, "yyyy-MM-dd HH:mm:ss"));
+            dates = TriggerUtils.computeFireTimesBetween(cronTriggerImpl, null, DateUtil.pase(start_time, Const.DATE_TIME_FORMAT), DateUtil.pase(end_time, Const.DATE_TIME_FORMAT));
         }
 
         if (use_quartz_time.equalsIgnoreCase("on")) {

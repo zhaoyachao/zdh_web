@@ -36,14 +36,14 @@ public class QuartzJobInfo extends BaseProductAndDimGroupAuthInfo implements Ser
     /**
      * 开始时间
      */
-    @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss")
-    @JsonFormat(pattern="yyyy-MM-dd HH:mm:ss",timezone = "GMT+8")
+    @DateTimeFormat(pattern = Const.DATE_TIME_FORMAT)
+    @JsonFormat(pattern=Const.DATE_TIME_FORMAT,timezone = Const.TIMEZONE_GMT8)
     private Timestamp start_time;// 起始时间
     /**
      * 结束时间
      */
-    @JsonFormat(pattern="yyyy-MM-dd HH:mm:ss",timezone = "GMT+8")
-    @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    @JsonFormat(pattern=Const.DATE_TIME_FORMAT,timezone = Const.TIMEZONE_GMT8)
+    @DateTimeFormat(pattern = Const.DATE_TIME_FORMAT)
     private Timestamp end_time;// 结束时间
     /**
      * 步长(自定义调度间隔)
@@ -73,14 +73,14 @@ public class QuartzJobInfo extends BaseProductAndDimGroupAuthInfo implements Ser
     /**
      * 上次任务执行时间
      */
-    @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss")
-    @JsonFormat(pattern="yyyy-MM-dd HH:mm:ss",timezone = "GMT+8")
+    @DateTimeFormat(pattern = Const.DATE_TIME_FORMAT)
+    @JsonFormat(pattern=Const.DATE_TIME_FORMAT,timezone = Const.TIMEZONE_GMT8)
     private Timestamp last_time;// 上次任务执行时间,
     /**
      * 下次执行时间
      */
-    @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss")
-    @JsonFormat(pattern="yyyy-MM-dd HH:mm:ss",timezone = "GMT+8")
+    @DateTimeFormat(pattern = Const.DATE_TIME_FORMAT)
+    @JsonFormat(pattern=Const.DATE_TIME_FORMAT,timezone = Const.TIMEZONE_GMT8)
     private Timestamp next_time;// 下次任务执行时间,
     /**
      * quartz表达式

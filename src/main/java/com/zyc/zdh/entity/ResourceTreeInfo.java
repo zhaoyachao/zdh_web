@@ -1,6 +1,7 @@
 package com.zyc.zdh.entity;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
+import com.zyc.zdh.util.Const;
 import com.zyc.zdh.util.JsonUtil;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -65,15 +66,15 @@ public class ResourceTreeInfo extends BaseProductAuthInfo{
  	/**
  	* 创建时间
  	*/
-	@DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss")
-	@JsonFormat(pattern="yyyy-MM-dd HH:mm:ss",timezone = "GMT+8")
+	@DateTimeFormat(pattern = Const.DATE_TIME_FORMAT)
+	@JsonFormat(pattern=Const.DATE_TIME_FORMAT,timezone = Const.TIMEZONE_GMT8)
 	@Column(updatable = false)
    	private Timestamp create_time;
  	/**
  	* 修改时间
  	*/
-	@DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss")
-	@JsonFormat(pattern="yyyy-MM-dd HH:mm:ss",timezone = "GMT+8")
+	@DateTimeFormat(pattern = Const.DATE_TIME_FORMAT)
+	@JsonFormat(pattern=Const.DATE_TIME_FORMAT,timezone = Const.TIMEZONE_GMT8)
    	private Timestamp update_time;
 
 	/**

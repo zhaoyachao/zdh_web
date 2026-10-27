@@ -100,7 +100,7 @@ public class RequestLimitInterceptor implements HandlerInterceptor {
                 if (request.getMethod().equalsIgnoreCase("get")) {
                     response.sendRedirect(request.getContextPath() + "/403");
                 } else {
-                    response.setCharacterEncoding("UTF-8");
+                    response.setCharacterEncoding(Const.UTF_8);
                     response.getWriter().write(ReturnInfo.createInfo(RETURN_CODE.FAIL.getCode(), "命中IP/用户黑名单,禁止访问", "命中IP/用户黑名单,禁止访问"));
                 }
                 return false;
@@ -110,7 +110,7 @@ public class RequestLimitInterceptor implements HandlerInterceptor {
         }catch (Exception e){
             try {
                 response.setStatus(HttpServletResponse.SC_FORBIDDEN);
-                response.setCharacterEncoding("UTF-8");
+                response.setCharacterEncoding(Const.UTF_8);
                 response.getWriter().write("服务异常");
             } catch (IOException ex) {
                 ex.printStackTrace();
@@ -139,7 +139,7 @@ public class RequestLimitInterceptor implements HandlerInterceptor {
                 if (request.getMethod().equalsIgnoreCase("get")) {
                     response.sendRedirect(request.getContextPath() + "/503");
                 } else {
-                    response.setCharacterEncoding("UTF-8");
+                    response.setCharacterEncoding(Const.UTF_8);
                     response.getWriter().write(ReturnInfo.createInfo(RETURN_CODE.FAIL.getCode(), "系统维护中", "系统维护中"));
                 }
                 return false;
@@ -149,7 +149,7 @@ public class RequestLimitInterceptor implements HandlerInterceptor {
         }catch (Exception e){
             try {
                 response.setStatus(HttpServletResponse.SC_FORBIDDEN);
-                response.setCharacterEncoding("UTF-8");
+                response.setCharacterEncoding(Const.UTF_8);
                 response.getWriter().write("服务异常");
             } catch (IOException ex) {
                 ex.printStackTrace();
@@ -181,7 +181,7 @@ public class RequestLimitInterceptor implements HandlerInterceptor {
         }catch (Exception e){
             try {
                 response.setStatus(HttpServletResponse.SC_FORBIDDEN);
-                response.setCharacterEncoding("UTF-8");
+                response.setCharacterEncoding(Const.UTF_8);
                 response.getWriter().write("服务异常");
             } catch (IOException ex) {
                 ex.printStackTrace();

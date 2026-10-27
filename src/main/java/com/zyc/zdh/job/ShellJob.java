@@ -27,7 +27,7 @@ public class ShellJob extends JobCommon2 {
         //执行命令
         try {
             LogUtil.info(ShellJob.class, "shell任务当前只支持同步shell,异步shell暂不支持");
-            insertLog(tli,"info","shell任务当前只支持同步shell,异步shell暂不支持");
+            insertLog(tli,"INFO","shell任务当前只支持同步shell,异步shell暂不支持");
             //当前只支持检查文件是否存在 if [ ! -f "/data/filename" ];then echo "文件不存在"; else echo "true"; fi
             //日期替换zdh.date => yyyy-MM-dd 模式
             //日期替换zdh.date.nodash=> yyyyMMdd 模式
@@ -37,17 +37,17 @@ public class ShellJob extends JobCommon2 {
 
             if(tli.getJump_script()!=null && tli.getJump_script().equalsIgnoreCase(Const.ON)){
                 LogUtil.info(ShellJob.class, "跳过脚本验证");
-                insertLog(tli,"info","跳过脚本验证");
+                insertLog(tli,"INFO","跳过脚本验证");
                 return exe_status;
             }
 
             if (!tli.getCommand().trim().equals("")) {
                 LogUtil.info(ShellJob.class, "[" + jobType + "] JOB ,COMMAND:" + tli.getCommand());
-                insertLog(tli, "info", "[" + jobType + "] JOB ,COMMAND:" + tli.getCommand());
+                insertLog(tli, "INFO", "[" + jobType + "] JOB ,COMMAND:" + tli.getCommand());
                 Map result = new HashMap<String,String>();
-                result.put("result", "fail");
+                result.put("result", CommandUtils.RESULT_FAIL);
                 if (tli.getCommand().trim().equals("")) {
-                    result.put("result", "success");
+                    result.put("result", CommandUtils.RESULT_SUCCESS);
                 } else {
                     String system = System.getProperty("os.name");
                     String command=jj.render(tli.getCommand(), jinJavaParam);
@@ -66,7 +66,7 @@ public class ShellJob extends JobCommon2 {
                     //脚本执行
                     if (tli.getIs_script() != null && tli.getIs_script().equals("true")) {
                         LogUtil.info(ShellJob.class, "[" + jobType + "] JOB ,以脚本方式执行");
-                        insertLog(tli, "info", "[" + jobType + "] JOB ,以脚本方式执行");
+                        insertLog(tli, "INFO", "[" + jobType + "] JOB ,以脚本方式执行");
                         String fileName = System.currentTimeMillis() + "";
                         if (system.toLowerCase().startsWith("win")) {
                             fileName = fileName + ".bat";
@@ -88,7 +88,7 @@ public class ShellJob extends JobCommon2 {
                         file2.setWritable(true,false);
                         LogUtil.info(ShellJob.class, "生成脚本临时文件:" + file2.getAbsolutePath());
                         LogUtil.info(ShellJob.class, "脚本内容:" + line + newcommand);
-                        BufferedWriter fileWritter = new BufferedWriter(new OutputStreamWriter(new FileOutputStream(file2.getAbsolutePath(), true), "UTF-8"));
+                        BufferedWriter fileWritter = new BufferedWriter(new OutputStreamWriter(new FileOutputStream(file2.getAbsolutePath(), true), Const.UTF_8));
                         fileWritter.write(newcommand);
                         fileWritter.close();
                         LogUtil.info(ShellJob.class, "当前系统为:" + system + ",command:" + newcommand);
@@ -100,9 +100,9 @@ public class ShellJob extends JobCommon2 {
                     } else {
                         //命令行执行
                         LogUtil.info(ShellJob.class, "[" + jobType + "] JOB ,以命令行方式执行");
-                        insertLog(tli, "info", "[" + jobType + "] JOB ,以命令行方式执行");
+                        insertLog(tli, "INFO", "[" + jobType + "] JOB ,以命令行方式执行");
                         LogUtil.info(ShellJob.class, "当前系统为:" + system + ",command:" + newcommand + ",命令行方式执行;");
-                        insertLog(tli, "info", "[" + jobType + "] JOB ,当前系统为:" + system+",command:"+newcommand+",命令行方式执行;");
+                        insertLog(tli, "INFO", "[" + jobType + "] JOB ,当前系统为:" + system+",command:"+newcommand+",命令行方式执行;");
                         if (system.toLowerCase().startsWith("win")) {
                             result = CommandUtils.exeCommand2(tli,"cmd.exe","/c" , newcommand,"GBK");
                         } else {
@@ -113,19 +113,19 @@ public class ShellJob extends JobCommon2 {
                 LogUtil.info(ShellJob.class, "[" + jobType + "] JOB ,执行结果:" + result.get("result").toString().trim());
 //                LogUtil.info(ShellJob.class, "[" + jobType + "] JOB ,正常输出:" + result.get("out").toString().trim());
 //                LogUtil.info(ShellJob.class, "[" + jobType + "] JOB ,错误输出:" + result.get("error").toString().trim());
-                insertLog(tli, "info", "[" + jobType + "] JOB ,执行结果:" + result.get("result").toString().trim());
-//                insertLog(tli, "info", "[" + jobType + "] JOB ,正常输出:" + result.get("out").toString().trim());
-//                insertLog(tli, "info", "[" + jobType + "] JOB ,错误输出:" + result.get("error").toString().trim());
-                if (!result.get("result").toString().trim().contains("success")) {
+                insertLog(tli, "INFO", "[" + jobType + "] JOB ,执行结果:" + result.get("result").toString().trim());
+//                insertLog(tli, "INFO", "[" + jobType + "] JOB ,正常输出:" + result.get("out").toString().trim());
+//                insertLog(tli, "INFO", "[" + jobType + "] JOB ,错误输出:" + result.get("error").toString().trim());
+                if (!result.get("result").toString().trim().contains(CommandUtils.RESULT_SUCCESS)) {
                     throw new Exception("shell 命令/脚本执行失败");
                 }
             } else {
                 LogUtil.info(ShellJob.class, "[" + jobType + "] JOB ,执行命令为空,默认返回成功状态");
-                insertLog(tli, "info", "[" + jobType + "] JOB ,执行命令为空,默认返回成功状态");
+                insertLog(tli, "INFO", "[" + jobType + "] JOB ,执行命令为空,默认返回成功状态");
             }
         } catch (Exception e) {
             LogUtil.error(ShellJob.class, e);
-            insertLog(tli, "error","[" + jobType + "] JOB ,"+ e.getMessage());
+            insertLog(tli, "ERROR","[" + jobType + "] JOB ,"+ e.getMessage());
             jobFail(jobType,tli);
             exe_status = false;
         }

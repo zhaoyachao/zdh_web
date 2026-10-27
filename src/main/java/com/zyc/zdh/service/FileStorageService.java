@@ -12,6 +12,15 @@ import java.io.InputStream;
  */
 public interface FileStorageService {
 
+    /** 存储类型:本地存储 */
+    String STORAGE_TYPE_LOCAL = "local";
+    /** 存储类型:MinIO对象存储 */
+    String STORAGE_TYPE_MINIO = "minio";
+    /** 默认上传目录 */
+    String DIRECTORY_DEFAULT = "common";
+    /** 默认单文件上传大小限制(单位MB) */
+    String DEFAULT_SIZE_LIMIT_MB = "200";
+
     String getStorageType();
 
     /**

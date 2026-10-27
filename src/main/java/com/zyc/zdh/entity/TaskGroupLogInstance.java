@@ -2,6 +2,7 @@ package com.zyc.zdh.entity;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.zyc.zdh.job.JobStatus;
+import com.zyc.zdh.util.Const;
 import com.zyc.zdh.util.JsonUtil;
 import org.springframework.format.annotation.DateTimeFormat;
 
@@ -66,11 +67,11 @@ public class TaskGroupLogInstance extends BaseProductAndDimGroupAuthInfo impleme
 
     private String more_task;//多源任务 值：MORE_ETL,ETL,SQL
     private String job_type;// 任务类型,SHELL,FTP,CLASS
-    @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss")
-    @JsonFormat(pattern="yyyy-MM-dd HH:mm:ss",timezone = "GMT+8")
+    @DateTimeFormat(pattern = Const.DATE_TIME_FORMAT)
+    @JsonFormat(pattern=Const.DATE_TIME_FORMAT,timezone = Const.TIMEZONE_GMT8)
     private Timestamp start_time;// 起始时间
-    @JsonFormat(pattern="yyyy-MM-dd HH:mm:ss",timezone = "GMT+8")
-    @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    @JsonFormat(pattern=Const.DATE_TIME_FORMAT,timezone = Const.TIMEZONE_GMT8)
+    @DateTimeFormat(pattern = Const.DATE_TIME_FORMAT)
     private Timestamp end_time;// 结束时间
     private String step_size;
     private String job_model;// 执行模式(顺时间执行1，执行一次2，重复执行3),
@@ -80,15 +81,15 @@ public class TaskGroupLogInstance extends BaseProductAndDimGroupAuthInfo impleme
     private String params;// 参数,
     private String last_status;// 上次任务是否执行完必,dispatch,finish,etl,error,wait_retry,retry用来记录异步采集程序的状态
 
-    @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss")
-    @JsonFormat(pattern="yyyy-MM-dd HH:mm:ss",timezone = "GMT+8")
+    @DateTimeFormat(pattern = Const.DATE_TIME_FORMAT)
+    @JsonFormat(pattern=Const.DATE_TIME_FORMAT,timezone = Const.TIMEZONE_GMT8)
     private Timestamp cur_time;// 当前任务触发时间,
 
-    @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss")
-    @JsonFormat(pattern="yyyy-MM-dd HH:mm:ss",timezone = "GMT+8")
+    @DateTimeFormat(pattern = Const.DATE_TIME_FORMAT)
+    @JsonFormat(pattern=Const.DATE_TIME_FORMAT,timezone = Const.TIMEZONE_GMT8)
     private Timestamp last_time;// 上次任务执行时间,
-    @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss")
-    @JsonFormat(pattern="yyyy-MM-dd HH:mm:ss",timezone = "GMT+8")
+    @DateTimeFormat(pattern = Const.DATE_TIME_FORMAT)
+    @JsonFormat(pattern=Const.DATE_TIME_FORMAT,timezone = Const.TIMEZONE_GMT8)
     private Timestamp next_time;// 下次任务执行时间,
     private String expr;// quartz 表达式
 

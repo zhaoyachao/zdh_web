@@ -14,7 +14,7 @@ public class Encrypt {
     //--------------AES---------------
     private static final String KEY = "zdhmyabcde123456";  // 密匙，必须16位
     private static final String OFFSET = "5e8y6w45ju8w9jq8"; // 偏移量
-    private static final String ENCODING = "UTF-8"; // 编码
+    private static final String ENCODING = Const.UTF_8; // 编码
     private static final String ALGORITHM = "AES"; //算法
     private static final String CIPHER_ALGORITHM = "AES/CBC/PKCS5Padding"; // 默认的加密算法，CBC模式
 

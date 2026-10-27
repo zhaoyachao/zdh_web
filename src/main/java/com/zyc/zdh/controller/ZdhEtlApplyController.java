@@ -240,7 +240,7 @@ public class ZdhEtlApplyController extends BaseController{
             checkAttrPermissionByProductAndDimGroup(zdhPermissionService, etlApplyTaskInfo.getProduct_code(), etlApplyTaskInfo.getDim_group(), getAttrEdit());
             checkAttrPermissionByProductAndDimGroup(zdhPermissionService, oldEtlApplyTaskInfo.getProduct_code(), oldEtlApplyTaskInfo.getDim_group(), getAttrEdit());
 
-            if (etlApplyTaskInfo.getData_source_type_input().equals("外部上传")) {
+            if (etlApplyTaskInfo.getData_source_type_input().equals(Const.DATA_SOURCE_TYPE_EXTERNAL_UPLOAD)) {
                 ZdhNginx zdhNginx = zdhNginxMapper.selectByOwner(owner);
                 String[] file_name_ary = etlApplyTaskInfo.getData_sources_file_name_input().split("/");
                 String file_name = file_name_ary[0];

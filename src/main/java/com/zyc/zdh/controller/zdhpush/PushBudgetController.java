@@ -8,6 +8,7 @@ import com.zyc.zdh.entity.RETURN_CODE;
 import com.zyc.zdh.entity.ReturnInfo;
 import com.zyc.zdh.service.ZdhPermissionService;
 import com.zyc.zdh.shiro.RedisUtil;
+import com.zyc.zdh.util.Const;
 import com.zyc.zdh.util.JsonUtil;
 import com.zyc.zdh.util.LogUtil;
 import org.apache.commons.lang3.StringUtils;
@@ -237,7 +238,7 @@ public class PushBudgetController extends BaseController {
 
     private void saveBudget(PushBudgetInfo pushBudgetInfo) throws Exception {
         pushBudgetInfo.setOwner(getOwner());
-        pushBudgetInfo.setUpdate_time(new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").format(new Date()));
+        pushBudgetInfo.setUpdate_time(new SimpleDateFormat(Const.DATE_TIME_FORMAT).format(new Date()));
         String key = buildBudgetKey(pushBudgetInfo.getProduct_code(), pushBudgetInfo.getPush_server(), pushBudgetInfo.getChannel_code());
         redisUtil.set(key, JsonUtil.formatJsonString(pushBudgetInfo));
         redisUtil.set(buildBudgetKey2(pushBudgetInfo.getProduct_code(), pushBudgetInfo.getPush_server(), pushBudgetInfo.getChannel_code()), pushBudgetInfo.getBudget_count().toString());

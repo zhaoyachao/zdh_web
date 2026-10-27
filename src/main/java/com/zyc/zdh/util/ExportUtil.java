@@ -67,7 +67,7 @@ public class ExportUtil {
         SimpleDateFormat sdf = new SimpleDateFormat("yyyyMMddHHmmss");
         String fn = fileName + sdf.format(new Date()) + ".csv";
         // 读取字符编码
-        String utf = "UTF-8";
+        String utf = Const.UTF_8;
 
         // 设置响应
         response.setHeader("content-type", "text/html;charset=UTF-8");

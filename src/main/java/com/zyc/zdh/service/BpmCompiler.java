@@ -3,6 +3,7 @@ package com.zyc.zdh.service;
 import com.zyc.zdh.dao.primary.BpmNodeConfigMapper;
 import com.zyc.zdh.entity.BpmDefinitionInfo;
 import com.zyc.zdh.entity.BpmNodeConfigInfo;
+import com.zyc.zdh.util.Const;
 import com.zyc.zdh.util.LogUtil;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -125,7 +126,7 @@ public class BpmCompiler {
         factory.setNamespaceAware(true);
         factory.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true);
         DocumentBuilder builder = factory.newDocumentBuilder();
-        Document doc = builder.parse(new ByteArrayInputStream(xml.getBytes("UTF-8")));
+        Document doc = builder.parse(new ByteArrayInputStream(xml.getBytes(Const.UTF_8)));
 
         NodeList processList = doc.getElementsByTagNameNS("http://www.omg.org/spec/BPMN/20100524/MODEL", "process");
         if (processList.getLength() == 0) {

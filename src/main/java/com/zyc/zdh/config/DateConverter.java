@@ -1,5 +1,6 @@
 package com.zyc.zdh.config;
 
+import com.zyc.zdh.util.Const;
 import com.zyc.zdh.util.LogUtil;
 import org.springframework.core.convert.converter.Converter;
 
@@ -7,7 +8,7 @@ import java.sql.Timestamp;
 
 public class DateConverter implements Converter<String, Timestamp> {
 
-    private static final String dateFormat = "yyyy-MM-dd HH:mm:ss";
+    private static final String dateFormat = Const.DATE_TIME_FORMAT;
     private static final String shortDateFormat = "yyyy-MM-dd";
 
 

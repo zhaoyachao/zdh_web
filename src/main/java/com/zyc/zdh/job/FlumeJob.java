@@ -27,14 +27,14 @@ public class FlumeJob extends JobCommon2 {
         try {
             long t1 = System.currentTimeMillis();
             LogUtil.info(FlumeJob.class, "flume任务当前只支持同步方式,异步方式暂不支持,当前仅支持flume采集,输出数据源暂未实现...");
-            insertLog(tli,"info","flume任务当前只支持同步方式,异步方式暂不支持,当前仅支持flume采集,输出数据源暂未实现...");
+            insertLog(tli,"INFO","flume任务当前只支持同步方式,异步方式暂不支持,当前仅支持flume采集,输出数据源暂未实现...");
             //当前只支持检查文件是否存在 if [ ! -f "/data/filename" ];then echo "文件不存在"; else echo "true"; fi
             //日期替换zdh.date => yyyy-MM-dd 模式
             //日期替换zdh.date.nodash=> yyyyMMdd 模式
 
             if(tli.getJump_script()!=null && tli.getJump_script().equalsIgnoreCase(Const.ON)){
                 LogUtil.info(FlumeJob.class, "跳过脚本验证");
-                insertLog(tli,"info","跳过脚本验证");
+                insertLog(tli,"INFO","跳过脚本验证");
                 return exe_status;
             }
 
@@ -58,7 +58,7 @@ public class FlumeJob extends JobCommon2 {
             }
 
             LogUtil.info(FlumeJob.class, "[" + jobType + "] JOB ,以脚本方式执行");
-            insertLog(tli, "info", "[" + jobType + "] JOB ,以脚本方式执行");
+            insertLog(tli, "INFO", "[" + jobType + "] JOB ,以脚本方式执行");
             String fileName = "job_"+tli.getId();
             String system = System.getProperty("os.name");
 
@@ -99,7 +99,7 @@ public class FlumeJob extends JobCommon2 {
                     newcommand = newcommand + s + line;
                 }
                 insertLog(tli, "DEBUG", "[调度平台]:FLUME,使用在线配置," + newcommand);
-                sftpUtil.upload(taskLogInfo.getFlume_path()+"/jobs", file4.getName(), newcommand,"UTF-8");
+                sftpUtil.upload(taskLogInfo.getFlume_path()+"/jobs", file4.getName(), newcommand,Const.UTF_8);
 
             } catch (Exception e) {
                 LogUtil.error(FlumeJob.class, e);
@@ -130,7 +130,7 @@ public class FlumeJob extends JobCommon2 {
             return true;
         } catch (Exception e) {
             LogUtil.error(FlumeJob.class, e.getMessage(), e);
-            insertLog(tli, "error","[" + jobType + "] JOB ,"+ e.getMessage());
+            insertLog(tli, "ERROR","[" + jobType + "] JOB ,"+ e.getMessage());
             jobFail(jobType,tli);
             exe_status = false;
         }

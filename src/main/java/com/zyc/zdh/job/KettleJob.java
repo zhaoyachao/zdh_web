@@ -26,7 +26,7 @@ public class KettleJob extends JobCommon2 {
         //执行命令
         try {
             LogUtil.info(KettleJob.class, "kettle任务当前只支持同步kettle,异步kettle暂不支持");
-            insertLog(tli,"info","kettle任务当前只支持同步kettle,异步kettle暂不支持");
+            insertLog(tli,"INFO","kettle任务当前只支持同步kettle,异步kettle暂不支持");
 
             //调用kettle 工具类
             KettleUtil kettleUtil = new KettleUtil();
@@ -38,7 +38,7 @@ public class KettleJob extends JobCommon2 {
             String password = zdhKettleAutoInfo.getEtlTaskKettleInfo().getKettle_repository_password();
             String kettleType = zdhKettleAutoInfo.getEtlTaskKettleInfo().getKettle_type();
             LogUtil.info(KettleJob.class, "[" + jobType + "] JOB ,repository_type: " + repositoryType + ", kettle_type:" + kettleType + ", repository_path: " + repositoryPath);
-            insertLog(tli, "info", "[" + jobType + "] JOB ,kettle_type:" + kettleType+", repository_path: "+repositoryPath);
+            insertLog(tli, "INFO", "[" + jobType + "] JOB ,kettle_type:" + kettleType+", repository_path: "+repositoryPath);
 
             String params = zdhKettleAutoInfo.getEtlTaskKettleInfo().getData_sources_params_input();
             Map<String,String> options = JsonUtil.toJavaObj(params, new TypeReference<Map<String, String>>() {});
@@ -65,19 +65,19 @@ public class KettleJob extends JobCommon2 {
             }
 
             LogUtil.info(KettleJob.class, "[" + jobType + "] JOB ,kettle_log: " + kettleResult.getLog_text());
-            insertLog(tli, "info", "[" + jobType + "] JOB ,kettle_log: "+kettleResult.getLog_text());
+            insertLog(tli, "INFO", "[" + jobType + "] JOB ,kettle_log: "+kettleResult.getLog_text());
 
             LogUtil.info(KettleJob.class, "[" + jobType + "] JOB ,执行结果:" + kettleResult.getLog_text());
 //                LogUtil.info(KettleJob.class, "[" + jobType + "] JOB ,正常输出:" + result.get("out").toString().trim());
 //                LogUtil.info(KettleJob.class, "[" + jobType + "] JOB ,错误输出:" + result.get("error").toString().trim());
-            insertLog(tli, "info", "[" + jobType + "] JOB ,执行结果:" + kettleResult.getLog_text());
+            insertLog(tli, "INFO", "[" + jobType + "] JOB ,执行结果:" + kettleResult.getLog_text());
 
             if(kettleResult.getCode() != 0){
                 throw new Exception("kettle任务异常");
             }
         } catch (Exception e) {
             LogUtil.error(KettleJob.class, e);
-            insertLog(tli, "error","[" + jobType + "] JOB ,"+ e.getMessage());
+            insertLog(tli, "ERROR","[" + jobType + "] JOB ,"+ e.getMessage());
             jobFail(jobType,tli);
             exe_status = false;
         }

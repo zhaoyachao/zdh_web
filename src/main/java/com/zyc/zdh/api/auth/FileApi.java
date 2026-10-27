@@ -5,7 +5,9 @@ import com.zyc.zdh.entity.FileStorageInfo;
 import com.zyc.zdh.entity.RETURN_CODE;
 import com.zyc.zdh.entity.ReturnInfo;
 import com.zyc.zdh.service.FileStorageFactory;
+import com.zyc.zdh.service.FileStorageService;
 import com.zyc.zdh.util.ConfigUtil;
+import com.zyc.zdh.util.Const;
 import com.zyc.zdh.util.LogUtil;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -50,15 +52,15 @@ public class FileApi extends ApiAuth {
                              @RequestParam(value = "directory", required = false, defaultValue = "common") String directory) {
         try {
             // directory级别大小限制(单位MB),可通过file.upload.size.limit.{directory}配置,默认200MB
-            String limitStr = ConfigUtil.getValue(ConfigUtil.FILE_UPLOAD_SIZE_LIMIT_PREFIX + directory, "200");
+            String limitStr = ConfigUtil.getValue(ConfigUtil.FILE_UPLOAD_SIZE_LIMIT_PREFIX + directory, FileStorageService.DEFAULT_SIZE_LIMIT_MB);
             if (!StringUtils.isNumeric(limitStr)) {
-                limitStr = "200";
+                limitStr = FileStorageService.DEFAULT_SIZE_LIMIT_MB;
             }
             if (file.getSize() > Long.parseLong(limitStr) * 1024 * 1024) {
                 return ReturnInfo.build(RETURN_CODE.FAIL.getCode(), "文件大小超过限制:" + limitStr + "MB", null);
             }
 
-            FileStorageInfo info = fileStorageFactory.getByType(ConfigUtil.getValue(ConfigUtil.FILE_STORAGE_TYPE, "local")).upload(file, file_token, directory);
+            FileStorageInfo info = fileStorageFactory.getByType(ConfigUtil.getValue(ConfigUtil.FILE_STORAGE_TYPE, FileStorageService.STORAGE_TYPE_LOCAL)).upload(file, file_token, directory);
             Map<String, String> result = new HashMap<>();
             result.put("fileToken", info.getFile_token());
             result.put("url", info.getUrl());
@@ -75,7 +77,7 @@ public class FileApi extends ApiAuth {
     @RequestMapping("/file/s/{token}")
     public void shortDownload(@PathVariable("token") String token, HttpServletResponse response) throws IOException {
         try {
-            FileStorageInfo info = fileStorageFactory.getByType(ConfigUtil.getValue(ConfigUtil.FILE_STORAGE_TYPE, "local")).getByToken(token);
+            FileStorageInfo info = fileStorageFactory.getByType(ConfigUtil.getValue(ConfigUtil.FILE_STORAGE_TYPE, FileStorageService.STORAGE_TYPE_LOCAL)).getByToken(token);
             if (info == null) {
                 response.sendError(HttpServletResponse.SC_NOT_FOUND, "文件不存在");
                 return;
@@ -108,7 +110,7 @@ public class FileApi extends ApiAuth {
         response.setContentType(contentType);
         boolean inline = contentType.startsWith("image/") || contentType.equals("application/pdf")
                 || contentType.startsWith("text/");
-        String encoded = URLEncoder.encode(info.getOriginal_name(), "UTF-8");
+        String encoded = URLEncoder.encode(info.getOriginal_name(), Const.UTF_8);
         response.setHeader("Content-Disposition",
                 (inline ? "inline" : "attachment") + "; filename=\"" + encoded + "\"");
     }

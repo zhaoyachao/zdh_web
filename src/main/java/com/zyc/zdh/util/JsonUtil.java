@@ -18,7 +18,8 @@ import java.time.format.DateTimeFormatter;
 import java.util.*;
 
 class TimestampJsonDeserializer extends JsonDeserializer<Timestamp> {
-    private static final DateTimeFormatter PATTERN = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+    private static final String DATE_TIME_FORMAT = "yyyy-MM-dd HH:mm:ss";
+    private static final DateTimeFormatter PATTERN = DateTimeFormatter.ofPattern(DATE_TIME_FORMAT);
 
     public TimestampJsonDeserializer() {
     }
@@ -45,7 +46,8 @@ class DateJsonDeserializer extends JsonDeserializer<Date> {
 }
 
 class TimestampJsonSerializer extends JsonSerializer<Timestamp> {
-    private static final DateTimeFormatter PATTERN = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+    private static final String DATE_TIME_FORMAT = "yyyy-MM-dd HH:mm:ss";
+    private static final DateTimeFormatter PATTERN = DateTimeFormatter.ofPattern(DATE_TIME_FORMAT);
 
     public TimestampJsonSerializer() {
     }
