@@ -213,8 +213,8 @@ public class Const {
     public static int DIGITAL_MARKET_THREAD_MAX_NUM = 1000;
     public static long DIGITAL_MARKET_THREAD_KEEP_ACTIVE_TIME=120;
 
-    public static int SYSTEM_THREAD_MIN_NUM = 50;
-    public static int SYSTEM_THREAD_MAX_NUM = 50;
+    public static int SYSTEM_THREAD_MIN_NUM = 100;
+    public static int SYSTEM_THREAD_MAX_NUM = 100;
     public static long SYSTEM_THREAD_KEEP_ACTIVE_TIME=120;
 
     public static int BEACON_FIRE_THREAD_MIN_NUM = 10;

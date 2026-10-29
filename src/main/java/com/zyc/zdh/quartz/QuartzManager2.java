@@ -53,7 +53,7 @@ public class QuartzManager2 {
         quartzJobInfo.setCommand(command);
         quartzJobInfo.setExpr(expr);
         quartzJobInfo.setPlan_count(plancount);
-		quartzJobInfo.setStatus("create");
+		quartzJobInfo.setStatus(JobStatus.CREATE.getValue());
         quartzJobInfo.setEtl_task_id(etl_task_id);
 
 		return quartzJobInfo;
@@ -296,7 +296,7 @@ public class QuartzManager2 {
 					.toString());
 			JobDataMap jobDataMap = trigger.getJobDataMap();
 			jobDataMap.put(MyJobBean.TASK_ID, strategyGroupInfo.getId());
-			jobDataMap.put(MyJobBean.TASK_TYPE, "DIGITALMARKET");//智能营销
+			jobDataMap.put(MyJobBean.TASK_TYPE, JobType.DIGITALMARKET.getCode());//智能营销
 			jobDataMap.put(MyJobBean.TASK_SCHEDULE_MODE, task_schedule_mode);//调度表达式模式
 			strategyGroupInfo.setStatus(JobStatus.RUNNING.getValue());
 			schedulerFactoryBean.getScheduler().scheduleJob(jobDetail, trigger);

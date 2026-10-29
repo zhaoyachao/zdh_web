@@ -47,6 +47,7 @@ public class SystemCommandLineRunner implements CommandLineRunner {
     public static String web_application_id = "";
 
     public ThreadGroup threadGroup = new ThreadGroup("zdh_init");
+    //如果当前初始化类新增初始化功能,需要扩容线程数
     public ThreadPoolExecutor threadPool = new ThreadPoolExecutor(Const.SYSTEM_THREAD_MIN_NUM,
             Const.SYSTEM_THREAD_MAX_NUM, Const.SYSTEM_THREAD_KEEP_ACTIVE_TIME, TimeUnit.HOURS, new LinkedBlockingQueue<>(), new ZdhThreadFactory("zdh_schedule_", threadGroup));
     @Autowired
