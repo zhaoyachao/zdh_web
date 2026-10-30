@@ -203,6 +203,17 @@
                         </div>
 
                         <div class="form-group">
+                            <label class="col-sm-2 control-label">企微应用号</label>
+                            <div class="col-sm-10">
+                                <select id="qywechatapp_channel_config" name="qywechatapp_channel_config" multiple
+                                        data-placeholder="选择通道..."
+                                        class="chosen-select form-control m-b" tabindex="2">
+
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
                             <label class="col-sm-2 control-label">飞书机器人通道</label>
                             <div class="col-sm-10">
                                 <select id="feishurobot_channel_config" name="feishurobot_channel_config" multiple
@@ -383,6 +394,7 @@
             init_push_channel('miniprogramdouyin_channel_config', "miniprogram");
             init_push_channel('wechatofficialaccount_channel_config', "wechatofficialaccount");
             init_push_channel('qywechatrobot_channel_config', "qywechatrobot");
+            init_push_channel('qywechatapp_channel_config', "qywechatapp");
             init_push_channel('feishurobot_channel_config', "feishurobot");
             init_push_channel('feishu_channel_config', "feishu");
             init_push_channel('webhook_channel_config', "webhook");
@@ -462,6 +474,9 @@
                         $("#qywechatrobot_channel_config").val(pool_config.qywechatrobot_config);
                         $("#qywechatrobot_channel_config").trigger("chosen:updated");
 
+                        $("#qywechatapp_channel_config").val(pool_config.qywechatapp_config);
+                        $("#qywechatapp_channel_config").trigger("chosen:updated");
+
                         $("#feishurobot_channel_config").val(pool_config.feishurobot_config);
                         $("#feishurobot_channel_config").trigger("chosen:updated");
 
@@ -504,6 +519,7 @@
             "miniprogramdouyin_config": $("#miniprogramdouyin_channel_config").val(),
             "wechatofficialaccount_config": $("#wechatofficialaccount_channel_config").val(),
             "qywechatrobot_config": $("#qywechatrobot_channel_config").val(),
+            "qywechatapp_config": $("#qywechatapp_channel_config").val(),
             "feishurobot_config": $("#feishurobot_channel_config").val(),
             "feishu_config": $("#feishu_channel_config").val(),
             "webhook_config": $("#webhook_channel_config").val(),
