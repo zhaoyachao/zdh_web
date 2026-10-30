@@ -151,6 +151,8 @@
                                 <label class="no-padding">
                                     <input id="check_qywechatrobot" name="check_qywechatrobot"  type="checkbox"><i></i> 企微机器人</label>
                                 <label class="no-padding">
+                                    <input id="check_qywechatapp" name="check_qywechatapp"  type="checkbox"><i></i> 企微应用号</label>
+                                <label class="no-padding">
                                     <input id="check_feishurobot" name="check_feishurobot"  type="checkbox"><i></i> 飞书机器人</label>
                                 <label class="no-padding">
                                     <input id="check_feishu" name="check_feishu"  type="checkbox"><i></i> 飞书</label>
@@ -189,6 +191,8 @@
                                         <li class="tab_li"  id="check_wechatnews_li"><a data-toggle="tab" href="#check_wechatnews_tab" aria-expanded="false">微信图文</a>
                                         </li>
                                         <li class="tab_li"  id="check_qywechatrobot_li"><a data-toggle="tab" href="#check_qywechatrobot_tab" aria-expanded="false">企微机器人</a>
+                                        </li>
+                                        <li class="tab_li"  id="check_qywechatapp_li"><a data-toggle="tab" href="#check_qywechatapp_tab" aria-expanded="false">企微应用号</a>
                                         </li>
                                         <li class="tab_li"  id="check_feishurobot_li"><a data-toggle="tab" href="#check_feishurobot_tab" aria-expanded="false">飞书机器人</a>
                                         </li>
@@ -1089,6 +1093,100 @@
                                             </div>
                                         </div>
 
+                                        <div id="check_qywechatapp_tab" class="tab-pane active">
+                                            <div class="panel-body">
+                                                <div class="form-group">
+                                                    <label class="col-sm-2 control-label">企微应用号通道</label>
+                                                    <div class="col-sm-10">
+                                                        <select id="qywechatapp_channel_pool" name="qywechatapp_channel_pool"
+                                                                data-placeholder="选择通道...."
+                                                                class="chosen-select form-control m-b" >
+                                                            <option value="">空</option>
+                                                        </select>
+                                                    </div>
+                                                </div>
+
+                                                <div class="form-group">
+                                                    <label class="col-sm-2 control-label">消息类型</label>
+                                                    <div class="col-sm-10">
+                                                        <select id="qywechatapp_channel_msgtype" name="qywechatapp_channel_msgtype"
+                                                                data-placeholder="选择消息类型...."
+                                                                class="chosen-select form-control m-b" >
+                                                            <option value="text">文本</option>
+                                                            <option value="markdown">markdown</option>
+                                                            <option value="textcard">文本卡片</option>
+                                                            <option value="video">视频</option>
+                                                            <option value="image">图片</option>
+                                                            <option value="news">图文</option>
+                                                            <option value="file">文件</option>
+                                                            <option value="voice">语音</option>
+                                                        </select>
+                                                    </div>
+                                                </div>
+
+                                                <div class="form-group qywechatapp_agent_id_div">
+                                                    <label class="col-sm-2 control-label">应用ID</label>
+                                                    <div class="col-sm-10">
+                                                        <input id="qywechatapp_agent_id" name="qywechatapp_agent_id" class="form-control" type="text" value="" placeholder="主题" >
+                                                    </div>
+                                                </div>
+
+                                                <div class="form-group qywechatapp_div qywechatapp_title_div">
+                                                    <label class="col-sm-2 control-label">主题</label>
+                                                    <div class="col-sm-10">
+                                                        <input id="qywechatapp_title" name="qywechatapp_title" class="form-control" type="text" value="" placeholder="主题" >
+                                                    </div>
+
+                                                </div>
+
+                                                <div class="form-group qywechatapp_div qywechatapp_content_div">
+                                                    <label class="col-sm-2 control-label">企微内容</label>
+                                                    <div class="col-sm-10">
+                                                        <textarea id="qywechatapp_content" name="qywechatapp_content" class="form-control" rows="5" placeholder="这里输入内容" ></textarea>
+                                                    </div>
+                                                </div>
+
+                                                <div class="form-group qywechatapp_div qywechatapp_url_div">
+                                                    <label class="col-sm-2 control-label">链接</label>
+                                                    <div class="col-sm-10">
+                                                        <textarea id="qywechatapp_url" name="qywechatapp_url" class="form-control" rows="3" placeholder="这里输入内容" ></textarea>
+                                                    </div>
+                                                </div>
+
+                                                <div class="form-group qywechatapp_div qywechatapp_description_div">
+                                                    <label class="col-sm-2 control-label">说明</label>
+                                                    <div class="col-sm-10">
+                                                        <textarea id="qywechatapp_description" name="qywechatapp_description" class="form-control" rows="3" placeholder="这里输入内容" ></textarea>
+                                                    </div>
+                                                </div>
+
+                                                <div class="form-group qywechatapp_div qywechatapp_mediaid_div">
+                                                    <label class="col-sm-2 control-label">素材id</label>
+                                                    <div class="col-sm-10">
+                                                        <textarea id="qywechatapp_mediaid" name="qywechatapp_mediaid" class="form-control" rows="3" placeholder="这里输入内容" ></textarea>
+                                                    </div>
+                                                </div>
+
+                                                <div class="form-group qywechatapp_div qywechatapp_btn_txt_div">
+                                                    <label class="col-sm-2 control-label">按钮名称</label>
+                                                    <div class="col-sm-10">
+                                                        <input  id="qywechatapp_btn_txt" name="qywechatapp_btn_txt" class="form-control" placeholder="按钮名称" />
+                                                    </div>
+                                                </div>
+
+                                                <div class="form-group">
+                                                    <label class="col-sm-2 control-label">企微参数</label>
+                                                    <div class="col-sm-10">
+                                                        <select id="qywechatapp_params" name="qywechatapp_params" multiple
+                                                                data-placeholder="选择参数...."
+                                                                class="chosen-select form-control m-b">
+                                                        </select>
+                                                    </div>
+                                                </div>
+
+                                            </div>
+                                        </div>
+
                                         <div id="check_feishurobot_tab" class="tab-pane active">
                                             <div class="panel-body">
                                                 <div class="form-group">
@@ -1448,7 +1546,7 @@
     var paramSelectIds = ['params', 'voice_params', 'email_params', 'push_params','miniprogramalipay_params',
         'miniprogramwechat_params', 'miniprogrambaidu_params', 'miniprogramdouyin_params',
         'wechatofficialaccount_params', 'wechatcustommessage_params', 'wechatnews_params',
-        'feishurobot_params', 'feishu_params', 'webhook_params','qywechatrobot_params', 'qqrobot_params'];
+        'feishurobot_params', 'feishu_params', 'webhook_params','qywechatrobot_params', 'qqrobot_params', 'qywechatapp_params'];
 
     for (var j = 0; j < paramSelectIds.length; j++) {
         var sid = paramSelectIds[j];
@@ -1738,6 +1836,28 @@
                 }
             }
 
+            //企业微信应用号
+            function qywechatapp_channel_msgtype_change(channel_msgtype){
+                $('.qywechatapp_div').hide();
+                if(channel_msgtype=="text" || channel_msgtype=="markdown"){
+                    $('.qywechatapp_content_div').show();
+                }else if(channel_msgtype=="image" || channel_msgtype=="voice" || channel_msgtype=="file"){
+                    $('.qywechatapp_mediaid_div').show();
+                }else if(channel_msgtype=="video"){
+                    $('.qywechatapp_mediaid_div').show();
+                    $('.qywechatapp_title_div').show();
+                    $('.qywechatapp_description_div').show();
+                }else if(channel_msgtype == "textcard"){
+                    $('.qywechatapp_title_div').show();
+                    $('.qywechatapp_description_div').show();
+                    $('.qywechatapp_url_div').show();
+                    $('.qywechatapp_btn_txt_div').show();
+                }else if(channel_msgtype=="news"){
+                    $('.qywechatrobot_title_div').show();
+                    $('.qywechatrobot_content_div').show();
+                }
+            }
+
             //webhook插件
             function webhook_plugin_change(plugin){
                 $('.webhook_div').hide();
@@ -1755,6 +1875,12 @@
                 qywechatrobot_channel_msgtype_change($('#qywechatrobot_channel_msgtype').val());
             });
             qywechatrobot_channel_msgtype_change($('#qywechatrobot_channel_msgtype').val());
+
+            $('#qywechatapp_channel_msgtype').chosen().on("change", function (evt, params) {
+                qywechatapp_channel_msgtype_change($('#qywechatapp_channel_msgtype').val());
+            });
+            qywechatapp_channel_msgtype_change($('#qywechatapp_channel_msgtype').val());
+
             $('#feishurobot_channel_msgtype').chosen();
 
             $('#webhook_plugin').chosen().on("change", function (evt, params) {
@@ -1945,6 +2071,10 @@
             $('#check_qywechatrobot_tab').addClass("active");
             init_push_channel('qywechatrobot_channel_pool', "qywechatrobot");
             $('#check_qywechatrobot_tab').removeClass("active");
+
+            $('#check_qywechatapp_tab').addClass("active");
+            init_push_channel('qywechatapp_channel_pool', "qywechatapp");
+            $('#check_qywechatapp_tab').removeClass("active");
 
             $('#check_feishurobot_tab').addClass("active");
             init_push_channel('feishurobot_channel_pool', "feishurobot");
@@ -2265,6 +2395,7 @@
 
                             $("#qywechatrobot_channel_msgtype").val(data.result.configMap.qywechatrobot.channel_msgtype);
                             $("#qywechatrobot_channel_msgtype").trigger("chosen:updated");
+                            qywechatrobot_channel_msgtype_change($('#qywechatrobot_channel_msgtype').val());
 
                             $("#qywechatrobot_title").val(data.result.configMap.qywechatrobot.title);
                             $("#qywechatrobot_content").val(data.result.configMap.qywechatrobot.content);
@@ -2273,6 +2404,25 @@
                             $("#qywechatrobot_mediaid").val(data.result.configMap.qywechatrobot.mediaid);
 
                             setParamSelectValues("qywechatrobot_params", data.result.configMap.qywechatrobot.params);
+                        }
+
+                        if(!is_empty(data.result.configMap.qywechatapp)){
+                            $("#qywechatapp_channel_pool").val(data.result.configMap.qywechatapp.channel_pool);
+                            $("#qywechatapp_channel_pool").trigger("chosen:updated");
+
+                            $("#qywechatapp_channel_msgtype").val(data.result.configMap.qywechatapp.channel_msgtype);
+                            $("#qywechatapp_channel_msgtype").trigger("chosen:updated");
+                            qywechatapp_channel_msgtype_change($('#qywechatapp_channel_msgtype').val());
+
+                            $("#qywechatapp_agent_id").val(data.result.configMap.qywechatapp.agent_id);
+                            $("#qywechatapp_title").val(data.result.configMap.qywechatapp.title);
+                            $("#qywechatapp_content").val(data.result.configMap.qywechatapp.content);
+                            $("#qywechatapp_url").val(data.result.configMap.qywechatapp.url);
+                            $("#qywechatapp_description").val(data.result.configMap.qywechatapp.description);
+                            $("#qywechatapp_mediaid").val(data.result.configMap.qywechatapp.mediaid);
+                            $("#qywechatapp_btn_txt").val(data.result.configMap.qywechatapp.btn_txt);
+
+                            setParamSelectValues("qywechatapp_params", data.result.configMap.qywechatapp.params);
                         }
 
                         if(!is_empty(data.result.configMap.feishurobot)){
@@ -2806,6 +2956,19 @@
             "params": getParamSelectValues("qywechatrobot_params")
         }
 
+        var qywechatapp_config = {
+            "channel_pool": $("#qywechatapp_channel_pool").val(),
+            "channel_msgtype": $("#qywechatapp_channel_msgtype").val(),
+            "agent_id": $("#qywechatapp_agent_id").val(),
+            "content": $("#qywechatapp_content").val(),
+            "mediaid": $("#qywechatapp_mediaid").val(),
+            "title": $("#qywechatapp_title").val(),
+            "url": $("#qywechatapp_url").val(),
+            "description": $("#qywechatapp_description").val(),
+            "btn_txt": $("#qywechatapp_btn_txt").val(),
+            "params": getParamSelectValues("qywechatrobot_params")
+        }
+
         var feishurobot_config = {
             "channel_pool": $("#feishurobot_channel_pool").val(),
             "channel_msgtype": $("#feishurobot_channel_msgtype").val(),
@@ -2851,6 +3014,7 @@
             "wechatcustommessage": wechatcustommessage_config,
             "wechatnews": wechatnews_config,
             "qywechatrobot": qywechatrobot_config,
+            "qywechatapp": qywechatapp_config,
             "feishurobot": feishurobot_config,
             "feishu": feishu_config,
             "webhook": webhook_config,
@@ -2948,6 +3112,14 @@
                 push_server = "qywechatrobot"
             }else{
                 push_server = push_server +",qywechatrobot"
+            }
+        }
+
+        if($('#check_qywechatapp').is(":checked")){
+            if(is_empty(push_server)){
+                push_server = "qywechatapp"
+            }else{
+                push_server = push_server +",qywechatapp"
             }
         }
 
