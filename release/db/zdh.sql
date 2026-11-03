@@ -4106,6 +4106,7 @@ CREATE TABLE `wechat_media_info` (
   `wechat_channel` varchar(100) NOT NULL DEFAULT '' COMMENT '服务号',
   `media_name` varchar(128) NOT NULL DEFAULT '' COMMENT '规则名称',
   `media_desc` varchar(512) NOT NULL DEFAULT '' COMMENT '素材说明',
+  `media_source_type` varchar(50) DEFAULT '' COMMENT '素材来源分类,wechat:微信服务号,qywechat:企业微信应用号';
   `media_category` varchar(8) NOT NULL DEFAULT '' COMMENT '素材分类,1:永久,2:临时',
   `media_type` varchar(16) NOT NULL DEFAULT '' COMMENT '素材类型,image, voice, video, thumb',
   `media_str` mediumtext COMMENT '素材字符串,base64加密,素材不超过1M大小',

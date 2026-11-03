@@ -8,6 +8,7 @@ import com.zyc.zdh.entity.RETURN_CODE;
 import com.zyc.zdh.entity.ReturnInfo;
 import com.zyc.zdh.entity.WechatMediaInfo;
 import com.zyc.zdh.job.SnowflakeIdWorker;
+import com.zyc.zdh.pushx.PushxQyWechatMediaService;
 import com.zyc.zdh.pushx.PushxWechatMediaService;
 import com.zyc.zdh.pushx.entity.WechatMediaResponse;
 import com.zyc.zdh.service.ZdhPermissionService;
@@ -46,6 +47,8 @@ public class WechatMediaController extends BaseController {
     private ZdhPermissionService zdhPermissionService;
     @Autowired
     private PushxWechatMediaService pushxWechatMediaService;
+    @Autowired
+    private PushxQyWechatMediaService pushxQyWechatMediaService;
 
     /**
      * 微信素材表列表首页
@@ -249,8 +252,13 @@ public class WechatMediaController extends BaseController {
             //checkAttrPermissionByProductAndDimGroup(zdhPermissionService, wechatMediaInfo.getProduct_code(), wechatMediaInfo.getDim_group(), getAttrAdd());
             checkAttrPermissionByProduct(zdhPermissionService, wechatMediaInfo.getProduct_code(), getAttrAdd());
 
-            //调用微信素材上传接口
-            WechatMediaResponse mediaResponse = pushxWechatMediaService.addWechatMedia(wechatMediaInfo);
+            //调用微信/企业微信素材上传接口,按素材分类分流
+            WechatMediaResponse mediaResponse;
+            if (Const.MEDIA_SOURCE_TYPE_QYWECHAT.equals(wechatMediaInfo.getMedia_source_type())) {
+                mediaResponse = pushxQyWechatMediaService.addQyWechatMedia(wechatMediaInfo);
+            } else {
+                mediaResponse = pushxWechatMediaService.addWechatMedia(wechatMediaInfo);
+            }
             if(mediaResponse.isSuccess()){
                 if(!StringUtils.isEmpty(mediaResponse.getData().getUrl())){
                     wechatMediaInfo.setUrl(mediaResponse.getData().getUrl());
@@ -291,8 +299,13 @@ public class WechatMediaController extends BaseController {
             List<WechatMediaInfo> wechatMediaInfos = wechatMediaMapper.selectObjectByIds(wechatMediaMapper.getTable(), ids);
             for (WechatMediaInfo wechatMediaInfo : wechatMediaInfos) {
                 if(wechatMediaInfo.getMedia_category().equals("1")){
-                    //永久素材删除
-                    WechatMediaResponse mediaResponse = pushxWechatMediaService.deleteWechatMedia(wechatMediaInfo);
+                    //永久素材删除,按素材分类分流微信/企业微信
+                    WechatMediaResponse mediaResponse;
+                    if (Const.MEDIA_SOURCE_TYPE_QYWECHAT.equals(wechatMediaInfo.getMedia_source_type())) {
+                        mediaResponse = pushxQyWechatMediaService.deleteQyWechatMedia(wechatMediaInfo);
+                    } else {
+                        mediaResponse = pushxWechatMediaService.deleteWechatMedia(wechatMediaInfo);
+                    }
                     if(!mediaResponse.isSuccess()) {
                         throw new Exception("微信素材删除失败, 微信失败码: " + mediaResponse.getCode() + ", 微信失败信息: " + mediaResponse.getMsg());
                     }

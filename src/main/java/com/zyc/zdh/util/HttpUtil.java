@@ -19,9 +19,11 @@ import org.apache.http.entity.StringEntity;
 import org.apache.http.impl.client.BasicCookieStore;
 import org.apache.http.impl.client.CloseableHttpClient;
 import org.apache.http.impl.client.HttpClients;
+import org.apache.http.impl.client.IdleConnectionEvictor;
 import org.apache.http.impl.conn.PoolingHttpClientConnectionManager;
 import org.apache.http.impl.cookie.BasicClientCookie;
 import org.apache.http.message.BasicNameValuePair;
+import org.apache.http.pool.PoolStats;
 import org.apache.http.util.EntityUtils;
 import org.slf4j.MDC;
 
@@ -39,10 +41,38 @@ public class HttpUtil {
     private static final HttpPoolConfig config = HttpPoolConfig.getInstance();
 
     private static PoolingHttpClientConnectionManager connectionManager;
+    private static IdleConnectionEvictor idleConnectionEvictor;
     private static CloseableHttpClient httpClient;
     private CloseableHttpClient httpClientCustom;
     private Map<String, String> cookieCustom = new HashMap<>();
     private Map<String, String> headersCustom = new HashMap<>();
+    /** 请求体日志最大长度, 超出截断, 防止大报文刷爆日志 */
+    private static final int BODY_LOG_MAX_LENGTH = 20480;
+
+    /**
+     * 判断是否文本类Content-Type, 仅文本报文才打印body日志
+     * 未声明类型时默认按文本处理(如未显式设置Content-Type的StringEntity)
+     */
+    private static boolean isTextContentType(String contentType) {
+        if (contentType == null || contentType.isEmpty()) {
+            return true;
+        }
+        String lower = contentType.toLowerCase();
+        return lower.startsWith("text/")
+                || lower.contains("json")
+                || lower.contains("xml")
+                || lower.contains("x-www-form-urlencoded");
+    }
+
+    /**
+     * 截断超长内容用于日志输出, 防止大报文刷爆日志
+     */
+    private static String truncateForLog(String content) {
+        if (content != null && content.length() > BODY_LOG_MAX_LENGTH) {
+            return content.substring(0, BODY_LOG_MAX_LENGTH) + "...(截断, 总长" + content.length() + "字符)";
+        }
+        return content;
+    }
 
     public HttpUtil() {
 
@@ -74,9 +104,13 @@ public class HttpUtil {
             // 设置每个路由的最大连接数
             connectionManager.setDefaultMaxPerRoute(config.getMaxPerRoute());
 
-            // 配置连接池定时清理空闲和过期连接
-            connectionManager.closeExpiredConnections();
-            connectionManager.closeIdleConnections(config.getEvictIdleTime(), TimeUnit.MILLISECONDS);
+            // 修复:原写法只在初始化时清理一次,空闲/过期连接永不回收,
+            // 服务端单方面断开的陈旧连接会被再次租用导致 NoHttpResponseException
+            // 改为后台守护线程定期清理过期与超时空闲连接
+            idleConnectionEvictor = new IdleConnectionEvictor(connectionManager,
+                    config.getEvictIdleTime(), TimeUnit.MILLISECONDS,
+                    config.getEvictIdleTime(), TimeUnit.MILLISECONDS);
+            idleConnectionEvictor.start();
         }
 
         if (httpClient == null) {
@@ -104,12 +138,14 @@ public class HttpUtil {
         if (connectionManager == null) {
             return "Connection pool not initialized";
         }
+        PoolStats stats = connectionManager.getTotalStats();
+        // 修复:原实现 Total 位置误用了两次 getAvailable(), Total = Leased + Available
         return String.format("Total: %d, Available: %d, Leased: %d, Pending: %d, Max: %d",
-                connectionManager.getTotalStats().getAvailable(),
-                connectionManager.getTotalStats().getAvailable(),
-                connectionManager.getTotalStats().getLeased(),
-                connectionManager.getTotalStats().getPending(),
-                connectionManager.getMaxTotal());
+                stats.getLeased() + stats.getAvailable(),
+                stats.getAvailable(),
+                stats.getLeased(),
+                stats.getPending(),
+                stats.getMax());
     }
 
     /**
@@ -136,6 +172,10 @@ public class HttpUtil {
     public String postForm(String path, List<NameValuePair> parametersBody, Map<String, String> header,
                            Map<String, String> cookie) throws Exception {
         HttpEntity entity = new UrlEncodedFormEntity(parametersBody, StandardCharsets.UTF_8);
+        // 修复:调用方传入null header时直接NPE, 此处兜底初始化
+        if (header == null) {
+            header = new HashMap<>();
+        }
         if(!header.containsKey("Content-Type")){
             header.put("Content-Type", "application/x-www-form-urlencoded");
         }
@@ -182,7 +222,10 @@ public class HttpUtil {
     public String getRequest(String path, List<NameValuePair> parametersBody, Map<String, String> header,
                              Map<String, String> cookie) throws Exception {
         URIBuilder uriBuilder = new URIBuilder(path);
-        uriBuilder.setParameters(parametersBody);
+        // 防御:无参GET调用时parametersBody为null
+        if (parametersBody != null) {
+            uriBuilder.setParameters(parametersBody);
+        }
         String fullUrl = uriBuilder.build().toString();
 
         long startTime = System.currentTimeMillis();
@@ -227,13 +270,15 @@ public class HttpUtil {
                 client = httpClientCustom;
             }
 
-            try (CloseableHttpResponse response = client.execute(get)) {
+            // 修复:原实现execute未传context, setCookie设置的cookie对GET请求完全失效
+            try (CloseableHttpResponse response = client.execute(get, context)) {
                 int code = response.getStatusLine().getStatusCode();
-                String responseBody = EntityUtils.toString(response.getEntity());
+                // 修复:未指定charset时按ISO-8859-1解码, 服务端未声明charset的中文响应会乱码, 显式UTF-8
+                String responseBody = EntityUtils.toString(response.getEntity(), StandardCharsets.UTF_8);
 
-                // 构建响应日志信息
+                // 构建响应日志信息(响应体截断, 防止大响应刷爆日志)
                 String responseLog = String.format("HTTP响应 - URL: %s, Status: %d, Response: %s",
-                        fullUrl, code, responseBody);
+                        fullUrl, code, truncateForLog(responseBody));
 
                 if (code >= 400) {
                     String errorLog = String.format("HTTP请求失败 - URL: %s, Status: %d, Error: %s",
@@ -300,10 +345,19 @@ public class HttpUtil {
 
             // 记录请求体内容
             try {
-                if (entity != null) {
-                    BufferedHttpEntity bufferedEntity = new BufferedHttpEntity(entity);
-                    String content = EntityUtils.toString(bufferedEntity);
-                    requestLog.append(", Body: ").append(content);
+                // 仍不可重复的entity(长度未知或超过缓冲上限), 读取会耗尽流导致发送空body, 跳过日志
+                if (entity != null && entity.isRepeatable()) {
+                    String contentType = entity.getContentType() == null ? "" : entity.getContentType().getValue();
+                    // 仅文本类报文打日志, 二进制(multipart/octet-stream/image/pdf等)打日志是乱码且导致日志膨胀
+                    if (isTextContentType(contentType)) {
+                        BufferedHttpEntity bufferedEntity = new BufferedHttpEntity(entity);
+                        String content = EntityUtils.toString(bufferedEntity, StandardCharsets.UTF_8);
+                        // 截断超长报文, 防止大内容刷爆日志
+                        if (content.length() > BODY_LOG_MAX_LENGTH) {
+                            content = content.substring(0, BODY_LOG_MAX_LENGTH) + "...(截断, 总长" + content.length() + "字符)";
+                        }
+                        requestLog.append(", Body: ").append(content);
+                    }
                 }
             } catch (Exception e) {
                 LogUtil.error(HttpUtil.class,"无法记录POST请求体内容", e);
@@ -319,11 +373,12 @@ public class HttpUtil {
 
             try (CloseableHttpResponse response = client.execute(post, context)) {
                 int code = response.getStatusLine().getStatusCode();
-                String responseBody = EntityUtils.toString(response.getEntity());
+                // 修复:未指定charset时按ISO-8859-1解码, 显式UTF-8避免中文乱码
+                String responseBody = EntityUtils.toString(response.getEntity(), StandardCharsets.UTF_8);
 
-                // 构建响应日志信息
+                // 构建响应日志信息(响应体截断, 防止大响应刷爆日志)
                 String responseLog = String.format("HTTP响应 - URL: %s, Status: %d, Response: %s",
-                    path, code, responseBody);
+                    path, code, truncateForLog(responseBody));
 
                 if (code >= 400) {
                     String errorLog = String.format("HTTP请求失败 - URL: %s, Status: %d, Error: %s",
@@ -388,10 +443,19 @@ public class HttpUtil {
 
             // 记录请求体内容
             try {
-                if (entity != null) {
-                    BufferedHttpEntity bufferedEntity = new BufferedHttpEntity(entity);
-                    String content = EntityUtils.toString(bufferedEntity);
-                    requestLog.append(", Body: ").append(content);
+                // 仍不可重复的entity(长度未知或超过缓冲上限), 读取会耗尽流导致发送空body, 跳过日志
+                if (entity != null && entity.isRepeatable()) {
+                    String contentType = entity.getContentType() == null ? "" : entity.getContentType().getValue();
+                    // 仅文本类报文打日志, 二进制(multipart/octet-stream/image/pdf等)打日志是乱码且导致日志膨胀
+                    if (isTextContentType(contentType)) {
+                        BufferedHttpEntity bufferedEntity = new BufferedHttpEntity(entity);
+                        String content = EntityUtils.toString(bufferedEntity, StandardCharsets.UTF_8);
+                        // 截断超长报文, 防止大内容刷爆日志
+                        if (content.length() > BODY_LOG_MAX_LENGTH) {
+                            content = content.substring(0, BODY_LOG_MAX_LENGTH) + "...(截断, 总长" + content.length() + "字符)";
+                        }
+                        requestLog.append(", Body: ").append(content);
+                    }
                 }
             } catch (Exception e) {
                 LogUtil.error(HttpUtil.class,"无法记录POST请求体内容", e);
@@ -407,11 +471,12 @@ public class HttpUtil {
 
             try (CloseableHttpResponse response = client.execute(patch, context)) {
                 int code = response.getStatusLine().getStatusCode();
-                String responseBody = EntityUtils.toString(response.getEntity());
+                // 修复:未指定charset时按ISO-8859-1解码, 显式UTF-8避免中文乱码
+                String responseBody = EntityUtils.toString(response.getEntity(), StandardCharsets.UTF_8);
 
-                // 构建响应日志信息
+                // 构建响应日志信息(响应体截断, 防止大响应刷爆日志)
                 String responseLog = String.format("HTTP响应 - URL: %s, Status: %d, Response: %s",
-                    path, code, responseBody);
+                    path, code, truncateForLog(responseBody));
 
                 if (code >= 400) {
                     String errorLog = String.format("HTTP请求失败 - URL: %s, Status: %d, Error: %s",
@@ -447,7 +512,11 @@ public class HttpUtil {
         for (Map.Entry<String, String> entry : merged.entrySet()) {
             request.setHeader(entry.getKey(), entry.getValue());
         }
-        request.addHeader("X-Trace-Id", MDC.get(Const.MDC_LOG_ID));
+        // MDC中无trace_id时不发送, 避免发送值为null的头
+        String traceId = MDC.get(Const.MDC_LOG_ID);
+        if (traceId != null) {
+            request.addHeader("X-Trace-Id", traceId);
+        }
     }
 
     private void setCookie(HttpClientContext context, Map<String, String> cookies) {
@@ -492,6 +561,57 @@ public class HttpUtil {
             } catch (IOException e) {
                 LogUtil.error(HttpUtil.class,"Failed to close HTTP Custom client", e);
             }
+        }
+    }
+
+    /**
+     * 发送GET请求并返回二进制字节数组(文件下载等场景)
+     * 注意: 二进制内容禁止用返回String的getRequest下载, 字符串解码会破坏文件内容(如Excel出现ZipException)
+     * @param path 请求URL
+     * @param parametersBody 请求参数, 可为null
+     * @return 响应体字节内容
+     */
+    public byte[] getBytesRequest(String path, List<NameValuePair> parametersBody) throws Exception {
+        return getBytesRequest(path, parametersBody, null, null);
+    }
+
+    /**
+     * 发送GET请求并返回二进制字节数组(文件下载等场景), 支持自定义header与cookie
+     */
+    public byte[] getBytesRequest(String path, List<NameValuePair> parametersBody,
+                                  Map<String, String> header, Map<String, String> cookie) throws Exception {
+        URIBuilder uriBuilder = new URIBuilder(path);
+        if (parametersBody != null) {
+            uriBuilder.setParameters(parametersBody);
+        }
+        String fullUrl = uriBuilder.build().toString();
+        long startTime = System.currentTimeMillis();
+        try {
+            HttpGet get = new HttpGet(fullUrl);
+            HttpClientContext context = HttpClientContext.create();
+            setCookie(context, cookie);
+            setHeader(get, header);
+            LogUtil.info(HttpUtil.class, "HTTP请求 - Method: GET(Binary), URL: " + fullUrl);
+
+            CloseableHttpClient client = httpClientCustom != null ? httpClientCustom : httpClient;
+            try (CloseableHttpResponse response = client.execute(get, context)) {
+                int code = response.getStatusLine().getStatusCode();
+                if (code >= 400) {
+                    String errorBody = EntityUtils.toString(response.getEntity(), StandardCharsets.UTF_8);
+                    LogUtil.error(HttpUtil.class, String.format("HTTP请求失败 - URL: %s, Status: %d, Error: %s",
+                            fullUrl, code, errorBody));
+                    throw new RuntimeException("HTTP请求失败，状态码: " + code + "，响应: " + errorBody);
+                }
+                byte[] data = EntityUtils.toByteArray(response.getEntity());
+                long duration = System.currentTimeMillis() - startTime;
+                LogUtil.info(HttpUtil.class, String.format("HTTP响应 - URL: %s, Status: %d, Bytes: %d, Time: %dms",
+                        fullUrl, code, data.length, duration));
+                return data;
+            }
+        } catch (Exception e) {
+            LogUtil.error(HttpUtil.class, "HTTP请求异常 - URL: " + fullUrl
+                    + ", Time: " + (System.currentTimeMillis() - startTime) + "ms", e);
+            throw e;
         }
     }
 
@@ -667,7 +787,7 @@ public class HttpUtil {
 
 
         /**
-         * m2 合并到 m1, 如果m2中的key在m1中存在, 则不合并使用m1中值
+         * m1 与 m2 合并, m2 中的key覆盖m1中同key的值(如方法参数headers覆盖builder默认Content-Type)
          * @param m1
          * @param m2
          * @return

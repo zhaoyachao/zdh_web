@@ -86,6 +86,9 @@ public class Const {
     /** 开关关闭值 */
     public static String SWITCH_OFF = "off";
 
+    /** 素材来源分类:企业微信应用号 */
+    public static String MEDIA_SOURCE_TYPE_QYWECHAT = "qywechat";
+
     public static String STRATEGY_JOB_KEY_GROUP = "strategy_group"; //智能策略job_key 对应的group信息
     public static String BEACONFIRE_JOB_KEY_GROUP = "beaconfire"; //烽火台job_key 对应的group信息
 

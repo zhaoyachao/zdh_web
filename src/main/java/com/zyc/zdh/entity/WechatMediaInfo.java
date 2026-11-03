@@ -33,6 +33,11 @@ public class WechatMediaInfo extends BaseProductAuthInfo{
     private String media_category;
 
     /**
+     * 素材来源分类,wechat:微信服务号,qywechat:企业微信应用号
+     */
+    private String media_source_type;
+
+    /**
      * 素材类型,image, voice, video, thumb
      */
     private String media_type;
@@ -178,6 +183,24 @@ public class WechatMediaInfo extends BaseProductAuthInfo{
      */
     public void setMedia_category(String media_category) {
         this.media_category = media_category;
+    }
+
+    /**
+     * 获取素材来源分类,wechat:微信服务号,qywechat:企业微信应用号
+     *
+     * @return media_source_type - 素材来源分类
+     */
+    public String getMedia_source_type() {
+        return media_source_type;
+    }
+
+    /**
+     * 设置素材来源分类,wechat:微信服务号,qywechat:企业微信应用号
+     *
+     * @param media_source_type 素材来源分类
+     */
+    public void setMedia_source_type(String media_source_type) {
+        this.media_source_type = media_source_type;
     }
 
     /**

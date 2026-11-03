@@ -64,6 +64,19 @@
                         </div>
 
                         <div class="form-group">
+                            <label class="col-sm-2 control-label">素材来源分类</label>
+                            <div class="col-sm-10">
+                                <select id="media_source_type" name="media_source_type"
+                                        data-placeholder="素材来源分类...."
+                                        class="chosen-select form-control m-b" >
+                                    <option value="" mytype="">选择素材来源分类...</option>
+                                    <option value="wechat" mytype="">微信服务号</option>
+                                    <option value="qywechat" mytype="">企业微信应用号</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
                             <label class="col-sm-2 control-label">服务号</label>
                             <div class="col-sm-10">
                                 <input id="wechat_channel" name="wechat_channel" type="text"
@@ -106,7 +119,8 @@
                                     <option value="image" mytype="">图片</option>
                                     <option value="voice" mytype="">语音</option>
                                     <option value="video" mytype="">视频</option>
-                                    <option value="thumb" mytype="">缩略图</option>
+                                    <option value="file" mytype="">文件（仅企业微信应用号支持）</option>
+                                    <option value="thumb" mytype="">缩略图(仅微信服务号仅支持)</option>
                                 </select>
                             </div>
                         </div>
@@ -245,13 +259,14 @@
             }
 
             $('#media_category').chosen();
+            $('#media_source_type').chosen();
             $('#media_type').chosen();
 
             $("#jar_files").fileinput({
                 language: 'zh',
                 dropZoneEnabled: true,
                 showUpload: false,
-                allowedFileExtensions: ['jpg', 'png', 'mp3','wma','wav','amr', 'mp4', ],
+                allowedFileExtensions: ['jpg', 'png', 'mp3','wma','wav','amr', 'mp4', 'txt'],
             });
 
             $("#jar_files").on('fileloaded', function(event, file, previewId, index, reader) {
@@ -343,6 +358,10 @@
                             var media_category = data.result.media_category;
                             $("#media_category").val(media_category);
                             $("#media_category").trigger("chosen:updated");
+
+                            var media_source_type = data.result.media_source_type;
+                            $("#media_source_type").val(media_source_type);
+                            $("#media_source_type").trigger("chosen:updated");
 
                             var media_type = data.result.media_type;
                             $("#media_type").val(media_type);

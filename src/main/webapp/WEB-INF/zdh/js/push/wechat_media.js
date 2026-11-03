@@ -172,6 +172,17 @@
               sortable:false
           },
           {
+              field: 'media_source_type',
+              title: '素材分类',
+              sortable:false,
+              formatter: function (value, row, index) {
+                  if (value == "qywechat") {
+                      return "企业微信应用号";
+                  }
+                  return "微信服务号";
+              }
+          },
+          {
               field: 'media_name',
               title: '规则名称',
               sortable:false
@@ -183,7 +194,7 @@
           },
           {
               field: 'media_category',
-              title: '素材分类',
+              title: '素材时效',
               sortable:false,
               formatter: function (value, row, index) {
                   return value == "1"?"永久":"临时";
