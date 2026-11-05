@@ -211,6 +211,11 @@
               sortable:false
           },
           {
+              field: 'url',
+              title: '链接',
+              sortable:false
+          },
+          {
               field: 'title',
               title: '视频标题',
               sortable:false

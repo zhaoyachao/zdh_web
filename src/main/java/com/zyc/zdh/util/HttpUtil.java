@@ -10,6 +10,8 @@ import org.apache.http.HttpHost;
 import org.apache.http.NameValuePair;
 import org.apache.http.client.CookieStore;
 import org.apache.http.client.config.RequestConfig;
+import org.apache.http.auth.AuthScope;
+import org.apache.http.auth.UsernamePasswordCredentials;
 import org.apache.http.client.entity.UrlEncodedFormEntity;
 import org.apache.http.client.methods.*;
 import org.apache.http.client.protocol.HttpClientContext;
@@ -19,6 +21,7 @@ import org.apache.http.entity.StringEntity;
 import org.apache.http.entity.mime.HttpMultipartMode;
 import org.apache.http.entity.mime.MultipartEntityBuilder;
 import org.apache.http.impl.client.BasicCookieStore;
+import org.apache.http.impl.client.BasicCredentialsProvider;
 import org.apache.http.impl.client.CloseableHttpClient;
 import org.apache.http.impl.client.HttpClients;
 import org.apache.http.impl.client.IdleConnectionEvictor;
@@ -811,6 +814,10 @@ public class HttpUtil {
     public static class Builder {
         /** 响应结果日志开关, 默认开启; 敏感接口可通过disableResultLog()关闭 */
         private boolean enableResultLog = true;
+        /** 代理认证用户名, 与proxyAuth()成对设置; 为null时代理走无认证(默认行为) */
+        private String proxyUsername;
+        /** 代理认证密码, 与proxyAuth()成对设置 */
+        private String proxyPassword;
         private int retryCount = config.getRetryCount();
         private long retryInterval = config.getRetryInterval();
         private int connectionTimeout = config.getConnectionTimeout();
@@ -864,7 +871,9 @@ public class HttpUtil {
                 return new HttpUtil(headers, cookies, enableResultLog);
             }
 
-            String cacheKey = String.format("retryCount:%s_retryInterval:%s_connectionTimeout:%s_socketTimeout:%s_connectionRequestTimeout:%s_proxy:%s", retryCount, retryInterval, connectionTimeout, socketTimeout, connectionRequestTimeout, proxy!=null?proxy.toString():"");
+            String cacheKey = String.format("retryCount:%s_retryInterval:%s_connectionTimeout:%s_socketTimeout:%s_connectionRequestTimeout:%s_proxy:%s_proxyUser:%s",
+                    retryCount, retryInterval, connectionTimeout, socketTimeout, connectionRequestTimeout,
+                    proxy != null ? proxy.toString() : "", proxyUsername != null ? proxyUsername : "");
 
             CloseableHttpClient httpClientCustom = cache.getIfPresent(cacheKey);
             if(httpClientCustom == null){
@@ -874,7 +883,7 @@ public class HttpUtil {
                         HttpRequestRetryStrategy retryStrategy = new HttpRequestRetryStrategy(
                                 retryCount, retryInterval);
 
-                        httpClientCustom = HttpClients.custom()
+                        org.apache.http.impl.client.HttpClientBuilder clientBuilder = HttpClients.custom()
                                 .setConnectionManager(connectionManager)
                                 .setConnectionManagerShared(true)  // 核心修复
                                 // 后台定时清理过期与空闲连接, 防止对端已关闭的半开连接被复用导致NoHttpResponseException
@@ -886,8 +895,17 @@ public class HttpUtil {
                                         .setConnectTimeout(connectionTimeout)
                                         .setSocketTimeout(socketTimeout)
                                         .setConnectionRequestTimeout(connectionRequestTimeout) // 从连接池获取连接的超时时间
-                                        .build())
-                                .build();
+                                        .build());
+                        // 代理认证(可选): 配置了proxyAuth用户名/密码才启用,
+                        // HttpClient默认的代理认证策略会凭此应答407质询; 未配置时走无认证代理, 行为不变
+                        if (proxy != null && proxyUsername != null && proxyPassword != null) {
+                            BasicCredentialsProvider credentialsProvider = new BasicCredentialsProvider();
+                            credentialsProvider.setCredentials(
+                                    new AuthScope(proxy.getHostName(), proxy.getPort()),
+                                    new UsernamePasswordCredentials(proxyUsername, proxyPassword));
+                            clientBuilder.setDefaultCredentialsProvider(credentialsProvider);
+                        }
+                        httpClientCustom = clientBuilder.build();
                         cache.put(cacheKey, httpClientCustom);
                     }
                 }
@@ -960,6 +978,17 @@ public class HttpUtil {
          */
         public Builder proxy(HttpHost proxy) {
             this.proxy = proxy;
+            this.isDefault = false;
+            return this;
+        }
+
+        /**
+         * 设置代理认证信息(用户名/密码), 仅代理服务端要求认证时调用;
+         * 未调用时代理走无认证模式, 原有行为不受影响
+         */
+        public Builder proxyAuth(String username, String password) {
+            this.proxyUsername = username;
+            this.proxyPassword = password;
             this.isDefault = false;
             return this;
         }
