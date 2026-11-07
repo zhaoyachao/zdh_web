@@ -308,6 +308,12 @@
               if(value == "qywechatrobot"){
                   context = "企微机器人";
               }
+              if(value == "qywechatapp"){
+                  context = "企微应用号";
+              }
+              if(value == "signcheck"){
+                  context = "签名验证";
+              }
 
               return [
                   '<div style="text-align:center" >'+

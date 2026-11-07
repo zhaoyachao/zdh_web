@@ -206,6 +206,24 @@
                                 </div>
                             </div>
                             <div class="form-group"></div>
+                            <label class="col-sm-2 control-label">代理地址</label>
+                            <div class="col-sm-10">
+                                <input id="proxy_url" name="proxy_url" type="text"
+                                       placeholder="代理地址 ip:port 格式" class="form-control" aria-required="true"> </span>
+                            </div>
+                            <div class="form-group"></div>
+                            <label class="col-sm-2 control-label">代理用户</label>
+                            <div class="col-sm-10">
+                                <input id="proxy_user" name="proxy_user" type="text"
+                                       placeholder="代理用户" class="form-control" aria-required="true"> </span>
+                            </div>
+                            <div class="form-group"></div>
+                            <label class="col-sm-2 control-label">代理密码</label>
+                            <div class="col-sm-10">
+                                <input id="proxy_password" name="proxy_password" type="text"
+                                       placeholder="代理密码" class="form-control" aria-required="true"> </span>
+                            </div>
+                            <div class="form-group"></div>
                             <label class="col-sm-2 control-label">其他参数</label>
                             <div class="col-sm-10">
                                 <textarea id="params" name="params" class="form-control" rows="5" placeholder="其他参数,k1=v1 结构,多个参数换行"></textarea>
@@ -370,6 +388,10 @@
                         $("#token").val(config.token);
                         $("#budget_limit").val(config.budget_limit);
                         $("#budget_limit").trigger("chosen:updated");
+                        $("#proxy_url").val(config.proxy_url);
+                        $("#proxy_user").val(config.proxy_user);
+                        $("#proxy_password").val(config.proxy_password);
+
 
                         var wechatthird_type=config.wechatthird_type;
                         $("#wechatthird_type").val(wechatthird_type);
@@ -402,6 +424,9 @@
             "sk": $("#sk").val(),
             "token": $("#token").val(),
             "budget_limit": $("#budget_limit").val(),
+            "proxy_url": $("#proxy_url").val(),
+            "proxy_user": $("#proxy_user").val(),
+            "proxy_password": $("#proxy_password").val(),
             "wechatthird_type": $("#wechatthird_type").val(),
             "params": $("#params").val(),
         };
