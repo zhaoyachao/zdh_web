@@ -9,6 +9,7 @@ import com.zyc.zdh.entity.PushChannelInfo;
 import com.zyc.zdh.entity.RETURN_CODE;
 import com.zyc.zdh.entity.ReturnInfo;
 import com.zyc.zdh.service.ZdhPermissionService;
+import com.zyc.zdh.shiro.RedisUtil;
 import com.zyc.zdh.util.Const;
 import com.zyc.zdh.util.LogUtil;
 import org.apache.commons.lang3.StringUtils;
@@ -24,7 +25,9 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import tk.mybatis.mapper.entity.Example;
 
 import java.sql.Timestamp;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * push通道配置服务
@@ -32,6 +35,8 @@ import java.util.List;
 @Controller
 public class PushChannelController extends BaseController {
 
+    @Autowired
+    private RedisUtil redisUtil;
     @Autowired
     private PushChannelMapper pushChannelMapper;
     @Autowired
@@ -158,6 +163,17 @@ public class PushChannelController extends BaseController {
 
         return "push/push_channel_add_index";
     }
+
+    /**
+     * push通道
+     * @return
+     */
+    @RequestMapping(value = "/push_channel_execute_detail_index", method = RequestMethod.GET)
+    public String push_channel_execute_detail_index() {
+
+        return "push/push_channel_execute_detail_index";
+    }
+
 
     /**
      * xx明细
@@ -302,4 +318,59 @@ public class PushChannelController extends BaseController {
             return ReturnInfo.build(RETURN_CODE.FAIL.getCode(), "更新失败", e);
         }
     }
+
+    /**
+     * 推送渠道策略
+     * 用于渠道临时切换
+     * @param id 主键ID
+     * @return
+     */
+    @SentinelResource(value = "push_channel_execute_detail", blockHandler = "handleReturn")
+    @RequestMapping(value = "/push_channel_execute_detail", method = RequestMethod.POST, produces = "application/json;charset=UTF-8")
+    @ResponseBody
+    public ReturnInfo<Map<String, String>> push_channel_execute_detail(String id) {
+        try {
+            PushChannelInfo pushChannelInfo = pushChannelMapper.selectByPrimaryKey(id);
+            checkAttrPermissionByProductAndDimGroup(zdhPermissionService, pushChannelInfo.getProduct_code(), pushChannelInfo.getDim_group(), getAttrAdd());
+
+            //查询redis 获取转发策略
+            String forward = (String)redisUtil.get("FORWARD_"+pushChannelInfo.getChannel_code());
+            Map<String, String> forwardMap = new HashMap<>();
+            forwardMap.put("product_code", pushChannelInfo.getProduct_code());
+            forwardMap.put("channel_type", pushChannelInfo.getChannel_type());
+            forwardMap.put("channel_code", forward);
+
+            return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(), "查询成功", forwardMap);
+        } catch (Exception e) {
+            return ReturnInfo.build(RETURN_CODE.FAIL.getCode(), "查询失败", e);
+        }
+    }
+
+    /**
+     * 推送渠道策略
+     * 用于渠道临时切换
+     * @param id 主键ID
+     * @return
+     */
+    @SentinelResource(value = "push_channel_execute_update", blockHandler = "handleReturn")
+    @RequestMapping(value = "/push_channel_execute_update", method = RequestMethod.POST, produces = "application/json;charset=UTF-8")
+    @ResponseBody
+    public ReturnInfo<String> push_channel_execute_update(String id, String channel_code) {
+        try {
+            PushChannelInfo pushChannelInfo = pushChannelMapper.selectByPrimaryKey(id);
+            checkAttrPermissionByProductAndDimGroup(zdhPermissionService, pushChannelInfo.getProduct_code(), pushChannelInfo.getDim_group(), getAttrAdd());
+
+            if(pushChannelInfo.getChannel_code().equalsIgnoreCase(channel_code)){
+                return ReturnInfo.build(RETURN_CODE.FAIL.getCode(), "请勿选择当前渠道", null);
+            }
+
+            //查询redis 获取转发策略
+            redisUtil.set("FORWARD_"+pushChannelInfo.getChannel_code(), channel_code);
+
+            return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(), "查询成功", null);
+        } catch (Exception e) {
+            return ReturnInfo.build(RETURN_CODE.FAIL.getCode(), "查询失败", e);
+        }
+    }
+
 }

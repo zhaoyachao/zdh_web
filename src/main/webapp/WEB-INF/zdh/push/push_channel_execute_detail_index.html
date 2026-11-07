@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>ZDH 通道策略配置添加</title>
+    <meta name="keywords" content="ZDH 通道策略配置添加">
+    <meta name="description" content="ZDH 通道策略配置添加">
+
+    <link rel="shortcut icon" href="img/favicon.ico">
+    <link href="css/plugins/chosen/chosen.css" rel="stylesheet">
+    <link href="css/bootstrap.min.css?v=3.3.6" rel="stylesheet">
+    <link href="css/font-awesome.css?v=4.4.0" rel="stylesheet">
+    <link href="css/animate.css" rel="stylesheet">
+    <link href="css/style.css?v=4.1.0" rel="stylesheet">
+
+</head>
+
+<body class="gray-bg">
+    <div class="wrapper wrapper-content animated fadeInRight">
+        <div class="row">
+            <div class="col-sm-12">
+                <div class="ibox float-e-margins">
+                    <div class="ibox-title">
+                        <h5>渠道策略配置</h5>
+                    </div>
+                    <div class="ibox-content">
+                        <form class="form-horizontal m-t" id="push_budget_add_form">
+
+                            <div class="form-group">
+                                <label class="col-sm-3 control-label">产品Code：</label>
+                                <div class="col-sm-8">
+                                    <select id="product_code" name="product_code"
+                                            data-placeholder="产品code...."
+                                            class="chosen-select form-control m-b" >
+                                    </select>
+                                    <span class="help-block m-b-none">产品列表来源推送渠道(push_channel)配置</span>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="col-sm-3 control-label">推送服务：</label>
+                                <div class="col-sm-8">
+                                    <select id="push_server" name="push_server"
+                                            data-placeholder="请先选择产品Code"
+                                            class="chosen-select form-control m-b" >
+                                        <option value="">-- 请先选择服务 --</option>
+                                        <option value="sms" mytype="">短信</option>
+                                        <option value="app" mytype="">APP</option>
+                                        <option value="voice" mytype="">语音</option>
+                                        <option value="email" mytype="">邮件</option>
+                                        <option value="miniprogram" mytype="">小程序</option>
+                                        <option value="wechatofficialaccount" mytype="">微信公众号</option>
+                                        <option value="qywechatrobot" mytype="">企微机器人</option>
+                                        <option value="qywechatapp" mytype="">企业微信应用号</option>
+                                        <option value="feishurobot" mytype="">飞书机器人</option>
+                                        <option value="feishu" mytype="">飞书</option>
+                                        <option value="webhook" mytype="">webhook</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="col-sm-3 control-label">推送渠道：</label>
+                                <div class="col-sm-8">
+                                    <select id="channel_code" name="channel_code"
+                                            data-placeholder="请先选择产品Code"
+                                            class="chosen-select form-control m-b" >
+                                        <option value="">-- 请先选择渠道 --</option>
+                                    </select>
+                                    <span class="help-block m-b-none">推送服务选项来源该产品在推送渠道(push_channel)中配置的渠道类型</span>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <div class="col-sm-4 col-sm-offset-3">
+                                    <button id="update_dispatch_task" name="save_zdh" class="btn btn-primary" οnsubmit='return false'
+                                            type="button">更新
+                                    </button>
+                                    <button id="reset" class="btn btn-white" type=reset>清空</button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/zdh_common.js"></script>
+    <script src="js/jquery.min.js?v=2.1.4"></script>
+    <script src="js/bootstrap.min.js?v=3.3.6"></script>
+    <script src="js/plugins/layer/layer.min.js"></script>
+    <script src="js/content.js?v=1.0.0"></script>
+    <script src="js/plugins/chosen/chosen.jquery.js"></script>
+
+    <script src="js/admin/dim_product_common.js"></script>
+    <script src="js/push/push_common.js"></script>
+
+    <script src="js/push/push_channel_execute_detail.js"></script>
+
+<script>
+
+    function closeLayer() {
+        var index = parent.layer.getFrameIndex(window.name);
+        parent.layer.close(index);
+    }
+
+</script>
+
+</body>
+
+</html>

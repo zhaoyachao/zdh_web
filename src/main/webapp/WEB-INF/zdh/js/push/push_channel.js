@@ -191,7 +191,7 @@
                   shade: 0.1,
                   area : ['45%', '60%'],
                   //area: ['450px', '500px'],
-                  content: server_context+"/push_channel_task_exe_detail_index?id="+row.id, //iframe的url
+                  content: server_context+"/push_channel_execute_detail_index?id="+row.id, //iframe的url
                   end : function () {
                   }
               });
