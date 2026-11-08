@@ -207,7 +207,7 @@
               '<button id="edit" name="edit" type="button" class="'+edit_class+'" title="更新" style="margin-right:4px;"><i class="glyphicon glyphicon-edit" aria-hidden="true"></i>编辑</button>',
               '<button id="copy" name="copy" type="button" class="'+copy_class+'" title="复制" style="margin-right:4px;"><i class="glyphicon glyphicon-copyright-mark" aria-hidden="true"></i>复制</button>',
               '<button id="del" name="del" type="button" class="'+del_class+'" title="删除" style="margin-right:4px;"><i class="glyphicon glyphicon-trash" aria-hidden="true"></i>删除</button>',
-              '<button id="push_channel_execute" name="push_channel_execute" type="button" class="'+edit_class+'" title="执行策略"><i class="glyphicon glyphicon-refresh" aria-hidden="true"></i>执行策略</button>',
+              '<button id="push_channel_execute" name="push_channel_execute" type="button" class="'+edit_class+'" title="切流策略"><i class="glyphicon glyphicon-refresh" aria-hidden="true"></i>切流策略</button>',
               '</div>'
           ].join('');
 
