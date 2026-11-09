@@ -30,7 +30,7 @@ public interface FileStorageService {
      * @param directory 子目录（如 sms_signature, bpm 等）
      * @return 文件存储信息（含file_token和访问URL）
      */
-    FileStorageInfo upload(MultipartFile file, String file_token, String directory);
+    FileStorageInfo upload(MultipartFile file, String file_token, String directory, String biz_id, String biz_type);
 
     /**
      * 通过token获取文件存储信息

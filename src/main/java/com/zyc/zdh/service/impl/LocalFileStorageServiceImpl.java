@@ -40,7 +40,7 @@ public class LocalFileStorageServiceImpl implements FileStorageService {
     }
 
     @Override
-    public FileStorageInfo upload(MultipartFile file, String file_token, String directory) {
+    public FileStorageInfo upload(MultipartFile file, String file_token, String directory, String biz_id, String biz_type) {
         if (file == null || file.isEmpty()) {
             throw new IllegalArgumentException("上传文件不能为空");
         }
@@ -95,6 +95,8 @@ public class LocalFileStorageServiceImpl implements FileStorageService {
         info.setFile_size(file.getSize());
         info.setContent_type(file.getContentType());
         info.setDirectory(StringUtils.isBlank(directory) ? DIRECTORY_DEFAULT : directory);
+        info.setBiz_id(biz_id);
+        info.setBiz_type(biz_type);
         info.setUrl(url);
         info.setIs_delete(Const.NOT_DELETE);
         info.setCreate_time(now);

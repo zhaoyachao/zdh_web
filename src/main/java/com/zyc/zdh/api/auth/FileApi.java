@@ -49,7 +49,9 @@ public class FileApi extends ApiAuth {
     @RequestMapping(value = "/file/upload", method = RequestMethod.POST)
     @ResponseBody
     public ReturnInfo upload(@RequestParam("file") MultipartFile file, @RequestParam(value = "file_token", required = false, defaultValue = "") String file_token,
-                             @RequestParam(value = "directory", required = false, defaultValue = "common") String directory) {
+                             @RequestParam(value = "directory", required = false, defaultValue = "common") String directory,
+                             @RequestParam(value = "biz_id", required = false, defaultValue = "") String biz_id,
+                             @RequestParam(value = "biz_type", required = false, defaultValue = "") String biz_type) {
         try {
             // directory级别大小限制(单位MB),可通过file.upload.size.limit.{directory}配置,默认200MB
             String limitStr = ConfigUtil.getValue(ConfigUtil.FILE_UPLOAD_SIZE_LIMIT_PREFIX + directory, FileStorageService.DEFAULT_SIZE_LIMIT_MB);
@@ -60,7 +62,7 @@ public class FileApi extends ApiAuth {
                 return ReturnInfo.build(RETURN_CODE.FAIL.getCode(), "文件大小超过限制:" + limitStr + "MB", null);
             }
 
-            FileStorageInfo info = fileStorageFactory.getByType(ConfigUtil.getValue(ConfigUtil.FILE_STORAGE_TYPE, FileStorageService.STORAGE_TYPE_LOCAL)).upload(file, file_token, directory);
+            FileStorageInfo info = fileStorageFactory.getByType(ConfigUtil.getValue(ConfigUtil.FILE_STORAGE_TYPE, FileStorageService.STORAGE_TYPE_LOCAL)).upload(file, file_token, directory, biz_id, biz_type);
             Map<String, String> result = new HashMap<>();
             result.put("fileToken", info.getFile_token());
             result.put("url", info.getUrl());

@@ -41,7 +41,9 @@ public class FileUploadController extends BaseController {
     @RequestMapping(value = "/upload", method = RequestMethod.POST)
     @ResponseBody
     public ReturnInfo upload(@RequestParam("file") MultipartFile file, @RequestParam(value = "file_token", required = false, defaultValue = "") String file_token,
-                             @RequestParam(value = "directory", required = false, defaultValue = "common") String directory) {
+                             @RequestParam(value = "directory", required = false, defaultValue = "common") String directory,
+                             @RequestParam(value = "biz_id", required = false, defaultValue = "") String biz_id,
+                             @RequestParam(value = "biz_type", required = false, defaultValue = "") String biz_type) {
         try {
             // directory级别大小限制(单位MB),可通过file.upload.size.limit.{directory}配置,默认200MB
             String limitStr = ConfigUtil.getValue(ConfigUtil.FILE_UPLOAD_SIZE_LIMIT_PREFIX + directory, FileStorageService.DEFAULT_SIZE_LIMIT_MB);
@@ -54,7 +56,7 @@ public class FileUploadController extends BaseController {
 
             FileStorageService fileStorageService = fileStorageFactory.getByType(ConfigUtil.getValue(ConfigUtil.FILE_STORAGE_TYPE, FileStorageService.STORAGE_TYPE_LOCAL));
 
-            FileStorageInfo info = fileStorageService.upload(file, file_token, directory);
+            FileStorageInfo info = fileStorageService.upload(file, file_token, directory, biz_id, biz_type);
             Map<String, String> result = new HashMap<>();
             result.put("fileToken", info.getFile_token());
             result.put("url", info.getUrl());
