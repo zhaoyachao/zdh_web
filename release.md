@@ -757,6 +757,7 @@
   + v5.7.5 [zdh_web]修复历史bug
   + v5.7.5 [zdh_web]新增移动端审批
   + v5.7.5 [zdh_web]优化页面展示
+  + v5.7.5 [zdh_web]重构ai模块(支持知识库,历史对话记录等)
 
 # 版本迁移步骤  
 ## 4.7.15迁移4.7.16
@@ -5215,3 +5216,57 @@
     ALTER TABLE bpm_definition_info ADD COLUMN mobile_form_config MEDIUMTEXT COMMENT '移动端表单配置json';
     ALTER TABLE process_flow_info ADD COLUMN param text COMMENT '发起参数json';
     ALTER TABLE wechat_media_info ADD COLUMN media_source_type varchar(50) DEFAULT '' COMMENT '素材来源分类,wechat:微信服务号,qywechat:企业微信应用号';
+
+    CREATE TABLE knowledge_base_info (
+    id bigint NOT NULL AUTO_INCREMENT,
+    kb_name varchar(100) DEFAULT '' COMMENT '知识库名称',
+    description varchar(500) DEFAULT '' COMMENT '知识库名称',
+    owner varchar(64) DEFAULT '' COMMENT '拥有者',
+    is_delete varchar(8) DEFAULT '0' COMMENT '是否删除',
+    `create_time` datetime DEFAULT CURRENT_TIMESTAMP,
+    `update_time` datetime DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (`id`),
+    KEY `idx_kb_name` (`kb_name`)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='知识库信息';
+    
+    CREATE TABLE knowledge_file_info (
+    id bigint NOT NULL AUTO_INCREMENT,
+    kb_id varchar(50) DEFAULT '' comment '知识库id',
+    file_name varchar(200) DEFAULT '' comment '文件名称',
+    file_token varchar(100) DEFAULT '' comment '文件token',
+    file_size bigint DEFAULT '0' comment '文件大小',
+    content_type varchar(100) DEFAULT '' comment '文件类型',
+    sync_status varchar(8) DEFAULT '0' comment '同步状态 0:未同步,1:同步成功,2:同步失败',
+    sync_msg varchar(500) DEFAULT '' comment '同步信息',
+    owner varchar(100)  DEFAULT '' COMMENT '拥有者',
+    is_delete varchar(8) DEFAULT '0' COMMENT '是否删除',
+    `create_time` datetime DEFAULT CURRENT_TIMESTAMP,
+    `update_time` datetime DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (`id`),
+    KEY `idx_kb_name` (`kb_id`,`file_token`)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='知识库文件信息';
+    
+    
+    CREATE TABLE `cloud_conversation_info` (
+    id bigint NOT NULL AUTO_INCREMENT,
+    `title` varchar(256) DEFAULT NULL COMMENT '对话标题',
+    `owner` varchar(128) DEFAULT NULL COMMENT '归属用户',
+    `is_delete` varchar(1) DEFAULT '0' COMMENT '是否删除(0:否,1:是)',
+    `create_time` datetime DEFAULT CURRENT_TIMESTAMP,
+    `update_time` datetime DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (`id`),
+    KEY `idx_owner` (`owner`,`is_delete`,`update_time`)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='云控制台对话';
+    
+    CREATE TABLE `cloud_conversation_message` (
+    id bigint NOT NULL AUTO_INCREMENT,
+    `conv_id` varchar(64) NOT NULL COMMENT '所属对话id',
+    `role` varchar(16) NOT NULL COMMENT '角色(user/assistant)',
+    `content` mediumtext COMMENT '消息内容',
+    `owner` varchar(128) DEFAULT NULL COMMENT '归属用户',
+    `is_delete` varchar(1) DEFAULT '0' COMMENT '是否删除(0:否,1:是)',
+    `create_time` datetime DEFAULT CURRENT_TIMESTAMP,
+    `update_time` datetime DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (`id`),
+    KEY `idx_conv` (`conv_id`,`is_delete`,`create_time`)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='云控制台对话消息';

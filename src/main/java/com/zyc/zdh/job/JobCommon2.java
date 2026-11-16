@@ -15,7 +15,6 @@ import com.zyc.zdh.dao.primary.*;
 import com.zyc.zdh.datax_generator.*;
 import com.zyc.zdh.entity.*;
 import com.zyc.zdh.quartz.QuartzManager2;
-import com.zyc.zdh.util.Const;
 import com.zyc.zdh.run.SystemCommandLineRunner;
 import com.zyc.zdh.run.ZdhRunableTask;
 import com.zyc.zdh.run.ZdhThreadFactory;
