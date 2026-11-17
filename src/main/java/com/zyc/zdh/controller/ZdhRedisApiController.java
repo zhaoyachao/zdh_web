@@ -3,7 +3,7 @@ package com.zyc.zdh.controller;
 import com.alibaba.csp.sentinel.annotation.SentinelResource;
 import com.zyc.zdh.entity.RETURN_CODE;
 import com.zyc.zdh.entity.ReturnInfo;
-import com.zyc.zdh.shiro.RedisUtil;
+import com.zyc.zdh.service.ZdhRedisApiService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -15,12 +15,13 @@ import java.util.Set;
 
 /**
  * redis服务
+ * 负责请求转发, redis访问逻辑下沉至ZdhRedisApiService
  */
 @Controller
 public class ZdhRedisApiController extends BaseController {
 
     @Autowired
-    private RedisUtil redisUtil;
+    private ZdhRedisApiService zdhRedisApiService;
 
 
     /**
@@ -32,8 +33,8 @@ public class ZdhRedisApiController extends BaseController {
     @RequestMapping(value = "/redis/get/{key}", method = RequestMethod.GET, produces = "application/json;charset=UTF-8")
     @ResponseBody
     public ReturnInfo<String> get_key(@PathVariable("key") String key) {
-        if (redisUtil.exists(key)) {
-            return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(), "查询成功", redisUtil.get(key).toString());
+        if (zdhRedisApiService.exists(key)) {
+            return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(), "查询成功", zdhRedisApiService.getValue(key));
         }
         return ReturnInfo.build(RETURN_CODE.FAIL.getCode(), "查询失败", "没有找到key: " + key);
     }
@@ -47,8 +48,8 @@ public class ZdhRedisApiController extends BaseController {
     @RequestMapping(value = "/redis/get2/{key}", method = RequestMethod.GET, produces = "application/json;charset=UTF-8")
     @ResponseBody
     public ReturnInfo<String> get_bound_value(@PathVariable("key") String key) {
-        if (redisUtil.exists(key)) {
-            return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(), "查询成功", redisUtil.getBoundValueOps(key).toString());
+        if (zdhRedisApiService.exists(key)) {
+            return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(), "查询成功", zdhRedisApiService.getBoundValue(key));
         }
         return ReturnInfo.build(RETURN_CODE.FAIL.getCode(), "查询失败", "没有找到key: " + key);
     }
@@ -62,9 +63,7 @@ public class ZdhRedisApiController extends BaseController {
     @RequestMapping(value = "/redis/del/{key}", method = RequestMethod.GET, produces = "application/json;charset=UTF-8")
     @ResponseBody
     public ReturnInfo del_key(@PathVariable("key") String key) {
-        if (redisUtil.exists(key)) {
-            redisUtil.remove(key);
-        }
+        zdhRedisApiService.delKey(key);
         return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(), "删除成功", null);
     }
 
@@ -76,7 +75,7 @@ public class ZdhRedisApiController extends BaseController {
     @RequestMapping(value = "/redis/keys", method = RequestMethod.GET, produces = "application/json;charset=UTF-8")
     @ResponseBody
     public ReturnInfo<Set<String>> keys() {
-        return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(), "查询成功", redisUtil.keys());
+        return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(), "查询成功", zdhRedisApiService.keys());
     }
 
     /**
@@ -89,7 +88,7 @@ public class ZdhRedisApiController extends BaseController {
     @RequestMapping(value = "/redis/add/{key}", method = RequestMethod.GET, produces = "application/json;charset=UTF-8")
     @ResponseBody
     public ReturnInfo add_key(@PathVariable("key") String key, String value) {
-        redisUtil.set(key, value);
+        zdhRedisApiService.addKey(key, value);
         return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(), "新增成功", null);
     }
 

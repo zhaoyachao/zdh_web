@@ -2,42 +2,29 @@ package com.zyc.zdh.controller;
 
 
 import com.alibaba.csp.sentinel.annotation.SentinelResource;
-import com.zyc.zdh.dao.primary.ProjectMapper;
 import com.zyc.zdh.entity.PageResult;
 import com.zyc.zdh.entity.ProjectInfo;
 import com.zyc.zdh.entity.RETURN_CODE;
 import com.zyc.zdh.entity.ReturnInfo;
-import com.zyc.zdh.job.SnowflakeIdWorker;
-import com.zyc.zdh.service.ZdhPermissionService;
-import com.zyc.zdh.util.Const;
-import com.zyc.zdh.util.JsonUtil;
+import com.zyc.zdh.service.ProjectService;
 import com.zyc.zdh.util.LogUtil;
-import org.apache.commons.lang3.StringUtils;
-import org.apache.ibatis.session.RowBounds;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
-import org.springframework.transaction.annotation.Propagation;
-import org.springframework.transaction.annotation.Transactional;
-import org.springframework.transaction.interceptor.TransactionAspectSupport;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
-import tk.mybatis.mapper.entity.Example;
 
-import java.sql.Timestamp;
 import java.util.List;
-import java.util.Map;
 
 /**
  * 项目信息服务
+ * 负责会话信息构建与请求转发, 数据权限校验与业务逻辑下沉至ProjectService
  */
 @Controller
 public class ProjectController extends BaseController {
 
     @Autowired
-    private ProjectMapper projectMapper;
-    @Autowired
-    private ZdhPermissionService zdhPermissionService;
+    private ProjectService projectService;
 
     /**
      * 项目信息列表首页
@@ -61,26 +48,7 @@ public class ProjectController extends BaseController {
     @ResponseBody
     public ReturnInfo<List<ProjectInfo>> project_list(String context, String product_code, String dim_group) {
         try{
-            Example example=new Example(ProjectInfo.class);
-            Example.Criteria criteria=example.createCriteria();
-            criteria.andEqualTo("is_delete", Const.NOT_DELETE);
-            dynamicPermissionByProductAndGroup(zdhPermissionService, criteria);
-
-            if(!StringUtils.isEmpty(product_code)){
-                criteria.andEqualTo("product_code", product_code);
-            }
-            if(!StringUtils.isEmpty(dim_group)){
-                criteria.andEqualTo("dim_group", dim_group);
-            }
-            Example.Criteria criteria2=example.createCriteria();
-            if(!StringUtils.isEmpty(context)){
-                criteria2.orLike("context", getLikeCondition(context));
-                example.and(criteria2);
-            }
-            example.setOrderByClause("id desc");
-            List<ProjectInfo> projectInfos = projectMapper.selectByExample(example);
-            dynamicAuth(zdhPermissionService, projectInfos);
-
+            List<ProjectInfo> projectInfos = projectService.selectByParams(userContext(), context, product_code, dim_group);
             return ReturnInfo.buildSuccess(projectInfos);
         }catch(Exception e){
             LogUtil.error(this.getClass(), e);
@@ -104,35 +72,7 @@ public class ProjectController extends BaseController {
     @ResponseBody
     public ReturnInfo<PageResult<List<ProjectInfo>>> project_list_by_page(String context,String product_code, String dim_group, int limit, int offset) {
         try{
-            Example example=new Example(ProjectInfo.class);
-            Example.Criteria criteria=example.createCriteria();
-            criteria.andEqualTo("is_delete", Const.NOT_DELETE);
-
-            dynamicPermissionByProductAndGroup(zdhPermissionService, criteria);
-
-            if(!StringUtils.isEmpty(product_code)){
-                criteria.andEqualTo("product_code", product_code);
-            }
-            if(!StringUtils.isEmpty(dim_group)){
-                criteria.andEqualTo("dim_group", dim_group);
-            }
-
-            Example.Criteria criteria2=example.createCriteria();
-            if(!StringUtils.isEmpty(context)){
-                criteria2.orLike("context", getLikeCondition(context));
-                example.and(criteria2);
-            }
-            example.setOrderByClause("id desc");
-            RowBounds rowBounds=new RowBounds(offset,limit);
-            int total = projectMapper.selectCountByExample(example);
-
-            List<ProjectInfo> projectInfos = projectMapper.selectByExampleAndRowBounds(example, rowBounds);
-            dynamicAuth(zdhPermissionService, projectInfos);
-
-            PageResult<List<ProjectInfo>> pageResult=new PageResult<>();
-            pageResult.setTotal(total);
-            pageResult.setRows(projectInfos);
-
+            PageResult<List<ProjectInfo>> pageResult = projectService.selectByParamsByPage(userContext(), context, product_code, dim_group, limit, offset);
             return ReturnInfo.buildSuccess(pageResult);
         }catch(Exception e){
             LogUtil.error(this.getClass(), e);
@@ -161,8 +101,7 @@ public class ProjectController extends BaseController {
     @ResponseBody
     public ReturnInfo<ProjectInfo> project_detail(String id) {
         try {
-            ProjectInfo projectInfo = projectMapper.selectByPrimaryKey(id);
-            checkPermissionByProductAndDimGroup(zdhPermissionService, projectInfo.getProduct_code(), projectInfo.getDim_group());
+            ProjectInfo projectInfo = projectService.selectById(userContext(), id);
             return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(), "查询成功", projectInfo);
         } catch (Exception e) {
             return ReturnInfo.build(RETURN_CODE.FAIL.getCode(), "查询失败", e);
@@ -179,36 +118,12 @@ public class ProjectController extends BaseController {
     @SentinelResource(value = "project_update", blockHandler = "handleReturn")
     @RequestMapping(value = "/project_update", method = RequestMethod.POST, produces = "application/json;charset=UTF-8")
     @ResponseBody
-    @Transactional(propagation= Propagation.NESTED)
     public ReturnInfo<ProjectInfo> project_update(ProjectInfo projectInfo,String[] enum_value, String[] enum_value_context) {
         try {
-
-            ProjectInfo oldProjectInfo = projectMapper.selectByPrimaryKey(projectInfo.getId());
-
-            checkAttrPermissionByProductAndDimGroup(zdhPermissionService, projectInfo.getProduct_code(), projectInfo.getDim_group(), getAttrEdit());
-            checkAttrPermissionByProductAndDimGroup(zdhPermissionService, oldProjectInfo.getProduct_code(), oldProjectInfo.getDim_group(), getAttrEdit());
-
-
-            List<Map<String, Object>> jsonArray= JsonUtil.createEmptyListMap();
-
-            for(int i=0;i<enum_value.length;i++){
-                Map<String, Object> jsonObject= JsonUtil.createEmptyMap();
-                jsonObject.put("enum_value", enum_value[i]);
-                jsonObject.put("enum_value_context", enum_value_context[i]);
-                jsonArray.add(jsonObject);
-            }
-
-            projectInfo.setProject_json(JsonUtil.formatJsonString(jsonArray));
-
-            projectInfo.setCreate_time(oldProjectInfo.getCreate_time());
-            projectInfo.setUpdate_time(new Timestamp(System.currentTimeMillis()));
-            projectInfo.setIs_delete(Const.NOT_DELETE);
-            projectMapper.updateByPrimaryKeySelective(projectInfo);
-
+            projectService.updateProject(userContext(), projectInfo, enum_value, enum_value_context);
             return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(), "更新成功", projectInfo);
         } catch (Exception e) {
             LogUtil.error(this.getClass(), e);
-            TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
             return ReturnInfo.build(RETURN_CODE.FAIL.getCode(), "更新失败", e);
         }
     }
@@ -224,28 +139,9 @@ public class ProjectController extends BaseController {
     @SentinelResource(value = "project_add", blockHandler = "handleReturn")
     @RequestMapping(value = "/project_add", method = RequestMethod.POST, produces = "application/json;charset=UTF-8")
     @ResponseBody
-    @Transactional(propagation= Propagation.NESTED)
     public ReturnInfo<ProjectInfo> project_add(ProjectInfo projectInfo,String[] enum_value, String[] enum_value_context) {
         try {
-            checkAttrPermissionByProductAndDimGroup(zdhPermissionService, projectInfo.getProduct_code(), projectInfo.getDim_group(), getAttrAdd());
-
-            List<Map<String, Object>> jsonArray= JsonUtil.createEmptyListMap();
-
-            for(int i=0;i<enum_value.length;i++){
-                Map<String, Object> jsonObject= JsonUtil.createEmptyMap();
-                jsonObject.put("enum_value", enum_value[i]);
-                jsonObject.put("enum_value_context", enum_value_context[i]);
-                jsonArray.add(jsonObject);
-            }
-
-            projectInfo.setProject_json(JsonUtil.formatJsonString(jsonArray));
-
-            projectInfo.setId(SnowflakeIdWorker.getInstance().nextId()+"");
-            projectInfo.setOwner(getOwner());
-            projectInfo.setIs_delete(Const.NOT_DELETE);
-            projectInfo.setCreate_time(new Timestamp(System.currentTimeMillis()));
-            projectInfo.setUpdate_time(new Timestamp(System.currentTimeMillis()));
-            projectMapper.insertSelective(projectInfo);
+            projectService.addProject(userContext(), projectInfo, enum_value, enum_value_context);
             return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(), "新增成功", projectInfo);
         } catch (Exception e) {
             LogUtil.error(this.getClass(), e);
@@ -261,15 +157,12 @@ public class ProjectController extends BaseController {
     @SentinelResource(value = "project_delete", blockHandler = "handleReturn")
     @RequestMapping(value = "/project_delete", method = RequestMethod.POST, produces = "application/json;charset=UTF-8")
     @ResponseBody
-    @Transactional(propagation= Propagation.NESTED)
     public ReturnInfo project_delete(String[] ids) {
         try {
-            checkAttrPermissionByProductAndDimGroup(zdhPermissionService, projectMapper, projectMapper.getTable(), ids, getAttrDel());
-            projectMapper.deleteLogicByIds("project_info",ids, new Timestamp(System.currentTimeMillis()));
+            projectService.deleteProjects(userContext(), ids);
             return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(), "删除成功", null);
         } catch (Exception e) {
             LogUtil.error(this.getClass(), e);
-            TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
             return ReturnInfo.build(RETURN_CODE.FAIL.getCode(), "删除失败", e.getMessage());
         }
     }

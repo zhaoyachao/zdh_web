@@ -2,41 +2,29 @@ package com.zyc.zdh.controller.digitalmarket;
 
 import com.alibaba.csp.sentinel.annotation.SentinelResource;
 import com.zyc.zdh.controller.BaseController;
-import com.zyc.zdh.dao.primary.TouchConfigMapper;
 import com.zyc.zdh.entity.PageResult;
 import com.zyc.zdh.entity.RETURN_CODE;
 import com.zyc.zdh.entity.ReturnInfo;
 import com.zyc.zdh.entity.TouchConfigInfo;
-import com.zyc.zdh.service.ZdhPermissionService;
-import com.zyc.zdh.util.Const;
+import com.zyc.zdh.service.TouchService;
 import com.zyc.zdh.util.LogUtil;
-import org.apache.commons.lang3.StringUtils;
-import org.apache.ibatis.session.RowBounds;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
-import org.springframework.transaction.annotation.Propagation;
-import org.springframework.transaction.annotation.Transactional;
-import org.springframework.transaction.interceptor.TransactionAspectSupport;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
-import tk.mybatis.mapper.entity.Example;
 
-import java.sql.Timestamp;
-import java.util.ArrayList;
 import java.util.List;
 
 /**
  * 智能营销-过滤规则服务
+ * 负责会话信息构建与请求转发, 数据权限校验与业务逻辑下沉至TouchService
  */
 @Controller
 public class TouchController extends BaseController {
 
     @Autowired
-    private TouchConfigMapper touchConfigMapper;
-
-    @Autowired
-    private ZdhPermissionService zdhPermissionService;
+    private TouchService touchService;
 
     /**
      * 在线节点配置首页
@@ -72,39 +60,7 @@ public class TouchController extends BaseController {
     @ResponseBody
     public ReturnInfo<PageResult<List<TouchConfigInfo>>> touch_list(String touch_context, String product_code, String dim_group, int limit, int offset) {
         try {
-            Example example=new Example(TouchConfigInfo.class);
-            List<TouchConfigInfo> touchConfigInfos = new ArrayList<>();
-            Example.Criteria criteria = example.createCriteria();
-            criteria.andEqualTo("is_delete", Const.NOT_DELETE);
-
-            //动态增加数据权限控制
-            dynamicPermissionByProductAndGroup(zdhPermissionService, criteria);
-
-            if(!StringUtils.isEmpty(product_code)){
-                criteria.andEqualTo("product_code", product_code);
-            }
-            if(!StringUtils.isEmpty(dim_group)){
-                criteria.andEqualTo("dim_group", dim_group);
-            }
-
-            //criteria.andEqualTo("owner",getOwner());
-            if (!StringUtils.isEmpty(touch_context)) {
-                Example.Criteria cri2 = example.and();
-                cri2.andLike("touch_context", getLikeCondition(touch_context));
-                cri2.orLike("touch_config", getLikeCondition(touch_context));
-            }
-
-            example.setOrderByClause("id asc");
-            RowBounds rowBounds=new RowBounds(offset,limit);
-            int total = touchConfigMapper.selectCountByExample(example);
-
-            touchConfigInfos = touchConfigMapper.selectByExampleAndRowBounds(example, rowBounds);
-            dynamicAuth(zdhPermissionService, touchConfigInfos);
-
-            PageResult<List<TouchConfigInfo>> pageResult=new PageResult<>();
-            pageResult.setTotal(total);
-            pageResult.setRows(touchConfigInfos);
-
+            PageResult<List<TouchConfigInfo>> pageResult = touchService.touchList(userContext(), touch_context, product_code, dim_group, limit, offset);
             return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(), "查询成功", pageResult);
         } catch (Exception e) {
             LogUtil.error(this.getClass(), e);
@@ -132,8 +88,7 @@ public class TouchController extends BaseController {
     @ResponseBody
     public ReturnInfo<TouchConfigInfo> touch_detail(String id) {
         try {
-            TouchConfigInfo touchConfigInfo = touchConfigMapper.selectByPrimaryKey(id);
-            checkPermissionByProductAndDimGroup(zdhPermissionService, touchConfigInfo.getProduct_code(), touchConfigInfo.getDim_group());
+            TouchConfigInfo touchConfigInfo = touchService.touchDetail(userContext(), id);
             return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(), "查询成功", touchConfigInfo);
         } catch (Exception e) {
             LogUtil.error(this.getClass(), e);
@@ -149,31 +104,12 @@ public class TouchController extends BaseController {
     @SentinelResource(value = "touch_update", blockHandler = "handleReturn")
     @RequestMapping(value = "/touch_update", method = RequestMethod.POST, produces = "application/json;charset=UTF-8")
     @ResponseBody
-    @Transactional(propagation= Propagation.NESTED)
     public ReturnInfo touch_update(TouchConfigInfo touchConfigInfo) {
         try {
-            if(StringUtils.isEmpty(touchConfigInfo.getTouch_context())){
-                throw new Exception("触达说明参数不可为空");
-            }
-            if(StringUtils.isEmpty(touchConfigInfo.getTouch_task())){
-                throw new Exception("触达类型参数不可为空");
-            }
-
-            TouchConfigInfo oldTouchConfigInfo = touchConfigMapper.selectByPrimaryKey(touchConfigInfo.getId());
-
-            checkAttrPermissionByProductAndDimGroup(zdhPermissionService, touchConfigInfo.getProduct_code(), touchConfigInfo.getDim_group(), getAttrEdit());
-            checkAttrPermissionByProductAndDimGroup(zdhPermissionService, oldTouchConfigInfo.getProduct_code(), oldTouchConfigInfo.getDim_group(), getAttrEdit());
-
-            touchConfigInfo.setOwner(oldTouchConfigInfo.getOwner());
-            touchConfigInfo.setCreate_time(oldTouchConfigInfo.getCreate_time());
-            touchConfigInfo.setUpdate_time(new Timestamp(System.currentTimeMillis()));
-            touchConfigInfo.setIs_delete(Const.NOT_DELETE);
-            touchConfigMapper.updateByPrimaryKeySelective(touchConfigInfo);
-
-            return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(), "更新成功", touchConfigInfo);
+            TouchConfigInfo update = touchService.touchUpdate(userContext(), touchConfigInfo);
+            return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(), "更新成功", update);
         } catch (Exception e) {
             LogUtil.error(this.getClass(), e);
-            TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
             return ReturnInfo.build(RETURN_CODE.FAIL.getCode(), "更新失败", e);
         }
     }
@@ -187,24 +123,9 @@ public class TouchController extends BaseController {
     @SentinelResource(value = "touch_add", blockHandler = "handleReturn")
     @RequestMapping(value = "/touch_add", method = RequestMethod.POST, produces = "application/json;charset=UTF-8")
     @ResponseBody
-    @Transactional(propagation= Propagation.NESTED)
     public ReturnInfo touch_add(TouchConfigInfo touchConfigInfo) {
         try {
-            if(StringUtils.isEmpty(touchConfigInfo.getTouch_context())){
-                throw new Exception("触达说明参数不可为空");
-            }
-            if(StringUtils.isEmpty(touchConfigInfo.getTouch_task())){
-                throw new Exception("触达类型参数不可为空");
-            }
-
-            touchConfigInfo.setOwner(getOwner());
-            touchConfigInfo.setCreate_time(new Timestamp(System.currentTimeMillis()));
-            touchConfigInfo.setUpdate_time(new Timestamp(System.currentTimeMillis()));
-            touchConfigInfo.setIs_delete(Const.NOT_DELETE);
-
-            checkAttrPermissionByProductAndDimGroup(zdhPermissionService, touchConfigInfo.getProduct_code(), touchConfigInfo.getDim_group(), getAttrAdd());
-
-            touchConfigMapper.insertSelective(touchConfigInfo);
+            touchService.touchAdd(userContext(), touchConfigInfo);
             return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(), "新增成功", null);
         } catch (Exception e) {
             LogUtil.error(this.getClass(), e);
@@ -220,15 +141,12 @@ public class TouchController extends BaseController {
     @SentinelResource(value = "touch_delete", blockHandler = "handleReturn")
     @RequestMapping(value = "/touch_delete", method = RequestMethod.POST, produces = "application/json;charset=UTF-8")
     @ResponseBody
-    @Transactional(propagation= Propagation.NESTED)
     public ReturnInfo touch_delete(String[] ids) {
         try {
-            checkAttrPermissionByProductAndDimGroup(zdhPermissionService, touchConfigMapper, touchConfigMapper.getTable(), ids, getAttrDel());
-            touchConfigMapper.deleteLogicByIds(touchConfigMapper.getTable(),ids, new Timestamp(System.currentTimeMillis()));
+            touchService.touchDelete(userContext(), ids);
             return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(), "删除成功", null);
         } catch (Exception e) {
             LogUtil.error(this.getClass(), e);
-            TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
             return ReturnInfo.build(RETURN_CODE.FAIL.getCode(), "删除失败", e.getMessage());
         }
     }
@@ -255,13 +173,7 @@ public class TouchController extends BaseController {
     @ResponseBody
     public ReturnInfo<List<TouchConfigInfo>> touch_list_by_task(String touch_task) {
         try {
-            Example example=new Example(TouchConfigInfo.class);
-            Example.Criteria criteria=example.createCriteria();
-            criteria.andEqualTo("touch_task", touch_task);
-            criteria.andEqualTo("is_delete", Const.NOT_DELETE);
-            criteria.andEqualTo("owner", getOwner());
-
-            List<TouchConfigInfo> touchConfigInfos = touchConfigMapper.selectByExample(example);
+            List<TouchConfigInfo> touchConfigInfos = touchService.touchListByTask(userContext(), touch_task);
             return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(), "查询成功", touchConfigInfos);
         } catch (Exception e) {
             LogUtil.error(this.getClass(), e);

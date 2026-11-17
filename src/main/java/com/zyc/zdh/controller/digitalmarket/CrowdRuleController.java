@@ -2,39 +2,29 @@ package com.zyc.zdh.controller.digitalmarket;
 
 import com.alibaba.csp.sentinel.annotation.SentinelResource;
 import com.zyc.zdh.controller.BaseController;
-import com.zyc.zdh.dao.primary.CrowdRuleMapper;
 import com.zyc.zdh.entity.CrowdRuleInfo;
 import com.zyc.zdh.entity.RETURN_CODE;
 import com.zyc.zdh.entity.ReturnInfo;
-import com.zyc.zdh.job.SnowflakeIdWorker;
-import com.zyc.zdh.service.ZdhPermissionService;
-import com.zyc.zdh.util.Const;
+import com.zyc.zdh.service.CrowdRuleService;
 import com.zyc.zdh.util.LogUtil;
-import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
-import org.springframework.transaction.annotation.Propagation;
-import org.springframework.transaction.annotation.Transactional;
-import org.springframework.transaction.interceptor.TransactionAspectSupport;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
-import tk.mybatis.mapper.entity.Example;
 
-import java.sql.Timestamp;
 import java.util.List;
 
 /**
  * 智能营销-客群规则服务
  * 废弃
+ * 负责会话信息构建与请求转发, 数据权限校验与业务逻辑下沉至CrowdRuleService
  */
 @Controller
 public class CrowdRuleController extends BaseController {
 
     @Autowired
-    private CrowdRuleMapper crowdRuleMapper;
-    @Autowired
-    private ZdhPermissionService zdhPermissionService;
+    private CrowdRuleService crowdRuleService;
 
     /**
      * 人群规则列表首页
@@ -56,18 +46,7 @@ public class CrowdRuleController extends BaseController {
     @ResponseBody
     public ReturnInfo crowd_rule_list(String rule_context) {
         try{
-            Example example=new Example(CrowdRuleInfo.class);
-            Example.Criteria criteria=example.createCriteria();
-            criteria.andEqualTo("is_delete", Const.NOT_DELETE);
-            Example.Criteria criteria2=example.createCriteria();
-            if(!StringUtils.isEmpty(rule_context)){
-                criteria2.orLike("rule_context", getLikeCondition(rule_context));
-                criteria2.orLike("rule_json", getLikeCondition(rule_context));
-                example.and(criteria2);
-            }
-
-            List<CrowdRuleInfo> crowdRuleInfos = crowdRuleMapper.selectByExample(example);
-            dynamicAuth(zdhPermissionService, crowdRuleInfos);
+            List<CrowdRuleInfo> crowdRuleInfos = crowdRuleService.selectByParams(userContext(), rule_context);
 
             return ReturnInfo.buildSuccess(crowdRuleInfos);
         }catch (Exception e){
@@ -96,26 +75,13 @@ public class CrowdRuleController extends BaseController {
     @SentinelResource(value = "crowd_rule_update", blockHandler = "handleReturn")
     @RequestMapping(value = "/crowd_rule_update", method = RequestMethod.POST, produces = "application/json;charset=UTF-8")
     @ResponseBody
-    @Transactional(propagation= Propagation.NESTED)
     public ReturnInfo crowd_rule_update(CrowdRuleInfo crowdRuleInfo) {
         try {
+            CrowdRuleInfo result = crowdRuleService.update(userContext(), crowdRuleInfo);
 
-            CrowdRuleInfo oldCrowdRuleInfo = crowdRuleMapper.selectByPrimaryKey(crowdRuleInfo.getId());
-
-//            checkPermissionByProductAndDimGroup(zdhPermissionService, crowdRuleInfo.getProduct_code(), crowdRuleInfo.getDim_group());
-//            checkPermissionByProductAndDimGroup(zdhPermissionService, oldCrowdRuleInfo.getProduct_code(), oldCrowdRuleInfo.getDim_group());
-
-            //crowdRuleInfo.setRule_json(jsonArray.toJSONString());
-            crowdRuleInfo.setOwner(oldCrowdRuleInfo.getOwner());
-            crowdRuleInfo.setCreate_time(oldCrowdRuleInfo.getCreate_time());
-            crowdRuleInfo.setUpdate_time(new Timestamp(System.currentTimeMillis()));
-            crowdRuleInfo.setIs_delete(Const.NOT_DELETE);
-            crowdRuleMapper.updateByPrimaryKeySelective(crowdRuleInfo);
-
-            return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(), "更新成功", crowdRuleInfo);
+            return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(), "更新成功", result);
         } catch (Exception e) {
             LogUtil.error(this.getClass(), e);
-            TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
             return ReturnInfo.build(RETURN_CODE.FAIL.getCode(), "更新失败", e);
         }
     }
@@ -129,18 +95,9 @@ public class CrowdRuleController extends BaseController {
     @SentinelResource(value = "crowd_rule_add", blockHandler = "handleReturn")
     @RequestMapping(value = "/crowd_rule_add", method = RequestMethod.POST, produces = "application/json;charset=UTF-8")
     @ResponseBody
-    @Transactional(propagation= Propagation.NESTED)
     public ReturnInfo crowd_rule_add(CrowdRuleInfo crowdRuleInfo) {
         try {
-
-            crowdRuleInfo.setId(SnowflakeIdWorker.getInstance().nextId()+"");
-            crowdRuleInfo.setOwner(getOwner());
-            crowdRuleInfo.setIs_delete(Const.NOT_DELETE);
-            crowdRuleInfo.setCreate_time(new Timestamp(System.currentTimeMillis()));
-            crowdRuleInfo.setUpdate_time(new Timestamp(System.currentTimeMillis()));
-            //checkPermissionByProductAndDimGroup(zdhPermissionService, crowdRuleInfo.getProduct_code(), crowdRuleInfo.getDim_group());
-
-            crowdRuleMapper.insertSelective(crowdRuleInfo);
+            crowdRuleService.add(userContext(), crowdRuleInfo);
             return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(), "新增成功", null);
         } catch (Exception e) {
             LogUtil.error(this.getClass(), e);
@@ -156,15 +113,12 @@ public class CrowdRuleController extends BaseController {
     @SentinelResource(value = "crowd_rule_delete", blockHandler = "handleReturn")
     @RequestMapping(value = "/crowd_rule_delete", method = RequestMethod.POST, produces = "application/json;charset=UTF-8")
     @ResponseBody
-    @Transactional(propagation= Propagation.NESTED)
     public ReturnInfo crowd_rule_delete(String[] ids) {
         try {
-            checkAttrPermissionByProductAndDimGroup(zdhPermissionService, crowdRuleMapper, crowdRuleMapper.getTable(), ids, getAttrDel());
-            crowdRuleMapper.deleteLogicByIds(crowdRuleMapper.getTable(),ids, new Timestamp(System.currentTimeMillis()));
+            crowdRuleService.delete(userContext(), ids);
             return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(), "删除成功", null);
         } catch (Exception e) {
             LogUtil.error(this.getClass(), e);
-            TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
             return ReturnInfo.build(RETURN_CODE.FAIL.getCode(), "删除失败", e.getMessage());
         }
     }

@@ -2,45 +2,41 @@ package com.zyc.zdh.controller;
 
 import com.alibaba.csp.sentinel.annotation.SentinelResource;
 import com.zyc.zdh.annotation.White;
-import com.zyc.zdh.dao.primary.EveryDayNoticeMapper;
-import com.zyc.zdh.dao.primary.NoticeMapper;
-import com.zyc.zdh.dao.primary.ZdhNginxMapper;
-import com.zyc.zdh.entity.*;
-import com.zyc.zdh.job.SnowflakeIdWorker;
+import com.zyc.zdh.entity.EveryDayNotice;
+import com.zyc.zdh.entity.LoginBaseInfo;
+import com.zyc.zdh.entity.NoticeInfo;
+import com.zyc.zdh.entity.PageResult;
+import com.zyc.zdh.entity.RETURN_CODE;
+import com.zyc.zdh.entity.ReturnInfo;
+import com.zyc.zdh.entity.ZdhNginx;
+import com.zyc.zdh.service.SystemService;
 import com.zyc.zdh.util.ConfigUtil;
 import com.zyc.zdh.util.Const;
 import com.zyc.zdh.util.LogUtil;
-import org.apache.commons.lang3.StringUtils;
-import org.apache.ibatis.session.RowBounds;
 import org.quartz.TriggerUtils;
 import org.quartz.impl.triggers.CronTriggerImpl;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
-import org.springframework.transaction.annotation.Propagation;
-import org.springframework.transaction.annotation.Transactional;
-import org.springframework.transaction.interceptor.TransactionAspectSupport;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
-import tk.mybatis.mapper.entity.Example;
 
-import java.sql.Timestamp;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.List;
+import java.util.Map;
 
 /**
  * 系统服务
+ * 负责会话信息构建与请求转发, 数据权限校验与业务逻辑下沉至SystemService
  */
 @Controller
 public class SystemController extends BaseController{
 
     @Autowired
-    private ZdhNginxMapper zdhNginxMapper;
-    @Autowired
-    private EveryDayNoticeMapper everyDayNoticeMapper;
-    @Autowired
-    private NoticeMapper noticeMapper;
+    private SystemService systemService;
 
 //    @RequestMapping(value = "/{url}", method = RequestMethod.GET, produces = "text/html;charset=UTF-8")
 //    public String dynApiDemo2(@PathVariable("url") String url) {
@@ -118,7 +114,7 @@ public class SystemController extends BaseController{
     @ResponseBody
     public ReturnInfo<ZdhNginx> getFileManager() throws Exception {
         try{
-            ZdhNginx zdhNginx = zdhNginxMapper.selectByOwner(getOwner());
+            ZdhNginx zdhNginx = systemService.getFileManager(userContext());
             return ReturnInfo.buildSuccess(zdhNginx);
         }catch (Exception e){
             LogUtil.error(this.getClass(), e);
@@ -137,18 +133,7 @@ public class SystemController extends BaseController{
     @ResponseBody
     public ReturnInfo<String> file_manager_up(ZdhNginx zdhNginx) throws Exception {
         try{
-            ZdhNginx zdhNginx1 = zdhNginxMapper.selectByOwner(getOwner());
-            zdhNginx.setOwner(getOwner());
-            if (zdhNginx.getPort().equals("")) {
-                zdhNginx.setPort("22");
-            }
-            if (zdhNginx1 != null) {
-                zdhNginx.setId(zdhNginx1.getId());
-                zdhNginxMapper.updateByPrimaryKeySelective(zdhNginx);
-            } else {
-                zdhNginxMapper.insertSelective(zdhNginx);
-            }
-
+            systemService.updateFileManager(userContext(), zdhNginx);
             return ReturnInfo.buildSuccess("200");
         }catch (Exception e){
             LogUtil.error(this.getClass(), e);
@@ -165,24 +150,7 @@ public class SystemController extends BaseController{
     @RequestMapping(value = "/notice_list", method = RequestMethod.POST, produces = "application/json;charset=UTF-8")
     @ResponseBody
     public ReturnInfo<Map<String,Object>> notice() throws Exception {
-        //System.out.println("加载缓存中通知事件");
-        List<NoticeInfo> noticeInfos = new ArrayList<>();
-
-        NoticeInfo ni=new NoticeInfo();
-        ni.setIs_see("false");
-        ni.setOwner(getOwner());
-        noticeInfos=noticeMapper.select(ni);
-
-
-        Map map=new HashMap<String,Object>();
-        map.put("total_num", noticeInfos.size());
-        if(noticeInfos.size()>=10){
-            map.put("notices", noticeInfos.subList(0,10));
-        }else{
-            map.put("notices", noticeInfos);
-        }
-
-
+        Map<String,Object> map = systemService.listNotice(userContext());
         return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(),"查询完成", map);
     }
 
@@ -216,23 +184,12 @@ public class SystemController extends BaseController{
     @SentinelResource(value = "notice_message", blockHandler = "handleReturn")
     @RequestMapping(value = "/notice_message", method = RequestMethod.POST, produces = "application/json;charset=UTF-8")
     @ResponseBody
-    @Transactional(propagation= Propagation.NESTED)
     public ReturnInfo<NoticeInfo> notice_message(String id) {
-        //System.out.println("加载缓存中通知事件");
-
         try{
-            NoticeInfo ni=new NoticeInfo();
-            ni.setId(id);
-            ni = noticeMapper.selectOne(ni);
-            if(ni!=null && ni.getIs_see().equalsIgnoreCase("false")){
-                ni.setIs_see("true");
-                ni.setUpdate_time(new Timestamp(System.currentTimeMillis()));
-                noticeMapper.updateByPrimaryKeySelective(ni);
-            }
+            NoticeInfo ni = systemService.noticeMessage(id);
             return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(), "查询成功", ni);
         }catch (Exception e){
             LogUtil.error(this.getClass(), e);
-            TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
             return ReturnInfo.build(RETURN_CODE.FAIL.getCode(), "查询失败", e);
         }
 
@@ -260,36 +217,8 @@ public class SystemController extends BaseController{
     @RequestMapping(value = "/notice_list2", method = RequestMethod.POST, produces = "application/json;charset=UTF-8")
     @ResponseBody
     public ReturnInfo<PageResult<List<NoticeInfo>>> notice2(String message, int limit, int offset) throws Exception {
-        //System.out.println("加载缓存中通知事件");
         try{
-            NoticeInfo ni = new NoticeInfo();
-            Example example = new Example(NoticeInfo.class);
-            List<NoticeInfo> noticeInfos = new ArrayList<>();
-            Example.Criteria cri = example.createCriteria();
-            //cri.andBetween("create_time", start_time, end_time);
-            if (!StringUtils.isEmpty(message)) {
-                cri.andLike("msg_type", getLikeCondition(message));
-                cri.orLike("msg_title", getLikeCondition(message));
-                cri.orLike("msg", getLikeCondition(message));
-            }
-
-            if(getUser()!=null && !getUser().getRoles().contains(Const.SUPER_ADMIN_ROLE)){
-                //超级管理员有所有权限
-                Example.Criteria criteria2=example.createCriteria();
-                criteria2.andEqualTo("owner", getOwner());
-                example.and(criteria2);
-            }
-
-            example.setOrderByClause("update_time desc");
-            RowBounds rowBounds=new RowBounds(offset,limit);
-            int total = noticeMapper.selectCountByExample(example);
-
-            noticeInfos = noticeMapper.selectByExampleAndRowBounds(example, rowBounds);
-
-            PageResult<List<NoticeInfo>> pageResult=new PageResult<>();
-            pageResult.setTotal(total);
-            pageResult.setRows(noticeInfos);
-
+            PageResult<List<NoticeInfo>> pageResult = systemService.selectNoticeByPage(userContext(), message, limit, offset);
             return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(), "查询成功", pageResult);
         }catch (Exception e){
             LogUtil.error(this.getClass(), e);
@@ -305,16 +234,12 @@ public class SystemController extends BaseController{
     @SentinelResource(value = "notice_delete", blockHandler = "handleReturn")
     @RequestMapping(value = "/notice_delete", method = RequestMethod.POST, produces = "application/json;charset=UTF-8")
     @ResponseBody
-    @Transactional(propagation= Propagation.NESTED)
     public ReturnInfo<Object> notice_delete(String[] ids) {
         try{
-            for (String id :ids){
-                noticeMapper.deleteByPrimaryKey(id);
-            }
+            systemService.deleteNotices(ids);
             return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(), "删除成功", null);
         }catch (Exception e){
             LogUtil.error(this.getClass(), e);
-            TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
             return ReturnInfo.build(RETURN_CODE.FAIL.getCode(), "删除失败", e);
         }
     }
@@ -328,14 +253,12 @@ public class SystemController extends BaseController{
     @SentinelResource(value = "notice_update_see", blockHandler = "handleReturn")
     @RequestMapping(value = "/notice_update_see", method = RequestMethod.POST, produces = "application/json;charset=UTF-8")
     @ResponseBody
-    @Transactional(propagation= Propagation.NESTED)
     public ReturnInfo<Object> notice_update_see(String[] ids) {
         try{
-            noticeMapper.updateIsSeeByIds(ids, "true");
+            systemService.updateNoticeSee(ids);
             return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(), "更新成功", null);
         }catch (Exception e){
             LogUtil.error(this.getClass(), e);
-            TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
             return ReturnInfo.build(RETURN_CODE.FAIL.getCode(), "更新失败", e);
         }
     }
@@ -439,16 +362,9 @@ public class SystemController extends BaseController{
     public ReturnInfo<EveryDayNotice> every_day_notice(String product_code) {
 
         try{
-            if(StringUtils.isEmpty(product_code)){
-                product_code = getProductCode();
-            }
-
-            EveryDayNotice everyDayNotice=new EveryDayNotice();
-            everyDayNotice.setIs_delete(Const.NOT_DELETE);
-            everyDayNotice.setProduct_code(product_code);
-            List<EveryDayNotice> list=everyDayNoticeMapper.select(everyDayNotice);
-            if(list != null && list.size()>0){
-                return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(), "", list.get(0));
+            EveryDayNotice everyDayNotice = systemService.getEveryDayNotice(userContext(), product_code);
+            if(everyDayNotice != null){
+                return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(), "", everyDayNotice);
             }
             return ReturnInfo.build(RETURN_CODE.FAIL.getCode(), "暂无通知", null);
         }catch (Exception e){
@@ -470,20 +386,7 @@ public class SystemController extends BaseController{
     @ResponseBody
     public ReturnInfo<String> notice_update(String product_code, String msg, String show_type) {
         try{
-            checkPermissionByOwner(product_code);
-            EveryDayNotice everyDayNotice=new EveryDayNotice();
-            everyDayNotice.setIs_delete(Const.DELETE);
-            Example example=new Example(everyDayNotice.getClass());
-            Example.Criteria criteria = example.createCriteria();
-            criteria.andEqualTo("is_delete", Const.NOT_DELETE);
-            criteria.andEqualTo("product_code", product_code);
-            everyDayNoticeMapper.updateByExampleSelective(everyDayNotice, example);
-            everyDayNotice.setMsg(msg);
-            everyDayNotice.setIs_delete(Const.NOT_DELETE);
-            everyDayNotice.setId(SnowflakeIdWorker.getInstance().nextId()+"");
-            everyDayNotice.setShow_type(show_type);
-            everyDayNotice.setProduct_code(product_code);
-            everyDayNoticeMapper.insertSelective(everyDayNotice);
+            systemService.updateEveryDayNotice(userContext(), product_code, msg, show_type);
             return ReturnInfo.buildSuccess("");
         }catch (Exception e){
             LogUtil.error(this.getClass(), e);

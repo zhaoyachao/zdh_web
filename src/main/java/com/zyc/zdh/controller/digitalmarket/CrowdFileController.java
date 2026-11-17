@@ -1,56 +1,32 @@
 package com.zyc.zdh.controller.digitalmarket;
 
-import cn.hutool.core.io.FileUtil;
 import com.alibaba.csp.sentinel.annotation.SentinelResource;
-import com.google.common.collect.Lists;
 import com.zyc.zdh.controller.BaseController;
-import com.zyc.zdh.dao.primary.CrowdFileMapper;
 import com.zyc.zdh.entity.*;
-import com.zyc.zdh.service.FileStorageFactory;
-import com.zyc.zdh.service.ZdhPermissionService;
-import com.zyc.zdh.shiro.RedisUtil;
-import com.zyc.zdh.util.ConfigUtil;
+import com.zyc.zdh.service.CrowdFileService;
 import com.zyc.zdh.util.Const;
 import com.zyc.zdh.util.LogUtil;
-import com.zyc.zdh.util.ResoveExcel;
-import org.apache.commons.lang3.StringUtils;
-import org.apache.ibatis.session.RowBounds;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.core.io.Resource;
 import org.springframework.stereotype.Controller;
-import org.springframework.transaction.annotation.Propagation;
-import org.springframework.transaction.annotation.Transactional;
-import org.springframework.transaction.interceptor.TransactionAspectSupport;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
-import tk.mybatis.mapper.entity.Example;
 
 import javax.servlet.http.HttpServletResponse;
 import java.io.*;
-import java.sql.Timestamp;
-import java.util.ArrayList;
 import java.util.List;
-import java.util.stream.Collectors;
 
 /**
  * 智能营销-人群文件服务
+ * 负责会话信息构建与请求转发, 数据权限校验与业务逻辑下沉至CrowdFileService
  */
 @Controller
 public class CrowdFileController extends BaseController {
 
     @Autowired
-    private CrowdFileMapper crowdFileMapper;
-
-    @Autowired
-    private ZdhPermissionService zdhPermissionService;
-
-    @Autowired
-    private RedisUtil redisUtil;
-
-    @Autowired
-    private FileStorageFactory fileStorageFactory;
+    private CrowdFileService crowdFileService;
 
 
     /**
@@ -73,38 +49,7 @@ public class CrowdFileController extends BaseController {
     @ResponseBody
     public  ReturnInfo<PageResult<List<CrowdFileInfo>>> crowd_file_list(String file_name,String product_code, String dim_group, int limit, int offset) {
         try{
-            Example example=new Example(CrowdFileInfo.class);
-            Example.Criteria criteria=example.createCriteria();
-            criteria.andEqualTo("is_delete", Const.NOT_DELETE);
-
-            //动态增加数据权限控制
-            dynamicPermissionByProductAndGroup(zdhPermissionService, criteria);
-
-            if(!StringUtils.isEmpty(product_code)){
-                criteria.andEqualTo("product_code", product_code);
-            }
-            if(!StringUtils.isEmpty(dim_group)){
-                criteria.andEqualTo("dim_group", dim_group);
-            }
-
-            Example.Criteria criteria2=example.createCriteria();
-            if(!StringUtils.isEmpty(file_name)){
-                criteria2.orLike("file_name", getLikeCondition(file_name));
-                criteria2.orLike("file_url", getLikeCondition(file_name));
-                example.and(criteria2);
-            }
-
-            example.setOrderByClause("id desc");
-
-            RowBounds rowBounds=new RowBounds(offset,limit);
-            int total = crowdFileMapper.selectCountByExample(example);
-
-            List<CrowdFileInfo> crowdFileInfos = crowdFileMapper.selectByExampleAndRowBounds(example, rowBounds);
-            dynamicAuth(zdhPermissionService, crowdFileInfos);
-
-            PageResult<List<CrowdFileInfo>> pageResult=new PageResult<>();
-            pageResult.setTotal(total);
-            pageResult.setRows(crowdFileInfos);
+            PageResult<List<CrowdFileInfo>> pageResult = crowdFileService.selectByParams(userContext(), file_name, product_code, dim_group, limit, offset);
 
             return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(), "查询成功", pageResult);
         }catch (Exception e){
@@ -135,8 +80,7 @@ public class CrowdFileController extends BaseController {
     @ResponseBody
     public ReturnInfo<CrowdFileInfo> crowd_file_detail(String id) {
         try {
-            CrowdFileInfo crowdFileInfo = crowdFileMapper.selectByPrimaryKey(id);
-            checkPermissionByProductAndDimGroup(zdhPermissionService, crowdFileInfo.getProduct_code(), crowdFileInfo.getDim_group());
+            CrowdFileInfo crowdFileInfo = crowdFileService.selectById(userContext(), id);
             return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(), "查询成功", crowdFileInfo);
         } catch (Exception e) {
             LogUtil.error(this.getClass(), e);
@@ -152,26 +96,13 @@ public class CrowdFileController extends BaseController {
     @SentinelResource(value = "crowd_file_update", blockHandler = "handleReturn")
     @RequestMapping(value = "/crowd_file_update", method = RequestMethod.POST, produces = "application/json;charset=UTF-8")
     @ResponseBody
-    @Transactional(propagation= Propagation.NESTED)
     public ReturnInfo<CrowdFileInfo> crowd_file_update(CrowdFileInfo crowdFileInfo) {
         try {
+            CrowdFileInfo result = crowdFileService.update(userContext(), crowdFileInfo);
 
-            CrowdFileInfo oldCrowdFileInfo = crowdFileMapper.selectByPrimaryKey(crowdFileInfo.getId());
-
-            checkAttrPermissionByProductAndDimGroup(zdhPermissionService, crowdFileInfo.getProduct_code(), crowdFileInfo.getDim_group(), getAttrEdit());
-            checkAttrPermissionByProductAndDimGroup(zdhPermissionService, oldCrowdFileInfo.getProduct_code(), oldCrowdFileInfo.getDim_group(), getAttrEdit());
-
-            //strategyGroupInfo.setRule_json(jsonArray.toJSONString());
-            crowdFileInfo.setOwner(oldCrowdFileInfo.getOwner());
-            crowdFileInfo.setCreate_time(oldCrowdFileInfo.getCreate_time());
-            crowdFileInfo.setUpdate_time(new Timestamp(System.currentTimeMillis()));
-            crowdFileInfo.setIs_delete(Const.NOT_DELETE);
-            crowdFileMapper.updateByPrimaryKeySelective(crowdFileInfo);
-
-            return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(), "更新成功", crowdFileInfo);
+            return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(), "更新成功", result);
         } catch (Exception e) {
             LogUtil.error(this.getClass(), e);
-            TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
             return ReturnInfo.build(RETURN_CODE.FAIL.getCode(), "更新失败", e);
         }
     }
@@ -187,34 +118,13 @@ public class CrowdFileController extends BaseController {
     @SentinelResource(value = "crowd_file_add", blockHandler = "handleReturn")
     @RequestMapping(value = "/crowd_file_add", method = RequestMethod.POST, produces = "application/json;charset=UTF-8")
     @ResponseBody
-    @Transactional(propagation= Propagation.NESTED)
     public ReturnInfo crowd_file_add(CrowdFileInfo crowdFile, String jar_file_token) {
         try {
-
-            crowdFile.setOwner(getOwner());
-            crowdFile.setIs_delete(Const.NOT_DELETE);
-            crowdFile.setCreate_time(new Timestamp(System.currentTimeMillis()));
-            crowdFile.setUpdate_time(new Timestamp(System.currentTimeMillis()));
-
-            checkAttrPermissionByProductAndDimGroup(zdhPermissionService, crowdFile.getProduct_code(), crowdFile.getDim_group(), getAttrAdd());
-
-            if (StringUtils.isNotEmpty(jar_file_token)) {
-                //通过token获取文件信息及内容
-                FileStorageInfo storageInfo = fileStorageFactory.getByType(ConfigUtil.getValue(ConfigUtil.FILE_STORAGE_TYPE)).getByToken(jar_file_token);
-                if (storageInfo == null) {
-                    throw new Exception("文件不存在,请重新上传");
-                }
-
-                crowdFile.setFile_url(jar_file_token);
-                crowdFileMapper.insertSelective(crowdFile);
-            }else{
-                throw new Exception("文件token不可为空");
-            }
+            crowdFileService.add(userContext(), crowdFile, jar_file_token);
 
             return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(), "新增成功", null);
         } catch (Exception e) {
             LogUtil.error(this.getClass(), e);
-            TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
             return ReturnInfo.build(RETURN_CODE.FAIL.getCode(), "新增失败", e);
         }
     }
@@ -227,15 +137,12 @@ public class CrowdFileController extends BaseController {
     @SentinelResource(value = "crowd_file_delete", blockHandler = "handleReturn")
     @RequestMapping(value = "/crowd_file_delete", method = RequestMethod.POST, produces = "application/json;charset=UTF-8")
     @ResponseBody
-    @Transactional(propagation= Propagation.NESTED)
     public ReturnInfo crowd_file_delete(String[] ids) {
         try {
-            checkAttrPermissionByProductAndDimGroup(zdhPermissionService, crowdFileMapper, crowdFileMapper.getTable(), ids, getAttrDel());
-            crowdFileMapper.deleteLogicByIds(crowdFileMapper.getTable(),ids, new Timestamp(System.currentTimeMillis()));
+            crowdFileService.delete(userContext(), ids);
             return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(), "删除成功", null);
         } catch (Exception e) {
             LogUtil.error(this.getClass(), e);
-            TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
             return ReturnInfo.build(RETURN_CODE.FAIL.getCode(), "删除失败", e.getMessage());
         }
     }
@@ -243,39 +150,12 @@ public class CrowdFileController extends BaseController {
     @SentinelResource(value = "crowd_file_refash2redis", blockHandler = "handleReturn")
     @RequestMapping(value = "/crowd_file_refash2redis", method = RequestMethod.POST, produces = "application/json;charset=UTF-8")
     @ResponseBody
-    @Transactional(propagation= Propagation.NESTED)
     public ReturnInfo crowd_file_refash2redis(String id) {
         try {
-            CrowdFileInfo oldCrowdFileInfo = crowdFileMapper.selectByPrimaryKey(id);
-            checkAttrPermissionByProductAndDimGroup(zdhPermissionService, oldCrowdFileInfo.getProduct_code(), oldCrowdFileInfo.getDim_group(), getAttrEdit());
-
-            String tmpDir = System.getProperty("java.io.tmpdir");
-            String tmpFilePath = tmpDir + "/crowd_file/" +oldCrowdFileInfo.getFile_name();
-            fileStorageFactory.getByType(ConfigUtil.getValue(ConfigUtil.FILE_STORAGE_TYPE)).downloadToLocal(oldCrowdFileInfo.getFile_url(), tmpFilePath);
-            List<List<String>> lines = new ArrayList<>();
-
-            if(oldCrowdFileInfo.getFile_name().endsWith("xlsx")){
-                //excel 文件
-                lines = ResoveExcel.readExcel2List(new FileInputStream(tmpFilePath), 1);
-            }else if(oldCrowdFileInfo.getFile_name().endsWith("xls")){
-                lines = ResoveExcel.readExcel2List(new FileInputStream(tmpFilePath), 1);
-            }else{
-                List<String> tmp = FileUtil.readLines(tmpFilePath, "utf-8");
-                lines = tmp.parallelStream().map(s -> Lists.newArrayList(s.split("\t"))).collect(Collectors.toList());
-            }
-
-            //遍历lines 写入redis
-            if(lines.size() > 100000){
-                throw new Exception("人群文件量级超过100000,禁止同步redis");
-            }
-
-            for (List<String> row: lines){
-                redisUtil.set(oldCrowdFileInfo.getProduct_code()+"_crowd_file_"+oldCrowdFileInfo.getId()+"_"+row.get(0), row.get(0));
-            }
+            crowdFileService.refash2redis(userContext(), id);
             return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(), "同步成功", null);
         } catch (Exception e) {
             LogUtil.error(this.getClass(), e);
-            TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
             return ReturnInfo.build(RETURN_CODE.FAIL.getCode(), "同步失败", e.getMessage());
         }
     }

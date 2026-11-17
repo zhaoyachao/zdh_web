@@ -3,40 +3,29 @@ package com.zyc.zdh.controller.digitalmarket;
 
 import com.alibaba.csp.sentinel.annotation.SentinelResource;
 import com.zyc.zdh.controller.BaseController;
-import com.zyc.zdh.dao.primary.DataCodeMapper;
 import com.zyc.zdh.entity.DataCodeInfo;
 import com.zyc.zdh.entity.PageResult;
 import com.zyc.zdh.entity.RETURN_CODE;
 import com.zyc.zdh.entity.ReturnInfo;
-import com.zyc.zdh.job.SnowflakeIdWorker;
-import com.zyc.zdh.service.ZdhPermissionService;
-import com.zyc.zdh.util.Const;
+import com.zyc.zdh.service.DataCodeService;
 import com.zyc.zdh.util.LogUtil;
-import org.apache.commons.lang3.StringUtils;
-import org.apache.ibatis.session.RowBounds;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
-import org.springframework.transaction.annotation.Propagation;
-import org.springframework.transaction.annotation.Transactional;
-import org.springframework.transaction.interceptor.TransactionAspectSupport;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
-import tk.mybatis.mapper.entity.Example;
 
-import java.sql.Timestamp;
 import java.util.List;
 
 /**
  * data节点配置服务
+ * 负责会话信息构建与请求转发, 数据权限校验与业务逻辑下沉至DataCodeService
  */
 @Controller
 public class DataCodeController extends BaseController {
 
     @Autowired
-    private DataCodeMapper dataCodeMapper;
-    @Autowired
-    private ZdhPermissionService zdhPermissionService;
+    private DataCodeService dataCodeService;
 
     /**
      * data节点配置列表首页
@@ -60,25 +49,7 @@ public class DataCodeController extends BaseController {
     @ResponseBody
     public ReturnInfo<List<DataCodeInfo>> data_code_list(String context, String product_code, String dim_group) {
         try{
-            Example example=new Example(DataCodeInfo.class);
-            Example.Criteria criteria=example.createCriteria();
-            criteria.andEqualTo("is_delete", Const.NOT_DELETE);
-            dynamicPermissionByProductAndGroup(zdhPermissionService, criteria);
-
-            if(!StringUtils.isEmpty(product_code)){
-                criteria.andEqualTo("product_code", product_code);
-            }
-            if(!StringUtils.isEmpty(dim_group)){
-                criteria.andEqualTo("dim_group", dim_group);
-            }
-            Example.Criteria criteria2=example.createCriteria();
-            if(!StringUtils.isEmpty(context)){
-                criteria2.orLike("context", getLikeCondition(context));
-                example.and(criteria2);
-            }
-            example.setOrderByClause("id desc");
-            List<DataCodeInfo> dataCodeInfos = dataCodeMapper.selectByExample(example);
-            dynamicAuth(zdhPermissionService, dataCodeInfos);
+            List<DataCodeInfo> dataCodeInfos = dataCodeService.selectByParams(userContext(), context, product_code, dim_group);
 
             return ReturnInfo.buildSuccess(dataCodeInfos);
         }catch(Exception e){
@@ -103,36 +74,7 @@ public class DataCodeController extends BaseController {
     @ResponseBody
     public ReturnInfo<PageResult<List<DataCodeInfo>>> data_code_list_by_page(String context,String product_code, String dim_group, int limit, int offset) {
         try{
-            Example example=new Example(DataCodeInfo.class);
-            Example.Criteria criteria=example.createCriteria();
-            criteria.andEqualTo("is_delete", Const.NOT_DELETE);
-
-            dynamicPermissionByProductAndGroup(zdhPermissionService, criteria);
-
-            if(!StringUtils.isEmpty(product_code)){
-                criteria.andEqualTo("product_code", product_code);
-            }
-            if(!StringUtils.isEmpty(dim_group)){
-                criteria.andEqualTo("dim_group", dim_group);
-            }
-
-            Example.Criteria criteria2=example.createCriteria();
-            if(!StringUtils.isEmpty(context)){
-                criteria2.orLike("code_desc", getLikeCondition(context));
-                criteria2.orLike("code_name", getLikeCondition(context));
-                criteria2.orLike("code", getLikeCondition(context));
-                example.and(criteria2);
-            }
-            example.setOrderByClause("id desc");
-            RowBounds rowBounds=new RowBounds(offset,limit);
-            int total = dataCodeMapper.selectCountByExample(example);
-
-            List<DataCodeInfo> dataCodeInfos = dataCodeMapper.selectByExampleAndRowBounds(example, rowBounds);
-            dynamicAuth(zdhPermissionService, dataCodeInfos);
-
-            PageResult<List<DataCodeInfo>> pageResult=new PageResult<>();
-            pageResult.setTotal(total);
-            pageResult.setRows(dataCodeInfos);
+            PageResult<List<DataCodeInfo>> pageResult = dataCodeService.selectByParamsByPage(userContext(), context, product_code, dim_group, limit, offset);
 
             return ReturnInfo.buildSuccess(pageResult);
         }catch(Exception e){
@@ -162,8 +104,7 @@ public class DataCodeController extends BaseController {
     @ResponseBody
     public ReturnInfo<DataCodeInfo> data_code_detail(String id) {
         try {
-            DataCodeInfo dataCodeInfo = dataCodeMapper.selectByPrimaryKey(id);
-            checkPermissionByProductAndDimGroup(zdhPermissionService, dataCodeInfo.getProduct_code(), dataCodeInfo.getDim_group());
+            DataCodeInfo dataCodeInfo = dataCodeService.selectById(userContext(), id);
             return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(), "查询成功", dataCodeInfo);
         } catch (Exception e) {
             return ReturnInfo.build(RETURN_CODE.FAIL.getCode(), "查询失败", e);
@@ -178,37 +119,16 @@ public class DataCodeController extends BaseController {
     @SentinelResource(value = "data_code_update", blockHandler = "handleReturn")
     @RequestMapping(value = "/data_code_update", method = RequestMethod.POST, produces = "application/json;charset=UTF-8")
     @ResponseBody
-    @Transactional(propagation= Propagation.NESTED)
     public ReturnInfo<DataCodeInfo> data_code_update(DataCodeInfo dataCodeInfo) {
         try {
-
-            DataCodeInfo oldDataCodeInfo = dataCodeMapper.selectByPrimaryKey(dataCodeInfo.getId());
-
-            //校验code是否唯一
-            Example example=new Example(DataCodeInfo.class);
-            Example.Criteria criteria=example.createCriteria();
-            criteria.andEqualTo("is_delete", Const.NOT_DELETE);
-            criteria.andEqualTo("code", dataCodeInfo.getCode());
-            criteria.andNotEqualTo("id", dataCodeInfo.getId());
-
-            List<DataCodeInfo> dcis = dataCodeMapper.selectByExample(example);
-            if(dcis!=null && dcis.size()>0){
+            DataCodeInfo result = dataCodeService.update(userContext(), dataCodeInfo);
+            if(result == null){
                 return ReturnInfo.build(RETURN_CODE.FAIL.getCode(),"code不唯一", dataCodeInfo);
             }
 
-
-            checkPermissionByProductAndDimGroup(zdhPermissionService, dataCodeInfo.getProduct_code(), dataCodeInfo.getDim_group());
-            checkPermissionByProductAndDimGroup(zdhPermissionService, oldDataCodeInfo.getProduct_code(), oldDataCodeInfo.getDim_group());
-
-            dataCodeInfo.setCreate_time(oldDataCodeInfo.getCreate_time());
-            dataCodeInfo.setUpdate_time(new Timestamp(System.currentTimeMillis()));
-            dataCodeInfo.setIs_delete(Const.NOT_DELETE);
-            dataCodeMapper.updateByPrimaryKeySelective(dataCodeInfo);
-
-            return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(), "更新成功", dataCodeInfo);
+            return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(), "更新成功", result);
         } catch (Exception e) {
             LogUtil.error(this.getClass(), e);
-            TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
             return ReturnInfo.build(RETURN_CODE.FAIL.getCode(), "更新失败", e);
         }
     }
@@ -222,30 +142,13 @@ public class DataCodeController extends BaseController {
     @SentinelResource(value = "data_code_add", blockHandler = "handleReturn")
     @RequestMapping(value = "/data_code_add", method = RequestMethod.POST, produces = "application/json;charset=UTF-8")
     @ResponseBody
-    @Transactional(propagation= Propagation.NESTED)
     public ReturnInfo<DataCodeInfo> data_code_add(DataCodeInfo dataCodeInfo) {
         try {
-
-            //校验code是否唯一
-            Example example=new Example(DataCodeInfo.class);
-            Example.Criteria criteria=example.createCriteria();
-            criteria.andEqualTo("is_delete", Const.NOT_DELETE);
-            criteria.andEqualTo("code", dataCodeInfo.getCode());
-
-            List<DataCodeInfo> dcis = dataCodeMapper.selectByExample(example);
-            if(dcis!=null && dcis.size()>0){
+            DataCodeInfo result = dataCodeService.add(userContext(), dataCodeInfo);
+            if(result == null){
                 return ReturnInfo.build(RETURN_CODE.FAIL.getCode(),"code不唯一", dataCodeInfo);
             }
-
-            dataCodeInfo.setId(SnowflakeIdWorker.getInstance().nextId()+"");
-            dataCodeInfo.setOwner(getOwner());
-            dataCodeInfo.setIs_delete(Const.NOT_DELETE);
-            dataCodeInfo.setCreate_time(new Timestamp(System.currentTimeMillis()));
-            dataCodeInfo.setUpdate_time(new Timestamp(System.currentTimeMillis()));
-
-            checkPermissionByProductAndDimGroup(zdhPermissionService, dataCodeInfo.getProduct_code(), dataCodeInfo.getDim_group());
-            dataCodeMapper.insertSelective(dataCodeInfo);
-            return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(), "新增成功", dataCodeInfo);
+            return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(), "新增成功", result);
         } catch (Exception e) {
             LogUtil.error(this.getClass(), e);
             return ReturnInfo.build(RETURN_CODE.FAIL.getCode(), "新增失败", e);
@@ -260,15 +163,12 @@ public class DataCodeController extends BaseController {
     @SentinelResource(value = "data_code_delete", blockHandler = "handleReturn")
     @RequestMapping(value = "/data_code_delete", method = RequestMethod.POST, produces = "application/json;charset=UTF-8")
     @ResponseBody
-    @Transactional(propagation= Propagation.NESTED)
     public ReturnInfo data_code_delete(String[] ids) {
         try {
-            checkPermissionByProductAndDimGroup(zdhPermissionService, dataCodeMapper, dataCodeMapper.getTable(), ids);
-            dataCodeMapper.deleteLogicByIds(dataCodeMapper.getTable(),ids, new Timestamp(System.currentTimeMillis()));
+            dataCodeService.delete(userContext(), ids);
             return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(), "删除成功", null);
         } catch (Exception e) {
             LogUtil.error(this.getClass(), e);
-            TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
             return ReturnInfo.build(RETURN_CODE.FAIL.getCode(), "删除失败", e.getMessage());
         }
     }

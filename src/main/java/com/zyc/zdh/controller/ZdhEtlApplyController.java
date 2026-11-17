@@ -1,45 +1,32 @@
 package com.zyc.zdh.controller;
 
 import com.alibaba.csp.sentinel.annotation.SentinelResource;
-import com.zyc.zdh.dao.primary.EtlApplyTaskMapper;
-import com.zyc.zdh.dao.primary.EtlTaskUpdateLogsMapper;
-import com.zyc.zdh.dao.primary.ZdhNginxMapper;
-import com.zyc.zdh.entity.*;
-import com.zyc.zdh.job.SnowflakeIdWorker;
-import com.zyc.zdh.service.ZdhPermissionService;
-import com.zyc.zdh.util.Const;
+import com.zyc.zdh.entity.EtlApplyTaskInfo;
+import com.zyc.zdh.entity.EtlTaskInfo;
+import com.zyc.zdh.entity.PageResult;
+import com.zyc.zdh.entity.RETURN_CODE;
+import com.zyc.zdh.entity.ReturnInfo;
+import com.zyc.zdh.service.ZdhEtlApplyService;
 import com.zyc.zdh.util.LogUtil;
-import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
-import org.springframework.transaction.annotation.Propagation;
-import org.springframework.transaction.annotation.Transactional;
-import org.springframework.transaction.interceptor.TransactionAspectSupport;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
-import java.sql.Timestamp;
-import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 
 /**
  * 申请源ETL任务服务
+ * 负责会话信息构建与请求转发, 数据权限校验与业务逻辑下沉至ZdhEtlApplyService
  */
 @Controller
 public class ZdhEtlApplyController extends BaseController{
 
     @Autowired
-    private EtlApplyTaskMapper etlApplyTaskMapper;
-    @Autowired
-    private EtlTaskUpdateLogsMapper etlTaskUpdateLogsMapper;
-    @Autowired
-    private ZdhNginxMapper zdhNginxMapper;
-    @Autowired
-    private ZdhPermissionService zdhPermissionService;
+    private ZdhEtlApplyService zdhEtlApplyService;
 
 
     /**
@@ -63,8 +50,7 @@ public class ZdhEtlApplyController extends BaseController{
     public ReturnInfo<EtlApplyTaskInfo> etl_task_apply_detail(String id) {
 
         try{
-            EtlApplyTaskInfo etlApplyTaskInfo=etlApplyTaskMapper.selectByPrimaryKey(id);
-            checkAttrPermissionByProductAndDimGroup(zdhPermissionService, etlApplyTaskInfo.getProduct_code(), etlApplyTaskInfo.getDim_group(), getAttrSelect());
+            EtlApplyTaskInfo etlApplyTaskInfo = zdhEtlApplyService.selectById(userContext(), id);
             return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(), "查询成功", etlApplyTaskInfo);
         }catch (Exception e){
             LogUtil.error(this.getClass(), e);
@@ -83,17 +69,7 @@ public class ZdhEtlApplyController extends BaseController{
     @ResponseBody
     public ReturnInfo<List<EtlTaskInfo>> etl_task_apply_list2(String etl_context, String file_name, String product_code, String dim_group) {
         try{
-            List<EtlTaskInfo> list = new ArrayList<>();
-            if(!StringUtils.isEmpty(etl_context)){
-                etl_context=getLikeCondition(etl_context);
-            }
-            if(!StringUtils.isEmpty(file_name)){
-                file_name=getLikeCondition(file_name);
-            }
-            Map<String,List<String>> dimMap = dynamicPermissionByProductAndGroup(zdhPermissionService);
-            list = etlApplyTaskMapper.selectByParams(getOwner(), etl_context, file_name, product_code, dim_group, dimMap.get("product_codes"), dimMap.get("dim_groups"));
-            dynamicAuth(zdhPermissionService, list);
-
+            List<EtlTaskInfo> list = zdhEtlApplyService.selectByParams(userContext(), etl_context, file_name, product_code, dim_group);
             return ReturnInfo.buildSuccess(list);
         }catch (Exception e){
             LogUtil.error(this.getClass(), e);
@@ -113,22 +89,7 @@ public class ZdhEtlApplyController extends BaseController{
     @ResponseBody
     public ReturnInfo<PageResult<List<EtlTaskInfo>>> etl_task_apply_list_by_page(String etl_context, String file_name, String product_code, String dim_group, Integer limit, Integer offset) {
         try{
-            List<EtlTaskInfo> list = new ArrayList<>();
-            if(!StringUtils.isEmpty(etl_context)){
-                etl_context=getLikeCondition(etl_context);
-            }
-            if(!StringUtils.isEmpty(file_name)){
-                file_name=getLikeCondition(file_name);
-            }
-            Map<String,List<String>> dimMap = dynamicPermissionByProductAndGroup(zdhPermissionService);
-            Integer total = etlApplyTaskMapper.selectCountByParams(getOwner(), etl_context, file_name, product_code, dim_group, dimMap.get("product_codes"), dimMap.get("dim_groups"));
-            list = etlApplyTaskMapper.selectByParamsAndByPage(getOwner(), etl_context, file_name, product_code, dim_group, dimMap.get("product_codes"), dimMap.get("dim_groups"), limit, offset);
-            dynamicAuth(zdhPermissionService, list);
-
-            PageResult<List<EtlTaskInfo>> pageResult = new PageResult<>();
-            pageResult.setTotal(total);
-            pageResult.setRows(list);
-
+            PageResult<List<EtlTaskInfo>> pageResult = zdhEtlApplyService.selectByParamsByPage(userContext(), etl_context, file_name, product_code, dim_group, limit, offset);
             return ReturnInfo.buildSuccess(pageResult);
         }catch (Exception e){
             LogUtil.error(this.getClass(), e);
@@ -145,15 +106,12 @@ public class ZdhEtlApplyController extends BaseController{
     @SentinelResource(value = "etl_task_apply_delete", blockHandler = "handleReturn")
     @RequestMapping(value = "/etl_task_apply_delete", method = RequestMethod.POST, produces = "application/json;charset=UTF-8")
     @ResponseBody
-    @Transactional(propagation= Propagation.NESTED)
     public ReturnInfo etl_apply_task_delete(String[] ids) {
         try{
-            checkAttrPermissionByProductAndDimGroup(zdhPermissionService, etlApplyTaskMapper, etlApplyTaskMapper.getTable(), ids, getAttrDel());
-            etlApplyTaskMapper.deleteLogicByIds("etl_apply_task_info",ids, new Timestamp(System.currentTimeMillis()));
+            zdhEtlApplyService.deleteTasks(userContext(), ids);
             return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(),"删除成功", null);
         }catch (Exception e){
             LogUtil.error(this.getClass(), e);
-            TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
             return ReturnInfo.build(RETURN_CODE.FAIL.getCode(),"删除失败", e);
         }
     }
@@ -183,33 +141,12 @@ public class ZdhEtlApplyController extends BaseController{
     @SentinelResource(value = "etl_task_apply_add", blockHandler = "handleReturn")
     @RequestMapping(value = "/etl_task_apply_add", method = RequestMethod.POST, produces = "application/json;charset=UTF-8")
     @ResponseBody
-    @Transactional(propagation= Propagation.NESTED)
     public ReturnInfo etl_apply_task_add(EtlApplyTaskInfo etlApplyTaskInfo) {
         try{
-            String owner = getOwner();
-            etlApplyTaskInfo.setOwner(owner);
-
-            etlApplyTaskInfo.setId(SnowflakeIdWorker.getInstance().nextId() + "");
-            etlApplyTaskInfo.setCreate_time(new Timestamp(System.currentTimeMillis()));
-            etlApplyTaskInfo.setUpdate_time(new Timestamp(System.currentTimeMillis()));
-            etlApplyTaskInfo.setIs_delete(Const.NOT_DELETE);
-
-            checkAttrPermissionByProductAndDimGroup(zdhPermissionService, etlApplyTaskInfo.getProduct_code(), etlApplyTaskInfo.getDim_group(), getAttrAdd());
-
-            etlApplyTaskMapper.insertSelective(etlApplyTaskInfo);
-            if (etlApplyTaskInfo.getUpdate_context() != null && !etlApplyTaskInfo.getUpdate_context().equals("")) {
-                //插入更新日志表
-                EtlTaskUpdateLogs etlTaskUpdateLogs = new EtlTaskUpdateLogs();
-                etlTaskUpdateLogs.setId(etlApplyTaskInfo.getId());
-                etlTaskUpdateLogs.setUpdate_context(etlApplyTaskInfo.getUpdate_context());
-                etlTaskUpdateLogs.setUpdate_time(new Timestamp(System.currentTimeMillis()));
-                etlTaskUpdateLogs.setOwner(owner);
-                etlTaskUpdateLogsMapper.insertSelective(etlTaskUpdateLogs);
-            }
+            zdhEtlApplyService.addTask(userContext(), etlApplyTaskInfo);
             return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(),"新增成功", null);
         }catch (Exception e){
             LogUtil.error(this.getClass(), e);
-            TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
             return ReturnInfo.build(RETURN_CODE.FAIL.getCode(),"新增失败", e);
         }
     }
@@ -226,54 +163,12 @@ public class ZdhEtlApplyController extends BaseController{
     @SentinelResource(value = "etl_task_apply_update", blockHandler = "handleReturn")
     @RequestMapping(value = "/etl_task_apply_update", method = RequestMethod.POST, produces = "application/json;charset=UTF-8")
     @ResponseBody
-    @Transactional(propagation= Propagation.NESTED)
     public ReturnInfo etl_task_apply_update(EtlApplyTaskInfo etlApplyTaskInfo) {
         try{
-            String owner = getOwner();
-            etlApplyTaskInfo.setOwner(owner);
-            etlApplyTaskInfo.setUpdate_time(new Timestamp(System.currentTimeMillis()));
-            etlApplyTaskInfo.setIs_delete(Const.NOT_DELETE);
-
-            //获取旧数据是否更新说明
-            EtlApplyTaskInfo oldEtlApplyTaskInfo = etlApplyTaskMapper.selectByPrimaryKey(etlApplyTaskInfo.getId());
-
-            checkAttrPermissionByProductAndDimGroup(zdhPermissionService, etlApplyTaskInfo.getProduct_code(), etlApplyTaskInfo.getDim_group(), getAttrEdit());
-            checkAttrPermissionByProductAndDimGroup(zdhPermissionService, oldEtlApplyTaskInfo.getProduct_code(), oldEtlApplyTaskInfo.getDim_group(), getAttrEdit());
-
-            if (etlApplyTaskInfo.getData_source_type_input().equals(Const.DATA_SOURCE_TYPE_EXTERNAL_UPLOAD)) {
-                ZdhNginx zdhNginx = zdhNginxMapper.selectByOwner(owner);
-                String[] file_name_ary = etlApplyTaskInfo.getData_sources_file_name_input().split("/");
-                String file_name = file_name_ary[0];
-                if (file_name_ary.length > 0) {
-                    file_name = file_name_ary[file_name_ary.length - 1];
-                }
-
-                if (zdhNginx != null && !zdhNginx.getHost().equals("")) {
-                    etlApplyTaskInfo.setData_sources_file_name_input(zdhNginx.getNginx_dir() + "/" + owner + "/" + file_name);
-                } else {
-                    etlApplyTaskInfo.setData_sources_file_name_input(zdhNginx.getTmp_dir() + "/" + owner + "/" + file_name);
-                }
-
-            }
-
-
-
-            etlApplyTaskMapper.updateByPrimaryKeySelective(etlApplyTaskInfo);
-
-            if (etlApplyTaskInfo.getUpdate_context() != null && !etlApplyTaskInfo.getUpdate_context().equals("")
-                    && !oldEtlApplyTaskInfo.getUpdate_context().equals(etlApplyTaskInfo.getUpdate_context())) {
-                //插入更新日志表
-                EtlTaskUpdateLogs etlTaskUpdateLogs = new EtlTaskUpdateLogs();
-                etlTaskUpdateLogs.setId(etlApplyTaskInfo.getId());
-                etlTaskUpdateLogs.setUpdate_context(etlApplyTaskInfo.getUpdate_context());
-                etlTaskUpdateLogs.setUpdate_time(new Timestamp(System.currentTimeMillis()));
-                etlTaskUpdateLogs.setOwner(owner);
-                etlTaskUpdateLogsMapper.insertSelective(etlTaskUpdateLogs);
-            }
+            zdhEtlApplyService.updateTask(userContext(), etlApplyTaskInfo);
             return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(),"更新成功", null);
         }catch (Exception e){
             LogUtil.error(this.getClass(), e);
-            TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
             return ReturnInfo.build(RETURN_CODE.FAIL.getCode(),"更新失败", e);
         }
     }

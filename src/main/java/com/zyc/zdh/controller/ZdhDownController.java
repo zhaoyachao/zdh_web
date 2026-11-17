@@ -1,40 +1,29 @@
 package com.zyc.zdh.controller;
 
 import com.alibaba.csp.sentinel.annotation.SentinelResource;
-import com.zyc.zdh.dao.primary.ZdhDownloadMapper;
-import com.zyc.zdh.dao.primary.ZdhNginxMapper;
 import com.zyc.zdh.entity.RETURN_CODE;
 import com.zyc.zdh.entity.ReturnInfo;
 import com.zyc.zdh.entity.ZdhDownloadInfo;
-import com.zyc.zdh.entity.ZdhNginx;
-import com.zyc.zdh.util.Const;
+import com.zyc.zdh.service.ZdhDownService;
 import com.zyc.zdh.util.LogUtil;
-import com.zyc.zdh.util.SFTPUtil;
-import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
-import org.springframework.transaction.annotation.Propagation;
-import org.springframework.transaction.annotation.Transactional;
-import org.springframework.transaction.interceptor.TransactionAspectSupport;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 
 import javax.servlet.http.HttpServletResponse;
-import java.io.*;
-import java.util.ArrayList;
 import java.util.List;
 
 /**
  * 文件下载服务
+ * 负责会话信息构建与请求转发, 数据权限校验与业务逻辑下沉至ZdhDownService
  */
 @Controller
 public class ZdhDownController extends BaseController{
 
     @Autowired
-    private ZdhDownloadMapper zdhDownloadMapper;
-    @Autowired
-    private ZdhNginxMapper zdhNginxMapper;
+    private ZdhDownService zdhDownService;
 
     /**
      * 文件下载首页
@@ -56,11 +45,7 @@ public class ZdhDownController extends BaseController{
     @ResponseBody
     public ReturnInfo<List<ZdhDownloadInfo>> download_list(String file_name) {
         try{
-            List<ZdhDownloadInfo> list = new ArrayList<>();
-            if(!StringUtils.isEmpty(file_name)){
-                file_name=getLikeCondition(file_name);
-            }
-            list = zdhDownloadMapper.slectByOwner(getOwner(), file_name);
+            List<ZdhDownloadInfo> list = zdhDownService.listDownloads(userContext(), file_name);
             return ReturnInfo.buildSuccess(list);
         }catch (Exception e){
             LogUtil.error(this.getClass(), e);
@@ -77,22 +62,13 @@ public class ZdhDownController extends BaseController{
     @SentinelResource(value = "download_delete", blockHandler = "handleReturn")
     @RequestMapping(value = "/download_delete", method = RequestMethod.POST, produces = "application/json;charset=UTF-8")
     @ResponseBody
-    @Transactional(propagation= Propagation.NESTED)
     public ReturnInfo download_delete(String[] ids) {
 
         try{
-            System.out.println("开始删除下载数据");
-            ZdhDownloadInfo zdhDownloadInfo = new ZdhDownloadInfo();
-
-            List<ZdhDownloadInfo> zdhDownloadInfoList = new ArrayList<>();
-            for (String id : ids) {
-                zdhDownloadInfo.setId(id);
-                zdhDownloadMapper.deleteByPrimaryKey(zdhDownloadInfo);
-            }
+            zdhDownService.deleteDownloads(userContext(), ids);
             return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(),"删除成功", null);
         }catch (Exception e){
             LogUtil.error(this.getClass(), e);
-            TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
             return ReturnInfo.build(RETURN_CODE.FAIL.getCode(),"删除失败", e);
         }
 
@@ -107,63 +83,10 @@ public class ZdhDownController extends BaseController{
     @RequestMapping(value = "/download_file", method = RequestMethod.GET, produces = "text/html;charset=UTF-8")
     @ResponseBody
     public void download_file(HttpServletResponse response, String id) {
-
-        ZdhDownloadInfo zdhDownloadInfo = zdhDownloadMapper.selectByPrimaryKey(id);
-        int start_index = zdhDownloadInfo.getFile_name().lastIndexOf('/');
-        String fileName = zdhDownloadInfo.getFile_name().substring(start_index + 1);
-        File path = null;
-        response.setHeader("content-type", "text/html;charset=UTF-8");
-        response.setContentType("text/html;charset=UTF-8");
-        try {
-            response.setHeader("Content-Disposition", "attachment;filename=" + java.net.URLEncoder.encode(fileName, Const.UTF_8));
-        } catch (UnsupportedEncodingException e2) {
-            e2.printStackTrace();
-        }
-        byte[] buff = new byte[]{(byte) 0xEF, (byte) 0xBB, (byte) 0xBF};
-        BufferedInputStream bis = null;
-        OutputStream os = null;
-        try {
-            ZdhNginx zdhNginx = zdhNginxMapper.selectByOwner(getOwner());
-            if (zdhNginx.getHost() != null && !zdhNginx.getHost().equals("")) {
-                //连接sftp 下载
-                SFTPUtil sftp = new SFTPUtil(zdhNginx.getUsername(), zdhNginx.getPassword(),
-                        zdhNginx.getHost(), new Integer(zdhNginx.getPort()));
-                sftp.login();
-                byte[] buff1 = sftp.download(zdhDownloadInfo.getFile_name().substring(0, start_index), fileName);
-                os = response.getOutputStream();
-                os.write(buff1, 0, buff1.length);
-                os.flush();
-            } else {
-                //本地文件
-                path = new File(zdhDownloadInfo.getFile_name());
-                os = response.getOutputStream();
-                bis = new BufferedInputStream(new FileInputStream(path));
-                int i = bis.read(buff);
-                while (i != -1) {
-                    os.write(buff, 0, buff.length);
-                    os.flush();
-                    i = bis.read(buff);
-                }
-            }
-
-
-        } catch (FileNotFoundException e) {
+        try{
+            zdhDownService.downloadFile(userContext(), response, id);
+        }catch (Exception e){
             LogUtil.error(this.getClass(), e);
-        } catch (IOException e) {
-            LogUtil.error(this.getClass(), e);
-        } catch (Exception e) {
-            LogUtil.error(this.getClass(), e);
-        } finally {
-            zdhDownloadInfo.setDown_count(zdhDownloadInfo.getDown_count() + 1);
-            zdhDownloadMapper.updateByPrimaryKeySelective(zdhDownloadInfo);
-
-            if (bis != null) {
-                try {
-                    bis.close();
-                } catch (IOException e) {
-                    LogUtil.error(this.getClass(), e);
-                }
-            }
         }
     }
 

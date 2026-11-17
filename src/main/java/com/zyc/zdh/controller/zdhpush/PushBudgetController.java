@@ -1,15 +1,13 @@
 package com.zyc.zdh.controller.zdhpush;
 
+
 import com.alibaba.csp.sentinel.annotation.SentinelResource;
 import com.zyc.zdh.controller.BaseController;
 import com.zyc.zdh.entity.PageResult;
 import com.zyc.zdh.entity.PushBudgetInfo;
 import com.zyc.zdh.entity.RETURN_CODE;
 import com.zyc.zdh.entity.ReturnInfo;
-import com.zyc.zdh.service.ZdhPermissionService;
-import com.zyc.zdh.shiro.RedisUtil;
-import com.zyc.zdh.util.Const;
-import com.zyc.zdh.util.JsonUtil;
+import com.zyc.zdh.service.PushBudgetService;
 import com.zyc.zdh.util.LogUtil;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -18,22 +16,18 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 
-import java.text.SimpleDateFormat;
-import java.util.*;
+import java.util.List;
 
 /**
  * 推送预算管理服务（数据存储于Redis，非数据库表）
  * Redis key: push_budget:{product_code}:{push_server}
+ * 负责会话信息构建与请求转发, 数据权限校验与业务逻辑下沉至PushBudgetService
  */
 @Controller
 public class PushBudgetController extends BaseController {
 
-    public final static String PUSH_BUDGET_KEY_PREFIX = "budgetinfo-";
-    public final static String PUSH_BUDGET_DATA_KEY_PREFIX = "budget-";
     @Autowired
-    private RedisUtil redisUtil;
-    @Autowired
-    private ZdhPermissionService zdhPermissionService;
+    private PushBudgetService pushBudgetService;
 
     /**
      * 推送预算管理列表首页
@@ -59,48 +53,7 @@ public class PushBudgetController extends BaseController {
     @ResponseBody
     public ReturnInfo<PageResult<List<PushBudgetInfo>>> push_budget_list_by_page(String context, String product_code, int limit, int offset) {
         try {
-            List<PushBudgetInfo> list = listAllBudgets();
-
-            if (!StringUtils.isEmpty(product_code)) {
-                List<PushBudgetInfo> filtered = new ArrayList<>();
-                for (PushBudgetInfo info : list) {
-                    if (product_code.equals(info.getProduct_code())) {
-                        filtered.add(info);
-                    }
-                }
-                list = filtered;
-            }
-
-            if (!StringUtils.isEmpty(context)) {
-                List<PushBudgetInfo> filtered = new ArrayList<>();
-                for (PushBudgetInfo info : list) {
-                    if ((info.getProduct_code() != null && info.getProduct_code().contains(context))
-                            || (info.getPush_server() != null && info.getPush_server().contains(context))) {
-                        filtered.add(info);
-                    }
-                }
-                list = filtered;
-            }
-
-            // 按更新时间倒序
-            Collections.sort(list, new Comparator<PushBudgetInfo>() {
-                @Override
-                public int compare(PushBudgetInfo o1, PushBudgetInfo o2) {
-                    String t1 = o1.getUpdate_time() == null ? "" : o1.getUpdate_time();
-                    String t2 = o2.getUpdate_time() == null ? "" : o2.getUpdate_time();
-                    return t2.compareTo(t1);
-                }
-            });
-
-            int total = list.size();
-            int from = Math.min(Math.max(offset, 0), total);
-            int to = Math.min(Math.max(offset, 0) + Math.max(limit, 0), total);
-            List<PushBudgetInfo> rows = list.subList(from, to);
-            dynamicAuth(zdhPermissionService, rows);
-
-            PageResult<List<PushBudgetInfo>> pageResult = new PageResult<>();
-            pageResult.setTotal(total);
-            pageResult.setRows(rows);
+            PageResult<List<PushBudgetInfo>> pageResult = pushBudgetService.listByPage(userContext(), context, product_code, limit, offset);
 
             return ReturnInfo.buildSuccess(pageResult);
         } catch (Exception e) {
@@ -120,12 +73,10 @@ public class PushBudgetController extends BaseController {
             if (StringUtils.isEmpty(product_code) || StringUtils.isEmpty(push_server)) {
                 return ReturnInfo.build(RETURN_CODE.FAIL.getCode(), "产品Code和推送服务不能为空", null);
             }
-            Object value = redisUtil.get(buildBudgetKey(product_code, push_server, channel_code));
-            if (value == null || StringUtils.isEmpty(value.toString())) {
+            PushBudgetInfo pushBudgetInfo = pushBudgetService.detail(userContext(), product_code, channel_code, push_server);
+            if (pushBudgetInfo == null) {
                 return ReturnInfo.build(RETURN_CODE.FAIL.getCode(), "预算配置不存在", null);
             }
-            PushBudgetInfo pushBudgetInfo = JsonUtil.toJavaBean(value.toString(), PushBudgetInfo.class);
-            checkAttrPermissionByProduct(zdhPermissionService, pushBudgetInfo.getProduct_code(), getAttrSelect());
             return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(), "查询成功", pushBudgetInfo);
         } catch (Exception e) {
             LogUtil.error(this.getClass(), e);
@@ -141,18 +92,10 @@ public class PushBudgetController extends BaseController {
     @ResponseBody
     public ReturnInfo<PushBudgetInfo> push_budget_add(PushBudgetInfo pushBudgetInfo) {
         try {
-            String error = checkBudget(pushBudgetInfo);
+            String error = pushBudgetService.add(userContext(), pushBudgetInfo);
             if (error != null) {
                 return ReturnInfo.build(RETURN_CODE.FAIL.getCode(), error, null);
             }
-            checkAttrPermissionByProduct(zdhPermissionService, pushBudgetInfo.getProduct_code(), getAttrAdd());
-
-            if (redisUtil.exists(buildBudgetKey(pushBudgetInfo.getProduct_code(), pushBudgetInfo.getPush_server(), pushBudgetInfo.getChannel_code()))) {
-                return ReturnInfo.build(RETURN_CODE.FAIL.getCode(), "产品[" + pushBudgetInfo.getProduct_code() + "]的["
-                        + pushBudgetInfo.getPush_server() + "]推送预算已存在", null);
-            }
-
-            saveBudget(pushBudgetInfo);
             return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(), "新增成功", pushBudgetInfo);
         } catch (Exception e) {
             LogUtil.error(this.getClass(), e);
@@ -168,13 +111,10 @@ public class PushBudgetController extends BaseController {
     @ResponseBody
     public ReturnInfo<PushBudgetInfo> push_budget_update(PushBudgetInfo pushBudgetInfo) {
         try {
-            String error = checkBudget(pushBudgetInfo);
+            String error = pushBudgetService.update(userContext(), pushBudgetInfo);
             if (error != null) {
                 return ReturnInfo.build(RETURN_CODE.FAIL.getCode(), error, null);
             }
-            checkAttrPermissionByProduct(zdhPermissionService, pushBudgetInfo.getProduct_code(), getAttrEdit());
-
-            saveBudget(pushBudgetInfo);
             return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(), "更新成功", pushBudgetInfo);
         } catch (Exception e) {
             LogUtil.error(this.getClass(), e);
@@ -194,74 +134,11 @@ public class PushBudgetController extends BaseController {
             if (StringUtils.isEmpty(ids)) {
                 return ReturnInfo.build(RETURN_CODE.FAIL.getCode(), "请选择要删除的推送预算", null);
             }
-            String[] idArr = ids.split(",");
-            for (String id : idArr) {
-                // id格式: product_code|push_server
-                String[] parts = id.split("\\|");
-                if (parts.length != 3 || StringUtils.isEmpty(parts[0]) || StringUtils.isEmpty(parts[1])) {
-                    continue;
-                }
-                checkAttrPermissionByProduct(zdhPermissionService, parts[0], getAttrEdit());
-
-                redisUtil.remove(buildBudgetKey(parts[0], parts[1],parts[2]));
-            }
+            pushBudgetService.delete(userContext(), ids);
             return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(), "删除成功", null);
         } catch (Exception e) {
             LogUtil.error(this.getClass(), e);
             return ReturnInfo.build(RETURN_CODE.FAIL.getCode(), "删除失败", e);
         }
-    }
-
-    private List<PushBudgetInfo> listAllBudgets() {
-        List<PushBudgetInfo> list = new ArrayList<>();
-        Set<String> keys = redisUtil.scan(PUSH_BUDGET_KEY_PREFIX + "*");
-        if (keys == null || keys.isEmpty()) {
-            return list;
-        }
-        for (String key : keys) {
-            Object value = redisUtil.get(key);
-            if (value == null || StringUtils.isEmpty(value.toString())) {
-                continue;
-            }
-            try {
-                PushBudgetInfo info = JsonUtil.toJavaBean(value.toString(), PushBudgetInfo.class);
-                if (info != null && !StringUtils.isEmpty(info.getProduct_code())
-                        && !StringUtils.isEmpty(info.getPush_server())) {
-                    list.add(info);
-                }
-            } catch (Exception e) {
-                LogUtil.error(this.getClass(), new Exception("推送预算数据解析失败, key=" + key, e));
-            }
-        }
-        return list;
-    }
-
-    private void saveBudget(PushBudgetInfo pushBudgetInfo) throws Exception {
-        pushBudgetInfo.setOwner(getOwner());
-        pushBudgetInfo.setUpdate_time(new SimpleDateFormat(Const.DATE_TIME_FORMAT).format(new Date()));
-        String key = buildBudgetKey(pushBudgetInfo.getProduct_code(), pushBudgetInfo.getPush_server(), pushBudgetInfo.getChannel_code());
-        redisUtil.set(key, JsonUtil.formatJsonString(pushBudgetInfo));
-        redisUtil.set(buildBudgetKey2(pushBudgetInfo.getProduct_code(), pushBudgetInfo.getPush_server(), pushBudgetInfo.getChannel_code()), pushBudgetInfo.getBudget_count().toString());
-    }
-
-    private String checkBudget(PushBudgetInfo pushBudgetInfo) {
-        if (pushBudgetInfo == null || StringUtils.isEmpty(pushBudgetInfo.getProduct_code())) {
-            return "产品Code不能为空";
-        }
-        if (StringUtils.isEmpty(pushBudgetInfo.getPush_server())) {
-            return "推送服务不能为空";
-        }
-        if (pushBudgetInfo.getBudget_count() == null || pushBudgetInfo.getBudget_count() < 0) {
-            return "预算条数必须大于0";
-        }
-        return null;
-    }
-
-    private String buildBudgetKey(String productCode, String pushServer, String channelCode) {
-        return PUSH_BUDGET_KEY_PREFIX + productCode + "-" + pushServer+"-"+channelCode;
-    }
-
-    private String buildBudgetKey2(String productCode, String pushServer, String channelCode) {
-        return PUSH_BUDGET_DATA_KEY_PREFIX + productCode + "-" + pushServer+"-"+channelCode;
     }
 }

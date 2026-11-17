@@ -188,6 +188,18 @@ public class Const {
     public static String PERMISSION_DIM_PRODUCT_CODE = "dim_product";
     public static String PERMISSION_DIM_GROUP_CODE = "dim_group";
 
+    public static String ATTR_ACTION_SELECT="select";//数据权限校验动作:查询
+    public static String ATTR_ACTION_EDIT="edit";//数据权限校验动作:编辑
+    public static String ATTR_ACTION_ADD="add";//数据权限校验动作:新增
+    public static String ATTR_ACTION_DEL="del";//数据权限校验动作:删除
+    public static String ATTR_ACTION_APPROVE="approve";//数据权限校验动作:审批
+
+    public static final String[] ATTR_ACTIONS_SELECT={ATTR_ACTION_SELECT};//数据权限校验动作数组:查询
+    public static final String[] ATTR_ACTIONS_EDIT={ATTR_ACTION_EDIT};//数据权限校验动作数组:编辑
+    public static final String[] ATTR_ACTIONS_ADD={ATTR_ACTION_ADD};//数据权限校验动作数组:新增
+    public static final String[] ATTR_ACTIONS_DEL={ATTR_ACTION_DEL};//数据权限校验动作数组:删除
+    public static final String[] ATTR_ACTIONS_APPROVE={ATTR_ACTION_APPROVE};//数据权限校验动作数组:审批
+
     public static String LOG_MYSQL="mysql";//
     public static String LOG_MONGODB="mongodb";//
 

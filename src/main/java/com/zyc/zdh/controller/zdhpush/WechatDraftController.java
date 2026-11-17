@@ -2,34 +2,23 @@ package com.zyc.zdh.controller.zdhpush;
 
 import com.alibaba.csp.sentinel.annotation.SentinelResource;
 import com.zyc.zdh.controller.BaseController;
-import com.zyc.zdh.dao.primary.WechatDraftMapper;
 import com.zyc.zdh.entity.PageResult;
 import com.zyc.zdh.entity.RETURN_CODE;
 import com.zyc.zdh.entity.ReturnInfo;
 import com.zyc.zdh.entity.WechatDraftInfo;
-import com.zyc.zdh.job.SnowflakeIdWorker;
-import com.zyc.zdh.pushx.PushxWechatDraftService;
-import com.zyc.zdh.pushx.entity.WechatDraftResponse;
-import com.zyc.zdh.service.ZdhPermissionService;
-import com.zyc.zdh.util.Const;
+import com.zyc.zdh.service.WechatDraftService;
 import com.zyc.zdh.util.LogUtil;
-import org.apache.commons.lang3.StringUtils;
-import org.apache.ibatis.session.RowBounds;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
-import org.springframework.transaction.annotation.Propagation;
-import org.springframework.transaction.annotation.Transactional;
-import org.springframework.transaction.interceptor.TransactionAspectSupport;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
-import tk.mybatis.mapper.entity.Example;
 
-import java.sql.Timestamp;
 import java.util.List;
 
 /**
  * 微信草稿表服务
+ * 负责会话信息构建与请求转发, 数据权限校验与业务逻辑下沉至WechatDraftService
  *
  * 使用权限控制需要WechatDraftInfo 继承BaseProductAuthInfo 或者 BaseProductAndDimGroupAuthInfo
  */
@@ -37,11 +26,7 @@ import java.util.List;
 public class WechatDraftController extends BaseController {
 
     @Autowired
-    private WechatDraftMapper wechatDraftMapper;
-    @Autowired
-    private ZdhPermissionService zdhPermissionService;
-    @Autowired
-    private PushxWechatDraftService pushxWechatDraftService;
+    private WechatDraftService wechatDraftService;
 
     /**
      * 微信草稿表列表首页
@@ -64,26 +49,7 @@ public class WechatDraftController extends BaseController {
     @ResponseBody
     public ReturnInfo<List<WechatDraftInfo>> wechat_draft_list(String context, String product_code) {
         try{
-            Example example=new Example(WechatDraftInfo.class);
-            Example.Criteria criteria=example.createCriteria();
-            criteria.andEqualTo("is_delete", Const.NOT_DELETE);
-            //dynamicPermissionByProductAndGroup(zdhPermissionService, criteria);
-            dynamicPermissionByProduct(zdhPermissionService, criteria);
-
-            if(!StringUtils.isEmpty(product_code)){
-                criteria.andEqualTo("product_code", product_code);
-            }
-            Example.Criteria criteria2=example.createCriteria();
-            if(!StringUtils.isEmpty(context)){
-                criteria2.orLike("draft_name", getLikeCondition(context));
-                criteria2.orLike("title", getLikeCondition(context));
-                criteria2.orLike("content", getLikeCondition(context));
-                example.and(criteria2);
-            }
-            example.setOrderByClause("id desc");
-            List<WechatDraftInfo> wechatDraftInfos = wechatDraftMapper.selectByExample(example);
-            dynamicAuth(zdhPermissionService, wechatDraftInfos);
-
+            List<WechatDraftInfo> wechatDraftInfos = wechatDraftService.selectByParams(userContext(), context, product_code);
             return ReturnInfo.buildSuccess(wechatDraftInfos);
         }catch(Exception e){
             LogUtil.error(this.getClass(), e);
@@ -106,35 +72,7 @@ public class WechatDraftController extends BaseController {
     @ResponseBody
     public ReturnInfo<PageResult<List<WechatDraftInfo>>> wechat_draft_list_by_page(String context,String product_code, int limit, int offset) {
         try{
-            Example example=new Example(WechatDraftInfo.class);
-            Example.Criteria criteria=example.createCriteria();
-            criteria.andEqualTo("is_delete", Const.NOT_DELETE);
-
-            //dynamicPermissionByProductAndGroup(zdhPermissionService, criteria);
-            dynamicPermissionByProduct(zdhPermissionService, criteria);
-
-            if(!StringUtils.isEmpty(product_code)){
-                criteria.andEqualTo("product_code", product_code);
-            }
-
-            Example.Criteria criteria2=example.createCriteria();
-            if(!StringUtils.isEmpty(context)){
-                criteria2.orLike("draft_name", getLikeCondition(context));
-                criteria2.orLike("title", getLikeCondition(context));
-                criteria2.orLike("content", getLikeCondition(context));
-                example.and(criteria2);
-            }
-            example.setOrderByClause("id desc");
-            RowBounds rowBounds=new RowBounds(offset,limit);
-            int total = wechatDraftMapper.selectCountByExample(example);
-
-            List<WechatDraftInfo> wechatDraftInfos = wechatDraftMapper.selectByExampleAndRowBounds(example, rowBounds);
-            dynamicAuth(zdhPermissionService, wechatDraftInfos);
-
-            PageResult<List<WechatDraftInfo>> pageResult=new PageResult<>();
-            pageResult.setTotal(total);
-            pageResult.setRows(wechatDraftInfos);
-
+            PageResult<List<WechatDraftInfo>> pageResult = wechatDraftService.selectByParamsByPage(userContext(), context, product_code, limit, offset);
             return ReturnInfo.buildSuccess(pageResult);
         }catch(Exception e){
             LogUtil.error(this.getClass(), e);
@@ -163,9 +101,7 @@ public class WechatDraftController extends BaseController {
     @ResponseBody
     public ReturnInfo<WechatDraftInfo> wechat_draft_detail(String id) {
         try {
-            WechatDraftInfo wechatDraftInfo = wechatDraftMapper.selectByPrimaryKey(id);
-            //checkAttrPermissionByProductAndDimGroup(zdhPermissionService,  wechatDraftInfo.getProduct_code(), wechatDraftInfo.getDim_group(), getAttrSelect());
-            checkAttrPermissionByProduct(zdhPermissionService,  wechatDraftInfo.getProduct_code(), getAttrSelect());
+            WechatDraftInfo wechatDraftInfo = wechatDraftService.selectById(userContext(), id);
             return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(), "查询成功", wechatDraftInfo);
         } catch (Exception e) {
             return ReturnInfo.build(RETURN_CODE.FAIL.getCode(), "查询失败", e);
@@ -180,32 +116,12 @@ public class WechatDraftController extends BaseController {
     @SentinelResource(value = "wechat_draft_update", blockHandler = "handleReturn")
     @RequestMapping(value = "/wechat_draft_update", method = RequestMethod.POST, produces = "application/json;charset=UTF-8")
     @ResponseBody
-    @Transactional(propagation= Propagation.NESTED)
     public ReturnInfo<WechatDraftInfo> wechat_draft_update(WechatDraftInfo wechatDraftInfo) {
         try {
-
-            WechatDraftInfo oldWechatDraftInfo = wechatDraftMapper.selectByPrimaryKey(wechatDraftInfo.getId());
-
-            //checkAttrPermissionByProductAndDimGroup(zdhPermissionService, wechatDraftInfo.getProduct_code(), wechatDraftInfo.getDim_group(), getAttrEdit());
-            //checkAttrPermissionByProductAndDimGroup(zdhPermissionService, oldWechatDraftInfo.getProduct_code(), oldWechatDraftInfo.getDim_group(), getAttrEdit());
-            checkAttrPermissionByProduct(zdhPermissionService, wechatDraftInfo.getProduct_code(), getAttrEdit());
-            checkAttrPermissionByProduct(zdhPermissionService, oldWechatDraftInfo.getProduct_code(), getAttrEdit());
-
-
-            wechatDraftInfo.setCreate_time(oldWechatDraftInfo.getCreate_time());
-            wechatDraftInfo.setUpdate_time(new Timestamp(System.currentTimeMillis()));
-            wechatDraftInfo.setIs_delete(Const.NOT_DELETE);
-
-            wechatDraftMapper.updateByPrimaryKeySelective(wechatDraftInfo);
-            //调用pushx上传草稿
-            WechatDraftResponse wechatDraftResponse = pushxWechatDraftService.updateDraft(wechatDraftInfo);
-            if(wechatDraftResponse.isSuccess()){
-                return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(), "更新成功", wechatDraftInfo);
-            }
-            throw new Exception(wechatDraftResponse.getMsg());
+            WechatDraftInfo wechatDraftInfoResult = wechatDraftService.update(userContext(), wechatDraftInfo);
+            return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(), "更新成功", wechatDraftInfoResult);
         } catch (Exception e) {
             LogUtil.error(this.getClass(), e);
-            TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
             return ReturnInfo.build(RETURN_CODE.FAIL.getCode(), "更新失败", e);
         }
     }
@@ -219,26 +135,10 @@ public class WechatDraftController extends BaseController {
     @SentinelResource(value = "wechat_draft_add", blockHandler = "handleReturn")
     @RequestMapping(value = "/wechat_draft_add", method = RequestMethod.POST, produces = "application/json;charset=UTF-8")
     @ResponseBody
-    @Transactional(propagation= Propagation.NESTED)
     public ReturnInfo<WechatDraftInfo> wechat_draft_add(WechatDraftInfo wechatDraftInfo) {
         try {
-            wechatDraftInfo.setId(SnowflakeIdWorker.getInstance().nextId()+"");
-            wechatDraftInfo.setOwner(getOwner());
-            wechatDraftInfo.setIs_delete(Const.NOT_DELETE);
-            wechatDraftInfo.setCreate_time(new Timestamp(System.currentTimeMillis()));
-            wechatDraftInfo.setUpdate_time(new Timestamp(System.currentTimeMillis()));
-
-            //checkAttrPermissionByProductAndDimGroup(zdhPermissionService, wechatDraftInfo.getProduct_code(), wechatDraftInfo.getDim_group(), getAttrAdd());
-            checkAttrPermissionByProduct(zdhPermissionService, wechatDraftInfo.getProduct_code(), getAttrAdd());
-
-            //调用pushx上传草稿
-            WechatDraftResponse wechatDraftResponse = pushxWechatDraftService.addDraft(wechatDraftInfo);
-            if(wechatDraftResponse.isSuccess()){
-                wechatDraftInfo.setMedia_id(wechatDraftResponse.getData().getMedia_id());
-                wechatDraftMapper.insertSelective(wechatDraftInfo);
-                return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(), "新增成功", wechatDraftInfo);
-            }
-            throw new Exception(wechatDraftResponse.getMsg());
+            WechatDraftInfo wechatDraftInfoResult = wechatDraftService.add(userContext(), wechatDraftInfo);
+            return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(), "新增成功", wechatDraftInfoResult);
         } catch (Exception e) {
             LogUtil.error(this.getClass(), e);
             return ReturnInfo.build(RETURN_CODE.FAIL.getCode(), "新增失败", e);
@@ -253,25 +153,12 @@ public class WechatDraftController extends BaseController {
     @SentinelResource(value = "wechat_draft_delete", blockHandler = "handleReturn")
     @RequestMapping(value = "/wechat_draft_delete", method = RequestMethod.POST, produces = "application/json;charset=UTF-8")
     @ResponseBody
-    @Transactional(propagation= Propagation.NESTED)
     public ReturnInfo wechat_draft_delete(String[] ids) {
         try {
-            checkAttrPermissionByProductAndDimGroup(zdhPermissionService, wechatDraftMapper, wechatDraftMapper.getTable(), ids, getAttrDel());
-            List<WechatDraftInfo> wechatDraftInfos = wechatDraftMapper.selectObjectByIds(wechatDraftMapper.getTable(), ids);
-            wechatDraftMapper.deleteLogicByIds(wechatDraftMapper.getTable(),ids, new Timestamp(System.currentTimeMillis()));
-            for (WechatDraftInfo wechatDraftInfo:wechatDraftInfos){
-                //调用pushx上传草稿
-                WechatDraftResponse wechatDraftResponse = pushxWechatDraftService.deleteDraft(wechatDraftInfo);
-                if(wechatDraftResponse.isSuccess()){
-                    continue;
-                }
-                throw new Exception(wechatDraftResponse.getMsg());
-            }
-
+            wechatDraftService.delete(userContext(), ids);
             return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(), "删除成功", null);
         } catch (Exception e) {
             LogUtil.error(this.getClass(), e);
-            TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
             return ReturnInfo.build(RETURN_CODE.FAIL.getCode(), "删除失败", e.getMessage());
         }
     }

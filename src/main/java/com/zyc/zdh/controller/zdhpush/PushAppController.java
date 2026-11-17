@@ -3,42 +3,29 @@ package com.zyc.zdh.controller.zdhpush;
 
 import com.alibaba.csp.sentinel.annotation.SentinelResource;
 import com.zyc.zdh.controller.BaseController;
-import com.zyc.zdh.dao.primary.PushAppMapper;
 import com.zyc.zdh.entity.PageResult;
 import com.zyc.zdh.entity.PushAppInfo;
 import com.zyc.zdh.entity.RETURN_CODE;
 import com.zyc.zdh.entity.ReturnInfo;
-import com.zyc.zdh.job.SnowflakeIdWorker;
-import com.zyc.zdh.service.ZdhPermissionService;
-import com.zyc.zdh.util.Const;
+import com.zyc.zdh.service.PushAppService;
 import com.zyc.zdh.util.LogUtil;
-import org.apache.commons.lang3.StringUtils;
-import org.apache.ibatis.session.RowBounds;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
-import org.springframework.transaction.annotation.Propagation;
-import org.springframework.transaction.annotation.Transactional;
-import org.springframework.transaction.interceptor.TransactionAspectSupport;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
-import tk.mybatis.mapper.entity.Example;
 
-import java.sql.Timestamp;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
 /**
  * push app 配置服务
+ * 负责会话信息构建与请求转发, 数据权限校验与业务逻辑下沉至PushAppService
  */
 @Controller
 public class PushAppController extends BaseController {
 
     @Autowired
-    private PushAppMapper pushAppMapper;
-    @Autowired
-    private ZdhPermissionService zdhPermissionService;
+    private PushAppService pushAppService;
 
     /**
      * push app 配置列表首页
@@ -62,28 +49,7 @@ public class PushAppController extends BaseController {
     @ResponseBody
     public ReturnInfo<List<PushAppInfo>> push_app_list(String context, String product_code, String dim_group) {
         try{
-            Example example=new Example(PushAppInfo.class);
-            Example.Criteria criteria=example.createCriteria();
-            criteria.andEqualTo("is_delete", Const.NOT_DELETE);
-            dynamicPermissionByProductAndGroup(zdhPermissionService, criteria);
-
-            if(!StringUtils.isEmpty(product_code)){
-                criteria.andEqualTo("product_code", product_code);
-            }
-            if(!StringUtils.isEmpty(dim_group)){
-                criteria.andEqualTo("dim_group", dim_group);
-            }
-            Example.Criteria criteria2=example.createCriteria();
-            if(!StringUtils.isEmpty(context)){
-                criteria2.orLike("app_name", getLikeCondition(context));
-                criteria.orLike("app", getLikeCondition(context));
-                criteria.orLike("config", getLikeCondition(context));
-                example.and(criteria2);
-            }
-            example.setOrderByClause("id desc");
-            List<PushAppInfo> pushAppInfos = pushAppMapper.selectByExample(example);
-            dynamicAuth(zdhPermissionService, pushAppInfos);
-
+            List<PushAppInfo> pushAppInfos = pushAppService.list(userContext(), context, product_code, dim_group);
             return ReturnInfo.buildSuccess(pushAppInfos);
         }catch(Exception e){
             LogUtil.error(this.getClass(), e);
@@ -107,37 +73,7 @@ public class PushAppController extends BaseController {
     @ResponseBody
     public ReturnInfo<PageResult<List<PushAppInfo>>> push_app_list_by_page(String context,String product_code, String dim_group, int limit, int offset) {
         try{
-            Example example=new Example(PushAppInfo.class);
-            Example.Criteria criteria=example.createCriteria();
-            criteria.andEqualTo("is_delete", Const.NOT_DELETE);
-
-            dynamicPermissionByProductAndGroup(zdhPermissionService, criteria);
-
-            if(!StringUtils.isEmpty(product_code)){
-                criteria.andEqualTo("product_code", product_code);
-            }
-            if(!StringUtils.isEmpty(dim_group)){
-                criteria.andEqualTo("dim_group", dim_group);
-            }
-
-            Example.Criteria criteria2=example.createCriteria();
-            if(!StringUtils.isEmpty(context)){
-                criteria2.orLike("app_name", getLikeCondition(context));
-                criteria.orLike("app", getLikeCondition(context));
-                criteria.orLike("config", getLikeCondition(context));
-                example.and(criteria2);
-            }
-            example.setOrderByClause("id desc");
-            RowBounds rowBounds=new RowBounds(offset,limit);
-            int total = pushAppMapper.selectCountByExample(example);
-
-            List<PushAppInfo> pushAppInfos = pushAppMapper.selectByExampleAndRowBounds(example, rowBounds);
-            dynamicAuth(zdhPermissionService, pushAppInfos);
-
-            PageResult<List<PushAppInfo>> pageResult=new PageResult<>();
-            pageResult.setTotal(total);
-            pageResult.setRows(pushAppInfos);
-
+            PageResult<List<PushAppInfo>> pageResult = pushAppService.listByPage(userContext(), context, product_code, dim_group, limit, offset);
             return ReturnInfo.buildSuccess(pageResult);
         }catch(Exception e){
             LogUtil.error(this.getClass(), e);
@@ -166,8 +102,7 @@ public class PushAppController extends BaseController {
     @ResponseBody
     public ReturnInfo<PushAppInfo> push_app_detail(String id) {
         try {
-            PushAppInfo pushAppInfo = pushAppMapper.selectByPrimaryKey(id);
-            checkPermissionByProductAndDimGroup(zdhPermissionService, pushAppInfo.getProduct_code(), pushAppInfo.getDim_group());
+            PushAppInfo pushAppInfo = pushAppService.detail(userContext(), id);
             return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(), "查询成功", pushAppInfo);
         } catch (Exception e) {
             return ReturnInfo.build(RETURN_CODE.FAIL.getCode(), "查询失败", e);
@@ -182,25 +117,13 @@ public class PushAppController extends BaseController {
     @SentinelResource(value = "push_app_update", blockHandler = "handleReturn")
     @RequestMapping(value = "/push_app_update", method = RequestMethod.POST, produces = "application/json;charset=UTF-8")
     @ResponseBody
-    @Transactional(propagation= Propagation.NESTED)
     public ReturnInfo<PushAppInfo> push_app_update(PushAppInfo pushAppInfo) {
         try {
-            check_push_app(pushAppInfo.getApp(), pushAppInfo.getId());
-
-            PushAppInfo oldPushAppInfo = pushAppMapper.selectByPrimaryKey(pushAppInfo.getId());
-
-            checkAttrPermissionByProductAndDimGroup(zdhPermissionService, pushAppInfo.getProduct_code(), pushAppInfo.getDim_group(), getAttrEdit());
-            checkAttrPermissionByProductAndDimGroup(zdhPermissionService, oldPushAppInfo.getProduct_code(), oldPushAppInfo.getDim_group(), getAttrEdit());
-
-            pushAppInfo.setCreate_time(oldPushAppInfo.getCreate_time());
-            pushAppInfo.setUpdate_time(new Timestamp(System.currentTimeMillis()));
-            pushAppInfo.setIs_delete(Const.NOT_DELETE);
-            pushAppMapper.updateByPrimaryKeySelective(pushAppInfo);
+            pushAppService.update(userContext(), pushAppInfo);
 
             return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(), "更新成功", pushAppInfo);
         } catch (Exception e) {
             LogUtil.error(this.getClass(), e);
-            TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
             return ReturnInfo.build(RETURN_CODE.FAIL.getCode(), "更新失败", e);
         }
     }
@@ -214,19 +137,10 @@ public class PushAppController extends BaseController {
     @SentinelResource(value = "push_app_add", blockHandler = "handleReturn")
     @RequestMapping(value = "/push_app_add", method = RequestMethod.POST, produces = "application/json;charset=UTF-8")
     @ResponseBody
-    @Transactional(propagation= Propagation.NESTED)
     public ReturnInfo<PushAppInfo> push_app_add(PushAppInfo pushAppInfo) {
         try {
 
-            check_push_app(pushAppInfo.getApp(), "");
-            pushAppInfo.setId(SnowflakeIdWorker.getInstance().nextId()+"");
-            pushAppInfo.setOwner(getOwner());
-            pushAppInfo.setIs_delete(Const.NOT_DELETE);
-            pushAppInfo.setCreate_time(new Timestamp(System.currentTimeMillis()));
-            pushAppInfo.setUpdate_time(new Timestamp(System.currentTimeMillis()));
-
-            checkAttrPermissionByProductAndDimGroup(zdhPermissionService, pushAppInfo.getProduct_code(), pushAppInfo.getDim_group(), getAttrAdd());
-            pushAppMapper.insertSelective(pushAppInfo);
+            pushAppService.add(userContext(), pushAppInfo);
             return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(), "新增成功", pushAppInfo);
         } catch (Exception e) {
             LogUtil.error(this.getClass(), e);
@@ -242,47 +156,13 @@ public class PushAppController extends BaseController {
     @SentinelResource(value = "push_app_delete", blockHandler = "handleReturn")
     @RequestMapping(value = "/push_app_delete", method = RequestMethod.POST, produces = "application/json;charset=UTF-8")
     @ResponseBody
-    @Transactional(propagation= Propagation.NESTED)
     public ReturnInfo push_app_delete(String[] ids) {
         try {
-            checkPermissionByProductAndDimGroup(zdhPermissionService, pushAppMapper, pushAppMapper.getTable(), ids);
-            pushAppMapper.deleteLogicByIds(pushAppMapper.getTable(),ids, new Timestamp(System.currentTimeMillis()));
+            pushAppService.delete(userContext(), ids);
             return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(), "删除成功", null);
         } catch (Exception e) {
             LogUtil.error(this.getClass(), e);
-            TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
             return ReturnInfo.build(RETURN_CODE.FAIL.getCode(), "删除失败", e.getMessage());
-        }
-    }
-
-
-    /**
-     * 校验app唯一性
-     * @param app
-     * @param id
-     * @throws Exception
-     */
-    private void check_push_app(String app,String id) throws Exception {
-
-        Map<String, Object> params = new HashMap<>();
-        params.put("app", app);
-        List<PushAppInfo> pushAppInfos = pushAppMapper.selectListByMap(pushAppMapper.getTable(), params);
-        if(StringUtils.isEmpty(id)){
-            if(pushAppInfos != null && pushAppInfos.size()>0){
-                throw new Exception("app已经存在,使用信息的app英文名");
-            }
-        }else{
-            if(pushAppInfos != null && pushAppInfos.size()>0){
-                //遍历app
-                for(PushAppInfo pushAppInfo: pushAppInfos){
-                    if(pushAppInfo.getId().equalsIgnoreCase(id)){
-                        continue;
-                    }else{
-                        throw new Exception("app已经存在,使用信息的app英文名");
-                    }
-                }
-
-            }
         }
     }
 }

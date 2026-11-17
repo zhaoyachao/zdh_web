@@ -127,19 +127,21 @@
                               <div id="etl_sql" name="etl_sql" class="monaco_div"></div>
 
                             </div>
-                        </div>
-
-                        <div class="form-group">
-                            <label class="col-sm-2 control-label">其他参数</label>
-                            <div class="col-sm-10" id="div_data_sources_params">
-                                <div id="data_sources_params_input" name="data_sources_params_input"
-                                          class="monaco_div_100"></div>
-                                <span class="help-block m-b-none"><a id="a_params" href="javascript:void(0);"
-                                                                     onclick="resovle_params()">详细参数</a>; <a id="system_params" href="javascript:void(0);"
+                            <label class="col-sm-2 control-label"></label>
+                            <span class="help-block m-b-none"><a id="a_params" href="javascript:void(0);"
+                                                                 onclick="resovle_params()">详细参数</a>; <a id="system_params" href="javascript:void(0);"
                                                                                                              onclick="system_params()">系统内置参数</a></span>
-                            </div>
-
                         </div>
+
+<!--                        <div class="form-group">-->
+<!--                            <label class="col-sm-2 control-label">其他参数</label>-->
+<!--                            <div class="col-sm-10" id="div_data_sources_params">-->
+<!--                                <div id="data_sources_params_input" name="data_sources_params_input"-->
+<!--                                          class="monaco_div_100"></div>-->
+<!--                               -->
+<!--                            </div>-->
+
+<!--                        </div>-->
 
 <!--                        <div class="hr-line-dashed"></div>-->
 
@@ -451,11 +453,11 @@
                 theme:'vs-dark'
             });
 
-            window.editor_data_sources_params_input = monaco.editor.create(document.getElementById('data_sources_params_input'), {
-                value: '',
-                language: 'json',
-                theme:'vs-dark'
-            });
+            // window.editor_data_sources_params_input = monaco.editor.create(document.getElementById('data_sources_params_input'), {
+            //     value: '',
+            //     language: 'json',
+            //     theme:'vs-dark'
+            // });
 
             var url = location.search; //这一条语句获取了包括问号开始到参数的最后，不包括前面的路径
             var params = url.substr(1);//去掉问号
@@ -712,8 +714,8 @@
                             window.editor.setValue(etl_sql);
 
                             //获取输出源数据其他参数
-                            var data_sources_params_input = data.result[0].data_sources_params_input;
-                            window.editor_data_sources_params_input.setValue(data_sources_params_input);
+                            // var data_sources_params_output = data.result[0].data_sources_params_output;
+                            // window.editor_data_sources_params_input.setValue(data_sources_params_output);
 
 
                             // 获取输出数据源
@@ -892,7 +894,7 @@
 
         var formData = new FormData(document.getElementById("etl_task_jdbc_add_form"));
         formData.set("etl_sql",window.editor.getValue());
-        formData.set("data_sources_params_input",window.editor_data_sources_params_input.getValue());
+        //formData.set("data_sources_params_input",window.editor_data_sources_params_input.getValue());
         $.ajax({
             type: 'POST',
             url: server_context+"/etl_task_jdbc_add",
@@ -952,7 +954,7 @@
         var formData = new FormData(document.getElementById("etl_task_jdbc_add_form"));
         formData.set("etl_sql",window.editor.getValue());
         formData.set("id",s.id);
-        formData.set("data_sources_params_input",window.editor_data_sources_params_input.getValue());
+        //formData.set("data_sources_params_input",window.editor_data_sources_params_input.getValue());
         $.ajax({
             type: 'POST',
             url: server_context+"/etl_task_jdbc_update",

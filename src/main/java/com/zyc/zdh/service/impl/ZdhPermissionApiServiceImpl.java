@@ -21,6 +21,9 @@ import tk.mybatis.mapper.entity.Example;
 import java.sql.Timestamp;
 import java.util.*;
 
+/**
+ * api 统一权限处理service
+ */
 @Service("zdhPermissionApiService")
 public class ZdhPermissionApiServiceImpl implements ZdhPermissionApiService {
 

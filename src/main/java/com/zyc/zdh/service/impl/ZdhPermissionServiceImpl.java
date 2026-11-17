@@ -1,21 +1,38 @@
 package com.zyc.zdh.service.impl;
 
+import com.fasterxml.jackson.core.type.TypeReference;
 import com.google.common.collect.Sets;
+import com.zyc.notscan.BaseMapper;
+import com.zyc.zdh.context.UserContext;
 import com.zyc.zdh.dao.primary.*;
 import com.zyc.zdh.entity.*;
 import com.zyc.zdh.service.ZdhPermissionService;
+import com.zyc.zdh.shiro.RedisUtil;
 import com.zyc.zdh.util.Const;
+import com.zyc.zdh.util.JsonUtil;
+import com.zyc.zdh.util.SpringContext;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.*;
+import java.util.concurrent.TimeUnit;
 
 /**
  * zdh 数据权限控制
  */
 @Service
 public class ZdhPermissionServiceImpl implements ZdhPermissionService {
+
+    private static final String ZDH_PERMISSION_PRODUCT_DIM_GROUP_SELECT = "zdh_permission_product_dim_group_select";
+    private static final String ZDH_PERMISSION_PRODUCT_ATTR = "zdh_permission_product_attr";
+    private static final String ZDH_PERMISSION_DIM_GROUP_ATTR = "zdh_permission_dim_group_attr";
+    private static final String ZDH_PERMISSION_WECHAT_CHANNEL = "zdh_permission_wechat_channel";
+
+    /**
+     * 数据权限过滤:无权限时用于占位过滤的值(不存在的维度值,保证查询结果为空)
+     */
+    private static final String PERM_FILTER_NONE = "-1";
 
     @Autowired
     private PermissionMapper permissionMapper;
@@ -64,58 +81,6 @@ public class ZdhPermissionServiceImpl implements ZdhPermissionService {
         return dim_value_attrs;
     }
 
-//    /**
-//     * 根据用户账号,获取账号及账号用户组绑定的维度信息
-//     * @param user_account
-//     * @param dim_code
-//     */
-//    private List<PermissionUserDimensionValueInfo> get_dim_value_by_user_account(String product_code, String ak, String sk, String user_account, String dim_code) throws Exception {
-//        //1 根据账号获取绑定的用户组
-//
-//        ReturnInfo<PermissionUserInfo> user = permissionApiController.get_user_by_product(product_code, ak, sk, user_account);
-//        if(!user.getCode().equalsIgnoreCase(RETURN_CODE.SUCCESS.getCode())){
-//            throw user.getE();
-//        }
-//        String user_group = ((PermissionUserInfo)user.getResult()).getUser_group();
-//        //2 获取账号邦迪的维度值
-//        ReturnInfo<List<PermissionUserDimensionValueInfo>> udim = permissionApiController.get_user_dimension_value_list_by_product(user_account, product_code, ak, sk);
-//        List<PermissionUserDimensionValueInfo> permissionUserDimensionValueInfos = new ArrayList<>();
-//
-//        if(udim.getCode().equalsIgnoreCase(RETURN_CODE.SUCCESS.getCode())){
-//            if(udim.getResult() != null){
-//                for(PermissionUserDimensionValueInfo permissionUserDimensionValueInfo: ((List<PermissionUserDimensionValueInfo>)udim.getResult())){
-//                    if(permissionUserDimensionValueInfo.getDim_code().equalsIgnoreCase(dim_code)){
-//                        permissionUserDimensionValueInfos.add(permissionUserDimensionValueInfo);
-//                    }
-//                }
-//            }
-//        }else{
-//            throw udim.getE();
-//        }
-//
-//        //3 获取用户组绑定的维度值
-//        ReturnInfo<List<PermissionUserGroupDimensionValueInfo>> gdim=permissionApiController.get_usergroup_dimension_value_list_by_product(user_group, product_code, ak, sk);
-//        if(gdim.getCode().equalsIgnoreCase(RETURN_CODE.SUCCESS.getCode())){
-//            if(gdim.getResult() != null){
-//                for( PermissionUserGroupDimensionValueInfo permissionUserGroupDimensionValueInfo: ((List<PermissionUserGroupDimensionValueInfo>)gdim.getResult())){
-//                    if(permissionUserGroupDimensionValueInfo.getDim_code().equalsIgnoreCase(dim_code)){
-//                        PermissionUserDimensionValueInfo permissionUserDimensionValueInfo = new PermissionUserDimensionValueInfo();
-//                        //BeanUtils.copyProperties(permissionUserDimensionValueInfo, permissionUserGroupDimensionValueInfo);
-//                        permissionUserDimensionValueInfo = MapStructMapper.INSTANCE.permissionUserGroupDimensionValueInfoToPermissionUserDimensionValueInfo(permissionUserGroupDimensionValueInfo);
-//                        permissionUserDimensionValueInfo.setUser_account(user_account);
-//                        permissionUserDimensionValueInfo.setId("group_"+permissionUserDimensionValueInfo.getId());
-//                        permissionUserDimensionValueInfos.add(permissionUserDimensionValueInfo);
-//                    }
-//
-//                }
-//            }
-//        }else{
-//            throw gdim.getE();
-//        }
-//
-//        return permissionUserDimensionValueInfos;
-//    }
-
 
     @Override
     public List<PermissionDimensionValueInfo> get_dim_value_list(String product_code,String dim_code) throws Exception {
@@ -128,18 +93,6 @@ public class ZdhPermissionServiceImpl implements ZdhPermissionService {
         List<PermissionDimensionValueInfo> permissionDimensionValueInfos = permissionDimensionValueMapper.select(permissionDimensionValueInfo);
 
         return permissionDimensionValueInfos;
-//        String product_code = ConfigUtil.getValue(ConfigUtil.ZDP_PRODUCT);
-//        String ak =  ConfigUtil.getValue(ConfigUtil.ZDP_AK);
-//        String sk =  ConfigUtil.getValue(ConfigUtil.ZDP_SK);
-//        ReturnInfo<List<PermissionDimensionValueInfo>> returnInfo =  permissionApiController.get_dimension_value_list_by_product(product_code, ak, sk);
-//        returnInfo.checkExeception();
-//        List<PermissionDimensionValueInfo> permissionDimensionValueInfoList = new ArrayList<>();
-//        for(PermissionDimensionValueInfo permissionDimensionValueInfo: (List<PermissionDimensionValueInfo>)returnInfo.getResult()){
-//            if(permissionDimensionValueInfo.getDim_code().equalsIgnoreCase(dim_code)){
-//                permissionDimensionValueInfoList.add(permissionDimensionValueInfo);
-//            }
-//        }
-//        return permissionDimensionValueInfoList;
     }
 
     /**
@@ -159,11 +112,6 @@ public class ZdhPermissionServiceImpl implements ZdhPermissionService {
         UserAndGroupPermissionDimensionValueInfo dim_permission = get_dim_permission(product_code, user_account, user_group);
 
         dim_value_codes.addAll(dim_permission.getDimValueCodeByDimCode(dim_code));
-
-//        List<PermissionUserDimensionValueInfo> permissionUserDimensionValueInfos = get_dim_value_by_user_account(user_account,dim_code);
-//        for(PermissionUserDimensionValueInfo permissionUserDimensionValueInfo: permissionUserDimensionValueInfos){
-//            dim_value_codes.add(permissionUserDimensionValueInfo.getDim_value_code());
-//        }
 
         //根据维度code查询维度值
         List<PermissionDimensionValueInfo> permissionDimensionValueInfoList = get_dim_value_list(product_code, dim_code);
@@ -192,7 +140,7 @@ public class ZdhPermissionServiceImpl implements ZdhPermissionService {
      */
     @Override
     public List<PermissionDimensionValueInfo> get_dim_group(String product_code,String user_account, String user_group) throws Exception {
-        return get_dim_value_list_by_user(product_code, user_account,user_group, "dim_group");
+        return get_dim_value_list_by_user(product_code, user_account,user_group, Const.PERMISSION_DIM_GROUP_CODE);
     }
 
     /**
@@ -205,7 +153,7 @@ public class ZdhPermissionServiceImpl implements ZdhPermissionService {
      */
     @Override
     public List<PermissionDimensionValueInfo> get_dim_product(String product_code,String user_account, String user_group) throws Exception {
-        return get_dim_value_list_by_user(product_code, user_account,user_group, "dim_product");
+        return get_dim_value_list_by_user(product_code, user_account,user_group, Const.PERMISSION_DIM_PRODUCT_CODE);
     }
 
     @Override
@@ -276,5 +224,276 @@ public class ZdhPermissionServiceImpl implements ZdhPermissionService {
 
         wechatInfo = wechatMapper.selectOne(wechatInfo);
         return wechatInfo.getProduct_code();
+    }
+
+    /* ==================== 以下为基于UserContext的数据权限校验实现(从BaseController权限逻辑迁移) ==================== */
+
+    @Override
+    public Map<String, List<String>> dynamicPermissionByProductAndGroup(UserContext ctx) throws Exception {
+        Map<String, List<String>> dimMap = new HashMap<>();
+
+        String cacheKey = ZDH_PERMISSION_PRODUCT_DIM_GROUP_SELECT + "-" + ctx.getOwner();
+        //检查缓存
+        String cache = getCache(cacheKey);
+        if (!StringUtils.isEmpty(cache)) {
+            return JsonUtil.toJavaObj(cache, new TypeReference<Map<String, List<String>>>() {
+            });
+        }
+
+        //查询用户是否有所在组
+        UserAndGroupPermissionDimensionValueInfo dim_permission = get_dim_permission(
+                ctx.getProductCode(), ctx.getOwner(), ctx.getUserGroup());
+
+        List<String> dim_groups = dim_permission.getDim_groups();
+
+        if (dim_groups != null && dim_groups.size() == 0) {
+            dim_groups.add(PERM_FILTER_NONE);
+        }
+
+        List<String> dim_products = dim_permission.getDim_products();
+
+        if (dim_products != null && dim_products.size() == 0) {
+            dim_products.add(PERM_FILTER_NONE);
+        }
+
+        dimMap.put("dim_groups", dim_groups);
+        dimMap.put("product_codes", dim_products);
+
+        setCache(cacheKey, JsonUtil.formatJsonString(dimMap));
+        return dimMap;
+    }
+
+    @Override
+    public void checkAttrPermissionByProductAndDimGroup(UserContext ctx, String product_code, String dim_group, String[] actions) throws Exception {
+        if (StringUtils.isEmpty(product_code)) {
+            throw new Exception("产品code为空");
+        }
+        if (StringUtils.isEmpty(dim_group)) {
+            throw new Exception("维度-归属组为空");
+        }
+        Map<String, List<String>> dims = dynamicPermissionByProductAndGroup(ctx);
+        if (!dims.get("product_codes").contains(product_code)) {
+            throw new Exception("无产品权限,产品code: " + product_code);
+        }
+        if (!dims.get("dim_groups").contains(dim_group)) {
+            throw new Exception("无归属组权限,归属组code: " + dim_group);
+        }
+
+        //检查是否有维度对应自定义权限(增,删,改,审批等)
+        Map<String, Map<String, String>> dim_group_attrs = get_dim_value_attr_by_user_account(
+                ctx.getProductCode(), ctx.getOwner(), ctx.getUserGroup(), Const.PERMISSION_DIM_GROUP_CODE);
+        for (String action : actions) {
+            if (action.equalsIgnoreCase(Const.ATTR_ACTION_SELECT)) {
+                continue;
+            }
+            if (!dim_group_attrs.containsKey(dim_group)) {
+                throw new Exception("无归属组权限,归属组code: " + dim_group);
+            }
+            if (!dim_group_attrs.get(dim_group).containsKey(action) || !dim_group_attrs.get(dim_group).get(action).equalsIgnoreCase("true")) {
+                throw new Exception("归属组code: " + dim_group + ", 无" + action + "权限");
+            }
+        }
+    }
+
+    @Override
+    public void checkAttrPermissionByIds(UserContext ctx, BaseMapper baseMapper, String table, String[] ids, String[] actions) throws Exception {
+        Map<String, List<String>> dims = dynamicPermissionByProductAndGroup(ctx);
+        List<Map<String, Object>> list = baseMapper.selectListMapByIds(table, ids);
+        if (list == null || list.size() == 0) {
+            throw new Exception("权限验证,未找到相关数据信息");
+        }
+        for (Map<String, Object> objectMap : list) {
+            if (objectMap.containsKey("product_code")) {
+                String product_code = objectMap.getOrDefault("product_code", "").toString();
+                if (!dims.get("product_codes").contains(product_code)) {
+                    throw new Exception("无产品权限,产品code: " + product_code);
+                }
+            }
+            if (objectMap.containsKey("dim_group")) {
+                String dim_group = objectMap.getOrDefault("dim_group", "").toString();
+                if (!dims.get("dim_groups").contains(dim_group)) {
+                    throw new Exception("无归属组权限,归属组code: " + dim_group);
+                }
+
+                //检查是否有维度对应自定义权限(增,删,改,审批等)
+                Map<String, Map<String, String>> dim_group_attrs = get_dim_value_attr_by_user_account(
+                        ctx.getProductCode(), ctx.getOwner(), ctx.getUserGroup(), Const.PERMISSION_DIM_GROUP_CODE);
+                for (String action : actions) {
+                    if (action.equalsIgnoreCase(Const.ATTR_ACTION_SELECT)) {
+                        continue;
+                    }
+                    if (!dim_group_attrs.containsKey(dim_group)) {
+                        throw new Exception("无归属组权限,归属组code: " + dim_group);
+                    }
+                    if (!dim_group_attrs.get(dim_group).containsKey(action) || !dim_group_attrs.get(dim_group).get(action).equalsIgnoreCase("true")) {
+                        throw new Exception("归属组code: " + dim_group + ", 无" + action + "权限");
+                    }
+                }
+
+            }
+        }
+    }
+
+    @Override
+    public void dynamicAuth(UserContext ctx, List list) throws Exception {
+        dynamicAuthByProduct(ctx, list);
+        dynamicAuthByProductAndDimGroup(ctx, list);
+        //微信服务号专属权限
+        dynamicAuthByWechatChannel(ctx, list);
+    }
+
+    /**
+     * 根据产品线生成动态权限
+     */
+    private void dynamicAuthByProduct(UserContext ctx, List list) throws Exception {
+        if (list == null || list.size() <= 0) {
+            return;
+        }
+        for (Object o : list) {
+            if (o instanceof BaseProductAuthInfo) {
+                BaseProductAuthInfo baseProductAuthInfo = getAttrPermissionByProduct(ctx, ((BaseProductAuthInfo) o).getProduct_code());
+                baseProductAuthInfo.getAuth().setIs_manager(String.valueOf(ctx.isAdmin()));
+                ((BaseProductAuthInfo) o).setAuth(baseProductAuthInfo.getAuth());
+            }
+        }
+    }
+
+    /**
+     * 根据产品线+归属组生成动态权限
+     */
+    private void dynamicAuthByProductAndDimGroup(UserContext ctx, List list) throws Exception {
+        if (list == null || list.size() <= 0) {
+            return;
+        }
+        // 检查属性权限
+        for (Object o : list) {
+            if (o instanceof BaseProductAndDimGroupAuthInfo) {
+                BaseProductAndDimGroupAuthInfo attrPermissionByProductAndDimGroup = getAttrPermissionByProductAndDimGroup(ctx,
+                        ((BaseProductAndDimGroupAuthInfo) o).getProduct_code(), ((BaseProductAndDimGroupAuthInfo) o).getDim_group());
+                attrPermissionByProductAndDimGroup.getAuth().setIs_manager(String.valueOf(ctx.isAdmin()));
+                ((BaseProductAndDimGroupAuthInfo) o).setAuth(attrPermissionByProductAndDimGroup.getAuth());
+            }
+        }
+    }
+
+    /**
+     * 根据微信服务号生成动态权限
+     */
+    private void dynamicAuthByWechatChannel(UserContext ctx, List list) throws Exception {
+        if (list == null || list.size() <= 0) {
+            return;
+        }
+        for (Object o : list) {
+            if (o instanceof BaseWechatChannelAuthInfo) {
+                BaseWechatChannelAuthInfo baseWechatChannelAuthInfo = getBaseWechatChannelAuthInfoByChannel(ctx, ((BaseWechatChannelAuthInfo) o).getWechat_channel());
+                baseWechatChannelAuthInfo.getAuth().setIs_manager(String.valueOf(ctx.isAdmin()));
+                ((BaseWechatChannelAuthInfo) o).setAuth(baseWechatChannelAuthInfo.getAuth());
+            }
+        }
+    }
+
+    /**
+     * 获取指定产品和用户组的属性权限(增,删,改,审批等), 支持缓存
+     */
+    private BaseProductAndDimGroupAuthInfo getAttrPermissionByProductAndDimGroup(UserContext ctx, String product_code, String dim_group) throws Exception {
+        BaseProductAndDimGroupAuthInfo baseProductAndDimGroupAuthInfo = new BaseProductAndDimGroupAuthInfo();
+        BaseProductAndDimGroupAuthInfo.Auth auth = new BaseProductAndDimGroupAuthInfo.Auth();
+        baseProductAndDimGroupAuthInfo.setAuth(auth);
+
+        if (StringUtils.isEmpty(product_code)) {
+            return baseProductAndDimGroupAuthInfo;
+        }
+        if (StringUtils.isEmpty(dim_group)) {
+            return baseProductAndDimGroupAuthInfo;
+        }
+
+        String key = ZDH_PERMISSION_DIM_GROUP_ATTR + "_" + product_code + "_" + dim_group + "_" + ctx.getOwner();
+
+        String cache = getCache(key);
+        if (!StringUtils.isEmpty(cache)) {
+            return JsonUtil.toJavaBean(cache, BaseProductAndDimGroupAuthInfo.class);
+        }
+
+        //检查是否有维度对应自定义权限(增,删,改,审批等)
+        Map<String, Map<String, String>> dim_group_attrs = get_dim_value_attr_by_user_account(
+                product_code, ctx.getOwner(), ctx.getUserGroup(), Const.PERMISSION_DIM_GROUP_CODE);
+
+        if (dim_group_attrs.containsKey(dim_group)) {
+            auth.setActions(dim_group_attrs.get(dim_group));
+        }
+        setCache(key, JsonUtil.formatJsonString(baseProductAndDimGroupAuthInfo));
+
+        return baseProductAndDimGroupAuthInfo;
+    }
+
+    /**
+     * 获取指定产品的属性权限(增,删,改,审批等), 支持缓存
+     */
+    private BaseProductAuthInfo getAttrPermissionByProduct(UserContext ctx, String product_code) throws Exception {
+        BaseProductAuthInfo baseProductAuthInfo = new BaseProductAuthInfo();
+        BaseProductAuthInfo.Auth auth = new BaseProductAuthInfo.Auth();
+        baseProductAuthInfo.setAuth(auth);
+        if (StringUtils.isEmpty(product_code)) {
+            return baseProductAuthInfo;
+        }
+
+        String key = ZDH_PERMISSION_PRODUCT_ATTR + "_" + product_code + "_" + ctx.getOwner();
+
+        String cache = getCache(key);
+        if (!StringUtils.isEmpty(cache)) {
+            return JsonUtil.toJavaBean(cache, BaseProductAuthInfo.class);
+        }
+
+        //检查是否有维度对应自定义权限(增,删,改,审批等)
+        Map<String, Map<String, String>> dim_product_attrs = get_dim_value_attr_by_user_account(
+                product_code, ctx.getOwner(), ctx.getUserGroup(), Const.PERMISSION_DIM_PRODUCT_CODE);
+        if (dim_product_attrs.containsKey(product_code)) {
+            auth.setActions(dim_product_attrs.get(product_code));
+        }
+
+        setCache(key, JsonUtil.formatJsonString(baseProductAuthInfo));
+        return baseProductAuthInfo;
+    }
+
+    /**
+     * 获取微信服务号对应产品的属性权限, 支持缓存
+     */
+    private BaseWechatChannelAuthInfo getBaseWechatChannelAuthInfoByChannel(UserContext ctx, String wechat_channel) throws Exception {
+        String product_code = getProductCodeByWechatChannel(wechat_channel);
+
+        BaseWechatChannelAuthInfo baseWechatChannelAuthInfo = new BaseWechatChannelAuthInfo();
+        BaseWechatChannelAuthInfo.Auth auth = new BaseWechatChannelAuthInfo.Auth();
+        baseWechatChannelAuthInfo.setProduct_code(product_code);
+        baseWechatChannelAuthInfo.setAuth(auth);
+        if (StringUtils.isEmpty(product_code)) {
+            return baseWechatChannelAuthInfo;
+        }
+
+        String key = ZDH_PERMISSION_WECHAT_CHANNEL + "_" + product_code + "_" + ctx.getOwner();
+
+        String cache = getCache(key);
+        if (!StringUtils.isEmpty(cache)) {
+            return JsonUtil.toJavaBean(cache, BaseWechatChannelAuthInfo.class);
+        }
+
+        //检查是否有维度对应自定义权限(增,删,改,审批等)
+        Map<String, Map<String, String>> dim_product_attrs = get_dim_value_attr_by_user_account(
+                product_code, ctx.getOwner(), ctx.getUserGroup(), Const.PERMISSION_DIM_PRODUCT_CODE);
+        if (dim_product_attrs.containsKey(product_code)) {
+            auth.setActions(dim_product_attrs.get(product_code));
+        }
+
+        setCache(key, JsonUtil.formatJsonString(baseWechatChannelAuthInfo));
+        return baseWechatChannelAuthInfo;
+    }
+
+    private void setCache(String key, String data) {
+        RedisUtil redisUtil = (RedisUtil) SpringContext.getBean("redisUtil");
+        redisUtil.set(key, data, 300L, TimeUnit.SECONDS);
+    }
+
+    private String getCache(String key) {
+        RedisUtil redisUtil = (RedisUtil) SpringContext.getBean("redisUtil");
+        return redisUtil.get(key, "").toString();
     }
 }

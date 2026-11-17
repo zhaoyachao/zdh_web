@@ -1,44 +1,29 @@
 package com.zyc.zdh.controller;
 
 import com.alibaba.csp.sentinel.annotation.SentinelResource;
-import com.google.common.collect.Sets;
-import com.zyc.zdh.dao.primary.PermissionDimensionMapper;
-import com.zyc.zdh.dao.primary.PermissionUserDimensionValueMapper;
 import com.zyc.zdh.entity.PermissionDimensionInfo;
 import com.zyc.zdh.entity.PermissionUserDimensionValueInfo;
 import com.zyc.zdh.entity.RETURN_CODE;
 import com.zyc.zdh.entity.ReturnInfo;
-import com.zyc.zdh.util.Const;
-import com.zyc.zdh.util.JsonUtil;
+import com.zyc.zdh.service.PermissionUserDimensionValueService;
 import com.zyc.zdh.util.LogUtil;
-import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
-import org.springframework.transaction.annotation.Propagation;
-import org.springframework.transaction.annotation.Transactional;
-import org.springframework.transaction.interceptor.TransactionAspectSupport;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
-import tk.mybatis.mapper.entity.Example;
 
-import java.sql.Timestamp;
-import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
-import java.util.Set;
 
 /**
  * 用户维度关系信息服务
+ * 负责会话信息构建与请求转发, 数据权限校验与业务逻辑下沉至PermissionUserDimensionValueService
  */
 @Controller
 public class PermissionUserDimensionValueController extends BaseController {
 
     @Autowired
-    private PermissionUserDimensionValueMapper permissionUserDimensionValueMapper;
-
-    @Autowired
-    private PermissionDimensionMapper permissionDimensionMapper;
+    private PermissionUserDimensionValueService permissionUserDimensionValueService;
 
     /**
      * 用户维度关系信息列表首页
@@ -60,18 +45,7 @@ public class PermissionUserDimensionValueController extends BaseController {
     @ResponseBody
     public ReturnInfo<List<PermissionDimensionInfo>> permission_user_dimension_list(String context,String product_code, String user_account) {
         try{
-
-            checkPermissionByOwner(product_code);
-            checkParam(user_account, "用户账户");
-
-            Example example=new Example(PermissionUserDimensionValueInfo.class);
-            Example.Criteria criteria=example.createCriteria();
-            criteria.andEqualTo("is_delete", Const.NOT_DELETE);
-            criteria.andEqualTo("product_code", product_code);
-            criteria.andEqualTo("user_account", user_account);
-
-            List<PermissionDimensionInfo> permissionUserDimensionValueInfos = permissionUserDimensionValueMapper.selectDimByUser(product_code, user_account);
-
+            List<PermissionDimensionInfo> permissionUserDimensionValueInfos = permissionUserDimensionValueService.dimensionList(userContext(), context, product_code, user_account);
             return ReturnInfo.buildSuccess(permissionUserDimensionValueInfos);
         }catch(Exception e){
             LogUtil.error(this.getClass(), e);
@@ -90,19 +64,7 @@ public class PermissionUserDimensionValueController extends BaseController {
     @ResponseBody
     public ReturnInfo<List<PermissionUserDimensionValueInfo>> permission_user_dimension_value_list(String context,String product_code, String user_account, String dim_code) {
         try{
-
-            checkPermissionByOwner(product_code);
-            checkParam(user_account, "用户账户");
-
-            Example example=new Example(PermissionUserDimensionValueInfo.class);
-            Example.Criteria criteria=example.createCriteria();
-            criteria.andEqualTo("is_delete", Const.NOT_DELETE);
-            criteria.andEqualTo("product_code", product_code);
-            criteria.andEqualTo("user_account", user_account);
-            criteria.andEqualTo("dim_code", dim_code);
-
-            List<PermissionUserDimensionValueInfo> permissionUserDimensionValueInfos = permissionUserDimensionValueMapper.selectByExample(example);
-
+            List<PermissionUserDimensionValueInfo> permissionUserDimensionValueInfos = permissionUserDimensionValueService.list(userContext(), context, product_code, user_account, dim_code);
             return ReturnInfo.buildSuccess(permissionUserDimensionValueInfos);
         }catch(Exception e){
             LogUtil.error(this.getClass(), e);
@@ -130,8 +92,7 @@ public class PermissionUserDimensionValueController extends BaseController {
     @ResponseBody
     public ReturnInfo<PermissionUserDimensionValueInfo> permission_user_dimension_value_detail(String id) {
         try {
-            PermissionUserDimensionValueInfo permissionUserDimensionValueInfo = permissionUserDimensionValueMapper.selectByPrimaryKey(id);
-            checkPermissionByOwner(permissionUserDimensionValueInfo.getProduct_code());
+            PermissionUserDimensionValueInfo permissionUserDimensionValueInfo = permissionUserDimensionValueService.detail(userContext(), id);
             return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(), "查询成功", permissionUserDimensionValueInfo);
         } catch (Exception e) {
             return ReturnInfo.build(RETURN_CODE.FAIL.getCode(), "查询失败", e);
@@ -148,29 +109,12 @@ public class PermissionUserDimensionValueController extends BaseController {
     @SentinelResource(value = "permission_user_dimension_value_delete", blockHandler = "handleReturn")
     @RequestMapping(value = "/permission_user_dimension_value_delete", method = RequestMethod.POST, produces = "application/json;charset=UTF-8")
     @ResponseBody
-    @Transactional(propagation= Propagation.NESTED)
     public ReturnInfo<PermissionUserDimensionValueInfo> permission_user_dimension_value_delete(String[] ids, String user_account) {
         try {
-
-            //根据ids 查询维度信息
-            List<PermissionDimensionInfo> permissionDimensionInfos = permissionDimensionMapper.selectObjectByIds(permissionDimensionMapper.getTable(), ids);
-
-            for (PermissionDimensionInfo permissionDimensionInfo: permissionDimensionInfos){
-                checkPermissionByOwner(permissionDimensionInfo.getProduct_code());
-
-                Example example=new Example(PermissionUserDimensionValueInfo.class);
-                Example.Criteria criteria=example.createCriteria();
-                criteria.andEqualTo("is_delete", Const.NOT_DELETE);
-                criteria.andEqualTo("product_code", permissionDimensionInfo.getProduct_code());
-                criteria.andEqualTo("user_account", user_account);
-                criteria.andEqualTo("dim_code", permissionDimensionInfo.getDim_code());
-                permissionUserDimensionValueMapper.deleteByExample(example);
-            }
-
+            permissionUserDimensionValueService.deleteBinding(userContext(), ids, user_account);
             return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(), "更新成功", null);
         } catch (Exception e) {
             LogUtil.error(this.getClass(), e);
-            TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
             return ReturnInfo.build(RETURN_CODE.FAIL.getCode(), "更新失败", e);
         }
     }
@@ -186,67 +130,12 @@ public class PermissionUserDimensionValueController extends BaseController {
     @SentinelResource(value = "permission_user_dimension_value_update", blockHandler = "handleReturn")
     @RequestMapping(value = "/permission_user_dimension_value_update", method = RequestMethod.POST, produces = "application/json;charset=UTF-8")
     @ResponseBody
-    @Transactional(propagation= Propagation.NESTED)
     public ReturnInfo<PermissionUserDimensionValueInfo> permission_user_dimension_value_update(String product_code, String dim_code, String user_account, String[] dim_value_codes) {
         try {
-
-            checkPermissionByOwner(product_code);
-            Example example=new Example(PermissionUserDimensionValueInfo.class);
-            Example.Criteria criteria=example.createCriteria();
-            criteria.andEqualTo("is_delete", Const.NOT_DELETE);
-            criteria.andEqualTo("product_code", product_code);
-            criteria.andEqualTo("user_account", user_account);
-            criteria.andEqualTo("dim_code", dim_code);
-
-            if(dim_value_codes==null && dim_value_codes.length==0){
-                permissionUserDimensionValueMapper.deleteByPrimaryKey(example);
-                return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(), "更新成功", null);
-            }
-
-            List<PermissionUserDimensionValueInfo> permissionUserDimensionValueInfos = permissionUserDimensionValueMapper.selectByExample(example);
-
-            List<PermissionUserDimensionValueInfo> updatePermissionUserDimensionValueInfos = new ArrayList<>();
-            List<PermissionUserDimensionValueInfo> delPermissionUserDimensionValueInfos = new ArrayList<>();
-
-            Set<String> dim_value_code_set = Sets.newHashSet(dim_value_codes);
-            for(PermissionUserDimensionValueInfo permissionUserDimensionValueInfo: permissionUserDimensionValueInfos){
-                if(dim_value_code_set.contains(permissionUserDimensionValueInfo.getDim_value_code())){
-                    updatePermissionUserDimensionValueInfos.add(permissionUserDimensionValueInfo);
-                    dim_value_code_set.remove(permissionUserDimensionValueInfo.getDim_value_code());
-                }else{
-                    delPermissionUserDimensionValueInfos.add(permissionUserDimensionValueInfo);
-                    dim_value_code_set.remove(permissionUserDimensionValueInfo.getDim_value_code());
-                }
-            }
-
-            if(dim_value_code_set.size()>0){
-                for(String dim_value_code: dim_value_code_set){
-                    PermissionUserDimensionValueInfo permissionUserDimensionValueInfo = new PermissionUserDimensionValueInfo();
-                    permissionUserDimensionValueInfo.setProduct_code(product_code);
-                    permissionUserDimensionValueInfo.setDim_code(dim_code);
-                    permissionUserDimensionValueInfo.setUser_account(user_account);
-                    permissionUserDimensionValueInfo.setDim_value_code(dim_value_code);
-                    permissionUserDimensionValueInfo.setOwner(getOwner());
-                    permissionUserDimensionValueInfo.setIs_delete(Const.NOT_DELETE);
-                    permissionUserDimensionValueInfo.setCreate_time(new Timestamp(System.currentTimeMillis()));
-                    permissionUserDimensionValueInfo.setUpdate_time(new Timestamp(System.currentTimeMillis()));
-                    permissionUserDimensionValueMapper.insertSelective(permissionUserDimensionValueInfo);
-                }
-            }
-
-            for (PermissionUserDimensionValueInfo permissionUserDimensionValueInfo:delPermissionUserDimensionValueInfos){
-                permissionUserDimensionValueMapper.deleteByPrimaryKey(permissionUserDimensionValueInfo);
-            }
-
-            for (PermissionUserDimensionValueInfo permissionUserDimensionValueInfo:updatePermissionUserDimensionValueInfos){
-                permissionUserDimensionValueInfo.setUpdate_time(new Timestamp(System.currentTimeMillis()));
-                permissionUserDimensionValueMapper.updateByPrimaryKeySelective(permissionUserDimensionValueInfo);
-            }
-
+            permissionUserDimensionValueService.updateBinding(userContext(), product_code, dim_code, user_account, dim_value_codes);
             return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(), "更新成功", null);
         } catch (Exception e) {
             LogUtil.error(this.getClass(), e);
-            TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
             return ReturnInfo.build(RETURN_CODE.FAIL.getCode(), "更新失败", e);
         }
     }
@@ -264,22 +153,9 @@ public class PermissionUserDimensionValueController extends BaseController {
     @ResponseBody
     public ReturnInfo<PermissionUserDimensionValueInfo> permission_user_dimension_value_attr(String dim_value_code,String product_code, String user_account, String dim_code) {
         try{
-
-            checkPermissionByOwner(product_code);
-            checkParam(user_account, "用户账户");
-
-            Example example=new Example(PermissionUserDimensionValueInfo.class);
-            Example.Criteria criteria=example.createCriteria();
-            criteria.andEqualTo("is_delete", Const.NOT_DELETE);
-            criteria.andEqualTo("product_code", product_code);
-            criteria.andEqualTo("user_account", user_account);
-            criteria.andEqualTo("dim_code", dim_code);
-            criteria.andEqualTo("dim_value_code", dim_value_code);
-
-            List<PermissionUserDimensionValueInfo> permissionUserDimensionValueInfos = permissionUserDimensionValueMapper.selectByExample(example);
-
-            if(permissionUserDimensionValueInfos != null && permissionUserDimensionValueInfos.size()>=1){
-                return ReturnInfo.buildSuccess(permissionUserDimensionValueInfos.get(0));
+            PermissionUserDimensionValueInfo permissionUserDimensionValueInfo = permissionUserDimensionValueService.attr(userContext(), dim_value_code, product_code, user_account, dim_code);
+            if(permissionUserDimensionValueInfo != null){
+                return ReturnInfo.buildSuccess(permissionUserDimensionValueInfo);
             }
             return ReturnInfo.buildError("无维度属性信息", new Exception());
         }catch(Exception e){
@@ -299,75 +175,14 @@ public class PermissionUserDimensionValueController extends BaseController {
     @SentinelResource(value = "permission_user_dimension_value_attr_update", blockHandler = "handleReturn")
     @RequestMapping(value = "/permission_user_dimension_value_attr_update", method = RequestMethod.POST, produces = "application/json;charset=UTF-8")
     @ResponseBody
-    @Transactional(propagation= Propagation.NESTED)
     public ReturnInfo<PermissionUserDimensionValueInfo> permission_user_dimension_value_attr_update(String product_code, String dim_code, String user_account, String dim_value_code,
                                                                                                     String add,String edit,String del,String approve, String auto_attr) {
         try {
-
-            checkPermissionByOwner(product_code);
-
-            Map<String, Object> ext = JsonUtil.createEmptyMap();
-
-            if(!StringUtils.isEmpty(add)){
-                add=add.equalsIgnoreCase(Const.SWITCH_ON)?"true":"";
-                ext.put("add",add);
-            }
-            if(!StringUtils.isEmpty(edit)){
-                edit=edit.equalsIgnoreCase(Const.SWITCH_ON)?"true":"";
-                ext.put("edit",edit);
-            }
-            if(!StringUtils.isEmpty(del)){
-                del=del.equalsIgnoreCase(Const.SWITCH_ON)?"true":"";
-                ext.put("del",del);
-            }
-            if(!StringUtils.isEmpty(approve)){
-                approve=approve.equalsIgnoreCase(Const.SWITCH_ON)?"true":"";
-                ext.put("approve",approve);
-            }
-            if(!StringUtils.isEmpty(auto_attr)){
-                String[] auto_attrs = auto_attr.split(";");
-                for (int i=0;i<auto_attrs.length;i++){
-                    String[] kv = auto_attrs[i].split(":");
-                    ext.put(kv[0],kv[1]);
-                }
-            }
-
-            Example example=new Example(PermissionUserDimensionValueInfo.class);
-            Example.Criteria criteria=example.createCriteria();
-            criteria.andEqualTo("is_delete", Const.NOT_DELETE);
-            criteria.andEqualTo("product_code", product_code);
-            criteria.andEqualTo("user_account", user_account);
-            criteria.andEqualTo("dim_code", dim_code);
-            criteria.andEqualTo("dim_value_code", dim_value_code);
-
-            PermissionUserDimensionValueInfo permissionUserDimensionValueInfo = new PermissionUserDimensionValueInfo();
-            permissionUserDimensionValueInfo.setProduct_code(product_code);
-            permissionUserDimensionValueInfo.setDim_code(dim_code);
-            permissionUserDimensionValueInfo.setUser_account(user_account);
-            permissionUserDimensionValueInfo.setDim_value_code(dim_value_code);
-            permissionUserDimensionValueInfo.setIs_delete(Const.NOT_DELETE);
-
-
-            PermissionUserDimensionValueInfo oldPermissionUserDimensionValueInfo = permissionUserDimensionValueMapper.selectOne(permissionUserDimensionValueInfo);
-            if(oldPermissionUserDimensionValueInfo==null){
-                //新增
-                permissionUserDimensionValueInfo.setOwner(getOwner());
-                permissionUserDimensionValueInfo.setCreate_time(new Timestamp(System.currentTimeMillis()));
-                permissionUserDimensionValueInfo.setUpdate_time(new Timestamp(System.currentTimeMillis()));
-                permissionUserDimensionValueInfo.setExt(JsonUtil.formatJsonString(ext));
-                permissionUserDimensionValueMapper.insertSelective(permissionUserDimensionValueInfo);
-
-            }else{
-                //更新
-                oldPermissionUserDimensionValueInfo.setExt(JsonUtil.formatJsonString(ext));
-                oldPermissionUserDimensionValueInfo.setUpdate_time(new Timestamp(System.currentTimeMillis()));
-                permissionUserDimensionValueMapper.updateByPrimaryKeySelective(oldPermissionUserDimensionValueInfo);
-            }
-
+            PermissionUserDimensionValueInfo permissionUserDimensionValueInfo = permissionUserDimensionValueService.attrUpdate(userContext(), product_code, dim_code, user_account, dim_value_code,
+                    add, edit, del, approve, auto_attr);
             return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(), "更新成功", permissionUserDimensionValueInfo);
         } catch (Exception e) {
             LogUtil.error(this.getClass(), e);
-            TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
             return ReturnInfo.build(RETURN_CODE.FAIL.getCode(), "更新失败", e);
         }
     }

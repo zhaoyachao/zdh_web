@@ -3,10 +3,8 @@ package com.zyc.zdh.controller;
 import com.alibaba.csp.sentinel.annotation.SentinelResource;
 import com.zyc.zdh.entity.RETURN_CODE;
 import com.zyc.zdh.entity.ReturnInfo;
-import com.zyc.zdh.service.JemailService;
-import com.zyc.zdh.util.ConfigUtil;
+import com.zyc.zdh.service.AuthorService;
 import com.zyc.zdh.util.LogUtil;
-import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -18,12 +16,13 @@ import java.util.List;
 
 /**
  * 联系开发者服务
+ * 负责会话信息构建与请求转发, 邮件发送业务逻辑下沉至AuthorService
  */
 @Controller
 public class AuthorController extends BaseController{
 
     @Autowired
-    private JemailService jemailService;
+    private AuthorService authorService;
 
     /**
      * 邮件页面
@@ -46,19 +45,7 @@ public class AuthorController extends BaseController{
     @ResponseBody
     public ReturnInfo<String> send_email(String context,String receiver,String subject) {
         try{
-            if(StringUtils.isEmpty(context)){
-                throw new Exception("内容不可为空");
-            }
-            new Thread(new Runnable() {
-                @Override
-                public void run() {
-                    String to= ConfigUtil.getValue(ConfigUtil.SPRING_MAIL_USERNAME);
-                    jemailService.sendHtmlEmail(new String[]{to},subject+":"+receiver,context);
-                    if(!StringUtils.isEmpty(receiver)) {
-                        jemailService.sendEmail(new String[]{receiver},"ZDH","系统已将信息通知作者,作者会尽快查看并回复");
-                    }
-                }
-            }).start();
+            authorService.sendEmail(context, receiver, subject);
 
             return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(), "发送成功", "请检查邮箱是否收到发送成功通知,如果5分钟内没由收到邮件,则可能发送邮件失败,请尝试再次发信");
         }catch (Exception e){
@@ -75,36 +62,4 @@ public class AuthorController extends BaseController{
     public String zdh_dowan() {
         return "other/zdh_download_index";
     }
-
-
-    /**
-     * ZDH历史版本查询
-     * @return
-     */
-    @SentinelResource(value = "zdh_version", blockHandler = "handleReturn")
-    @RequestMapping(value = "/zdh_version", method = RequestMethod.POST, produces = "application/json;charset=UTF-8")
-    @ResponseBody
-    @Deprecated
-    public ReturnInfo<List<String>> zdh_version() {
-        try{
-            List<String> versions = new ArrayList<>();
-            versions.add("4.7.11");
-            versions.add("4.7.12");
-            versions.add("4.7.13");
-            versions.add("4.7.14");
-            versions.add("4.7.15");
-            versions.add("4.7.16");
-            versions.add("4.7.17");
-            versions.add("4.7.18");
-            versions.add("5.0.0");
-            versions.add("5.0.1");
-            versions.add("5.1.0");
-            versions.add("5.1.1");
-            return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(), "查询成功", versions);
-        }catch (Exception e){
-            LogUtil.error(this.getClass(), e);
-            return ReturnInfo.build(RETURN_CODE.FAIL.getCode(), "查询失败", e);
-        }
-    }
-
 }

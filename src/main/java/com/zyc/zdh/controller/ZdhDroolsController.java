@@ -1,38 +1,28 @@
 package com.zyc.zdh.controller;
 
 import com.alibaba.csp.sentinel.annotation.SentinelResource;
-import com.zyc.zdh.dao.primary.EtlDroolsTaskMapper;
 import com.zyc.zdh.entity.EtlDroolsTaskInfo;
 import com.zyc.zdh.entity.RETURN_CODE;
 import com.zyc.zdh.entity.ReturnInfo;
-import com.zyc.zdh.job.SnowflakeIdWorker;
-import com.zyc.zdh.service.ZdhPermissionService;
+import com.zyc.zdh.service.ZdhDroolsService;
 import com.zyc.zdh.util.LogUtil;
-import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
-import org.springframework.transaction.annotation.Propagation;
-import org.springframework.transaction.annotation.Transactional;
-import org.springframework.transaction.interceptor.TransactionAspectSupport;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 
-import java.sql.Timestamp;
-import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 
 /**
  * drools服务-废弃
+ * 负责会话信息构建与请求转发, 数据权限校验与业务逻辑下沉至ZdhDroolsService
  */
 @Controller
 public class ZdhDroolsController extends BaseController{
 
     @Autowired
-    private EtlDroolsTaskMapper etlDroolsTaskMapper;
-    @Autowired
-    private ZdhPermissionService zdhPermissionService;
+    private ZdhDroolsService zdhDroolsService;
 
     /**
      * drools任务首页
@@ -64,8 +54,7 @@ public class ZdhDroolsController extends BaseController{
     @ResponseBody
     public ReturnInfo etl_task_drools_detail(String id) {
         try{
-            EtlDroolsTaskInfo etlDroolsTaskInfo=etlDroolsTaskMapper.selectByPrimaryKey(id);
-            checkPermissionByProductAndDimGroup(zdhPermissionService, etlDroolsTaskInfo.getProduct_code(), etlDroolsTaskInfo.getDim_group());
+            EtlDroolsTaskInfo etlDroolsTaskInfo = zdhDroolsService.selectById(userContext(), id);
             return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(), "查询成功", etlDroolsTaskInfo);
         }catch (Exception e){
             LogUtil.error(this.getClass(), e);
@@ -82,19 +71,9 @@ public class ZdhDroolsController extends BaseController{
     @SentinelResource(value = "etl_task_drools_list2", blockHandler = "handleReturn")
     @RequestMapping(value = "/etl_task_drools_list2", method = RequestMethod.POST, produces = "application/json;charset=UTF-8")
     @ResponseBody
-    public ReturnInfo<List<EtlDroolsTaskInfo>> etl_task_drools_list2(String etl_context, String file_name, String product_code, String dim_group) throws Exception {
+    public ReturnInfo<List<EtlDroolsTaskInfo>> etl_task_drools_list2(String etl_context, String file_name, String product_code, String dim_group) {
         try{
-            List<EtlDroolsTaskInfo> etlDroolsTaskInfos = new ArrayList<EtlDroolsTaskInfo>();
-            if(!StringUtils.isEmpty(etl_context)){
-                etl_context=getLikeCondition(etl_context);
-            }
-            if(!StringUtils.isEmpty(file_name)){
-                file_name=getLikeCondition(file_name);
-            }
-            Map<String,List<String>> dimMap = dynamicPermissionByProductAndGroup(zdhPermissionService);
-            etlDroolsTaskInfos = etlDroolsTaskMapper.selectByParams(getOwner(), etl_context, file_name, product_code, dim_group, dimMap.get("product_codes"), dimMap.get("dim_groups"));
-            dynamicAuth(zdhPermissionService, etlDroolsTaskInfos);
-
+            List<EtlDroolsTaskInfo> etlDroolsTaskInfos = zdhDroolsService.selectByParams(userContext(), etl_context, file_name, product_code, dim_group);
             return ReturnInfo.buildSuccess(etlDroolsTaskInfos);
         }catch (Exception e){
             LogUtil.error(this.getClass(), e);
@@ -114,13 +93,7 @@ public class ZdhDroolsController extends BaseController{
     @ResponseBody
     public ReturnInfo etl_task_drools_add(EtlDroolsTaskInfo etlDroolsTaskInfo) {
         try{
-            String id=SnowflakeIdWorker.getInstance().nextId() + "";
-            etlDroolsTaskInfo.setId(id);
-            etlDroolsTaskInfo.setOwner(getOwner());
-            etlDroolsTaskInfo.setCreate_time(new Timestamp(System.currentTimeMillis()));
-
-            checkAttrPermissionByProductAndDimGroup(zdhPermissionService, etlDroolsTaskInfo.getProduct_code(), etlDroolsTaskInfo.getDim_group(), getAttrAdd());
-            etlDroolsTaskMapper.insertSelective(etlDroolsTaskInfo);
+            zdhDroolsService.addTask(userContext(), etlDroolsTaskInfo);
             return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(),"新增成功", null);
         }catch (Exception e){
             LogUtil.error(this.getClass(), e);
@@ -136,19 +109,12 @@ public class ZdhDroolsController extends BaseController{
     @SentinelResource(value = "etl_task_drools_delete", blockHandler = "handleReturn")
     @RequestMapping(value = "/etl_task_drools_delete", method = RequestMethod.POST, produces = "application/json;charset=UTF-8")
     @ResponseBody
-    @Transactional(propagation= Propagation.NESTED)
     public ReturnInfo etl_task_drools_delete(String[] ids) {
         try{
-            checkAttrPermissionByProductAndDimGroup(zdhPermissionService, etlDroolsTaskMapper, etlDroolsTaskMapper.getTable(), ids, getAttrDel());
-            if (ids != null) {
-                for (String id : ids) {
-                    etlDroolsTaskMapper.deleteBatchById(id);
-                }
-            }
+            zdhDroolsService.deleteTasks(userContext(), ids);
             return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(),"删除成功", null);
         }catch (Exception e){
             LogUtil.error(this.getClass(), e);
-            TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
             return ReturnInfo.build(RETURN_CODE.FAIL.getCode(),"删除失败", e);
         }
     }
@@ -163,14 +129,7 @@ public class ZdhDroolsController extends BaseController{
     @ResponseBody
     public ReturnInfo etl_task_drools_update(EtlDroolsTaskInfo etlDroolsTaskInfo) {
         try{
-            String owner = getOwner();
-            etlDroolsTaskInfo.setOwner(owner);
-            EtlDroolsTaskInfo oldEtlDroolsTaskInfo = etlDroolsTaskMapper.selectByPrimaryKey(etlDroolsTaskInfo.getId());
-
-            checkAttrPermissionByProductAndDimGroup(zdhPermissionService, etlDroolsTaskInfo.getProduct_code(), etlDroolsTaskInfo.getDim_group(), getAttrEdit());
-            checkAttrPermissionByProductAndDimGroup(zdhPermissionService, oldEtlDroolsTaskInfo.getProduct_code(), oldEtlDroolsTaskInfo.getDim_group(), getAttrEdit());
-
-            etlDroolsTaskMapper.updateByPrimaryKeySelective(etlDroolsTaskInfo);
+            zdhDroolsService.updateTask(userContext(), etlDroolsTaskInfo);
             return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(),"更新成功", null);
         }catch (Exception e){
             LogUtil.error(this.getClass(), e);

@@ -4,9 +4,7 @@ import com.alibaba.csp.sentinel.annotation.SentinelResource;
 import com.zyc.zdh.controller.BaseController;
 import com.zyc.zdh.entity.RETURN_CODE;
 import com.zyc.zdh.entity.ReturnInfo;
-import com.zyc.zdh.service.ZdhPermissionService;
-import com.zyc.zdh.shiro.RedisUtil;
-import com.zyc.zdh.util.JsonUtil;
+import com.zyc.zdh.service.VariableService;
 import com.zyc.zdh.util.LogUtil;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
@@ -18,14 +16,13 @@ import java.util.Map;
 
 /**
  * 智能营销-变量服务
+ * 负责会话信息构建与请求转发, 数据权限校验与业务逻辑下沉至VariableService
  */
 @Controller
 public class VariableController extends BaseController {
 
     @Autowired
-    private RedisUtil redisUtil;
-    @Autowired
-    private ZdhPermissionService zdhPermissionService;
+    private VariableService variableService;
 
     /**
      * 变量首页
@@ -49,13 +46,7 @@ public class VariableController extends BaseController {
     @ResponseBody
     public ReturnInfo<Map> variable_detail(String product_code, String uid, String variable_code) {
         try{
-
-            checkPermissionByProduct(zdhPermissionService, product_code);
-
-            String variable_uid=product_code+"_tag_"+uid;
-            String params = redisUtil.getRedisTemplate().opsForHash().get(variable_uid, variable_code).toString();
-
-            Map map = JsonUtil.toJavaMap(params);
+            Map map = variableService.variableDetail(userContext(), product_code, uid, variable_code);
             return ReturnInfo.buildSuccess(map);
         }catch (Exception e){
             LogUtil.error(this.getClass(), e);
@@ -87,9 +78,7 @@ public class VariableController extends BaseController {
     @ResponseBody
     public ReturnInfo variable_update(String product_code, String uid, String variable_code, String param) {
         try {
-            checkPermissionByProduct(zdhPermissionService, product_code);
-            String variable_uid=product_code+"_tag_"+uid;
-            redisUtil.getRedisTemplate().opsForHash().put(variable_uid, variable_code, param);
+            variableService.variableUpdate(userContext(), product_code, uid, variable_code, param);
             return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(), "新增成功", "");
         } catch (Exception e) {
             return ReturnInfo.build(RETURN_CODE.FAIL.getCode(), "新增失败", e);
@@ -108,9 +97,7 @@ public class VariableController extends BaseController {
     @ResponseBody
     public ReturnInfo label_delete(String product_code, String uid, String variable_code) {
         try {
-            checkPermissionByProduct(zdhPermissionService, product_code);
-            String variable_uid=product_code+"_tag_"+uid;
-            redisUtil.getRedisTemplate().opsForHash().delete(variable_uid, variable_code);
+            variableService.variableDelete(userContext(), product_code, uid, variable_code);
             return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(), "删除成功", null);
         } catch (Exception e) {
             LogUtil.error(this.getClass(), e);
@@ -129,13 +116,7 @@ public class VariableController extends BaseController {
     @ResponseBody
     public ReturnInfo<Map> variable_all(String product_code, String uid) {
         try{
-            checkPermissionByProduct(zdhPermissionService, product_code);
-            String variable_uid=product_code+"_tag_"+uid;
-
-            //根据product_code获取所有变量
-
-            Map<Object, Object> variable= redisUtil.getRedisTemplate().opsForHash().entries(variable_uid);
-
+            Map<Object, Object> variable = variableService.variableAll(userContext(), product_code, uid);
             return ReturnInfo.buildSuccess(variable);
         }catch (Exception e){
             LogUtil.error(this.getClass(), e);

@@ -2,34 +2,28 @@ package com.zyc.zdh.controller;
 
 import com.alibaba.csp.sentinel.annotation.SentinelResource;
 import com.zyc.zdh.annotation.White;
-import com.zyc.zdh.dao.primary.HelpDocumentMapper;
 import com.zyc.zdh.entity.HelpDocumentInfo;
 import com.zyc.zdh.entity.RETURN_CODE;
 import com.zyc.zdh.entity.ReturnInfo;
-import com.zyc.zdh.util.Const;
+import com.zyc.zdh.service.HelpDocumentService;
 import com.zyc.zdh.util.LogUtil;
-import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
-import org.springframework.transaction.annotation.Propagation;
-import org.springframework.transaction.annotation.Transactional;
-import org.springframework.transaction.interceptor.TransactionAspectSupport;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
-import tk.mybatis.mapper.entity.Example;
 
-import java.sql.Timestamp;
 import java.util.List;
 
 /**
  * 帮助文档服务
+ * 负责会话信息构建与请求转发, 业务逻辑下沉至HelpDocumentService
  */
 @Controller
 public class HelpDocumentController extends BaseController {
 
     @Autowired
-    private HelpDocumentMapper helpDocumentMapper;
+    private HelpDocumentService helpDocumentService;
 
     /**
      * 帮助文档列表首页
@@ -53,17 +47,7 @@ public class HelpDocumentController extends BaseController {
     @White
     public ReturnInfo<List<HelpDocumentInfo>> help_document_list(String context) {
         try{
-            Example example=new Example(HelpDocumentInfo.class);
-            Example.Criteria criteria=example.createCriteria();
-            criteria.andEqualTo("is_delete", Const.NOT_DELETE);
-            Example.Criteria criteria2=example.createCriteria();
-            if(!StringUtils.isEmpty(context)){
-                criteria2.orLike("context", getLikeCondition(context));
-                example.and(criteria2);
-            }
-
-            List<HelpDocumentInfo> helpDocumentInfos = helpDocumentMapper.selectByExample(example);
-
+            List<HelpDocumentInfo> helpDocumentInfos = helpDocumentService.selectByParams(context);
             return ReturnInfo.buildSuccess(helpDocumentInfos);
         }catch(Exception e){
             LogUtil.error(this.getClass(), e);
@@ -105,7 +89,7 @@ public class HelpDocumentController extends BaseController {
     @White
     public ReturnInfo<HelpDocumentInfo> help_document_detail(String id) {
         try {
-            HelpDocumentInfo helpDocumentInfo = helpDocumentMapper.selectByPrimaryKey(id);
+            HelpDocumentInfo helpDocumentInfo = helpDocumentService.selectById(id);
             return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(), "查询成功", helpDocumentInfo);
         } catch (Exception e) {
             return ReturnInfo.build(RETURN_CODE.FAIL.getCode(), "查询失败", e);
@@ -120,24 +104,13 @@ public class HelpDocumentController extends BaseController {
     @SentinelResource(value = "help_document_update", blockHandler = "handleReturn")
     @RequestMapping(value = "/help_document_update", method = RequestMethod.POST, produces = "application/json;charset=UTF-8")
     @ResponseBody
-    @Transactional(propagation= Propagation.NESTED)
     @White
     public ReturnInfo<HelpDocumentInfo> help_document_update(HelpDocumentInfo helpDocumentInfo) {
         try {
-
-            HelpDocumentInfo oldHelpDocumentInfo = helpDocumentMapper.selectByPrimaryKey(helpDocumentInfo.getId());
-
-
-            helpDocumentInfo.setCreate_time(oldHelpDocumentInfo.getCreate_time());
-            helpDocumentInfo.setUpdate_time(new Timestamp(System.currentTimeMillis()));
-            helpDocumentInfo.setIs_delete(Const.NOT_DELETE);
-            helpDocumentInfo.setOwner(oldHelpDocumentInfo.getOwner());
-            helpDocumentMapper.updateByPrimaryKeySelective(helpDocumentInfo);
-
-            return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(), "更新成功", helpDocumentInfo);
+            HelpDocumentInfo updated = helpDocumentService.update(helpDocumentInfo);
+            return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(), "更新成功", updated);
         } catch (Exception e) {
             LogUtil.error(this.getClass(), e);
-            TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
             return ReturnInfo.build(RETURN_CODE.FAIL.getCode(), "更新失败", e);
         }
     }
@@ -151,15 +124,10 @@ public class HelpDocumentController extends BaseController {
     @SentinelResource(value = "help_document_add", blockHandler = "handleReturn")
     @RequestMapping(value = "/help_document_add", method = RequestMethod.POST, produces = "application/json;charset=UTF-8")
     @ResponseBody
-    @Transactional(propagation= Propagation.NESTED)
     @White
     public ReturnInfo<HelpDocumentInfo> help_document_add(HelpDocumentInfo helpDocumentInfo) {
         try {
-            helpDocumentInfo.setOwner(getOwner());
-            helpDocumentInfo.setIs_delete(Const.NOT_DELETE);
-            helpDocumentInfo.setCreate_time(new Timestamp(System.currentTimeMillis()));
-            helpDocumentInfo.setUpdate_time(new Timestamp(System.currentTimeMillis()));
-            helpDocumentMapper.insertSelective(helpDocumentInfo);
+            helpDocumentService.add(userContext(), helpDocumentInfo);
             return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(), "新增成功", helpDocumentInfo);
         } catch (Exception e) {
             LogUtil.error(this.getClass(), e);
@@ -175,15 +143,13 @@ public class HelpDocumentController extends BaseController {
     @SentinelResource(value = "help_document_delete", blockHandler = "handleReturn")
     @RequestMapping(value = "/help_document_delete", method = RequestMethod.POST, produces = "application/json;charset=UTF-8")
     @ResponseBody
-    @Transactional(propagation= Propagation.NESTED)
     @White
     public ReturnInfo help_document_delete(String[] ids) {
         try {
-            helpDocumentMapper.deleteLogicByIds("help_document_info",ids, new Timestamp(System.currentTimeMillis()));
+            helpDocumentService.delete(ids);
             return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(), "删除成功", null);
         } catch (Exception e) {
             LogUtil.error(this.getClass(), e);
-            TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
             return ReturnInfo.build(RETURN_CODE.FAIL.getCode(), "删除失败", e.getMessage());
         }
     }

@@ -1,11 +1,13 @@
 package com.zyc.zdh.controller;
 
 import com.alibaba.csp.sentinel.annotation.SentinelResource;
-import com.zyc.zdh.dao.primary.ApplyMapper;
-import com.zyc.zdh.dao.primary.IssueDataMapper;
-import com.zyc.zdh.dao.primary.PermissionApplyMapper;
-import com.zyc.zdh.entity.*;
+import com.zyc.zdh.entity.ApprovalAuditorInfo;
+import com.zyc.zdh.entity.PageResult;
+import com.zyc.zdh.entity.ProcessFlowInfo;
+import com.zyc.zdh.entity.RETURN_CODE;
+import com.zyc.zdh.entity.ReturnInfo;
 import com.zyc.zdh.service.ProcessFlowService;
+import com.zyc.zdh.service.ZdhProcessFlowService;
 import com.zyc.zdh.util.LogUtil;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -14,12 +16,12 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
 /**
  * 审批服务
+ * 负责会话信息构建与请求转发, 数据权限校验与业务逻辑下沉至ProcessFlowService/ZdhProcessFlowService
  */
 @Controller
 public class ZdhProcessFlowController extends BaseController {
@@ -28,13 +30,7 @@ public class ZdhProcessFlowController extends BaseController {
     private ProcessFlowService processFlowService;
 
     @Autowired
-    private IssueDataMapper issueDataMapper;
-
-    @Autowired
-    private ApplyMapper applyMapper;
-
-    @Autowired
-    private PermissionApplyMapper permissionApplyMapper;
+    private ZdhProcessFlowService zdhProcessFlowService;
 
     /**
      * 流程审批页面
@@ -68,7 +64,7 @@ public class ZdhProcessFlowController extends BaseController {
     @ResponseBody
     public ReturnInfo<List<ProcessFlowInfo>> process_flow_list(String status, String context) {
         try{
-            List<ProcessFlowInfo> pfis = processFlowService.listByAuditor(status, getUser().getUserName(), context);
+            List<ProcessFlowInfo> pfis = zdhProcessFlowService.listByAuditor(userContext(), status, context);
             return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(), "获取流程列表成功", pfis);
         }catch (Exception e){
             LogUtil.error(this.getClass(), e);
@@ -87,7 +83,7 @@ public class ZdhProcessFlowController extends BaseController {
     @ResponseBody
     public ReturnInfo<PageResult<List<ProcessFlowInfo>>> process_flow_list_by_page(String status, String context, int limit, int offset) {
         try{
-            PageResult<List<ProcessFlowInfo>> pageResult = processFlowService.listByAuditorByPage(status,getUser().getUserName(), context, limit, offset);
+            PageResult<List<ProcessFlowInfo>> pageResult = zdhProcessFlowService.listByAuditorByPage(userContext(), status, context, limit, offset);
 
             return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(), "获取流程列表", pageResult);
         }catch (Exception e){
@@ -108,7 +104,7 @@ public class ZdhProcessFlowController extends BaseController {
     @ResponseBody
     public ReturnInfo<List<ProcessFlowInfo>> process_flow_list2(String context) {
         try{
-            List<ProcessFlowInfo> pfis = processFlowService.listByOwner(getUser().getUserName(), context);
+            List<ProcessFlowInfo> pfis = zdhProcessFlowService.listByOwner(userContext(), context);
             return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(), "获取流程列表成功", pfis);
         }catch (Exception e){
             LogUtil.error(this.getClass(), e);
@@ -127,7 +123,7 @@ public class ZdhProcessFlowController extends BaseController {
     @ResponseBody
     public ReturnInfo<PageResult<List<ProcessFlowInfo>>> process_flow_list2_by_page(String context, int limit, int offset) {
         try{
-            PageResult<List<ProcessFlowInfo>> pageResult = processFlowService.listByOwnerByPage(getUser().getUserName(), context, limit, offset);
+            PageResult<List<ProcessFlowInfo>> pageResult = zdhProcessFlowService.listByOwnerByPage(userContext(), context, limit, offset);
             return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(), "获取流程列表成功", pageResult);
         }catch (Exception e){
             LogUtil.error(this.getClass(), e);
@@ -237,36 +233,7 @@ public class ZdhProcessFlowController extends BaseController {
             if (StringUtils.isEmpty(event_code) || StringUtils.isEmpty(event_id)) {
                 return ReturnInfo.build(RETURN_CODE.FAIL.getCode(), "参数不可为空", null);
             }
-            Map<String, Object> result = new HashMap<>();
-            switch (event_code) {
-                case "data_pub":
-                    IssueDataInfo issueData = issueDataMapper.selectByPrimaryKey(event_id);
-                    if (issueData != null) {
-                        result.put("issueData", issueData);
-                    }
-                    break;
-                case "data_apply":
-                    ApplyInfo applyInfo = applyMapper.selectByPrimaryKey(event_id);
-                    if (applyInfo != null) {
-                        result.put("applyInfo", applyInfo);
-                        // 同时查询关联的数据发布信息
-                        if (StringUtils.isNotEmpty(applyInfo.getIssue_id())) {
-                            IssueDataInfo relIssue = issueDataMapper.selectByPrimaryKey(applyInfo.getIssue_id());
-                            if (relIssue != null) {
-                                result.put("issueData", relIssue);
-                            }
-                        }
-                    }
-                    break;
-                case "permission_apply":
-                    PermissionApplyInfo permApply = permissionApplyMapper.selectByPrimaryKey(event_id);
-                    if (permApply != null) {
-                        result.put("permApply", permApply);
-                    }
-                    break;
-                default:
-                    break;
-            }
+            Map<String, Object> result = zdhProcessFlowService.getEventDetail(event_code, event_id);
             return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(), "查询成功", result);
         } catch (Exception e) {
             LogUtil.error(this.getClass(), e);
@@ -284,7 +251,7 @@ public class ZdhProcessFlowController extends BaseController {
     @ResponseBody
     public ReturnInfo<List<ProcessFlowInfo>> process_flow_detail(String flow_id) {
         try {
-            List<ProcessFlowInfo> pfis = processFlowService.getProcessDetail(flow_id, getUser().getUserName());
+            List<ProcessFlowInfo> pfis = zdhProcessFlowService.getProcessDetail(userContext(), flow_id);
             return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(), "获取流程进度成功", pfis);
         } catch (Exception e) {
             LogUtil.error(this.getClass(), e);

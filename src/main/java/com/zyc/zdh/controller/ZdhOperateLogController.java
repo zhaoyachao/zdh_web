@@ -1,32 +1,29 @@
 package com.zyc.zdh.controller;
 
 import com.alibaba.csp.sentinel.annotation.SentinelResource;
-import com.zyc.zdh.dao.primary.UserOperateLogMapper;
 import com.zyc.zdh.entity.PageResult;
 import com.zyc.zdh.entity.RETURN_CODE;
 import com.zyc.zdh.entity.ReturnInfo;
 import com.zyc.zdh.entity.UserOperateLogInfo;
+import com.zyc.zdh.service.ZdhOperateLogService;
 import com.zyc.zdh.util.LogUtil;
-import org.apache.commons.lang3.StringUtils;
-import org.apache.ibatis.session.RowBounds;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
-import tk.mybatis.mapper.entity.Example;
 
-import java.util.ArrayList;
 import java.util.List;
 
 /**
  * 操作日志服务
+ * 负责请求转发, 查询逻辑下沉至ZdhOperateLogService
  */
 @Controller
 public class ZdhOperateLogController extends BaseController {
 
     @Autowired
-    private UserOperateLogMapper userOperateLogMapper;
+    private ZdhOperateLogService zdhOperateLogService;
 
     /**
      * 操作日志首页
@@ -82,39 +79,7 @@ public class ZdhOperateLogController extends BaseController {
     public ReturnInfo<PageResult<List<UserOperateLogInfo>>> user_operate_log_list(String log_context, String owner, String operate_url, String start_time, String end_time,int limit, int offset) {
 
         try{
-            UserOperateLogInfo userOperateLogInfo = new UserOperateLogInfo();
-            Example example = new Example(userOperateLogInfo.getClass());
-            List<UserOperateLogInfo> userOperateLogInfos = new ArrayList<>();
-            Example.Criteria cri = example.createCriteria();
-            cri.andBetween("create_time", start_time, end_time);
-
-            if (!StringUtils.isEmpty(owner)) {
-                cri.andLike("user_name", getLikeCondition(owner));
-            }
-            if (!StringUtils.isEmpty(operate_url)) {
-                cri.andLike("operate_url", getLikeCondition(operate_url));
-            }
-
-            if (!StringUtils.isEmpty(log_context)) {
-                Example.Criteria cri2 = example.and();
-                cri2.andLike("user_name", getLikeCondition(log_context));
-                cri2.orLike("operate_input", getLikeCondition(log_context));
-                cri2.orLike("operate_output", getLikeCondition(log_context));
-                cri2.orLike("operate_context", getLikeCondition(log_context));
-                cri2.orLike("operate_url", getLikeCondition(log_context));
-            }
-
-
-            example.setOrderByClause("update_time desc");
-            RowBounds rowBounds=new RowBounds(offset,limit);
-            int total = userOperateLogMapper.selectCountByExample(example);
-
-            userOperateLogInfos = userOperateLogMapper.selectByExampleAndRowBounds(example, rowBounds);
-
-            PageResult<List<UserOperateLogInfo>> pageResult=new PageResult<>();
-            pageResult.setTotal(total);
-            pageResult.setRows(userOperateLogInfos);
-
+            PageResult<List<UserOperateLogInfo>> pageResult = zdhOperateLogService.listByParams(log_context, owner, operate_url, start_time, end_time, limit, offset);
             return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(), "查询成功", pageResult);
         }catch (Exception e){
             LogUtil.error(this.getClass(), e);

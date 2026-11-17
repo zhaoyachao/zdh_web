@@ -2,42 +2,31 @@ package com.zyc.zdh.controller.zdhpush;
 
 import com.alibaba.csp.sentinel.annotation.SentinelResource;
 import com.zyc.zdh.controller.BaseController;
-import com.zyc.zdh.dao.primary.PushTaskMapper;
 import com.zyc.zdh.entity.PageResult;
 import com.zyc.zdh.entity.PushTaskLog;
 import com.zyc.zdh.entity.RETURN_CODE;
 import com.zyc.zdh.entity.ReturnInfo;
-import com.zyc.zdh.job.SnowflakeIdWorker;
-import com.zyc.zdh.service.ZdhPermissionService;
-import com.zyc.zdh.util.Const;
+import com.zyc.zdh.service.PushTaskService;
 import com.zyc.zdh.util.LogUtil;
-import org.apache.commons.lang3.StringUtils;
-import org.apache.ibatis.session.RowBounds;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
-import org.springframework.transaction.annotation.Propagation;
-import org.springframework.transaction.annotation.Transactional;
-import org.springframework.transaction.interceptor.TransactionAspectSupport;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
-import tk.mybatis.mapper.entity.Example;
 
-import java.sql.Timestamp;
 import java.util.List;
 
 /**
  * 推送任务基础表服务
  *
  * 使用权限控制需要PushTaskLog 继承BaseProductAuthInfo 或者 BaseProductAndDimGroupAuthInfo
+ * 负责会话信息构建与请求转发, 数据权限校验与业务逻辑下沉至PushTaskService
  */
 @Controller
 public class PushTaskController extends BaseController {
 
     @Autowired
-    private PushTaskMapper pushTaskMapper;
-    @Autowired
-    private ZdhPermissionService zdhPermissionService;
+    private PushTaskService pushTaskService;
 
     /**
      * 推送任务基础表列表首页
@@ -61,27 +50,7 @@ public class PushTaskController extends BaseController {
     @ResponseBody
     public ReturnInfo<List<PushTaskLog>> push_task_list(String context, String product_code, String dim_group) {
         try{
-            Example example=new Example(PushTaskLog.class);
-            Example.Criteria criteria=example.createCriteria();
-            criteria.andEqualTo("is_delete", Const.NOT_DELETE);
-            dynamicPermissionByProductAndGroup(zdhPermissionService, criteria);
-            //dynamicPermissionByProduct(zdhPermissionService, criteria);
-
-            if(!StringUtils.isEmpty(product_code)){
-                criteria.andEqualTo("product_code", product_code);
-            }
-            if(!StringUtils.isEmpty(dim_group)){
-                criteria.andEqualTo("dim_group", dim_group);
-            }
-            Example.Criteria criteria2=example.createCriteria();
-            if(!StringUtils.isEmpty(context)){
-                criteria2.orLike("context", getLikeCondition(context));
-                example.and(criteria2);
-            }
-            example.setOrderByClause("id desc");
-            List<PushTaskLog> pushTaskLogs = pushTaskMapper.selectByExample(example);
-            dynamicAuth(zdhPermissionService, pushTaskLogs);
-
+            List<PushTaskLog> pushTaskLogs = pushTaskService.selectByParams(userContext(), context, product_code, dim_group);
             return ReturnInfo.buildSuccess(pushTaskLogs);
         }catch(Exception e){
             LogUtil.error(this.getClass(), e);
@@ -105,42 +74,7 @@ public class PushTaskController extends BaseController {
     @ResponseBody
     public ReturnInfo<PageResult<List<PushTaskLog>>> push_task_list_by_page(String context,String product_code, String dim_group, int limit, int offset) {
         try{
-            Example example=new Example(PushTaskLog.class);
-            Example.Criteria criteria=example.createCriteria();
-            criteria.andEqualTo("is_delete", Const.NOT_DELETE);
-
-            dynamicPermissionByProductAndGroup(zdhPermissionService, criteria);
-            //dynamicPermissionByProduct(zdhPermissionService, criteria);
-
-            if(!StringUtils.isEmpty(product_code)){
-                criteria.andEqualTo("product_code", product_code);
-            }
-            if(!StringUtils.isEmpty(dim_group)){
-                criteria.andEqualTo("dim_group", dim_group);
-            }
-
-            Example.Criteria criteria2=example.createCriteria();
-            if(!StringUtils.isEmpty(context)){
-                criteria2.orLike("request_id", getLikeCondition(context));
-                criteria2.orLike("message_id", getLikeCondition(context));
-                criteria2.orLike("content", getLikeCondition(context));
-                criteria2.orLike("template_id", getLikeCondition(context));
-                criteria2.orLike("channel_acc", getLikeCondition(context));
-                criteria2.orLike("acc", getLikeCondition(context));
-                example.and(criteria2);
-            }
-
-            example.setOrderByClause("id desc");
-            RowBounds rowBounds=new RowBounds(offset,limit);
-            int total = pushTaskMapper.selectCountByExample(example);
-
-            List<PushTaskLog> pushTaskLogs = pushTaskMapper.selectByExampleAndRowBounds(example, rowBounds);
-            dynamicAuth(zdhPermissionService, pushTaskLogs);
-
-            PageResult<List<PushTaskLog>> pageResult=new PageResult<>();
-            pageResult.setTotal(total);
-            pageResult.setRows(pushTaskLogs);
-
+            PageResult<List<PushTaskLog>> pageResult = pushTaskService.selectByParamsByPage(userContext(), context, product_code, dim_group, limit, offset);
             return ReturnInfo.buildSuccess(pageResult);
         }catch(Exception e){
             LogUtil.error(this.getClass(), e);
@@ -169,9 +103,7 @@ public class PushTaskController extends BaseController {
     @ResponseBody
     public ReturnInfo<PushTaskLog> push_task_detail(String id) {
         try {
-            PushTaskLog pushTaskLog = pushTaskMapper.selectByPrimaryKey(id);
-            checkAttrPermissionByProductAndDimGroup(zdhPermissionService,  pushTaskLog.getProduct_code(), pushTaskLog.getDim_group(), getAttrSelect());
-            //checkAttrPermissionByProduct(zdhPermissionService,  pushTaskLog.getProduct_code(), getAttrSelect());
+            PushTaskLog pushTaskLog = pushTaskService.selectById(userContext(), id);
             return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(), "查询成功", pushTaskLog);
         } catch (Exception e) {
             return ReturnInfo.build(RETURN_CODE.FAIL.getCode(), "查询失败", e);
@@ -186,27 +118,12 @@ public class PushTaskController extends BaseController {
     @SentinelResource(value = "push_task_update", blockHandler = "handleReturn")
     @RequestMapping(value = "/push_task_update", method = RequestMethod.POST, produces = "application/json;charset=UTF-8")
     @ResponseBody
-    @Transactional(propagation= Propagation.NESTED)
     public ReturnInfo<PushTaskLog> push_task_update(PushTaskLog pushTaskLog) {
         try {
-
-            PushTaskLog oldPushTaskLog = pushTaskMapper.selectByPrimaryKey(pushTaskLog.getId());
-
-            checkAttrPermissionByProductAndDimGroup(zdhPermissionService, pushTaskLog.getProduct_code(), pushTaskLog.getDim_group(), getAttrEdit());
-            checkAttrPermissionByProductAndDimGroup(zdhPermissionService, oldPushTaskLog.getProduct_code(), oldPushTaskLog.getDim_group(), getAttrEdit());
-            //checkAttrPermissionByProduct(zdhPermissionService, pushTaskLog.getProduct_code(), getAttrEdit());
-            //checkAttrPermissionByProduct(zdhPermissionService, oldPushTaskLog.getProduct_code(), getAttrEdit());
-
-
-            pushTaskLog.setCreate_time(oldPushTaskLog.getCreate_time());
-            pushTaskLog.setUpdate_time(new Timestamp(System.currentTimeMillis()));
-            pushTaskLog.setIs_delete(Const.NOT_DELETE);
-            pushTaskMapper.updateByPrimaryKeySelective(pushTaskLog);
-
+            pushTaskLog = pushTaskService.update(userContext(), pushTaskLog);
             return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(), "更新成功", pushTaskLog);
         } catch (Exception e) {
             LogUtil.error(this.getClass(), e);
-            TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
             return ReturnInfo.build(RETURN_CODE.FAIL.getCode(), "更新失败", e);
         }
     }
@@ -220,18 +137,9 @@ public class PushTaskController extends BaseController {
     @SentinelResource(value = "push_task_add", blockHandler = "handleReturn")
     @RequestMapping(value = "/push_task_add", method = RequestMethod.POST, produces = "application/json;charset=UTF-8")
     @ResponseBody
-    @Transactional(propagation= Propagation.NESTED)
     public ReturnInfo<PushTaskLog> push_task_add(PushTaskLog pushTaskLog) {
         try {
-            pushTaskLog.setId(SnowflakeIdWorker.getInstance().nextId()+"");
-            //pushTaskLog.setOwner(getOwner());
-            pushTaskLog.setIs_delete(Const.NOT_DELETE);
-            pushTaskLog.setCreate_time(new Timestamp(System.currentTimeMillis()));
-            pushTaskLog.setUpdate_time(new Timestamp(System.currentTimeMillis()));
-
-            checkAttrPermissionByProductAndDimGroup(zdhPermissionService, pushTaskLog.getProduct_code(), pushTaskLog.getDim_group(), getAttrAdd());
-            //checkAttrPermissionByProduct(zdhPermissionService, pushTaskLog.getProduct_code(), getAttrAdd());
-            pushTaskMapper.insertSelective(pushTaskLog);
+            pushTaskLog = pushTaskService.add(userContext(), pushTaskLog);
             return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(), "新增成功", pushTaskLog);
         } catch (Exception e) {
             LogUtil.error(this.getClass(), e);
@@ -247,15 +155,12 @@ public class PushTaskController extends BaseController {
     @SentinelResource(value = "push_task_delete", blockHandler = "handleReturn")
     @RequestMapping(value = "/push_task_delete", method = RequestMethod.POST, produces = "application/json;charset=UTF-8")
     @ResponseBody
-    @Transactional(propagation= Propagation.NESTED)
     public ReturnInfo push_task_delete(String[] ids) {
         try {
-            checkAttrPermissionByProductAndDimGroup(zdhPermissionService, pushTaskMapper, pushTaskMapper.getTable(), ids, getAttrDel());
-            pushTaskMapper.deleteLogicByIds(pushTaskMapper.getTable(),ids, new Timestamp(System.currentTimeMillis()));
+            pushTaskService.delete(userContext(), ids);
             return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(), "删除成功", null);
         } catch (Exception e) {
             LogUtil.error(this.getClass(), e);
-            TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
             return ReturnInfo.build(RETURN_CODE.FAIL.getCode(), "删除失败", e.getMessage());
         }
     }

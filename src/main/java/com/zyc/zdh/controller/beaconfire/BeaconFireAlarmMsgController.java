@@ -1,39 +1,29 @@
 package com.zyc.zdh.controller.beaconfire;
 
 import com.zyc.zdh.controller.BaseController;
-import com.zyc.zdh.dao.primary.BeaconFireAlarmMsgMapper;
 import com.zyc.zdh.entity.BeaconFireAlarmMsgInfo;
 import com.zyc.zdh.entity.PageResult;
 import com.zyc.zdh.entity.RETURN_CODE;
 import com.zyc.zdh.entity.ReturnInfo;
-import com.zyc.zdh.service.ZdhPermissionService;
-import com.zyc.zdh.util.Const;
+import com.zyc.zdh.service.BeaconFireAlarmMsgService;
 import com.zyc.zdh.util.LogUtil;
-import org.apache.commons.lang3.StringUtils;
-import org.apache.ibatis.session.RowBounds;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
-import org.springframework.transaction.annotation.Propagation;
-import org.springframework.transaction.annotation.Transactional;
-import org.springframework.transaction.interceptor.TransactionAspectSupport;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
-import tk.mybatis.mapper.entity.Example;
 
-import java.sql.Timestamp;
 import java.util.List;
 
 /**
  * 烽火台告警信息服务
+ * 负责会话信息构建与请求转发, 数据权限校验与业务逻辑下沉至BeaconFireAlarmMsgService
  */
 @Controller
 public class BeaconFireAlarmMsgController extends BaseController {
 
     @Autowired
-    private BeaconFireAlarmMsgMapper beaconFireAlarmMsgMapper;
-    @Autowired
-    private ZdhPermissionService zdhPermissionService;
+    private BeaconFireAlarmMsgService beaconFireAlarmMsgService;
 
     /**
      * 烽火台告警信息列表首页
@@ -54,35 +44,7 @@ public class BeaconFireAlarmMsgController extends BaseController {
     @ResponseBody
     public ReturnInfo<PageResult<List<BeaconFireAlarmMsgInfo>>> beacon_fire_alarm_msg_list(String context,String product_code, String dim_group, int limit, int offset) {
         try{
-            Example example=new Example(BeaconFireAlarmMsgInfo.class);
-            Example.Criteria criteria=example.createCriteria();
-            criteria.andEqualTo("is_delete", Const.NOT_DELETE);
-
-            dynamicPermissionByProductAndGroup(zdhPermissionService, criteria);
-
-            if(!StringUtils.isEmpty(product_code)){
-                criteria.andEqualTo("product_code", product_code);
-            }
-            if(!StringUtils.isEmpty(dim_group)){
-                criteria.andEqualTo("dim_group", dim_group);
-            }
-
-            Example.Criteria criteria2=example.createCriteria();
-            if(!StringUtils.isEmpty(context)){
-                criteria2.orLike("context", getLikeCondition(context));
-                example.and(criteria2);
-            }
-            example.setOrderByClause("id desc");
-            RowBounds rowBounds=new RowBounds(offset,limit);
-            int total = beaconFireAlarmMsgMapper.selectCountByExample(example);
-
-            List<BeaconFireAlarmMsgInfo> beaconFireAlarmMsgInfos = beaconFireAlarmMsgMapper.selectByExampleAndRowBounds(example, rowBounds);
-            dynamicAuth(zdhPermissionService, beaconFireAlarmMsgInfos);
-
-            PageResult<List<BeaconFireAlarmMsgInfo>> pageResult=new PageResult<>();
-            pageResult.setTotal(total);
-            pageResult.setRows(beaconFireAlarmMsgInfos);
-
+            PageResult<List<BeaconFireAlarmMsgInfo>> pageResult = beaconFireAlarmMsgService.beacon_fire_alarm_msg_list(userContext(), context, product_code, dim_group, limit, offset);
             return ReturnInfo.buildSuccess(pageResult);
         }catch(Exception e){
             LogUtil.error(this.getClass(), e);
@@ -98,15 +60,12 @@ public class BeaconFireAlarmMsgController extends BaseController {
      */
     @RequestMapping(value = "/beacon_fire_alarm_msg_delete", method = RequestMethod.POST, produces = "application/json;charset=UTF-8")
     @ResponseBody
-    @Transactional(propagation= Propagation.NESTED)
     public ReturnInfo beacon_fire_alarm_msg_delete(String[] ids) {
         try {
-            checkAttrPermissionByProductAndDimGroup(zdhPermissionService, beaconFireAlarmMsgMapper, beaconFireAlarmMsgMapper.getTable(), ids, getAttrDel());
-            beaconFireAlarmMsgMapper.deleteLogicByIds(beaconFireAlarmMsgMapper.getTable(),ids, new Timestamp(System.currentTimeMillis()));
+            beaconFireAlarmMsgService.beacon_fire_alarm_msg_delete(userContext(), ids);
             return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(), "删除成功", null);
         } catch (Exception e) {
             LogUtil.error(this.getClass(), e);
-            TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
             return ReturnInfo.build(RETURN_CODE.FAIL.getCode(), "删除失败", e.getMessage());
         }
     }
