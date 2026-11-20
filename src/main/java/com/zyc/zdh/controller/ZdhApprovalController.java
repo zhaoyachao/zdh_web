@@ -21,7 +21,9 @@ import java.util.List;
 /**
  * 审批流服务
  * 负责会话信息构建与请求转发, 数据权限校验与业务逻辑下沉至ZdhApprovalService
+ * 废弃
  */
+@Deprecated
 @Controller
 public class ZdhApprovalController extends BaseController{
 

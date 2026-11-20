@@ -69,7 +69,7 @@ public class DataTagController extends BaseController {
     @ResponseBody
     public ReturnInfo<List<DataTagInfo>> data_tag_by_product_code(String product_code) {
         try{
-            List<DataTagInfo> dataTagInfos = dataTagService.selectByProductCode(product_code);
+            List<DataTagInfo> dataTagInfos = dataTagService.selectByProductCode(userContext(), product_code);
             return ReturnInfo.buildSuccess(dataTagInfos);
         }catch (Exception e){
             LogUtil.error(this.getClass(), e);
@@ -98,7 +98,7 @@ public class DataTagController extends BaseController {
     @ResponseBody
     public ReturnInfo<DataTagInfo> data_tag_detail(String id) {
         try {
-            DataTagInfo dataTagInfo = dataTagService.selectById(id);
+            DataTagInfo dataTagInfo = dataTagService.selectById(userContext(), id);
             return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(), "查询成功", dataTagInfo);
         } catch (Exception e) {
             return ReturnInfo.build(RETURN_CODE.FAIL.getCode(), "查询失败", e);

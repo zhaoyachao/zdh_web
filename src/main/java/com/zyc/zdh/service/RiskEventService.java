@@ -54,7 +54,7 @@ public interface RiskEventService {
      * @param param_value 参数值数组
      * @return
      */
-    RiskEventInfo riskEventUpdate(RiskEventInfo riskEventInfo, String[] param_code, String[] param_context, String[] param_type, String[] param_operate, String[] param_value) throws Exception;
+    RiskEventInfo riskEventUpdate(UserContext ctx, RiskEventInfo riskEventInfo, String[] param_code, String[] param_context, String[] param_type, String[] param_operate, String[] param_value) throws Exception;
 
     /**
      * 风控事件信息新增

@@ -37,7 +37,7 @@ public class DataCodeServiceImpl implements DataCodeService {
         Example example=new Example(DataCodeInfo.class);
         Example.Criteria criteria=example.createCriteria();
         criteria.andEqualTo("is_delete", Const.NOT_DELETE);
-        dynamicPermissionByProductAndGroup(ctx, criteria);
+        zdhPermissionService.dynamicPermissionByProductAndDimGroup(ctx, criteria);
 
         if(!StringUtils.isEmpty(product_code)){
             criteria.andEqualTo("product_code", product_code);
@@ -65,7 +65,7 @@ public class DataCodeServiceImpl implements DataCodeService {
         Example.Criteria criteria=example.createCriteria();
         criteria.andEqualTo("is_delete", Const.NOT_DELETE);
 
-        dynamicPermissionByProductAndGroup(ctx, criteria);
+        zdhPermissionService.dynamicPermissionByProductAndDimGroup(ctx, criteria);
 
         if(!StringUtils.isEmpty(product_code)){
             criteria.andEqualTo("product_code", product_code);
@@ -98,7 +98,7 @@ public class DataCodeServiceImpl implements DataCodeService {
     @Override
     public DataCodeInfo selectById(UserContext ctx, String id) throws Exception {
         DataCodeInfo dataCodeInfo = dataCodeMapper.selectByPrimaryKey(id);
-        checkPermissionByProductAndDimGroup(ctx, dataCodeInfo.getProduct_code(), dataCodeInfo.getDim_group());
+        zdhPermissionService.checkAttrPermissionByProductAndDimGroup(ctx, dataCodeInfo.getProduct_code(), dataCodeInfo.getDim_group(), Const.ATTR_ACTIONS_SELECT);
         return dataCodeInfo;
     }
 
@@ -117,12 +117,11 @@ public class DataCodeServiceImpl implements DataCodeService {
 
         List<DataCodeInfo> dcis = dataCodeMapper.selectByExample(example);
         if(dcis!=null && dcis.size()>0){
-            return null;
+            throw new Exception("code已存在");
         }
 
-
-        checkPermissionByProductAndDimGroup(ctx, dataCodeInfo.getProduct_code(), dataCodeInfo.getDim_group());
-        checkPermissionByProductAndDimGroup(ctx, oldDataCodeInfo.getProduct_code(), oldDataCodeInfo.getDim_group());
+        zdhPermissionService.checkAttrPermissionByProductAndDimGroup(ctx, dataCodeInfo.getProduct_code(), dataCodeInfo.getDim_group(), Const.ATTR_ACTIONS_EDIT);
+        zdhPermissionService.checkAttrPermissionByProductAndDimGroup(ctx, oldDataCodeInfo.getProduct_code(), oldDataCodeInfo.getDim_group(), Const.ATTR_ACTIONS_EDIT);
 
         dataCodeInfo.setCreate_time(oldDataCodeInfo.getCreate_time());
         dataCodeInfo.setUpdate_time(new Timestamp(System.currentTimeMillis()));
@@ -145,8 +144,9 @@ public class DataCodeServiceImpl implements DataCodeService {
 
         List<DataCodeInfo> dcis = dataCodeMapper.selectByExample(example);
         if(dcis!=null && dcis.size()>0){
-            return null;
+            throw new Exception("code已存在");
         }
+        zdhPermissionService.checkAttrPermissionByProductAndDimGroup(ctx, dataCodeInfo.getProduct_code(), dataCodeInfo.getDim_group(), Const.ATTR_ACTIONS_ADD);
 
         dataCodeInfo.setId(SnowflakeIdWorker.getInstance().nextId()+"");
         dataCodeInfo.setOwner(ctx.getOwner());
@@ -154,7 +154,7 @@ public class DataCodeServiceImpl implements DataCodeService {
         dataCodeInfo.setCreate_time(new Timestamp(System.currentTimeMillis()));
         dataCodeInfo.setUpdate_time(new Timestamp(System.currentTimeMillis()));
 
-        checkPermissionByProductAndDimGroup(ctx, dataCodeInfo.getProduct_code(), dataCodeInfo.getDim_group());
+
         dataCodeMapper.insertSelective(dataCodeInfo);
         return dataCodeInfo;
     }
@@ -162,7 +162,7 @@ public class DataCodeServiceImpl implements DataCodeService {
     @Override
     @Transactional(propagation = Propagation.NESTED, rollbackFor = Exception.class)
     public void delete(UserContext ctx, String[] ids) throws Exception {
-        checkPermissionByIds(ctx, dataCodeMapper, dataCodeMapper.getTable(), ids);
+        zdhPermissionService.checkAttrPermissionByIds(ctx, dataCodeMapper, dataCodeMapper.getTable(), ids, Const.ATTR_ACTIONS_DEL);
         dataCodeMapper.deleteLogicByIds(dataCodeMapper.getTable(),ids, new Timestamp(System.currentTimeMillis()));
     }
 
@@ -173,70 +173,5 @@ public class DataCodeServiceImpl implements DataCodeService {
      */
     private String getLikeCondition(String condition){
         return "%"+condition+"%";
-    }
-
-    /**
-     * 通过归属产品+归属组双重控制数据权限(dim_group in 可见归属组, product_code in 可见产品集合)
-     * @param ctx 用户上下文
-     * @param criteria
-     * @throws Exception
-     */
-    private void dynamicPermissionByProductAndGroup(UserContext ctx, Example.Criteria criteria) throws Exception {
-        Map<String, List<String>> dimMap = zdhPermissionService.dynamicPermissionByProductAndGroup(ctx);
-        criteria.andIn("dim_group", dimMap.get("dim_groups"));
-        criteria.andIn("product_code", dimMap.get("product_codes"));
-    }
-
-    /**
-     * 通过指定产品和用户组校验是否有对应权限(不含动作校验)
-     * @param ctx 用户上下文
-     * @param product_code
-     * @param dim_group
-     * @throws Exception
-     */
-    private void checkPermissionByProductAndDimGroup(UserContext ctx, String product_code, String dim_group) throws Exception {
-        if(StringUtils.isEmpty(product_code)){
-            throw new Exception("产品code为空");
-        }
-        if(StringUtils.isEmpty(dim_group)){
-            throw new Exception("维度-归属组为空");
-        }
-        Map<String, List<String>> dims = zdhPermissionService.dynamicPermissionByProductAndGroup(ctx);
-        if(!dims.get("product_codes").contains(product_code)){
-            throw new Exception("无产品权限,产品code: "+product_code);
-        }
-        if(!dims.get("dim_groups").contains(dim_group)){
-            throw new Exception("无归属组权限,归属组code: "+dim_group);
-        }
-    }
-
-    /**
-     * 通过主键查询信息,并验证是否有产品和用户组权限(不含动作校验)
-     * @param ctx 用户上下文
-     * @param baseMapper
-     * @param table
-     * @param ids
-     * @throws Exception
-     */
-    private void checkPermissionByIds(UserContext ctx, BaseMapper baseMapper, String table, String[] ids) throws Exception {
-        Map<String, List<String>> dims = zdhPermissionService.dynamicPermissionByProductAndGroup(ctx);
-        List<Map<String,Object>> list = baseMapper.selectListMapByIds(table, ids);
-        if(list == null || list.size() == 0){
-            throw new Exception("权限验证,未找到相关数据信息");
-        }
-        for(Map<String, Object> objectMap : list){
-            if(objectMap.containsKey("product_code")){
-                String product_code = objectMap.getOrDefault("product_code", "").toString();
-                if(!dims.get("product_codes").contains(product_code)){
-                    throw new Exception("无产品权限,产品code: "+product_code);
-                }
-            }
-            if(objectMap.containsKey("dim_group")){
-                String dim_group = objectMap.getOrDefault("dim_group", "").toString();
-                if(!dims.get("dim_groups").contains(dim_group)){
-                    throw new Exception("无归属组权限,归属组code: "+dim_group);
-                }
-            }
-        }
     }
 }

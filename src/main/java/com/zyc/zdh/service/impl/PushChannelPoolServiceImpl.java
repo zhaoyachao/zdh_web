@@ -36,7 +36,7 @@ public class PushChannelPoolServiceImpl implements PushChannelPoolService {
         Example example=new Example(PushChannelPoolInfo.class);
         Example.Criteria criteria=example.createCriteria();
         criteria.andEqualTo("is_delete", Const.NOT_DELETE);
-        dynamicPermissionByProductAndGroup(ctx, criteria);
+        zdhPermissionService.dynamicPermissionByProductAndDimGroup(ctx, criteria);
 
         if(!StringUtils.isEmpty(product_code)){
             criteria.andEqualTo("product_code", product_code);
@@ -65,7 +65,7 @@ public class PushChannelPoolServiceImpl implements PushChannelPoolService {
         Example.Criteria criteria=example.createCriteria();
         criteria.andEqualTo("is_delete", Const.NOT_DELETE);
 
-        dynamicPermissionByProductAndGroup(ctx, criteria);
+        zdhPermissionService.dynamicPermissionByProductAndDimGroup(ctx, criteria);
 
         if(!StringUtils.isEmpty(product_code)){
             criteria.andEqualTo("product_code", product_code);
@@ -143,17 +143,5 @@ public class PushChannelPoolServiceImpl implements PushChannelPoolService {
      */
     private String getLikeCondition(String condition){
         return "%"+condition+"%";
-    }
-
-    /**
-     * 通过归属产品+归属组双重控制数据权限(dim_group in 可见归属组, product_code in 可见产品集合)
-     * @param ctx 用户上下文
-     * @param criteria
-     * @throws Exception
-     */
-    private void dynamicPermissionByProductAndGroup(UserContext ctx, Example.Criteria criteria) throws Exception {
-        Map<String, List<String>> dimMap = zdhPermissionService.dynamicPermissionByProductAndGroup(ctx);
-        criteria.andIn("dim_group", dimMap.get("dim_groups"));
-        criteria.andIn("product_code", dimMap.get("product_codes"));
     }
 }

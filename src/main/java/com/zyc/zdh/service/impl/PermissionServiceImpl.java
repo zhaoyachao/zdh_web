@@ -1,15 +1,7 @@
 package com.zyc.zdh.service.impl;
 
 import com.zyc.zdh.context.UserContext;
-import com.zyc.zdh.dao.primary.DataTagGroupMapper;
-import com.zyc.zdh.dao.primary.EnumMapper;
-import com.zyc.zdh.dao.primary.PermissionApplyMapper;
-import com.zyc.zdh.dao.primary.PermissionBigdataMapper;
-import com.zyc.zdh.dao.primary.PermissionMapper;
-import com.zyc.zdh.dao.primary.ProductTagMapper;
-import com.zyc.zdh.dao.primary.ResourceTreeMapper;
-import com.zyc.zdh.dao.primary.RoleDao;
-import com.zyc.zdh.dao.primary.UserGroupMapper;
+import com.zyc.zdh.dao.primary.*;
 import com.zyc.zdh.entity.*;
 import com.zyc.zdh.job.SnowflakeIdWorker;
 import com.zyc.zdh.service.PermissionService;
@@ -19,7 +11,6 @@ import com.zyc.zdh.shiro.RedisUtil;
 import com.zyc.zdh.util.ConfigUtil;
 import com.zyc.zdh.util.Const;
 import com.zyc.zdh.util.JsonUtil;
-import com.zyc.zdh.util.LogUtil;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.ibatis.session.RowBounds;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -29,11 +20,7 @@ import org.springframework.transaction.annotation.Transactional;
 import tk.mybatis.mapper.entity.Example;
 
 import java.sql.Timestamp;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Comparator;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 /**
  * 权限业务服务实现
@@ -74,7 +61,8 @@ public class PermissionServiceImpl implements PermissionService {
 
     @Override
     public List<PermissionUserInfo> userList(UserContext ctx, String product_code, String user_context) throws Exception {
-        checkPermissionByOwner(ctx, product_code);
+        zdhPermissionService.checkAdminPermission(ctx, product_code);
+
         Example example=new Example(PermissionUserInfo.class);
         Example.Criteria criteria=example.createCriteria();
 
@@ -99,7 +87,7 @@ public class PermissionServiceImpl implements PermissionService {
 
     @Override
     public List<String> userAccountList(UserContext ctx, String product_code) throws Exception {
-        checkPermissionByOwner(ctx, product_code);
+        zdhPermissionService.checkAdminPermission(ctx, product_code);
 
         List<String> users = permissionMapper.selectAccountByProduct(product_code,null);
 
@@ -117,14 +105,14 @@ public class PermissionServiceImpl implements PermissionService {
             permissionUserInfos = permissionMapper.selectObjectByIds(permissionMapper.getTable(), ids);
             if(permissionUserInfos!=null){
                 for (PermissionUserInfo permissionUserInfo: permissionUserInfos){
-                    checkPermissionByOwner(ctx, permissionUserInfo.getProduct_code());
+                    zdhPermissionService.checkAdminPermission(ctx, permissionUserInfo.getProduct_code());
                 }
             }
 
             int result = permissionMapper.updateEnable(ids, enable);
 
             for (PermissionUserInfo permissionUserInfo: permissionUserInfos){
-                checkPermissionByOwner(ctx, permissionUserInfo.getProduct_code());
+                zdhPermissionService.checkAdminPermission(ctx, permissionUserInfo.getProduct_code());
                 String unable_key = permissionUserInfo.getProduct_code()+"_"+Const.ZDH_USER_UNENABLE+"_"+permissionUserInfo.getUser_account();
                 if(enable.equalsIgnoreCase(Const.FALSE)){
                     //禁用用户,redis中写禁用标志
@@ -158,8 +146,8 @@ public class PermissionServiceImpl implements PermissionService {
     @Override
     public PermissionUserInfo userDetail(UserContext ctx, String id) throws Exception {
         PermissionUserInfo user = permissionMapper.selectByPrimaryKey(id);
-        if(!user.getUser_account().equals(ctx.getOwner()) && !checkPermission(ctx, user.getProduct_code())){
-            throw new Exception("无权限操作");
+        if(!user.getUser_account().equals(ctx.getOwner())){
+            zdhPermissionService.checkAdminPermission(ctx, user.getProduct_code());
         }
         user.setUser_password("");
         return user;
@@ -168,7 +156,7 @@ public class PermissionServiceImpl implements PermissionService {
     @Override
     @Transactional(propagation = Propagation.NESTED, rollbackFor = Exception.class)
     public void userUpdate(UserContext ctx, PermissionUserInfo user) throws Exception {
-        checkPermissionByOwner(ctx, user.getProduct_code());
+        zdhPermissionService.checkAdminPermission(ctx, user.getProduct_code());
         if (user.getId().equalsIgnoreCase("-1")) {
             //新增用户
             if (StringUtils.isEmpty(user.getUser_password())) {
@@ -195,7 +183,7 @@ public class PermissionServiceImpl implements PermissionService {
     @Transactional(propagation = Propagation.NESTED, rollbackFor = Exception.class)
     public void userGroupAdd(UserContext ctx, UserGroupInfo ugi) throws Exception {
         checkParam(ugi.getProduct_code(), "product_code");
-        checkPermissionByOwner(ctx, ugi.getProduct_code());
+        zdhPermissionService.checkAdminPermission(ctx, ugi.getProduct_code());
 
         List<UserGroupInfo> ugis = userGroupMapper.select(ugi);
         if (ugis != null && ugis.size() > 0) {
@@ -213,7 +201,8 @@ public class PermissionServiceImpl implements PermissionService {
     @Override
     public List<UserGroupInfo> userGroupList(UserContext ctx, String enable, String product_code) throws Exception {
         checkParam(product_code, "product_code");
-        checkPermissionByOwner(ctx, product_code);
+        zdhPermissionService.checkAdminPermission(ctx, product_code);
+
         UserGroupInfo ugi = new UserGroupInfo();
         ugi.setEnable(enable);
         ugi.setProduct_code(product_code);
@@ -227,7 +216,7 @@ public class PermissionServiceImpl implements PermissionService {
             role_context = getLikeCondition(role_context);
         }
 
-        checkPermissionByOwner(ctx, product_code);
+        zdhPermissionService.checkAdminPermission(ctx, product_code);
         List<RoleInfo> users = roleDao.selectByContext(role_context, enable, product_code);
         return users;
     }
@@ -237,7 +226,7 @@ public class PermissionServiceImpl implements PermissionService {
     public void roleEnable(UserContext ctx, String[] ids, String enable) throws Exception {
         List<RoleInfo> roleInfos = roleDao.selectObjectByIds(roleDao.getTable(), ids);
         for (RoleInfo role : roleInfos) {
-            checkPermissionByOwner(ctx, role.getProduct_code());
+            zdhPermissionService.checkAdminPermission(ctx, role.getProduct_code());
         }
         int result = roleDao.updateEnable(ids, enable);
     }
@@ -245,12 +234,12 @@ public class PermissionServiceImpl implements PermissionService {
     @Override
     public RoleInfo roleDetail(UserContext ctx, String id) throws Exception {
         RoleInfo role = roleDao.selectByPrimaryKey(id);
-        checkPermissionByOwner(ctx, role.getProduct_code());
+        zdhPermissionService.checkAdminPermission(ctx, role.getProduct_code());
         return role;
     }
 
     @Override
-    public RoleInfo roleByCode(String code, String product_code) throws Exception {
+    public RoleInfo roleByCode(UserContext ctx, String code, String product_code) throws Exception {
         RoleInfo roleInfo=new RoleInfo();
         roleInfo.setProduct_code(product_code);
         roleInfo.setCode(code);
@@ -268,7 +257,7 @@ public class PermissionServiceImpl implements PermissionService {
             throw new BizCheckException("当前仅支持_index结尾的菜单子节点生成");
         }
 
-        checkPermissionByOwner(ctx, parent.getProduct_code());
+        zdhPermissionService.checkAdminPermission(ctx, parent.getProduct_code());
 
         List<ResourceTreeInfo> list = new ArrayList<>();
         //列表资源
@@ -320,7 +309,7 @@ public class PermissionServiceImpl implements PermissionService {
     @Override
     public void jstreeAddNode(UserContext ctx, ResourceTreeInfo rti) throws Exception {
         //{ "id" : "ajson1", "parent" : "#", "text" : "Simple root node" },
-        checkAttrPermissionByProduct(ctx, rti.getProduct_code(), Const.ATTR_ACTIONS_ADD);
+        zdhPermissionService.checkAttrPermissionByProduct(ctx, rti.getProduct_code(), Const.ATTR_ACTIONS_ADD);
         //校验url是否重复
         //资源类型1:目录,2:页面,3:方法,4:接口
         if(Integer.valueOf(rti.getResource_type()) > 1 && Integer.valueOf(rti.getLevel()) > 1){
@@ -364,7 +353,7 @@ public class PermissionServiceImpl implements PermissionService {
     @Override
     public void jstreeAddRootNode(UserContext ctx, ResourceTreeInfo rti) throws Exception {
         //{ "id" : "ajson1", "parent" : "#", "text" : "Simple root node" },
-        checkAttrPermissionByProduct(ctx, rti.getProduct_code(), Const.ATTR_ACTIONS_ADD);
+        zdhPermissionService.checkAttrPermissionByProduct(ctx, rti.getProduct_code(), Const.ATTR_ACTIONS_ADD);
         //校验是否当前产品下已经存在根
         ResourceTreeInfo resourceTreeInfo=new ResourceTreeInfo();
         resourceTreeInfo.setProduct_code(rti.getProduct_code());
@@ -405,7 +394,7 @@ public class PermissionServiceImpl implements PermissionService {
     @Override
     public List<ResourceTreeInfo> jstreeNode(UserContext ctx, String product_code) throws Exception {
         //{ "id" : "ajson1", "parent" : "#", "text" : "Simple root node" },
-        checkAttrPermissionByProduct(ctx, product_code, Const.ATTR_ACTIONS_SELECT);
+        zdhPermissionService.checkAttrPermissionByProduct(ctx, product_code, Const.ATTR_ACTIONS_SELECT);
 
         Example example=new Example(ResourceTreeInfo.class);
         Example.Criteria criteria=example.createCriteria();
@@ -420,14 +409,14 @@ public class PermissionServiceImpl implements PermissionService {
     public ResourceTreeInfo jstreeGetNode(UserContext ctx, String id) throws Exception {
         //{ "id" : "ajson1", "parent" : "#", "text" : "Simple root node" },
         ResourceTreeInfo resourceTreeInfo = resourceTreeMapper.selectByPrimaryKey(id);
-        checkAttrPermissionByProduct(ctx, resourceTreeInfo.getProduct_code(), Const.ATTR_ACTIONS_SELECT);
+        zdhPermissionService.checkAttrPermissionByProduct(ctx, resourceTreeInfo.getProduct_code(), Const.ATTR_ACTIONS_SELECT);
         return resourceTreeInfo;
     }
 
     @Override
     public void jstreeUpdateNode(UserContext ctx, ResourceTreeInfo rti) throws Exception {
         //{ "id" : "ajson1", "parent" : "#", "text" : "Simple root node" },
-        checkAttrPermissionByProduct(ctx, rti.getProduct_code(), Const.ATTR_ACTIONS_EDIT);
+        zdhPermissionService.checkAttrPermissionByProduct(ctx, rti.getProduct_code(), Const.ATTR_ACTIONS_EDIT);
         //校验是否根节点
         //校验url是否重复
         //资源类型1:目录,2:页面,3:方法,4:接口
@@ -480,7 +469,7 @@ public class PermissionServiceImpl implements PermissionService {
     public void jstreeUpdateParent(UserContext ctx, String id, String parent_id, String level) throws Exception {
         //{ "id" : "ajson1", "parent" : "#", "text" : "Simple root node" },
         ResourceTreeInfo rti = resourceTreeMapper.selectByPrimaryKey(id);
-        checkAttrPermissionByProduct(ctx, rti.getProduct_code(), Const.ATTR_ACTIONS_SELECT);
+        zdhPermissionService.checkAttrPermissionByProduct(ctx, rti.getProduct_code(), Const.ATTR_ACTIONS_EDIT);
         resourceTreeMapper.updateParentById(id, parent_id, level);
         //递归修改层级
         update_level(id, Integer.parseInt(level));
@@ -529,7 +518,7 @@ public class PermissionServiceImpl implements PermissionService {
     @Transactional(propagation = Propagation.NESTED, rollbackFor = Exception.class)
     public void jstreeAddPermission(UserContext ctx, String id, String[] resource_id, String code, String name, String product_code) throws Exception {
         //{ "id" : "ajson1", "parent" : "#", "text" : "Simple root node" },
-        checkAttrPermissionByProduct(ctx, product_code, Const.ATTR_ACTIONS_ADD);
+        zdhPermissionService.checkAttrPermissionByProduct(ctx, product_code, Const.ATTR_ACTIONS_ADD);
         if (id.equalsIgnoreCase("-1")) {
             //检查code是否已经存在
             RoleInfo roleInfo=new RoleInfo();
@@ -578,7 +567,7 @@ public class PermissionServiceImpl implements PermissionService {
     @Override
     public List<RoleResourceInfo> jstreePermissionList(UserContext ctx, String id, String code, String product_code) throws Exception {
         //{ "id" : "ajson1", "parent" : "#", "text" : "Simple root node" },
-        checkAttrPermissionByProduct(ctx, product_code, Const.ATTR_ACTIONS_SELECT);
+        zdhPermissionService.checkAttrPermissionByProduct(ctx, product_code, Const.ATTR_ACTIONS_SELECT);
         List<RoleResourceInfo> uris = new ArrayList<>();
 
         uris = resourceTreeMapper.selectByRoleCode(code, product_code);
@@ -834,7 +823,7 @@ public class PermissionServiceImpl implements PermissionService {
 
     @Override
     public PageResult<List<UserGroupInfo>> userGroupList2(UserContext ctx, String product_code, String group_context, int limit, int offset) throws Exception {
-        checkPermissionByOwner(ctx, product_code);
+        zdhPermissionService.checkAdminPermission(ctx, product_code);
 
         Example example=new Example(UserGroupInfo.class);
         Example.Criteria criteria = example.createCriteria();
@@ -861,7 +850,7 @@ public class PermissionServiceImpl implements PermissionService {
     @Override
     public UserGroupInfo userGroupDetail(UserContext ctx, String id) throws Exception {
         UserGroupInfo userGroupInfo = userGroupMapper.selectByPrimaryKey(id);
-        checkPermissionByOwner(ctx, userGroupInfo.getProduct_code());
+        zdhPermissionService.checkAdminPermission(ctx, userGroupInfo.getProduct_code());
         return userGroupInfo;
     }
 
@@ -952,83 +941,6 @@ public class PermissionServiceImpl implements PermissionService {
             }
         }
         return permissionRuleList;
-    }
-
-    /**
-     * 当前登录用户操作产品权限(仅产品管理员)
-     * @param ctx 用户上下文
-     * @param product_code
-     * @return
-     */
-    private void checkPermissionByOwner(UserContext ctx, String product_code) throws Exception {
-        boolean isPermission = checkPermission(ctx, product_code);
-        if(!isPermission){
-            throw new Exception("产品code: "+product_code+" ,无权限");
-        }
-    }
-
-    /**
-     * 用户操作产品权限(仅产品管理员)
-     * @param ctx 用户上下文
-     * @param product_code
-     * @return
-     */
-    private boolean checkPermission(UserContext ctx, String product_code){
-        try{
-
-            if(StringUtils.isEmpty(product_code) || StringUtils.isEmpty(ctx.getOwner())){
-                throw new Exception("产品code或者用户账号为空");
-            }
-
-            Example example=new Example(ProductTagInfo.class);
-            Example.Criteria criteria=example.createCriteria();
-            criteria.andEqualTo("is_delete", Const.NOT_DELETE);
-            criteria.andCondition("find_in_set('"+ctx.getOwner()+"', product_admin)");
-            criteria.andEqualTo("product_code", product_code);
-            int count = productTagMapper.selectCountByExample(example);
-
-            if(count != 1){
-                return false;
-            }
-            return true;
-        }catch (Exception e){
-            LogUtil.error(this.getClass(), e);
-        }
-
-        return false;
-    }
-
-    /**
-     * 通过指定产品校验是否有对应(增,删,改,查)权限
-     * @param ctx 用户上下文
-     * @param product_code
-     * @param actions
-     * @throws Exception
-     */
-    private void checkAttrPermissionByProduct(UserContext ctx, String product_code, String[] actions) throws Exception {
-        if(StringUtils.isEmpty(product_code)){
-            throw new Exception("产品code为空");
-        }
-        Map<String, List<String>> dims = zdhPermissionService.dynamicPermissionByProductAndGroup(ctx);
-        if(!dims.get("product_codes").contains(product_code)){
-            throw new Exception("无产品权限,产品code: "+product_code);
-        }
-
-
-        //检查是否有维度对应自定义权限(增,删,改,审批等)
-        Map<String, Map<String, String>> dim_product_attrs = zdhPermissionService.get_dim_value_attr_by_user_account(ctx.getProductCode(),ctx.getOwner(),ctx.getUserGroup(), "dim_product");
-        for (String action: actions){
-            if(action.equalsIgnoreCase("select")){
-                continue;
-            }
-            if(!dim_product_attrs.containsKey(product_code)){
-                throw new Exception("无归属产品权限,归属产品code: "+product_code);
-            }
-            if(!dim_product_attrs.get(product_code).containsKey(action) || !dim_product_attrs.get(product_code).get(action).equalsIgnoreCase("true")){
-                throw new Exception("归属产品code: "+product_code+", 无"+action+"权限");
-            }
-        }
-
     }
 
     /**

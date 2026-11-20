@@ -32,8 +32,6 @@ import java.util.concurrent.TimeUnit;
 @Service
 public class PluginServiceImpl implements PluginService {
 
-    private String ZDH_PERMISSION_PRODUCT_DIM_GROUP_SELECT="zdh_permission_product_dim_group_select";
-
     /**
      * 数据权限过滤:无权限时用于占位过滤的值(不存在的维度值,保证查询结果为空)
      */
@@ -50,7 +48,7 @@ public class PluginServiceImpl implements PluginService {
         Example.Criteria criteria=example.createCriteria();
         criteria.andEqualTo("is_delete", Const.NOT_DELETE);
         //动态增加数据权限控制
-        dynamicPermissionByProductAndGroup(ctx, criteria);
+        zdhPermissionService.dynamicPermissionByProductAndDimGroup(ctx, criteria);
 
         if(!StringUtils.isEmpty(product_code)){
             criteria.andEqualTo("product_code", product_code);
@@ -76,7 +74,7 @@ public class PluginServiceImpl implements PluginService {
     @Override
     public PluginInfo selectById(UserContext ctx, String id) throws Exception {
         PluginInfo pluginInfo = pluginMapper.selectByPrimaryKey(id);
-        checkPermissionByProduct(ctx, pluginInfo.getProduct_code());
+        zdhPermissionService.checkAttrPermissionByProduct(ctx, pluginInfo.getProduct_code(), Const.ATTR_ACTIONS_SELECT);
         return pluginInfo;
     }
 
@@ -86,7 +84,7 @@ public class PluginServiceImpl implements PluginService {
         PluginInfo pluginInfo = new PluginInfo();
         pluginInfo.setPlugin_code(plugin_code);
         pluginInfo = pluginMapper.selectOne(pluginInfo);
-        checkPermissionByProduct(ctx, pluginInfo.getProduct_code());
+        zdhPermissionService.checkAttrPermissionByProduct(ctx, pluginInfo.getProduct_code(), Const.ATTR_ACTIONS_SELECT);
         return pluginInfo;
     }
 
@@ -169,67 +167,6 @@ public class PluginServiceImpl implements PluginService {
     public int delete(UserContext ctx, String[] ids) throws Exception {
         zdhPermissionService.checkAttrPermissionByIds(ctx, pluginMapper, pluginMapper.getTable(), ids, Const.ATTR_ACTIONS_DEL);
         return pluginMapper.deleteLogicByIds(pluginMapper.getTable(),ids, new Timestamp(System.currentTimeMillis()));
-    }
-
-    /**
-     * 通过归属产品+归属组双重控制数据权限
-     *
-     * 对于查询权限,支持外部归属组控制,需要单独配置dim_group_select维度信息
-     *
-     * @param ctx 用户上下文
-     * @param criteria
-     * @throws Exception
-     */
-    private void dynamicPermissionByProductAndGroup(UserContext ctx, Example.Criteria criteria) throws Exception {
-        Map<String,List<String>> dimMap = new HashMap<>();
-        String cacheKey = ZDH_PERMISSION_PRODUCT_DIM_GROUP_SELECT+"-"+ctx.getOwner();
-        //检查缓存
-        String cache = getCache(cacheKey);
-        if(!StringUtils.isEmpty(cache)){
-            dimMap = JsonUtil.toJavaObj(cache, new TypeReference<Map<String,List<String>>>(){});
-            criteria.andIn("dim_group", dimMap.getOrDefault("dim_groups", Lists.newArrayList(PERM_FILTER_NONE)));
-            criteria.andIn("product_code", dimMap.getOrDefault("product_codes", Lists.newArrayList(PERM_FILTER_NONE)));
-            return;
-        }
-
-        //查询用户是否有所在组
-        UserAndGroupPermissionDimensionValueInfo dim_permission = zdhPermissionService.get_dim_permission(ctx.getProductCode(), ctx.getOwner(), ctx.getUserGroup());
-
-        List<String> dim_groups = dim_permission.getDim_groups();
-
-        if(dim_groups != null && dim_groups.size() == 0){
-            dim_groups.add(PERM_FILTER_NONE);
-        }
-
-        List<String> dim_products = dim_permission.getDim_products();
-
-        if(dim_products != null && dim_products.size() == 0){
-            dim_products.add(PERM_FILTER_NONE);
-        }
-
-
-        dimMap.put("dim_groups", dim_groups);
-        dimMap.put("product_codes", dim_products);
-
-        setCache(cacheKey, JsonUtil.formatJsonString(dimMap));
-        criteria.andIn("dim_group", dim_groups);
-        criteria.andIn("product_code", dim_products);
-    }
-
-    /**
-     * 通过产品校验权限
-     * @param ctx 用户上下文
-     * @param product_code
-     * @throws Exception
-     */
-    private void checkPermissionByProduct(UserContext ctx, String product_code) throws Exception {
-        if(StringUtils.isEmpty(product_code)){
-            throw new Exception("产品code为空");
-        }
-        Map<String, List<String>> dims = zdhPermissionService.dynamicPermissionByProductAndGroup(ctx);
-        if(!dims.get("product_codes").contains(product_code)){
-            throw new Exception("无产品权限,产品code: "+product_code);
-        }
     }
 
     /**

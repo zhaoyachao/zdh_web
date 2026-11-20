@@ -48,7 +48,8 @@ public class CustomerManagerServiceImpl implements CustomerManagerService {
         Example example=new Example(CustomerManagerInfo.class);
         Example.Criteria criteria=example.createCriteria();
         criteria.andEqualTo("is_delete", Const.NOT_DELETE);
-        dynamicPermissionByProduct(ctx, criteria);
+
+        zdhPermissionService.dynamicPermissionByProduct(ctx, criteria);
 
         if(!StringUtils.isEmpty(product_code)){
             criteria.andEqualTo("product_code", product_code);
@@ -75,7 +76,7 @@ public class CustomerManagerServiceImpl implements CustomerManagerService {
         Example.Criteria criteria=example.createCriteria();
         criteria.andEqualTo("is_delete", Const.NOT_DELETE);
 
-        dynamicPermissionByProduct(ctx, criteria);
+        zdhPermissionService.dynamicPermissionByProduct(ctx, criteria);
 
         if(!StringUtils.isEmpty(product_code)){
             criteria.andEqualTo("product_code", product_code);
@@ -104,7 +105,7 @@ public class CustomerManagerServiceImpl implements CustomerManagerService {
     @Override
     public CustomerManagerInfo selectById(UserContext ctx, String id) throws Exception {
         CustomerManagerInfo customerManagerInfo = customerManagerMapper.selectByPrimaryKey(id);
-        checkAttrPermissionByProduct(ctx, customerManagerInfo.getProduct_code(), Const.ATTR_ACTIONS_SELECT);
+        zdhPermissionService.checkAttrPermissionByProduct(ctx, customerManagerInfo.getProduct_code(), Const.ATTR_ACTIONS_SELECT);
         return customerManagerInfo;
     }
 
@@ -114,8 +115,8 @@ public class CustomerManagerServiceImpl implements CustomerManagerService {
 
         CustomerManagerInfo oldCustomerManagerInfo = customerManagerMapper.selectByPrimaryKey(customerManagerInfo.getId());
 
-        checkAttrPermissionByProduct(ctx, customerManagerInfo.getProduct_code(), Const.ATTR_ACTIONS_EDIT);
-        checkAttrPermissionByProduct(ctx, oldCustomerManagerInfo.getProduct_code(), Const.ATTR_ACTIONS_EDIT);
+        zdhPermissionService.checkAttrPermissionByProduct(ctx, customerManagerInfo.getProduct_code(), Const.ATTR_ACTIONS_EDIT);
+        zdhPermissionService.checkAttrPermissionByProduct(ctx, oldCustomerManagerInfo.getProduct_code(), Const.ATTR_ACTIONS_EDIT);
 
 
         customerManagerInfo.setCreate_time(oldCustomerManagerInfo.getCreate_time());
@@ -136,7 +137,7 @@ public class CustomerManagerServiceImpl implements CustomerManagerService {
         customerManagerInfo.setCreate_time(new Timestamp(System.currentTimeMillis()));
         customerManagerInfo.setUpdate_time(new Timestamp(System.currentTimeMillis()));
 
-        checkAttrPermissionByProduct(ctx, customerManagerInfo.getProduct_code(), Const.ATTR_ACTIONS_ADD);
+        zdhPermissionService.checkAttrPermissionByProduct(ctx, customerManagerInfo.getProduct_code(), Const.ATTR_ACTIONS_ADD);
         customerManagerMapper.insertSelective(customerManagerInfo);
         return customerManagerInfo;
     }
@@ -152,7 +153,7 @@ public class CustomerManagerServiceImpl implements CustomerManagerService {
     @Override
     public CustomerManagerInfo batchAdd(UserContext ctx, String product_code, MultipartFile jar_files) throws Exception {
 
-        checkAttrPermissionByProduct(ctx, product_code, Const.ATTR_ACTIONS_ADD);
+        zdhPermissionService.checkAttrPermissionByProduct(ctx, product_code, Const.ATTR_ACTIONS_ADD);
         List<String> cols = Lists.newArrayList("uid", "uid_type", "source", "param_code", "param_context", "param_type", "param_value", "param_return_type");
         List<Map<String, Object>> maps = ResoveExcel.importExcel(jar_files, cols);
         CustomerManagerInfo customerManagerInfo = new CustomerManagerInfo();
@@ -255,56 +256,5 @@ public class CustomerManagerServiceImpl implements CustomerManagerService {
      */
     private String getLikeCondition(String condition){
         return "%"+condition+"%";
-    }
-
-    /**
-     * 通过归属产品控制数据权限(product_code in 可见产品集合)
-     * @param ctx 用户上下文
-     * @param criteria
-     * @throws Exception
-     */
-    private void dynamicPermissionByProduct(UserContext ctx, Example.Criteria criteria) throws Exception {
-
-        //根据账号,查询归属产品
-        UserAndGroupPermissionDimensionValueInfo dim_permission = zdhPermissionService.get_dim_permission(ctx.getProductCode(), ctx.getOwner(), ctx.getUserGroup());
-
-        List<String> dim_products = dim_permission.getDim_products();
-        if(dim_products != null && dim_products.size() == 0){
-            dim_products.add(PERM_FILTER_NONE);
-        }
-        criteria.andIn("product_code", dim_products);
-    }
-
-    /**
-     * 通过指定产品校验是否有对应(增,删,改,查)权限
-     * @param ctx 用户上下文
-     * @param product_code
-     * @param actions
-     * @throws Exception
-     */
-    private void checkAttrPermissionByProduct(UserContext ctx, String product_code, String[] actions) throws Exception {
-        if(StringUtils.isEmpty(product_code)){
-            throw new Exception("产品code为空");
-        }
-        Map<String, List<String>> dims = zdhPermissionService.dynamicPermissionByProductAndGroup(ctx);
-        if(!dims.get("product_codes").contains(product_code)){
-            throw new Exception("无产品权限,产品code: "+product_code);
-        }
-
-
-        //检查是否有维度对应自定义权限(增,删,改,审批等)
-        Map<String, Map<String, String>> dim_product_attrs = zdhPermissionService.get_dim_value_attr_by_user_account(ctx.getProductCode(),ctx.getOwner(),ctx.getUserGroup(), "dim_product");
-        for (String action: actions){
-            if(action.equalsIgnoreCase("select")){
-                continue;
-            }
-            if(!dim_product_attrs.containsKey(product_code)){
-                throw new Exception("无归属产品权限,归属产品code: "+product_code);
-            }
-            if(!dim_product_attrs.get(product_code).containsKey(action) || !dim_product_attrs.get(product_code).get(action).equalsIgnoreCase("true")){
-                throw new Exception("归属产品code: "+product_code+", 无"+action+"权限");
-            }
-        }
-
     }
 }

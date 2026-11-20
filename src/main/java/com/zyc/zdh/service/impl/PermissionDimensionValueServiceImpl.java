@@ -2,14 +2,11 @@ package com.zyc.zdh.service.impl;
 
 import com.zyc.zdh.context.UserContext;
 import com.zyc.zdh.dao.primary.PermissionDimensionValueMapper;
-import com.zyc.zdh.dao.primary.ProductTagMapper;
 import com.zyc.zdh.entity.PermissionDimensionValueInfo;
 import com.zyc.zdh.entity.PermissionDimensionValueNodeInfo;
-import com.zyc.zdh.entity.ProductTagInfo;
 import com.zyc.zdh.service.PermissionDimensionValueService;
+import com.zyc.zdh.service.ZdhPermissionService;
 import com.zyc.zdh.util.Const;
-import com.zyc.zdh.util.LogUtil;
-import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
@@ -29,11 +26,11 @@ public class PermissionDimensionValueServiceImpl implements PermissionDimensionV
     @Autowired
     private PermissionDimensionValueMapper permissionDimensionValueMapper;
     @Autowired
-    private ProductTagMapper productTagMapper;
+    private ZdhPermissionService zdhPermissionService;
 
     @Override
     public List<PermissionDimensionValueNodeInfo> nodeList(UserContext ctx, String product_code, String dim_code) throws Exception {
-        checkPermissionByOwner(ctx, product_code);
+        zdhPermissionService.checkAdminPermission(ctx, product_code);
 
         Example example=new Example(PermissionDimensionValueInfo.class);
         Example.Criteria criteria=example.createCriteria();
@@ -52,7 +49,7 @@ public class PermissionDimensionValueServiceImpl implements PermissionDimensionV
 
     @Override
     public List<PermissionDimensionValueInfo> list(UserContext ctx, String product_code, String dim_code) throws Exception {
-        checkPermissionByOwner(ctx, product_code);
+        zdhPermissionService.checkAdminPermission(ctx, product_code);
 
         Example example=new Example(PermissionDimensionValueInfo.class);
         Example.Criteria criteria=example.createCriteria();
@@ -67,7 +64,7 @@ public class PermissionDimensionValueServiceImpl implements PermissionDimensionV
 
     @Override
     public PermissionDimensionValueInfo detailByCode(UserContext ctx, String product_code, String dim_code, String dim_value_code) throws Exception {
-        checkPermissionByOwner(ctx, product_code);
+        zdhPermissionService.checkAdminPermission(ctx, product_code);
 
         PermissionDimensionValueInfo permissionDimensionValueInfo=new PermissionDimensionValueInfo();
         permissionDimensionValueInfo.setProduct_code(product_code);
@@ -81,16 +78,16 @@ public class PermissionDimensionValueServiceImpl implements PermissionDimensionV
     @Override
     public PermissionDimensionValueInfo detail(UserContext ctx, String id) throws Exception {
         PermissionDimensionValueInfo permissionDimensionValueInfo = permissionDimensionValueMapper.selectByPrimaryKey(id);
-        checkPermissionByOwner(ctx, permissionDimensionValueInfo.getProduct_code());
+        zdhPermissionService.checkAdminPermission(ctx, permissionDimensionValueInfo.getProduct_code());
         return permissionDimensionValueInfo;
     }
 
     @Override
     @Transactional(propagation = Propagation.NESTED, rollbackFor = Exception.class)
     public PermissionDimensionValueInfo update(UserContext ctx, PermissionDimensionValueInfo permissionDimensionValueInfo) throws Exception {
-        checkPermissionByOwner(ctx, permissionDimensionValueInfo.getProduct_code());
+        zdhPermissionService.checkAdminPermission(ctx, permissionDimensionValueInfo.getProduct_code());
         PermissionDimensionValueInfo oldPermissionDimensionValueInfo = permissionDimensionValueMapper.selectByPrimaryKey(permissionDimensionValueInfo.getId());
-        checkPermissionByOwner(ctx, oldPermissionDimensionValueInfo.getProduct_code());
+        zdhPermissionService.checkAdminPermission(ctx, oldPermissionDimensionValueInfo.getProduct_code());
 
         oldPermissionDimensionValueInfo.setUpdate_time(new Timestamp(System.currentTimeMillis()));
         oldPermissionDimensionValueInfo.setIs_delete(Const.NOT_DELETE);
@@ -103,7 +100,8 @@ public class PermissionDimensionValueServiceImpl implements PermissionDimensionV
     @Transactional(propagation = Propagation.NESTED, rollbackFor = Exception.class)
     public PermissionDimensionValueInfo updateParent(UserContext ctx, PermissionDimensionValueInfo permissionDimensionValueInfo) throws Exception {
         PermissionDimensionValueInfo oldPermissionDimensionValueInfo = permissionDimensionValueMapper.selectByPrimaryKey(permissionDimensionValueInfo.getId());
-        checkPermissionByOwner(ctx, oldPermissionDimensionValueInfo.getProduct_code());
+        zdhPermissionService.checkAdminPermission(ctx, oldPermissionDimensionValueInfo.getProduct_code());
+        zdhPermissionService.checkAdminPermission(ctx, permissionDimensionValueInfo.getProduct_code());
 
         oldPermissionDimensionValueInfo.setDim_value_name(permissionDimensionValueInfo.getDim_value_name());
         oldPermissionDimensionValueInfo.setUpdate_time(new Timestamp(System.currentTimeMillis()));
@@ -117,7 +115,7 @@ public class PermissionDimensionValueServiceImpl implements PermissionDimensionV
     @Override
     @Transactional(propagation = Propagation.NESTED, rollbackFor = Exception.class)
     public PermissionDimensionValueInfo add(UserContext ctx, PermissionDimensionValueInfo permissionDimensionValueInfo) throws Exception {
-        checkPermissionByOwner(ctx, permissionDimensionValueInfo.getProduct_code());
+        zdhPermissionService.checkAdminPermission(ctx, permissionDimensionValueInfo.getProduct_code());
 
         permissionDimensionValueInfo.setId(null);
         permissionDimensionValueInfo.setOwner(ctx.getOwner());
@@ -134,54 +132,9 @@ public class PermissionDimensionValueServiceImpl implements PermissionDimensionV
         List<PermissionDimensionValueInfo> permissionDimensionValueInfos = permissionDimensionValueMapper.selectObjectByIds(permissionDimensionValueMapper.getTable(), new String[]{id});
         if(permissionDimensionValueInfos != null){
             for (PermissionDimensionValueInfo permissionDimensionValueInfo: permissionDimensionValueInfos){
-                checkPermissionByOwner(ctx, permissionDimensionValueInfo.getProduct_code());
+                zdhPermissionService.checkAdminPermission(ctx, permissionDimensionValueInfo.getProduct_code());
             }
         }
         permissionDimensionValueMapper.deleteLogicByIds(permissionDimensionValueMapper.getTable(),new String[]{id}, new Timestamp(System.currentTimeMillis()));
-    }
-
-    /**
-     * 当前登录用户操作产品权限(仅产品管理员)
-     * @param ctx 用户上下文
-     * @param product_code
-     * @return
-     */
-    private void checkPermissionByOwner(UserContext ctx, String product_code) throws Exception {
-        boolean isPermission = checkPermission(ctx, product_code);
-        if(!isPermission){
-            throw new Exception("产品code: "+product_code+" ,无权限");
-        }
-    }
-
-    /**
-     * 用户操作产品权限(仅产品管理员)
-     * @param ctx 用户上下文
-     * @param product_code
-     * @param owner
-     * @return
-     */
-    private boolean checkPermission(UserContext ctx, String product_code){
-        try{
-
-            if(StringUtils.isEmpty(product_code) || StringUtils.isEmpty(ctx.getOwner())){
-                throw new Exception("产品code或者用户账号为空");
-            }
-
-            Example example=new Example(ProductTagInfo.class);
-            Example.Criteria criteria=example.createCriteria();
-            criteria.andEqualTo("is_delete", Const.NOT_DELETE);
-            criteria.andCondition("find_in_set('"+ctx.getOwner()+"', product_admin)");
-            criteria.andEqualTo("product_code", product_code);
-            int count = productTagMapper.selectCountByExample(example);
-
-            if(count != 1){
-                return false;
-            }
-            return true;
-        }catch (Exception e){
-            LogUtil.error(this.getClass(), e);
-        }
-
-        return false;
     }
 }

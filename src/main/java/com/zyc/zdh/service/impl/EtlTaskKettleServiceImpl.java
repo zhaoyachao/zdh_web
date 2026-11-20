@@ -1,7 +1,6 @@
 package com.zyc.zdh.service.impl;
 
 import com.alibaba.druid.util.JdbcUtils;
-import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.zyc.zdh.context.UserContext;
 import com.zyc.zdh.dao.primary.DataSourcesMapper;
@@ -53,7 +52,8 @@ public class EtlTaskKettleServiceImpl implements EtlTaskKettleService {
         Example example = new Example(EtlTaskKettleInfo.class);
         Example.Criteria criteria = example.createCriteria();
         criteria.andEqualTo("is_delete", Const.NOT_DELETE);
-        applyPermissionFilter(ctx, criteria);
+
+        zdhPermissionService.dynamicPermissionByProductAndDimGroup(ctx, criteria);
 
         if (!StringUtils.isEmpty(product_code)) {
             criteria.andEqualTo("product_code", product_code);
@@ -82,7 +82,7 @@ public class EtlTaskKettleServiceImpl implements EtlTaskKettleService {
         Example.Criteria criteria = example.createCriteria();
         criteria.andEqualTo("is_delete", Const.NOT_DELETE);
 
-        applyPermissionFilter(ctx, criteria);
+        zdhPermissionService.dynamicPermissionByProductAndDimGroup(ctx, criteria);
 
         if (!StringUtils.isEmpty(product_code)) {
             criteria.andEqualTo("product_code", product_code);
@@ -200,15 +200,6 @@ public class EtlTaskKettleServiceImpl implements EtlTaskKettleService {
         }).collect(Collectors.toList());
 
         return collect;
-    }
-
-    /**
-     * 通过归属产品+归属组双重控制数据权限, 并入查询条件
-     */
-    private void applyPermissionFilter(UserContext ctx, Example.Criteria criteria) throws Exception {
-        Map<String, List<String>> dimMap = zdhPermissionService.dynamicPermissionByProductAndGroup(ctx);
-        criteria.andIn("dim_group", dimMap.getOrDefault("dim_groups", Lists.newArrayList(PERM_FILTER_NONE)));
-        criteria.andIn("product_code", dimMap.getOrDefault("product_codes", Lists.newArrayList(PERM_FILTER_NONE)));
     }
 
     private static Map<String, String> parseQuery(String query) {

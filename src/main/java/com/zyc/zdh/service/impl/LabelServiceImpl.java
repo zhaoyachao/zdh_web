@@ -47,7 +47,7 @@ public class LabelServiceImpl implements LabelService {
         criteria.andEqualTo("is_delete", Const.NOT_DELETE);
 
         //动态增加数据权限控制
-        dynamicPermissionByProduct(ctx, criteria);
+        zdhPermissionService.dynamicPermissionByProduct(ctx, criteria);
 
         if(!StringUtils.isEmpty(product_code)){
             criteria.andEqualTo("product_code", product_code);
@@ -74,7 +74,7 @@ public class LabelServiceImpl implements LabelService {
     @Override
     public LabelInfo selectById(UserContext ctx, String id) throws Exception {
         LabelInfo labelInfo = labelMapper.selectByPrimaryKey(id);
-        checkPermissionByProduct(ctx, labelInfo.getProduct_code());
+        zdhPermissionService.checkAttrPermissionByProduct(ctx, labelInfo.getProduct_code(), Const.ATTR_ACTIONS_SELECT);
         return labelInfo;
     }
 
@@ -90,7 +90,7 @@ public class LabelServiceImpl implements LabelService {
         if(labelInfos != null ){
             labelInfo = labelInfos.get(0);
         }
-        checkPermissionByProduct(ctx, labelInfo.getProduct_code());
+        zdhPermissionService.checkAttrPermissionByProduct(ctx, labelInfo.getProduct_code(), Const.ATTR_ACTIONS_SELECT);
         return labelInfo;
     }
 
@@ -128,8 +128,8 @@ public class LabelServiceImpl implements LabelService {
 
         LabelInfo oldLabelInfo = labelMapper.selectByPrimaryKey(labelInfo.getId());
 
-        checkPermissionByProduct(ctx, labelInfo.getProduct_code());
-        checkPermissionByProduct(ctx, oldLabelInfo.getProduct_code());
+        zdhPermissionService.checkAttrPermissionByProduct(ctx, labelInfo.getProduct_code(), Const.ATTR_ACTIONS_EDIT);
+        zdhPermissionService.checkAttrPermissionByProduct(ctx, oldLabelInfo.getProduct_code(), Const.ATTR_ACTIONS_EDIT);
 
         labelInfo.setParam_json(JsonUtil.formatJsonString(jsonArray));
         labelInfo.setOwner(oldLabelInfo.getOwner());
@@ -186,7 +186,7 @@ public class LabelServiceImpl implements LabelService {
         labelInfo.setUpdate_time(new Timestamp(System.currentTimeMillis()));
         labelInfo.setStatus(Const.STATUS_NOT_PUB);
 
-        checkPermissionByProduct(ctx, labelInfo.getProduct_code());
+        zdhPermissionService.checkAttrPermissionByProduct(ctx, labelInfo.getProduct_code(), Const.ATTR_ACTIONS_ADD);
 
         return labelMapper.insertSelective(labelInfo);
     }
@@ -204,6 +204,7 @@ public class LabelServiceImpl implements LabelService {
         LabelInfo labelInfo = labelMapper.selectByPrimaryKey(id);
         labelInfo.setStatus(labelInfo.getStatus().equalsIgnoreCase("2")?"1":"2");
         labelInfo.setUpdate_time(new Timestamp(System.currentTimeMillis()));
+        zdhPermissionService.checkAttrPermissionByProduct(ctx, labelInfo.getProduct_code(), Const.ATTR_ACTIONS_EDIT);
         return labelMapper.updateByPrimaryKeySelective(labelInfo);
     }
 
@@ -236,7 +237,7 @@ public class LabelServiceImpl implements LabelService {
             }
         }
 
-        checkPermissionByProduct(ctx, labelInfo.getProduct_code());
+        zdhPermissionService.checkAttrPermissionByProduct(ctx, labelInfo.getProduct_code(), Const.ATTR_ACTIONS_EDIT);
 
         String variable_uid=labelInfo.getProduct_code()+"_tag_"+uid;
 
@@ -258,40 +259,6 @@ public class LabelServiceImpl implements LabelService {
         }
 
         throw new Exception(resp.getOrDefault("msg", "未知原因").toString());
-    }
-
-    /**
-     * 通过归属产品控制数据权限
-     * @param ctx 用户上下文
-     * @param criteria
-     * @throws Exception
-     */
-    private void dynamicPermissionByProduct(UserContext ctx, Example.Criteria criteria) throws Exception {
-
-        //根据账号,查询归属产品
-        UserAndGroupPermissionDimensionValueInfo dim_permission = zdhPermissionService.get_dim_permission(ctx.getProductCode(), ctx.getOwner(), ctx.getUserGroup());
-
-        List<String> dim_products = dim_permission.getDim_products();
-        if(dim_products != null && dim_products.size() == 0){
-            dim_products.add(PERM_FILTER_NONE);
-        }
-        criteria.andIn("product_code", dim_products);
-    }
-
-    /**
-     * 通过产品校验权限
-     * @param ctx 用户上下文
-     * @param product_code
-     * @throws Exception
-     */
-    private void checkPermissionByProduct(UserContext ctx, String product_code) throws Exception {
-        if(StringUtils.isEmpty(product_code)){
-            throw new Exception("产品code为空");
-        }
-        Map<String, List<String>> dims = zdhPermissionService.dynamicPermissionByProductAndGroup(ctx);
-        if(!dims.get("product_codes").contains(product_code)){
-            throw new Exception("无产品权限,产品code: "+product_code);
-        }
     }
 
     /**

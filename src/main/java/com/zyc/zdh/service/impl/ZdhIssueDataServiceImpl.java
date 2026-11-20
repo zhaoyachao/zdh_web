@@ -58,7 +58,7 @@ public class ZdhIssueDataServiceImpl implements ZdhIssueDataService {
     @Override
     public IssueDataInfo dataWareHouseDetail(UserContext ctx, String id) throws Exception {
         IssueDataInfo idi = issueDataMapper.selectById(id);
-        checkAttrPermissionByProduct(ctx, idi.getProduct_code(), Const.ATTR_ACTIONS_SELECT);
+        zdhPermissionService.checkAttrPermissionByProduct(ctx, idi.getProduct_code(), Const.ATTR_ACTIONS_SELECT);
         return idi;
     }
 
@@ -208,7 +208,7 @@ public class ZdhIssueDataServiceImpl implements ZdhIssueDataService {
             return ReturnInfo.build(RETURN_CODE.FAIL.getCode(), "申请数据产品code必须和发布数据一致", null);
         }
 
-        checkPermissionByProductAndDimGroup(ctx, product_code, dim_group);
+        zdhPermissionService.checkAttrPermissionByProductAndDimGroup(ctx, product_code, dim_group, Const.ATTR_ACTIONS_EDIT);
 
         //判断是否已经申请过
         Example example1 = new Example(ApplyInfo.class);
@@ -349,52 +349,6 @@ public class ZdhIssueDataServiceImpl implements ZdhIssueDataService {
             throw new Exception(name + "参数不可为空");
         }
         return true;
-    }
-
-    /**
-     * 通过指定产品和用户组校验是否有对应权限
-     */
-    private void checkPermissionByProductAndDimGroup(UserContext ctx, String product_code, String dim_group) throws Exception {
-        if (StringUtils.isEmpty(product_code)) {
-            throw new Exception("产品code为空");
-        }
-        if (StringUtils.isEmpty(dim_group)) {
-            throw new Exception("维度-归属组为空");
-        }
-        Map<String, List<String>> dims = zdhPermissionService.dynamicPermissionByProductAndGroup(ctx);
-        if (!dims.get("product_codes").contains(product_code)) {
-            throw new Exception("无产品权限,产品code: " + product_code);
-        }
-        if (!dims.get("dim_groups").contains(dim_group)) {
-            throw new Exception("无归属组权限,归属组code: " + dim_group);
-        }
-    }
-
-    /**
-     * 通过指定产品校验是否有对应(增,删,改,查)权限
-     */
-    private void checkAttrPermissionByProduct(UserContext ctx, String product_code, String[] actions) throws Exception {
-        if (StringUtils.isEmpty(product_code)) {
-            throw new Exception("产品code为空");
-        }
-        Map<String, List<String>> dims = zdhPermissionService.dynamicPermissionByProductAndGroup(ctx);
-        if (!dims.get("product_codes").contains(product_code)) {
-            throw new Exception("无产品权限,产品code: " + product_code);
-        }
-
-        //检查是否有维度对应自定义权限(增,删,改,审批等)
-        Map<String, Map<String, String>> dim_product_attrs = zdhPermissionService.get_dim_value_attr_by_user_account(ctx.getProductCode(), ctx.getOwner(), ctx.getUserGroup(), "dim_product");
-        for (String action : actions) {
-            if (action.equalsIgnoreCase("select")) {
-                continue;
-            }
-            if (!dim_product_attrs.containsKey(product_code)) {
-                throw new Exception("无归属产品权限,归属产品code: " + product_code);
-            }
-            if (!dim_product_attrs.get(product_code).containsKey(action) || !dim_product_attrs.get(product_code).get(action).equalsIgnoreCase("true")) {
-                throw new Exception("归属产品code: " + product_code + ", 无" + action + "权限");
-            }
-        }
     }
 
     /**

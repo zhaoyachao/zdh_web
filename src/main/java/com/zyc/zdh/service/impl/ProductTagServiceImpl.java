@@ -22,6 +22,7 @@ import com.zyc.zdh.entity.RoleInfo;
 import com.zyc.zdh.entity.RoleResourceInfo;
 import com.zyc.zdh.job.SnowflakeIdWorker;
 import com.zyc.zdh.service.ProductTagService;
+import com.zyc.zdh.service.ZdhPermissionService;
 import com.zyc.zdh.util.ConfigUtil;
 import com.zyc.zdh.util.Const;
 import com.zyc.zdh.util.JsonUtil;
@@ -70,6 +71,8 @@ public class ProductTagServiceImpl implements ProductTagService {
     private BpmDefinitionMapper bpmDefinitionMapper;
     @Autowired
     private BpmNodeConfigMapper bpmNodeConfigMapper;
+    @Autowired
+    private ZdhPermissionService zdhPermissionService;
 
     @Override
     public List<ProductTagInfo> selectAll(String tag_context) throws Exception {
@@ -117,7 +120,7 @@ public class ProductTagServiceImpl implements ProductTagService {
     @Override
     public ProductTagInfo selectById(UserContext ctx, String id) throws Exception {
         ProductTagInfo productTagInfo = productTagMapper.selectByPrimaryKey(id);
-        checkPermissionByOwner(ctx, productTagInfo.getProduct_code());
+        zdhPermissionService.checkAdminPermission(ctx, productTagInfo.getProduct_code());
         productTagInfo.setAk("");
         productTagInfo.setSk("");
         return productTagInfo;
@@ -127,7 +130,7 @@ public class ProductTagServiceImpl implements ProductTagService {
     @Transactional(propagation = Propagation.NESTED, rollbackFor = Exception.class)
     public int updateProduct(UserContext ctx, ProductTagInfo productTagInfo) throws Exception {
         ProductTagInfo oldProductTagInfo = productTagMapper.selectByPrimaryKey(productTagInfo.getId());
-        checkPermissionByOwner(ctx, oldProductTagInfo.getProduct_code());
+        zdhPermissionService.checkAdminPermission(ctx, oldProductTagInfo.getProduct_code());
 
         productTagInfo.setOwner(oldProductTagInfo.getOwner());
         productTagInfo.setCreate_time(oldProductTagInfo.getCreate_time());
@@ -340,7 +343,7 @@ public class ProductTagServiceImpl implements ProductTagService {
     public int deleteProducts(UserContext ctx, String[] ids) throws Exception {
         List<ProductTagInfo> productTagInfos = productTagMapper.selectObjectByIds("product_info", ids);
         for (ProductTagInfo productTagInfo : productTagInfos) {
-            checkPermissionByOwner(ctx, productTagInfo.getProduct_code());
+            zdhPermissionService.checkAdminPermission(ctx, productTagInfo.getProduct_code());
         }
         productTagMapper.deleteLogicByIds("product_info", ids, new Timestamp(System.currentTimeMillis()));
         return 1;
@@ -366,7 +369,7 @@ public class ProductTagServiceImpl implements ProductTagService {
         }
 
         // 检查权限
-        checkPermissionByOwner(ctx, targetProduct.getProduct_code());
+        zdhPermissionService.checkAdminPermission(ctx, targetProduct.getProduct_code());
 
         // 同步资源树信息
         syncResourceTreeInfo(ctx, targetProduct.getProduct_code(), sourceProduct.getProduct_code());
@@ -378,48 +381,6 @@ public class ProductTagServiceImpl implements ProductTagService {
         syncPermissionDimensionInfo(ctx, targetProduct.getProduct_code(), sourceProduct.getProduct_code());
 
         return null;
-    }
-
-    /**
-     * 当前登录用户操作产品权限(仅产品管理员)
-     * @param ctx 用户上下文
-     * @param product_code 产品code
-     */
-    private void checkPermissionByOwner(UserContext ctx, String product_code) throws Exception {
-        boolean isPermission = checkPermission(ctx, product_code);
-        if (!isPermission) {
-            throw new Exception("产品code: " + product_code + " ,无权限");
-        }
-    }
-
-    /**
-     * 用户操作产品权限(仅产品管理员)
-     * @param ctx 用户上下文
-     * @param product_code 产品code
-     * @return
-     */
-    private boolean checkPermission(UserContext ctx, String product_code) {
-        try {
-            if (StringUtils.isEmpty(product_code) || StringUtils.isEmpty(ctx.getOwner())) {
-                throw new Exception("产品code或者用户账号为空");
-            }
-
-            Example example = new Example(ProductTagInfo.class);
-            Example.Criteria criteria = example.createCriteria();
-            criteria.andEqualTo("is_delete", Const.NOT_DELETE);
-            criteria.andCondition("find_in_set('" + ctx.getOwner() + "', product_admin)");
-            criteria.andEqualTo("product_code", product_code);
-            int count = productTagMapper.selectCountByExample(example);
-
-            if (count != 1) {
-                return false;
-            }
-            return true;
-        } catch (Exception e) {
-            LogUtil.error(this.getClass(), e);
-        }
-
-        return false;
     }
 
     /**

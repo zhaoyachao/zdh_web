@@ -49,7 +49,7 @@ public class WechatMenuServiceImpl implements WechatMenuService {
         Example example=new Example(WechatMenuInfo.class);
         Example.Criteria criteria=example.createCriteria();
         criteria.andEqualTo("is_delete", Const.NOT_DELETE);
-        dynamicPermissionByProduct(ctx, criteria);
+        zdhPermissionService.dynamicPermissionByProduct(ctx, criteria);
 
         if(!StringUtils.isEmpty(product_code)){
             criteria.andEqualTo("product_code", product_code);
@@ -75,7 +75,7 @@ public class WechatMenuServiceImpl implements WechatMenuService {
         Example.Criteria criteria=example.createCriteria();
         criteria.andEqualTo("is_delete", Const.NOT_DELETE);
 
-        dynamicPermissionByProduct(ctx, criteria);
+        zdhPermissionService.dynamicPermissionByProduct(ctx, criteria);
 
         if(!StringUtils.isEmpty(product_code)){
             criteria.andEqualTo("product_code", product_code);
@@ -104,7 +104,7 @@ public class WechatMenuServiceImpl implements WechatMenuService {
     @Override
     public WechatMenuInfo detail(UserContext ctx, String id) throws Exception {
         WechatMenuInfo wechatMenuInfo = wechatMenuMapper.selectByPrimaryKey(id);
-        checkAttrPermissionByProduct(ctx, wechatMenuInfo.getProduct_code(), Const.ATTR_ACTIONS_SELECT);
+        zdhPermissionService.checkAttrPermissionByProduct(ctx, wechatMenuInfo.getProduct_code(), Const.ATTR_ACTIONS_SELECT);
         return wechatMenuInfo;
     }
 
@@ -115,7 +115,8 @@ public class WechatMenuServiceImpl implements WechatMenuService {
 
         WechatMenuInfo oldWechatMenuInfo = wechatMenuMapper.selectByPrimaryKey(id);
 
-        checkAttrPermissionByProduct(ctx, oldWechatMenuInfo.getProduct_code(), Const.ATTR_ACTIONS_EDIT);
+        zdhPermissionService.checkAttrPermissionByProduct(ctx, oldWechatMenuInfo.getProduct_code(), Const.ATTR_ACTIONS_EDIT);
+        zdhPermissionService.checkAttrPermissionByProduct(ctx, wechatMenuInfo.getProduct_code(), Const.ATTR_ACTIONS_EDIT);
 
         oldWechatMenuInfo.setMenu_name(wechatMenuInfo.getMenu_name());
         //oldWechatMenuInfo.setMenu_type(wechatMenuInfo.getMenu_type());
@@ -132,7 +133,7 @@ public class WechatMenuServiceImpl implements WechatMenuService {
     @Override
     @Transactional(propagation = Propagation.NESTED, rollbackFor = Exception.class)
     public ReturnInfo<WechatMenuInfo> add(UserContext ctx, WechatMenuInfo wechatMenuInfo) throws Exception {
-        checkAttrPermissionByProduct(ctx, wechatMenuInfo.getProduct_code(), Const.ATTR_ACTIONS_ADD);
+        zdhPermissionService.checkAttrPermissionByProduct(ctx, wechatMenuInfo.getProduct_code(), Const.ATTR_ACTIONS_ADD);
 
         WechatMenuInfo wechatMenuInfo1 = new WechatMenuInfo();
         wechatMenuInfo1.setProduct_code(wechatMenuInfo.getProduct_code());
@@ -189,7 +190,7 @@ public class WechatMenuServiceImpl implements WechatMenuService {
 
         WechatMenuInfo oldWechatMenuInfo = wechatMenuMapper.selectByPrimaryKey(id);
 
-        checkAttrPermissionByProduct(ctx, oldWechatMenuInfo.getProduct_code(), Const.ATTR_ACTIONS_EDIT);
+        zdhPermissionService.checkAttrPermissionByProduct(ctx, oldWechatMenuInfo.getProduct_code(), Const.ATTR_ACTIONS_EDIT);
 
         buttionTree.setId(SnowflakeIdWorker.getInstance().nextId()+"");
         List<WechatMenuInfo.ButtionTree> menuList = oldWechatMenuInfo.getMenu_list();
@@ -210,7 +211,7 @@ public class WechatMenuServiceImpl implements WechatMenuService {
 
         WechatMenuInfo oldWechatMenuInfo = wechatMenuMapper.selectByPrimaryKey(id);
 
-        checkAttrPermissionByProduct(ctx, oldWechatMenuInfo.getProduct_code(), Const.ATTR_ACTIONS_EDIT);
+        zdhPermissionService.checkAttrPermissionByProduct(ctx, oldWechatMenuInfo.getProduct_code(), Const.ATTR_ACTIONS_EDIT);
 
         List<WechatMenuInfo.ButtionTree> menuList = oldWechatMenuInfo.getMenu_list();
 
@@ -249,7 +250,7 @@ public class WechatMenuServiceImpl implements WechatMenuService {
 
         WechatMenuInfo oldWechatMenuInfo = wechatMenuMapper.selectByPrimaryKey(id);
 
-        checkAttrPermissionByProduct(ctx, oldWechatMenuInfo.getProduct_code(), Const.ATTR_ACTIONS_EDIT);
+        zdhPermissionService.checkAttrPermissionByProduct(ctx, oldWechatMenuInfo.getProduct_code(), Const.ATTR_ACTIONS_EDIT);
 
         List<WechatMenuInfo.ButtionTree> menuList = oldWechatMenuInfo.getMenu_list();
 
@@ -274,7 +275,7 @@ public class WechatMenuServiceImpl implements WechatMenuService {
     @Transactional(propagation = Propagation.NESTED, rollbackFor = Exception.class)
     public ReturnInfo upload(UserContext ctx, String id) throws Exception {
         WechatMenuInfo wechatMenuInfo = wechatMenuMapper.selectByPrimaryKey(id);
-        checkAttrPermissionByProduct(ctx, wechatMenuInfo.getProduct_code(), Const.ATTR_ACTIONS_EDIT);
+        zdhPermissionService.checkAttrPermissionByProduct(ctx, wechatMenuInfo.getProduct_code(), Const.ATTR_ACTIONS_EDIT);
 
         //调用pushx生成菜单
         WechatMenuResponse response = pushxWechatMenuService.createMenu(wechatMenuInfo);
@@ -292,57 +293,6 @@ public class WechatMenuServiceImpl implements WechatMenuService {
         wechatMenuMapper.updateByPrimaryKeySelective(wechatMenuInfo);
 
         return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(), "", null);
-    }
-
-    /**
-     * 通过归属产品控制数据权限
-     * @param ctx 用户上下文
-     * @param criteria
-     * @throws Exception
-     */
-    private void dynamicPermissionByProduct(UserContext ctx, Example.Criteria criteria) throws Exception {
-
-        //根据账号,查询归属产品
-        UserAndGroupPermissionDimensionValueInfo dim_permission = zdhPermissionService.get_dim_permission(ctx.getProductCode(), ctx.getOwner(), ctx.getUserGroup());
-
-        List<String> dim_products = dim_permission.getDim_products();
-        if(dim_products != null && dim_products.size() == 0){
-            dim_products.add(PERM_FILTER_NONE);
-        }
-        criteria.andIn("product_code", dim_products);
-    }
-
-    /**
-     * 通过指定产品校验是否有对应(增,删,改,查)权限
-     * @param ctx 用户上下文
-     * @param product_code
-     * @param actions
-     * @throws Exception
-     */
-    private void checkAttrPermissionByProduct(UserContext ctx, String product_code, String[] actions) throws Exception {
-        if(StringUtils.isEmpty(product_code)){
-            throw new Exception("产品code为空");
-        }
-        Map<String, List<String>> dims = zdhPermissionService.dynamicPermissionByProductAndGroup(ctx);
-        if(!dims.get("product_codes").contains(product_code)){
-            throw new Exception("无产品权限,产品code: "+product_code);
-        }
-
-
-        //检查是否有维度对应自定义权限(增,删,改,审批等)
-        Map<String, Map<String, String>> dim_product_attrs = zdhPermissionService.get_dim_value_attr_by_user_account(ctx.getProductCode(),ctx.getOwner(),ctx.getUserGroup(), "dim_product");
-        for (String action: actions){
-            if(action.equalsIgnoreCase("select")){
-                continue;
-            }
-            if(!dim_product_attrs.containsKey(product_code)){
-                throw new Exception("无归属产品权限,归属产品code: "+product_code);
-            }
-            if(!dim_product_attrs.get(product_code).containsKey(action) || !dim_product_attrs.get(product_code).get(action).equalsIgnoreCase("true")){
-                throw new Exception("归属产品code: "+product_code+", 无"+action+"权限");
-            }
-        }
-
     }
 
     /**

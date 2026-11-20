@@ -32,14 +32,14 @@ public interface DataTagService {
      * @param product_code 产品代码
      * @return
      */
-    List<DataTagInfo> selectByProductCode(String product_code) throws Exception;
+    List<DataTagInfo> selectByProductCode(UserContext ctx, String product_code) throws Exception;
 
     /**
      * 数据标识明细
      * @param id 主键ID
      * @return
      */
-    DataTagInfo selectById(String id) throws Exception;
+    DataTagInfo selectById(UserContext ctx, String id) throws Exception;
 
     /**
      * 数据标识更新(含数据权限校验)

@@ -49,7 +49,7 @@ public class ZdhParamServiceImpl implements ZdhParamService {
             criteria.andEqualTo("product_code", product_code);
         }
 
-        dynamicPermissionByProduct(ctx, criteria);
+        zdhPermissionService.dynamicPermissionByProduct(ctx, criteria);
 
         Example.Criteria criteria2 = example.createCriteria();
         if (!StringUtils.isEmpty(param_context)) {
@@ -68,14 +68,14 @@ public class ZdhParamServiceImpl implements ZdhParamService {
     @Override
     public ParamInfo detail(UserContext ctx, String id) throws Exception {
         ParamInfo paramInfo = paramMapper.selectByPrimaryKey(id);
-        checkAttrPermissionByProduct(ctx, paramInfo.getProduct_code(), Const.ATTR_ACTIONS_SELECT);
+        zdhPermissionService.checkAttrPermissionByProduct(ctx, paramInfo.getProduct_code(), Const.ATTR_ACTIONS_SELECT);
         return paramInfo;
     }
 
     @Override
     @Transactional(propagation = Propagation.NESTED, rollbackFor = Exception.class)
     public void add(UserContext ctx, ParamInfo paramInfo) throws Exception {
-        checkAttrPermissionByProduct(ctx, paramInfo.getProduct_code(), Const.ATTR_ACTIONS_ADD);
+        zdhPermissionService.checkAttrPermissionByProduct(ctx, paramInfo.getProduct_code(), Const.ATTR_ACTIONS_ADD);
 
         paramInfo.setIs_delete(Const.NOT_DELETE);
         paramInfo.setOwner(ctx.getOwner());
@@ -87,7 +87,7 @@ public class ZdhParamServiceImpl implements ZdhParamService {
     @Override
     @Transactional(propagation = Propagation.NESTED, rollbackFor = Exception.class)
     public void update(UserContext ctx, ParamInfo paramInfo) throws Exception {
-        checkAttrPermissionByProduct(ctx, paramInfo.getProduct_code(), Const.ATTR_ACTIONS_EDIT);
+        zdhPermissionService.checkAttrPermissionByProduct(ctx, paramInfo.getProduct_code(), Const.ATTR_ACTIONS_EDIT);
 
         paramInfo.setIs_delete(Const.NOT_DELETE);
         paramInfo.setOwner(ctx.getOwner());
@@ -130,7 +130,7 @@ public class ZdhParamServiceImpl implements ZdhParamService {
     public void merge(UserContext ctx, String id, String version, String is_delete) throws Exception {
         ParamInfo paramInfo = paramMapper.selectByPrimaryKey(id);
 
-        checkAttrPermissionByProduct(ctx, paramInfo.getProduct_code(), Const.ATTR_ACTIONS_EDIT);
+        zdhPermissionService.checkAttrPermissionByProduct(ctx, paramInfo.getProduct_code(), Const.ATTR_ACTIONS_EDIT);
 
         if (version.equalsIgnoreCase("default")) {
             version = "";
@@ -165,46 +165,5 @@ public class ZdhParamServiceImpl implements ZdhParamService {
             return condition;
         }
         return "%" + condition + "%";
-    }
-
-    /**
-     * 通过归属产品控制数据权限
-     */
-    private void dynamicPermissionByProduct(UserContext ctx, Example.Criteria criteria) throws Exception {
-        //根据账号,查询归属产品
-        UserAndGroupPermissionDimensionValueInfo dim_permission = zdhPermissionService.get_dim_permission(ctx.getProductCode(), ctx.getOwner(), ctx.getUserGroup());
-
-        List<String> dim_products = dim_permission.getDim_products();
-        if (dim_products != null && dim_products.size() == 0) {
-            dim_products.add(PERM_FILTER_NONE);
-        }
-        criteria.andIn("product_code", dim_products);
-    }
-
-    /**
-     * 通过指定产品校验是否有对应(增,删,改,查)权限
-     */
-    private void checkAttrPermissionByProduct(UserContext ctx, String product_code, String[] actions) throws Exception {
-        if (StringUtils.isEmpty(product_code)) {
-            throw new Exception("产品code为空");
-        }
-        Map<String, List<String>> dims = zdhPermissionService.dynamicPermissionByProductAndGroup(ctx);
-        if (!dims.get("product_codes").contains(product_code)) {
-            throw new Exception("无产品权限,产品code: " + product_code);
-        }
-
-        //检查是否有维度对应自定义权限(增,删,改,审批等)
-        Map<String, Map<String, String>> dim_product_attrs = zdhPermissionService.get_dim_value_attr_by_user_account(ctx.getProductCode(), ctx.getOwner(), ctx.getUserGroup(), "dim_product");
-        for (String action : actions) {
-            if (action.equalsIgnoreCase("select")) {
-                continue;
-            }
-            if (!dim_product_attrs.containsKey(product_code)) {
-                throw new Exception("无归属产品权限,归属产品code: " + product_code);
-            }
-            if (!dim_product_attrs.get(product_code).containsKey(action) || !dim_product_attrs.get(product_code).get(action).equalsIgnoreCase("true")) {
-                throw new Exception("归属产品code: " + product_code + ", 无" + action + "权限");
-            }
-        }
     }
 }

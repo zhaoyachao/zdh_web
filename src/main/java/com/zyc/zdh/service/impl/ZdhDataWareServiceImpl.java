@@ -63,7 +63,7 @@ public class ZdhDataWareServiceImpl implements ZdhDataWareService {
     @Override
     public Map<String, Object> listDataWare(UserContext ctx, String product_code, String issue_context,
                                             String current_page, String label_params, Integer page_size) throws Exception {
-        checkAttrPermissionByProduct(ctx, product_code, Const.ATTR_ACTIONS_SELECT);
+        zdhPermissionService.checkAttrPermissionByProduct(ctx, product_code, Const.ATTR_ACTIONS_SELECT);
 
         if(page_size==null || page_size==0){
             page_size = 10;
@@ -316,33 +316,5 @@ public class ZdhDataWareServiceImpl implements ZdhDataWareService {
             return condition;
         }
         return "%" + condition + "%";
-    }
-
-    /**
-     * 通过指定产品校验是否有对应(增,删,改,查)权限
-     */
-    private void checkAttrPermissionByProduct(UserContext ctx, String product_code, String[] actions) throws Exception {
-        if(StringUtils.isEmpty(product_code)){
-            throw new Exception("产品code为空");
-        }
-        Map<String, List<String>> dims = zdhPermissionService.dynamicPermissionByProductAndGroup(ctx);
-        if(!dims.get("product_codes").contains(product_code)){
-            throw new Exception("无产品权限,产品code: "+product_code);
-        }
-
-        //检查是否有维度对应自定义权限(增,删,改,审批等)
-        Map<String, Map<String, String>> dim_product_attrs = zdhPermissionService.get_dim_value_attr_by_user_account(
-                ctx.getProductCode(), ctx.getOwner(), ctx.getUserGroup(), Const.PERMISSION_DIM_PRODUCT_CODE);
-        for (String action: actions){
-            if(action.equalsIgnoreCase(Const.ATTR_ACTION_SELECT)){
-                continue;
-            }
-            if(!dim_product_attrs.containsKey(product_code)){
-                throw new Exception("无归属产品权限,归属产品code: "+product_code);
-            }
-            if(!dim_product_attrs.get(product_code).containsKey(action) || !dim_product_attrs.get(product_code).get(action).equalsIgnoreCase("true")){
-                throw new Exception("归属产品code: "+product_code+", 无"+action+"权限");
-            }
-        }
     }
 }

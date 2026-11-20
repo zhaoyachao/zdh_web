@@ -120,7 +120,7 @@ public interface PermissionService {
      * @param product_code 产品代码
      * @return
      */
-    RoleInfo roleByCode(String code, String product_code) throws Exception;
+    RoleInfo roleByCode(UserContext ctx, String code, String product_code) throws Exception;
 
     /**
      * 快速添加资源节点

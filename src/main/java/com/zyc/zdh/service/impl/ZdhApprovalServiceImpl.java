@@ -57,6 +57,8 @@ public class ZdhApprovalServiceImpl implements ZdhApprovalService {
         Example example = new Example(ApprovalConfigInfo.class);
         Example.Criteria criteria = example.createCriteria();
         //动态增加数据权限控制
+        zdhPermissionService.dynamicPermissionByProduct(ctx, criteria);
+
         dynamicPermissionByProductAndFilterProduct(ctx, criteria, product_code);
 
         if(!StringUtils.isEmpty(approval_context)){

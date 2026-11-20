@@ -65,7 +65,7 @@ public class ZdhQualityServiceImpl implements ZdhQualityService {
         }
 
         //通过归属产品控制数据权限
-        criteria.andIn("product_code", getPermissionByProduct(ctx));
+        criteria.andIn("product_code", zdhPermissionService.get_dim_permission(ctx.getProductCode(), ctx.getOwner(), ctx.getUserGroup()).getDim_products());
 
         if (!StringUtils.isEmpty(qualityRuleInfo.getProduct_code())) {
             criteria.andEqualTo("product_code", qualityRuleInfo.getProduct_code());
@@ -128,7 +128,7 @@ public class ZdhQualityServiceImpl implements ZdhQualityService {
         }
 
         //通过归属产品控制数据权限
-        criteria.andIn("product_code", getPermissionByProduct(ctx));
+        criteria.andIn("product_code", zdhPermissionService.get_dim_permission(ctx.getProductCode(), ctx.getOwner(), ctx.getUserGroup()).getDim_products());
 
         if (!StringUtils.isEmpty(qualityTaskInfo.getProduct_code())) {
             criteria.andEqualTo("product_code", qualityTaskInfo.getProduct_code());
@@ -259,23 +259,6 @@ public class ZdhQualityServiceImpl implements ZdhQualityService {
         Example.Criteria criteria = example.createCriteria();
         criteria.andIn("id", Arrays.asList(ids));
         return qualityMapper.deleteByExample(example);
-    }
-
-    /**
-     * 通过归属产品控制数据权限, 返回当前用户绑定的产品code集合
-     * @param ctx 用户上下文
-     * @return
-     */
-    private List<String> getPermissionByProduct(UserContext ctx) throws Exception {
-        //根据账号,查询归属产品
-        UserAndGroupPermissionDimensionValueInfo dim_permission = zdhPermissionService.get_dim_permission(
-                ctx.getProductCode(), ctx.getOwner(), ctx.getUserGroup());
-
-        List<String> dim_products = dim_permission.getDim_products();
-        if (dim_products != null && dim_products.size() == 0) {
-            dim_products.add(PERM_FILTER_NONE);
-        }
-        return dim_products;
     }
 
     /**

@@ -40,8 +40,7 @@ public class PushTaskServiceImpl implements PushTaskService {
         Example example = new Example(PushTaskLog.class);
         Example.Criteria criteria = example.createCriteria();
         criteria.andEqualTo("is_delete", Const.NOT_DELETE);
-        dynamicPermissionByProductAndGroup(ctx, criteria);
-        //dynamicPermissionByProduct(ctx, criteria);
+        zdhPermissionService.dynamicPermissionByProductAndDimGroup(ctx, criteria);
 
         if (!StringUtils.isEmpty(product_code)) {
             criteria.andEqualTo("product_code", product_code);
@@ -67,8 +66,7 @@ public class PushTaskServiceImpl implements PushTaskService {
         Example.Criteria criteria = example.createCriteria();
         criteria.andEqualTo("is_delete", Const.NOT_DELETE);
 
-        dynamicPermissionByProductAndGroup(ctx, criteria);
-        //dynamicPermissionByProduct(ctx, criteria);
+        zdhPermissionService.dynamicPermissionByProductAndDimGroup(ctx, criteria);
 
         if (!StringUtils.isEmpty(product_code)) {
             criteria.andEqualTo("product_code", product_code);
@@ -106,7 +104,6 @@ public class PushTaskServiceImpl implements PushTaskService {
     public PushTaskLog selectById(UserContext ctx, String id) throws Exception {
         PushTaskLog pushTaskLog = pushTaskMapper.selectByPrimaryKey(id);
         zdhPermissionService.checkAttrPermissionByProductAndDimGroup(ctx, pushTaskLog.getProduct_code(), pushTaskLog.getDim_group(), Const.ATTR_ACTIONS_SELECT);
-        //checkAttrPermissionByProduct(ctx, pushTaskLog.getProduct_code(), Const.ATTR_ACTIONS_SELECT);
         return pushTaskLog;
     }
 
@@ -118,9 +115,6 @@ public class PushTaskServiceImpl implements PushTaskService {
 
         zdhPermissionService.checkAttrPermissionByProductAndDimGroup(ctx, pushTaskLog.getProduct_code(), pushTaskLog.getDim_group(), Const.ATTR_ACTIONS_EDIT);
         zdhPermissionService.checkAttrPermissionByProductAndDimGroup(ctx, oldPushTaskLog.getProduct_code(), oldPushTaskLog.getDim_group(), Const.ATTR_ACTIONS_EDIT);
-        //checkAttrPermissionByProduct(ctx, pushTaskLog.getProduct_code(), Const.ATTR_ACTIONS_EDIT);
-        //checkAttrPermissionByProduct(ctx, oldPushTaskLog.getProduct_code(), Const.ATTR_ACTIONS_EDIT);
-
 
         pushTaskLog.setCreate_time(oldPushTaskLog.getCreate_time());
         pushTaskLog.setUpdate_time(new Timestamp(System.currentTimeMillis()));
@@ -140,7 +134,6 @@ public class PushTaskServiceImpl implements PushTaskService {
         pushTaskLog.setUpdate_time(new Timestamp(System.currentTimeMillis()));
 
         zdhPermissionService.checkAttrPermissionByProductAndDimGroup(ctx, pushTaskLog.getProduct_code(), pushTaskLog.getDim_group(), Const.ATTR_ACTIONS_ADD);
-        //checkAttrPermissionByProduct(ctx, pushTaskLog.getProduct_code(), Const.ATTR_ACTIONS_ADD);
         pushTaskMapper.insertSelective(pushTaskLog);
         return pushTaskLog;
     }
@@ -150,17 +143,6 @@ public class PushTaskServiceImpl implements PushTaskService {
     public void delete(UserContext ctx, String[] ids) throws Exception {
         zdhPermissionService.checkAttrPermissionByIds(ctx, pushTaskMapper, pushTaskMapper.getTable(), ids, Const.ATTR_ACTIONS_DEL);
         pushTaskMapper.deleteLogicByIds(pushTaskMapper.getTable(), ids, new Timestamp(System.currentTimeMillis()));
-    }
-
-    /**
-     * 通过归属产品+归属组双重控制数据权限
-     * @param ctx 用户上下文
-     * @param criteria 查询条件
-     */
-    private void dynamicPermissionByProductAndGroup(UserContext ctx, Example.Criteria criteria) throws Exception {
-        Map<String, List<String>> dimMap = zdhPermissionService.dynamicPermissionByProductAndGroup(ctx);
-        criteria.andIn("dim_group", dimMap.getOrDefault("dim_groups", Lists.newArrayList(PERM_FILTER_NONE)));
-        criteria.andIn("product_code", dimMap.getOrDefault("product_codes", Lists.newArrayList(PERM_FILTER_NONE)));
     }
 
     /**

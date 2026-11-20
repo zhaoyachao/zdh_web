@@ -3,6 +3,7 @@ package com.zyc.zdh.service.impl;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.google.common.collect.Sets;
 import com.zyc.notscan.BaseMapper;
+import com.zyc.notscan.ExampleBuilder;
 import com.zyc.zdh.context.UserContext;
 import com.zyc.zdh.dao.primary.*;
 import com.zyc.zdh.entity.*;
@@ -10,13 +11,16 @@ import com.zyc.zdh.service.ZdhPermissionService;
 import com.zyc.zdh.shiro.RedisUtil;
 import com.zyc.zdh.util.Const;
 import com.zyc.zdh.util.JsonUtil;
+import com.zyc.zdh.util.LogUtil;
 import com.zyc.zdh.util.SpringContext;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import tk.mybatis.mapper.entity.Example;
 
 import java.util.*;
 import java.util.concurrent.TimeUnit;
+import java.util.stream.Collectors;
 
 /**
  * zdh 数据权限控制
@@ -34,6 +38,8 @@ public class ZdhPermissionServiceImpl implements ZdhPermissionService {
      */
     private static final String PERM_FILTER_NONE = "-1";
 
+    @Autowired
+    private ProductTagMapper productTagMapper;
     @Autowired
     private PermissionMapper permissionMapper;
     @Autowired
@@ -215,8 +221,7 @@ public class ZdhPermissionServiceImpl implements ZdhPermissionService {
         return UserAndGroupPermissionDimensionValueInfo.build(product_code, user_account, user_group, dim_value_by_user_account, dim_value_by_user_group);
     }
 
-    @Override
-    public String getProductCodeByWechatChannel(String wechat_channel) {
+    private String getProductCodeByWechatChannel(String wechat_channel) {
 
         WechatInfo wechatInfo = new WechatInfo();
         wechatInfo.setWechat_channel(wechat_channel);
@@ -224,6 +229,34 @@ public class ZdhPermissionServiceImpl implements ZdhPermissionService {
 
         wechatInfo = wechatMapper.selectOne(wechatInfo);
         return wechatInfo.getProduct_code();
+    }
+
+    /**
+     * 获取有权限的服务号列表
+     * @param ctx 用户上下文
+     * @return
+     * @throws Exception
+     */
+    public List<String> getWechatChannelList(UserContext ctx) throws Exception {
+        //根据账号,查询归属产品
+        UserAndGroupPermissionDimensionValueInfo dim_permission = get_dim_permission(ctx.getProductCode(), ctx.getOwner(), ctx.getUserGroup());
+
+        List<String> dim_products = dim_permission.getDim_products();
+        if(dim_products != null && dim_products.size() == 0){
+            dim_products.add(PERM_FILTER_NONE);
+        }
+
+        //根据产品code查询所有的服务号
+        Example example = ExampleBuilder.forEntity(WechatInfo.class)
+                .andEqualTo("is_delete", Const.NOT_DELETE)
+                .andIn("product_code", dim_products)
+                .build();
+        List<WechatInfo> wechatInfos = wechatMapper.selectByExample(example);
+        List<String> collect = wechatInfos.stream().map(wechatInfo -> wechatInfo.getWechat_channel()).collect(Collectors.toList());
+        if(collect.isEmpty()){
+            collect.add("");
+        }
+        return collect;
     }
 
     /* ==================== 以下为基于UserContext的数据权限校验实现(从BaseController权限逻辑迁移) ==================== */
@@ -295,6 +328,36 @@ public class ZdhPermissionServiceImpl implements ZdhPermissionService {
         }
     }
 
+    /**
+     * 通过指定产品校验是否有对应(增,删,改,查)权限(内联自BaseController.checkAttrPermissionByProduct, 语义不变)
+     */
+    @Override
+    public void checkAttrPermissionByProduct(UserContext ctx, String product_code, String[] actions) throws Exception {
+        if(StringUtils.isEmpty(product_code)){
+            throw new Exception("产品code为空");
+        }
+        Map<String, List<String>> dims = dynamicPermissionByProductAndGroup(ctx);
+        if(!dims.get("product_codes").contains(product_code)){
+            throw new Exception("无产品权限,产品code: "+product_code);
+        }
+
+        //检查是否有维度对应自定义权限(增,删,改,审批等)
+        Map<String, Map<String, String>> dim_product_attrs = get_dim_value_attr_by_user_account(
+                ctx.getProductCode(), ctx.getOwner(), ctx.getUserGroup(), "dim_product");
+        for (String action: actions){
+            if(action.equalsIgnoreCase("select")){
+                continue;
+            }
+            if(!dim_product_attrs.containsKey(product_code)){
+                throw new Exception("无归属产品权限,归属产品code: "+product_code);
+            }
+            if(!dim_product_attrs.get(product_code).containsKey(action) || !dim_product_attrs.get(product_code).get(action).equalsIgnoreCase("true")){
+                throw new Exception("归属产品code: "+product_code+", 无"+action+"权限");
+            }
+        }
+    }
+
+
     @Override
     public void checkAttrPermissionByIds(UserContext ctx, BaseMapper baseMapper, String table, String[] ids, String[] actions) throws Exception {
         Map<String, List<String>> dims = dynamicPermissionByProductAndGroup(ctx);
@@ -334,12 +397,61 @@ public class ZdhPermissionServiceImpl implements ZdhPermissionService {
         }
     }
 
+    /**
+     * 通过归属产品控制数据权限(内联自BaseController.dynamicPermissionByProduct, 语义不变)
+     */
+    public void dynamicPermissionByProduct(UserContext ctx, Example.Criteria criteria) throws Exception {
+        //根据账号,查询归属产品
+        UserAndGroupPermissionDimensionValueInfo dim_permission = get_dim_permission(
+                ctx.getProductCode(), ctx.getOwner(), ctx.getUserGroup());
+
+        List<String> dim_products = dim_permission.getDim_products();
+        if(dim_products != null && dim_products.size() == 0){
+            dim_products.add(PERM_FILTER_NONE);
+        }
+        criteria.andIn("product_code", dim_products);
+    }
+
+    @Override
+    public void dynamicPermissionByProductAndDimGroup(UserContext ctx, Example.Criteria criteria) throws Exception {
+        //根据账号,查询归属产品
+        UserAndGroupPermissionDimensionValueInfo dim_permission = get_dim_permission(
+                ctx.getProductCode(), ctx.getOwner(), ctx.getUserGroup());
+
+        List<String> dim_products = dim_permission.getDim_products();
+        if(dim_products != null && dim_products.size() == 0){
+            dim_products.add(PERM_FILTER_NONE);
+        }
+        criteria.andIn("product_code", dim_products);
+        List<String> dim_groups = dim_permission.getDim_groups();
+        if(dim_groups != null && dim_groups.size() == 0){
+            dim_groups.add(PERM_FILTER_NONE);
+        }
+        criteria.andIn("dim_group", dim_groups);
+    }
+
     @Override
     public void dynamicAuth(UserContext ctx, List list) throws Exception {
         dynamicAuthByProduct(ctx, list);
         dynamicAuthByProductAndDimGroup(ctx, list);
         //微信服务号专属权限
         dynamicAuthByWechatChannel(ctx, list);
+    }
+
+    @Override
+    public void checkAdminPermission(UserContext ctx, String product_code) throws Exception {
+        if(StringUtils.isEmpty(product_code) || StringUtils.isEmpty(ctx.getOwner())){
+            throw new Exception("产品code或者用户账号为空");
+        }
+        Example example=new Example(ProductTagInfo.class);
+        Example.Criteria criteria=example.createCriteria();
+        criteria.andEqualTo("is_delete", Const.NOT_DELETE);
+        criteria.andCondition("find_in_set('"+ctx.getOwner()+"', product_admin)");
+        criteria.andEqualTo("product_code", product_code);
+        int count = productTagMapper.selectCountByExample(example);
+        if(count != 1){
+            throw new Exception("无产品权限,产品code: "+product_code);
+        }
     }
 
     /**
@@ -458,7 +570,7 @@ public class ZdhPermissionServiceImpl implements ZdhPermissionService {
     /**
      * 获取微信服务号对应产品的属性权限, 支持缓存
      */
-    private BaseWechatChannelAuthInfo getBaseWechatChannelAuthInfoByChannel(UserContext ctx, String wechat_channel) throws Exception {
+    public BaseWechatChannelAuthInfo getBaseWechatChannelAuthInfoByChannel(UserContext ctx, String wechat_channel) throws Exception {
         String product_code = getProductCodeByWechatChannel(wechat_channel);
 
         BaseWechatChannelAuthInfo baseWechatChannelAuthInfo = new BaseWechatChannelAuthInfo();

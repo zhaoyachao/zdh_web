@@ -48,7 +48,7 @@ public class ZdhDataxServiceImpl implements ZdhDataxService {
         }
         cri.andEqualTo("is_delete", Const.NOT_DELETE);
 
-        dynamicPermissionByProductAndGroup(ctx, cri);
+        zdhPermissionService.dynamicPermissionByProductAndDimGroup(ctx, cri);
         example.setOrderByClause("id desc");
         List<EtlTaskDataxInfo> etlTaskDataxInfos = etlTaskDataxMapper.selectByExample(example);
         zdhPermissionService.dynamicAuth(ctx, etlTaskDataxInfos);
@@ -70,7 +70,7 @@ public class ZdhDataxServiceImpl implements ZdhDataxService {
         }
         cri.andEqualTo("is_delete", Const.NOT_DELETE);
 
-        dynamicPermissionByProductAndGroup(ctx, cri);
+        zdhPermissionService.dynamicPermissionByProductAndDimGroup(ctx, cri);
         example.setOrderByClause("id desc");
 
         Integer total = etlTaskDataxMapper.selectCountByExample(example);
@@ -154,14 +154,5 @@ public class ZdhDataxServiceImpl implements ZdhDataxService {
             return condition;
         }
         return "%" + condition + "%";
-    }
-
-    /**
-     * 通过归属产品+归属组双重控制数据权限(dim_group in 可见归属组, product_code in 可见产品集合)
-     */
-    private void dynamicPermissionByProductAndGroup(UserContext ctx, Example.Criteria criteria) throws Exception {
-        Map<String, List<String>> dimMap = zdhPermissionService.dynamicPermissionByProductAndGroup(ctx);
-        criteria.andIn("dim_group", dimMap.get("dim_groups"));
-        criteria.andIn("product_code", dimMap.get("product_codes"));
     }
 }

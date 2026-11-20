@@ -46,7 +46,7 @@ public class TouchServiceImpl implements TouchService {
         criteria.andEqualTo("is_delete", Const.NOT_DELETE);
 
         //动态增加数据权限控制
-        dynamicPermissionByProductAndGroup(ctx, criteria);
+        zdhPermissionService.dynamicPermissionByProductAndDimGroup(ctx, criteria);
 
         if(!StringUtils.isEmpty(product_code)){
             criteria.andEqualTo("product_code", product_code);
@@ -79,7 +79,7 @@ public class TouchServiceImpl implements TouchService {
     @Override
     public TouchConfigInfo touchDetail(UserContext ctx, String id) throws Exception {
         TouchConfigInfo touchConfigInfo = touchConfigMapper.selectByPrimaryKey(id);
-        checkPermissionByProductAndDimGroup(ctx, touchConfigInfo.getProduct_code(), touchConfigInfo.getDim_group());
+        zdhPermissionService.checkAttrPermissionByProductAndDimGroup(ctx, touchConfigInfo.getProduct_code(), touchConfigInfo.getDim_group(), Const.ATTR_ACTIONS_SELECT);
         return touchConfigInfo;
     }
 
@@ -144,41 +144,6 @@ public class TouchServiceImpl implements TouchService {
 
         List<TouchConfigInfo> touchConfigInfos = touchConfigMapper.selectByExample(example);
         return touchConfigInfos;
-    }
-
-    /**
-     * 通过归属产品+归属组校验权限(按BaseController.checkPermissionByProductAndDimGroup原语义复刻)
-     * @param ctx 用户上下文
-     * @param product_code 产品code
-     * @param dim_group 维度-归属组
-     * @throws Exception
-     */
-    private void checkPermissionByProductAndDimGroup(UserContext ctx, String product_code, String dim_group) throws Exception {
-        if(StringUtils.isEmpty(product_code)){
-            throw new Exception("产品code为空");
-        }
-        if(StringUtils.isEmpty(dim_group)){
-            throw new Exception("维度-归属组为空");
-        }
-        Map<String, List<String>> dims = zdhPermissionService.dynamicPermissionByProductAndGroup(ctx);
-        if(!dims.get("product_codes").contains(product_code)){
-            throw new Exception("无产品权限,产品code: "+product_code);
-        }
-        if(!dims.get("dim_groups").contains(dim_group)){
-            throw new Exception("无归属组权限,归属组code: "+dim_group);
-        }
-    }
-
-    /**
-     * 动态增加数据权限控制(按BaseController.dynamicPermissionByProductAndGroup原语义复刻)
-     * @param ctx 用户上下文
-     * @param criteria 查询条件
-     * @throws Exception
-     */
-    private void dynamicPermissionByProductAndGroup(UserContext ctx, Example.Criteria criteria) throws Exception {
-        Map<String, List<String>> dimMap = zdhPermissionService.dynamicPermissionByProductAndGroup(ctx);
-        criteria.andIn("dim_group", dimMap.getOrDefault("dim_groups", Lists.newArrayList(PERM_FILTER_NONE)));
-        criteria.andIn("product_code", dimMap.getOrDefault("product_codes", Lists.newArrayList(PERM_FILTER_NONE)));
     }
 
     /**

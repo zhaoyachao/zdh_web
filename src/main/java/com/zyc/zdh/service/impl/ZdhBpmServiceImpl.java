@@ -73,7 +73,7 @@ public class ZdhBpmServiceImpl implements ZdhBpmService {
         if (info == null) {
             return ReturnInfo.build(RETURN_CODE.FAIL.getCode(), "流程定义不存在", null);
         }
-        checkAttrPermissionByProduct(ctx, info.getProduct_code(), Const.ATTR_ACTIONS_EDIT);
+        zdhPermissionService.checkAttrPermissionByProduct(ctx, info.getProduct_code(), Const.ATTR_ACTIONS_EDIT);
         BpmDefinitionInfo update = new BpmDefinitionInfo();
         update.setId(id);
         update.setMobile_form_config(mobile_form_config);
@@ -87,7 +87,7 @@ public class ZdhBpmServiceImpl implements ZdhBpmService {
         Example.Criteria criteria = example.createCriteria();
         criteria.andEqualTo("is_delete", Const.NOT_DELETE);
 
-        dynamicPermissionByProduct(ctx, criteria);
+        zdhPermissionService.dynamicPermissionByProduct(ctx, criteria);
 
         if (!StringUtils.isEmpty(name)) {
             criteria.andLike("name", "%" + name + "%");
@@ -115,7 +115,7 @@ public class ZdhBpmServiceImpl implements ZdhBpmService {
         Example.Criteria criteria = example.createCriteria();
         criteria.andEqualTo("is_delete", Const.NOT_DELETE);
 
-        dynamicPermissionByProduct(ctx, criteria);
+        zdhPermissionService.dynamicPermissionByProduct(ctx, criteria);
 
 
         if (!StringUtils.isEmpty(product_code)) {
@@ -157,7 +157,7 @@ public class ZdhBpmServiceImpl implements ZdhBpmService {
     @Override
     @Transactional(propagation = Propagation.NESTED, rollbackFor = Exception.class)
     public ReturnInfo<String> saveDefinition(UserContext ctx, BpmDefinitionInfo bpmInfo) throws Exception {
-        checkAttrPermissionByProduct(ctx, bpmInfo.getProduct_code(), Const.ATTR_ACTIONS_EDIT);
+        zdhPermissionService.checkAttrPermissionByProduct(ctx, bpmInfo.getProduct_code(), Const.ATTR_ACTIONS_EDIT);
 
         Timestamp now = new Timestamp(System.currentTimeMillis());
 
@@ -262,7 +262,7 @@ public class ZdhBpmServiceImpl implements ZdhBpmService {
         if (info == null) {
             return null;
         }
-        checkAttrPermissionByProduct(ctx, info.getProduct_code(), Const.ATTR_ACTIONS_SELECT);
+        zdhPermissionService.checkAttrPermissionByProduct(ctx, info.getProduct_code(), Const.ATTR_ACTIONS_SELECT);
         return info;
     }
 
@@ -274,7 +274,7 @@ public class ZdhBpmServiceImpl implements ZdhBpmService {
             return ReturnInfo.build(RETURN_CODE.FAIL.getCode(), "流程定义不存在", null);
         }
 
-        checkAttrPermissionByProduct(ctx, info.getProduct_code(), Const.ATTR_ACTIONS_EDIT);
+        zdhPermissionService.checkAttrPermissionByProduct(ctx, info.getProduct_code(), Const.ATTR_ACTIONS_EDIT);
 
         // 将当前已部署的同code流程改为已过期(被新版本替代)
         Example example = new Example(BpmDefinitionInfo.class);
@@ -357,7 +357,7 @@ public class ZdhBpmServiceImpl implements ZdhBpmService {
             return ReturnInfo.build(RETURN_CODE.FAIL.getCode(), "流程定义不存在", null);
         }
 
-        checkAttrPermissionByProduct(ctx, info.getProduct_code(), Const.ATTR_ACTIONS_EDIT);
+        zdhPermissionService.checkAttrPermissionByProduct(ctx, info.getProduct_code(), Const.ATTR_ACTIONS_EDIT);
 
         info.setIs_delete(Const.DELETE);
         info.setUpdate_time(new Timestamp(System.currentTimeMillis()));
@@ -546,48 +546,5 @@ public class ZdhBpmServiceImpl implements ZdhBpmService {
         result.put("create_time", flowNodes.get(0).getCreate_time() != null ? flowNodes.get(0).getCreate_time().getTime() : null);
 
         return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(), "查询成功", result);
-    }
-
-    /**
-     * 通过归属产品控制数据权限(product_code in 用户可见产品集合)
-     */
-    private void dynamicPermissionByProduct(UserContext ctx, Example.Criteria criteria) throws Exception {
-        //根据账号,查询归属产品
-        UserAndGroupPermissionDimensionValueInfo dim_permission = zdhPermissionService.get_dim_permission(
-                ctx.getProductCode(), ctx.getOwner(), ctx.getUserGroup());
-
-        List<String> dim_products = dim_permission.getDim_products();
-        if(dim_products != null && dim_products.size() == 0){
-            dim_products.add(PERM_FILTER_NONE);
-        }
-        criteria.andIn("product_code", dim_products);
-    }
-
-    /**
-     * 通过指定产品校验是否有对应(增,删,改,查)权限
-     */
-    private void checkAttrPermissionByProduct(UserContext ctx, String product_code, String[] actions) throws Exception {
-        if(StringUtils.isEmpty(product_code)){
-            throw new Exception("产品code为空");
-        }
-        Map<String, List<String>> dims = zdhPermissionService.dynamicPermissionByProductAndGroup(ctx);
-        if(!dims.get("product_codes").contains(product_code)){
-            throw new Exception("无产品权限,产品code: "+product_code);
-        }
-
-        //检查是否有维度对应自定义权限(增,删,改,审批等)
-        Map<String, Map<String, String>> dim_product_attrs = zdhPermissionService.get_dim_value_attr_by_user_account(
-                ctx.getProductCode(), ctx.getOwner(), ctx.getUserGroup(), Const.PERMISSION_DIM_PRODUCT_CODE);
-        for (String action: actions){
-            if(action.equalsIgnoreCase(Const.ATTR_ACTION_SELECT)){
-                continue;
-            }
-            if(!dim_product_attrs.containsKey(product_code)){
-                throw new Exception("无归属产品权限,归属产品code: "+product_code);
-            }
-            if(!dim_product_attrs.get(product_code).containsKey(action) || !dim_product_attrs.get(product_code).get(action).equalsIgnoreCase("true")){
-                throw new Exception("归属产品code: "+product_code+", 无"+action+"权限");
-            }
-        }
     }
 }

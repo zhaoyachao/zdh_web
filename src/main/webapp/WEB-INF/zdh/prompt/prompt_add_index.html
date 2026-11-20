@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+
+    <title>ZDH 提示词新增首页</title>
+    <meta name="keywords" content="ZDH 提示词新增首页">
+    <meta name="description" content="ZDH 提示词新增首页">
+
+    <link rel="shortcut icon" href="img/favicon.ico">
+
+    <link href="css/plugins/chosen/chosen.css" rel="stylesheet">
+    <link href="css/bootstrap.min.css?v=3.3.6" rel="stylesheet">
+    <link href="css/font-awesome.css?v=4.4.0" rel="stylesheet">
+    <link href="css/animate.css" rel="stylesheet">
+    <link href="css/style.css?v=4.1.0" rel="stylesheet">
+
+</head>
+
+<body class="gray-bg">
+<div class="wrapper wrapper-content animated fadeInRight">
+
+    <div class="row">
+        <div class="col-sm-12">
+            <div class="ibox float-e-margins">
+                <div class="ibox-title">
+                    <h5>提示词配置</h5>
+                </div>
+                <div class="ibox-content">
+
+                    <form id="prompt_add_form" name="prompt_add_form" method="post" class="form-horizontal"
+                          action="">
+
+                        <div class="form-group">
+                            <label class="col-sm-2 control-label">归属产品</label>
+                            <div class="col-sm-10">
+                                <select id="product_code" name="product_code"
+                                        data-placeholder="归属产品...."
+                                        class="chosen-select form-control m-b" >
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="col-sm-2 control-label">归属组</label>
+                            <div class="col-sm-10">
+                                <select id="dim_group" name="dim_group"
+                                        data-placeholder="归属组...."
+                                        class="chosen-select form-control m-b" >
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="col-sm-2 control-label">提示词编码</label>
+                            <div class="col-sm-10">
+                                <input id="prompt_code" name="prompt_code" type="text"
+                                       placeholder="提示词编码,唯一" class="form-control" aria-required="true">
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="col-sm-2 control-label">提示词名称</label>
+                            <div class="col-sm-10">
+                                <input id="prompt_name" name="prompt_name" type="text"
+                                       placeholder="提示词名称" class="form-control" aria-required="true">
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="col-sm-2 control-label">场景</label>
+                            <div class="col-sm-10">
+                                <select id="scene" name="scene" class="form-control m-b">
+                                    <option value="intent_route">意图路由</option>
+                                    <option value="slot_extract">槽位提取</option>
+                                    <option value="sub_prompt">子提示词</option>
+                                    <option value="common">通用</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="col-sm-2 control-label">状态</label>
+                            <div class="col-sm-10">
+                                <select id="status" name="status" class="form-control m-b">
+                                    <option value="1">启用</option>
+                                    <option value="0">停用</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="col-sm-2 control-label">提示词内容</label>
+                            <div class="col-sm-10">
+                                <textarea id="content" name="content" rows="10"
+                                          placeholder="提示词内容" class="form-control" aria-required="true"></textarea>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="col-sm-2 control-label">更新说明</label>
+                            <div class="col-sm-10">
+                                <input id="update_context" name="update_context" type="text"
+                                       placeholder="更新说明" class="form-control" aria-required="true">
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="col-sm-2 control-label">标签绑定</label>
+                            <div class="col-sm-10" id="tag_bind_div">
+                            </div>
+                        </div>
+
+                        <div class="hr-line-dashed"></div>
+
+                        <div class="form-group">
+                            <div class="text-center">
+                                <button id="save_prompt" name="save_prompt" class="btn btn-primary"
+                                        type="button">保存
+                                </button>
+                                <button id="update_prompt" name="update_prompt" class="btn btn-primary"
+                                        type="button">更新
+                                </button>
+                                <button id="reset" class="btn btn-white" type=reset>清空</button>
+                            </div>
+                        </div>
+
+
+                    </form>
+
+
+                </div>
+            </div>
+
+
+        </div>
+    </div>
+</div>
+
+
+<script src="js/zdh_common.js"></script>
+<!-- 全局js -->
+<script src="js/jquery.min.js?v=2.1.4"></script>
+<script src="js/bootstrap.min.js?v=3.3.6"></script>
+
+<!-- 自定义js -->
+<script src="js/content.js?v=1.0.0"></script>
+
+<!-- Chosen -->
+<script src="js/plugins/chosen/chosen.jquery.js"></script>
+
+<!-- layer javascript -->
+<script src="js/plugins/layer/layer.min.js"></script>
+
+<script src="js/admin/dim_product_common.js"></script>
+<script src="js/admin/dim_group_common.js"></script>
+
+<script>
+
+    //标签类型中文说明
+    function getTagTypeDesc(value) {
+        var map = {
+            main_intent: '主意图',
+            intent_desc: '意图说明',
+            custom: '自定义'
+        };
+        return map[value] || value;
+    }
+
+    //收集已勾选的标签id
+    function collectTagIds() {
+        var ids = [];
+        $("input.prompt-tag-check:checked").each(function () {
+            ids.push($(this).val());
+        });
+        return ids;
+    }
+
+    //绑定标签
+    function bindTags(template_id) {
+        var tag_ids = collectTagIds();
+        $.ajax({
+            type: 'POST',
+            url: server_context+"/prompt_tag_bind",
+            async: false,
+            dataType: 'json',
+            data: "template_id=" + template_id + "&tag_ids=" + tag_ids.join(","),
+            success: function (data) {
+                if(data.code != '200'){
+                    parent.layer.msg(data.msg);
+                    return;
+                }
+            },
+            error: function (data) {
+                console.info("error: " + data.responseText);
+            }
+        });
+    }
+
+    //加载标签字典,渲染多选框
+    function buildTagCheckbox() {
+        $.ajax({
+            url: server_context+"/prompt_tag_list",
+            data: "",
+            type: "post",
+            async: false,
+            dataType: "json",
+            success: function (data) {
+                if(data.code != "200"){
+                    layer.msg(data.msg);
+                    return ;
+                }
+                var html = '';
+                for (var i = 0; i < data.result.length; i++) {
+                    var tag = data.result[i];
+                    html += '<label class="checkbox-inline" style="margin-right:12px;margin-bottom:6px;">'
+                        + '<input type="checkbox" name="tag_check" class="prompt-tag-check" value="' + tag.id + '">'
+                        + tag.tag_name + '(' + getTagTypeDesc(tag.tag_type) + ')</label>';
+                }
+                if (data.result.length == 0) {
+                    html = '<span style="color:#999;">暂无标签,请先在列表页通过标签管理新增</span>';
+                }
+                $("#tag_bind_div").html(html);
+            },
+            error: function (data) {
+                console.info("error: " + data.responseText);
+            }
+        });
+    }
+
+    (function (document, window, $) {
+
+
+        (function () {
+
+            var url = location.search; //这一条语句获取了包括问号开始到参数的最后，不包括前面的路径
+            var params = url.substr(1);//去掉问号
+            var pa = params.split("&");
+            var s = new Object();//定义一个全局变量-存储任务ID
+            for (var i = 0; i < pa.length; i++) {
+                s[pa[i].split("=")[0]] = unescape(pa[i].split("=")[1]);
+            }
+
+            buildTagCheckbox();
+
+            //s.id=-1 表示新增,否则表示更新
+            if (s.id == -1) {
+                console.info("新增按钮触发");
+                $('#update_prompt').hide();
+                $('#save_prompt').show();
+
+            } else {
+
+                $('#save_prompt').hide();
+                $('#update_prompt').show();
+                buildParam();
+            }
+
+            function buildParam() {
+                if (s.id != '-1') {
+                    console.info("更新按钮触发--开始赋值对应参数");
+                    //开始赋值
+
+                    $.ajax({
+                        url: server_context+"/prompt_detail",
+                        data: "id=" + s.id,
+                        type: "post",
+                        async: false,
+                        dataType: "json",
+                        success: function (data) {
+                            if(data.code != "200"){
+                                layer.msg(data.msg);
+                                return ;
+                            }
+
+                            var product_code=data.result.product_code;
+                            $("#product_code").val(product_code);
+                            $("#product_code").trigger("chosen:updated");
+
+                            var dim_group=data.result.dim_group;
+                            $("#dim_group").val(dim_group);
+                            $("#dim_group").trigger("chosen:updated");
+
+                            var prompt_code = data.result.prompt_code;
+                            $("#prompt_code").val(prompt_code);
+
+                            var prompt_name = data.result.prompt_name;
+                            $("#prompt_name").val(prompt_name);
+
+                            var scene = data.result.scene;
+                            $("#scene").val(scene);
+
+                            var status = data.result.status;
+                            $("#status").val(status);
+
+                            var content = data.result.content;
+                            $("#content").val(content);
+
+                            var update_context = data.result.update_context;
+                            $("#update_context").val(update_context);
+                        },
+                        error: function (data) {
+                            console.info("error: " + data.responseText);
+                        }
+
+                    });
+
+                    //加载已绑定的标签并勾选
+                    $.ajax({
+                        url: server_context+"/prompt_tag_list_by_template",
+                        data: "template_id=" + s.id,
+                        type: "post",
+                        async: false,
+                        dataType: "json",
+                        success: function (data) {
+                            if(data.code != "200"){
+                                return ;
+                            }
+                            for (var i = 0; i < data.result.length; i++) {
+                                $("input.prompt-tag-check[value='" + data.result[i].id + "']").prop("checked", true);
+                            }
+                        },
+                        error: function (data) {
+                            console.info("error: " + data.responseText);
+                        }
+                    });
+
+                }
+            }
+
+        })();
+
+    })(document, window, jQuery);
+
+
+    $('#save_prompt').click(function () {
+
+        if ($('#prompt_code').val() == '') {
+            layer.msg("提示词编码不能为空！");
+            return;
+        }
+        if ($('#prompt_name').val() == '') {
+            layer.msg("提示词名称不能为空！");
+            return;
+        }
+        if ($('#product_code').val() == '') {
+            layer.msg("归属产品不能为空！");
+            return;
+        }
+        if ($('#dim_group').val() == '') {
+            layer.msg("归属组不能为空！");
+            return;
+        }
+
+
+        $.ajax({
+            type: 'POST',
+            url: server_context+"/prompt_add",
+            async: false,
+            dataType: 'json',
+            data: $("#prompt_add_form").serialize(),
+            //发送数据前
+            beforeSend: function () {
+                // 禁用按钮防止重复提交
+                $("#save_prompt").attr({disabled: "disabled"});
+            },
+            //成功返回
+            success: function (data) {
+                $("#save_prompt").removeAttr('disabled');
+                if(data.code != '200'){
+                    console.error(data.msg);
+                    parent.layer.msg(data.msg);
+                    return ;
+                }
+                //新增成功后绑定标签
+                var template_id = data.result == null ? '' : data.result.id;
+                bindTags(template_id);
+                parent.layer.msg("执行成功");
+                var index = parent.layer.getFrameIndex(window.name); //先得到当前iframe层的索引
+                parent.layer.close(index); //再执行关闭
+            },
+            //处理完成
+            complete: function () {
+                $("#save_prompt").removeAttr('disabled');
+                console.info("complete")
+            },
+            //报错
+            error: function (data) {
+                $("#save_prompt").removeAttr('disabled');
+                console.info("error: " + data.responseText);
+            }
+        });
+
+    });
+
+
+    $('#update_prompt').click(function () {
+
+        if ($('#prompt_code').val() == '') {
+            layer.msg("提示词编码不能为空！");
+            return;
+        }
+        if ($('#prompt_name').val() == '') {
+            layer.msg("提示词名称不能为空！");
+            return;
+        }
+        if ($('#product_code').val() == '') {
+            layer.msg("归属产品不能为空！");
+            return;
+        }
+        if ($('#dim_group').val() == '') {
+            layer.msg("归属组不能为空！");
+            return;
+        }
+
+
+        var url = location.search; //这一条语句获取了包括问号开始到参数的最后，不包括前面的路径
+        var params = url.substr(1);//去掉问号
+        var pa = params.split("&");
+        var s = new Object();
+        for (var i = 0; i < pa.length; i++) {
+            s[pa[i].split("=")[0]] = unescape(pa[i].split("=")[1]);
+        }
+
+        $.ajax({
+            type: 'POST',
+            url: server_context+"/prompt_update",
+            dataType: 'json',
+            async: false,
+            data: $("#prompt_add_form").serialize()+ "&" + "id=" + s.id,
+            //发送数据前
+            beforeSend: function () {
+                // 禁用按钮防止重复提交
+                $("#update_prompt").attr({disabled: "disabled"});
+            },
+            //成功返回
+            success: function (data) {
+                $("#update_prompt").removeAttr('disabled');
+                if(data.code != '200'){
+                    console.error(data.msg);
+                    parent.layer.msg(data.msg);
+                    return ;
+                }
+                //更新成功后重新绑定标签
+                bindTags(s.id);
+                parent.layer.msg("执行成功");
+                var index = parent.layer.getFrameIndex(window.name); //先得到当前iframe层的索引
+                parent.layer.close(index); //再执行关闭
+            },
+            //处理完成
+            complete: function () {
+                console.info("complete")
+            },
+            //报错
+            error: function (data) {
+                $("#update_prompt").removeAttr('disabled');
+                console.info("error: " + data.responseText);
+            }
+        });
+
+    })
+
+</script>
+
+</body>
+
+</html>

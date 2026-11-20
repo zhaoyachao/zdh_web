@@ -51,7 +51,7 @@ public class ZdhEtlLogServiceImpl implements ZdhEtlLogService {
         Example.Criteria criteria = example.createCriteria();
         criteria.andEqualTo("is_delete", Const.NOT_DELETE);
         //动态增加数据权限控制
-        dynamicPermissionByProductAndGroup(ctx, criteria);
+        zdhPermissionService.dynamicPermissionByProductAndDimGroup(ctx, criteria);
         if(!StringUtils.isEmpty(product_code)){
             criteria.andEqualTo("product_code", product_code);
         }
@@ -80,7 +80,7 @@ public class ZdhEtlLogServiceImpl implements ZdhEtlLogService {
         Example.Criteria criteria = example.createCriteria();
         criteria.andEqualTo("is_delete", Const.NOT_DELETE);
         //动态增加数据权限控制
-        dynamicPermissionByProductAndGroup(ctx, criteria);
+        zdhPermissionService.dynamicPermissionByProductAndDimGroup(ctx, criteria);
         if(!StringUtils.isEmpty(product_code)){
             criteria.andEqualTo("product_code", product_code);
         }
@@ -145,15 +145,6 @@ public class ZdhEtlLogServiceImpl implements ZdhEtlLogService {
                 oldEtlTaskLogInfo.getDim_group(), Const.ATTR_ACTIONS_EDIT);
 
         return etlTaskLogMapper.updateByPrimaryKeySelective(etlTaskLogInfo);
-    }
-
-    /**
-     * 通过归属产品+归属组双重控制数据权限(内联自BaseController.dynamicPermissionByProductAndGroup, 语义不变)
-     */
-    private void dynamicPermissionByProductAndGroup(UserContext ctx, Example.Criteria criteria) throws Exception {
-        Map<String, List<String>> dimMap = zdhPermissionService.dynamicPermissionByProductAndGroup(ctx);
-        criteria.andIn("dim_group", dimMap.getOrDefault("dim_groups", Collections.singletonList(PERM_FILTER_NONE)));
-        criteria.andIn("product_code", dimMap.getOrDefault("product_codes", Collections.singletonList(PERM_FILTER_NONE)));
     }
 
     /**

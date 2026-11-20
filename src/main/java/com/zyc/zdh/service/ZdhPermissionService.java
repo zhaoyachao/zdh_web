@@ -1,9 +1,11 @@
 package com.zyc.zdh.service;
 
 import com.zyc.zdh.context.UserContext;
+import com.zyc.zdh.entity.BaseWechatChannelAuthInfo;
 import com.zyc.zdh.entity.PermissionDimensionValueInfo;
 import com.zyc.zdh.entity.UserAndGroupPermissionDimensionValueInfo;
 import com.zyc.notscan.BaseMapper;
+import tk.mybatis.mapper.entity.Example;
 
 import java.util.List;
 import java.util.Map;
@@ -33,7 +35,9 @@ public interface ZdhPermissionService {
      */
     public UserAndGroupPermissionDimensionValueInfo get_dim_permission(String product_code, String user_account, String user_group) throws Exception;
 
-    public String getProductCodeByWechatChannel(String wechat_channel);
+    public BaseWechatChannelAuthInfo getBaseWechatChannelAuthInfoByChannel(UserContext ctx, String wechat_channel) throws Exception;
+
+    public List<String> getWechatChannelList(UserContext ctx) throws Exception;
 
     /* ==================== 以下为基于UserContext的数据权限校验方法(供service层使用) ==================== */
 
@@ -54,6 +58,15 @@ public interface ZdhPermissionService {
     public void checkAttrPermissionByProductAndDimGroup(UserContext ctx, String product_code, String dim_group, String[] actions) throws Exception;
 
     /**
+     * 通过指定产品校验是否有对应(增,删,改,查)权限
+     * @param ctx 用户上下文
+     * @param product_code 产品code
+     * @param actions 权限动作
+     *
+     */
+    public void checkAttrPermissionByProduct(UserContext ctx, String product_code, String[] actions) throws Exception;
+
+    /**
      * 通过主键查询信息,并验证是否有产品和用户组对应(增,删,改,查)权限
      * @param ctx 用户上下文
      * @param baseMapper 数据mapper
@@ -64,9 +77,33 @@ public interface ZdhPermissionService {
     public void checkAttrPermissionByIds(UserContext ctx, BaseMapper baseMapper, String table, String[] ids, String[] actions) throws Exception;
 
     /**
+     * 动态增加产品权限
+     * @param ctx
+     * @param criteria
+     * @throws Exception
+     */
+    public void dynamicPermissionByProduct(UserContext ctx, Example.Criteria criteria) throws Exception;
+
+    /**
+     * 动态增加产品,归属组权限
+     * @param ctx
+     * @param criteria
+     * @throws Exception
+     */
+    public void dynamicPermissionByProductAndDimGroup(UserContext ctx, Example.Criteria criteria) throws Exception;
+
+    /**
      * 对查询结果列表生成动态权限(产品线/归属组/微信服务号)
      * @param ctx 用户上下文
      * @param list 查询结果
      */
     public void dynamicAuth(UserContext ctx, List list) throws Exception;
+
+    /**
+     * 用户是否有产品管理员权限
+     * @param ctx 用户上下文
+     * @param product_code
+     * @return
+     */
+    public void checkAdminPermission(UserContext ctx, String product_code) throws Exception;
 }

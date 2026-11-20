@@ -92,7 +92,7 @@ public class PushBudgetServiceImpl implements PushBudgetService {
             return null;
         }
         PushBudgetInfo pushBudgetInfo = JsonUtil.toJavaBean(value.toString(), PushBudgetInfo.class);
-        checkAttrPermissionByProduct(ctx, pushBudgetInfo.getProduct_code(), Const.ATTR_ACTIONS_SELECT);
+        zdhPermissionService.checkAttrPermissionByProduct(ctx, pushBudgetInfo.getProduct_code(), Const.ATTR_ACTIONS_SELECT);
         return pushBudgetInfo;
     }
 
@@ -102,7 +102,7 @@ public class PushBudgetServiceImpl implements PushBudgetService {
         if (error != null) {
             return error;
         }
-        checkAttrPermissionByProduct(ctx, pushBudgetInfo.getProduct_code(), Const.ATTR_ACTIONS_ADD);
+        zdhPermissionService.checkAttrPermissionByProduct(ctx, pushBudgetInfo.getProduct_code(), Const.ATTR_ACTIONS_ADD);
 
         if (redisUtil.exists(buildBudgetKey(pushBudgetInfo.getProduct_code(), pushBudgetInfo.getPush_server(), pushBudgetInfo.getChannel_code()))) {
             return "产品[" + pushBudgetInfo.getProduct_code() + "]的["
@@ -119,7 +119,7 @@ public class PushBudgetServiceImpl implements PushBudgetService {
         if (error != null) {
             return error;
         }
-        checkAttrPermissionByProduct(ctx, pushBudgetInfo.getProduct_code(), Const.ATTR_ACTIONS_EDIT);
+        zdhPermissionService.checkAttrPermissionByProduct(ctx, pushBudgetInfo.getProduct_code(), Const.ATTR_ACTIONS_EDIT);
 
         saveBudget(ctx, pushBudgetInfo);
         return null;
@@ -134,7 +134,7 @@ public class PushBudgetServiceImpl implements PushBudgetService {
             if (parts.length != 3 || StringUtils.isEmpty(parts[0]) || StringUtils.isEmpty(parts[1])) {
                 continue;
             }
-            checkAttrPermissionByProduct(ctx, parts[0], Const.ATTR_ACTIONS_EDIT);
+            zdhPermissionService.checkAttrPermissionByProduct(ctx, parts[0], Const.ATTR_ACTIONS_EDIT);
 
             redisUtil.remove(buildBudgetKey(parts[0], parts[1],parts[2]));
         }
@@ -191,38 +191,5 @@ public class PushBudgetServiceImpl implements PushBudgetService {
 
     private String buildBudgetKey2(String productCode, String pushServer, String channelCode) {
         return PUSH_BUDGET_DATA_KEY_PREFIX + productCode + "-" + pushServer+"-"+channelCode;
-    }
-
-    /**
-     * 通过指定产品校验是否有对应(增,删,改,查)权限
-     * @param ctx 用户上下文
-     * @param product_code
-     * @param actions
-     * @throws Exception
-     */
-    private void checkAttrPermissionByProduct(UserContext ctx, String product_code, String[] actions) throws Exception {
-        if(StringUtils.isEmpty(product_code)){
-            throw new Exception("产品code为空");
-        }
-        Map<String, List<String>> dims = zdhPermissionService.dynamicPermissionByProductAndGroup(ctx);
-        if(!dims.get("product_codes").contains(product_code)){
-            throw new Exception("无产品权限,产品code: "+product_code);
-        }
-
-
-        //检查是否有维度对应自定义权限(增,删,改,审批等)
-        Map<String, Map<String, String>> dim_product_attrs = zdhPermissionService.get_dim_value_attr_by_user_account(ctx.getProductCode(), ctx.getOwner(), ctx.getUserGroup(), Const.PERMISSION_DIM_PRODUCT_CODE);
-        for (String action: actions){
-            if(action.equalsIgnoreCase(Const.ATTR_ACTION_SELECT)){
-                continue;
-            }
-            if(!dim_product_attrs.containsKey(product_code)){
-                throw new Exception("无归属产品权限,归属产品code: "+product_code);
-            }
-            if(!dim_product_attrs.get(product_code).containsKey(action) || !dim_product_attrs.get(product_code).get(action).equalsIgnoreCase("true")){
-                throw new Exception("归属产品code: "+product_code+", 无"+action+"权限");
-            }
-        }
-
     }
 }

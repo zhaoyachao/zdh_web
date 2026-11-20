@@ -45,7 +45,7 @@ public class ZdhBloodSourceServiceImpl implements ZdhBloodSourceService {
                        String data_sources_file_name_input, String data_sources_choose_output,
                        String data_sources_file_name_output) throws Exception {
         //获取数据权限
-        checkPermissionByProduct(ctx, product_code);
+        zdhPermissionService.checkAttrPermissionByProduct(ctx, product_code, Const.ATTR_ACTIONS_EDIT);
         CheckBloodSourceJob.report(product_code, context, data_sources_choose_input, data_sources_file_name_input,
                 data_sources_choose_output, data_sources_file_name_output, ctx.getOwner(), "-1");
     }
@@ -53,7 +53,7 @@ public class ZdhBloodSourceServiceImpl implements ZdhBloodSourceService {
     @Override
     public void create(UserContext ctx) throws Exception {
         String product_code = ctx.getProductCode();
-        checkAttrPermissionByProduct(ctx, product_code, Const.ATTR_ACTIONS_EDIT);
+        zdhPermissionService.checkAttrPermissionByProduct(ctx, product_code, Const.ATTR_ACTIONS_EDIT);
         CheckBloodSourceJob.Check(product_code);
     }
 
@@ -69,8 +69,10 @@ public class ZdhBloodSourceServiceImpl implements ZdhBloodSourceService {
         Example example=new Example(BloodSourceInfo.class);
 
         Example.Criteria criteria = example.createCriteria();
-        criteria.orLike("input", getLikeCondition(input));
-        criteria.orLike("output", getLikeCondition(input));
+        if(!StringUtils.isEmpty(input)){
+            criteria.orLike("input", getLikeCondition(input));
+            criteria.orLike("output", getLikeCondition(input));
+        }
         Example.Criteria criteria2 = example.createCriteria();
         criteria2.andIn("version", Lists.newArrayList(version, "-1"));
         example.and(criteria2);

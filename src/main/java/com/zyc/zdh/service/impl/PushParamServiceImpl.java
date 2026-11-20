@@ -40,7 +40,7 @@ public class PushParamServiceImpl implements PushParamService {
         Example example = new Example(PushParamInfo.class);
         Example.Criteria criteria = example.createCriteria();
         criteria.andEqualTo("is_delete", Const.NOT_DELETE);
-        dynamicPermissionByProduct(ctx, criteria);
+        zdhPermissionService.dynamicPermissionByProduct(ctx, criteria);
 
         if (!StringUtils.isEmpty(product_code)) {
             criteria.andEqualTo("product_code", product_code);
@@ -66,7 +66,7 @@ public class PushParamServiceImpl implements PushParamService {
         Example example = new Example(PushParamInfo.class);
         Example.Criteria criteria = example.createCriteria();
         criteria.andEqualTo("is_delete", Const.NOT_DELETE);
-        dynamicPermissionByProduct(ctx, criteria);
+        zdhPermissionService.dynamicPermissionByProduct(ctx, criteria);
 
         if (!StringUtils.isEmpty(product_code)) {
             criteria.andEqualTo("product_code", product_code);
@@ -96,7 +96,7 @@ public class PushParamServiceImpl implements PushParamService {
     @Override
     public PushParamInfo detail(UserContext ctx, String id) throws Exception {
         PushParamInfo pushParamInfo = pushParamMapper.selectByPrimaryKey(id);
-        checkAttrPermissionByProduct(ctx, pushParamInfo.getProduct_code(), Const.ATTR_ACTIONS_SELECT);
+        zdhPermissionService.checkAttrPermissionByProduct(ctx, pushParamInfo.getProduct_code(), Const.ATTR_ACTIONS_SELECT);
         return pushParamInfo;
     }
 
@@ -109,7 +109,7 @@ public class PushParamServiceImpl implements PushParamService {
         pushParamInfo.setCreate_time(new Timestamp(System.currentTimeMillis()));
         pushParamInfo.setUpdate_time(new Timestamp(System.currentTimeMillis()));
 
-        checkAttrPermissionByProduct(ctx, pushParamInfo.getProduct_code(), Const.ATTR_ACTIONS_ADD);
+        zdhPermissionService.checkAttrPermissionByProduct(ctx, pushParamInfo.getProduct_code(), Const.ATTR_ACTIONS_ADD);
 
         // 检查param_code是否重复
         if (checkParamCode(pushParamInfo.getParam_code())) {
@@ -125,8 +125,8 @@ public class PushParamServiceImpl implements PushParamService {
     public String update(UserContext ctx, PushParamInfo pushParamInfo) throws Exception {
         PushParamInfo oldPushParamInfo = pushParamMapper.selectByPrimaryKey(pushParamInfo.getId());
 
-        checkAttrPermissionByProduct(ctx, pushParamInfo.getProduct_code(), Const.ATTR_ACTIONS_EDIT);
-        checkAttrPermissionByProduct(ctx, oldPushParamInfo.getProduct_code(), Const.ATTR_ACTIONS_EDIT);
+        zdhPermissionService.checkAttrPermissionByProduct(ctx, pushParamInfo.getProduct_code(), Const.ATTR_ACTIONS_EDIT);
+        zdhPermissionService.checkAttrPermissionByProduct(ctx, oldPushParamInfo.getProduct_code(), Const.ATTR_ACTIONS_EDIT);
 
         // 检查param_code是否重复(排除自身)
         if (checkParamCodeExcludeId(pushParamInfo.getParam_code(), pushParamInfo.getId())) {
@@ -180,56 +180,5 @@ public class PushParamServiceImpl implements PushParamService {
      */
     private String getLikeCondition(String condition){
         return "%"+condition+"%";
-    }
-
-    /**
-     * 通过归属产品控制数据权限(product_code in 可见产品集合)
-     * @param ctx 用户上下文
-     * @param criteria
-     * @throws Exception
-     */
-    private void dynamicPermissionByProduct(UserContext ctx, Example.Criteria criteria) throws Exception {
-
-        //根据账号,查询归属产品
-        UserAndGroupPermissionDimensionValueInfo dim_permission = zdhPermissionService.get_dim_permission(ctx.getProductCode(), ctx.getOwner(), ctx.getUserGroup());
-
-        List<String> dim_products = dim_permission.getDim_products();
-        if(dim_products != null && dim_products.size() == 0){
-            dim_products.add(PERM_FILTER_NONE);
-        }
-        criteria.andIn("product_code", dim_products);
-    }
-
-    /**
-     * 通过指定产品校验是否有对应(增,删,改,查)权限
-     * @param ctx 用户上下文
-     * @param product_code
-     * @param actions
-     * @throws Exception
-     */
-    private void checkAttrPermissionByProduct(UserContext ctx, String product_code, String[] actions) throws Exception {
-        if(StringUtils.isEmpty(product_code)){
-            throw new Exception("产品code为空");
-        }
-        Map<String, List<String>> dims = zdhPermissionService.dynamicPermissionByProductAndGroup(ctx);
-        if(!dims.get("product_codes").contains(product_code)){
-            throw new Exception("无产品权限,产品code: "+product_code);
-        }
-
-
-        //检查是否有维度对应自定义权限(增,删,改,审批等)
-        Map<String, Map<String, String>> dim_product_attrs = zdhPermissionService.get_dim_value_attr_by_user_account(ctx.getProductCode(), ctx.getOwner(), ctx.getUserGroup(), Const.PERMISSION_DIM_PRODUCT_CODE);
-        for (String action: actions){
-            if(action.equalsIgnoreCase(Const.ATTR_ACTION_SELECT)){
-                continue;
-            }
-            if(!dim_product_attrs.containsKey(product_code)){
-                throw new Exception("无归属产品权限,归属产品code: "+product_code);
-            }
-            if(!dim_product_attrs.get(product_code).containsKey(action) || !dim_product_attrs.get(product_code).get(action).equalsIgnoreCase("true")){
-                throw new Exception("归属产品code: "+product_code+", 无"+action+"权限");
-            }
-        }
-
     }
 }

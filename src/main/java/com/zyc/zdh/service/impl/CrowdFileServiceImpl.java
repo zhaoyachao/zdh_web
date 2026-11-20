@@ -55,7 +55,7 @@ public class CrowdFileServiceImpl implements CrowdFileService {
         criteria.andEqualTo("is_delete", Const.NOT_DELETE);
 
         //动态增加数据权限控制
-        dynamicPermissionByProductAndGroup(ctx, criteria);
+        zdhPermissionService.dynamicPermissionByProductAndDimGroup(ctx, criteria);
 
         if(!StringUtils.isEmpty(product_code)){
             criteria.andEqualTo("product_code", product_code);
@@ -89,7 +89,7 @@ public class CrowdFileServiceImpl implements CrowdFileService {
     @Override
     public CrowdFileInfo selectById(UserContext ctx, String id) throws Exception {
         CrowdFileInfo crowdFileInfo = crowdFileMapper.selectByPrimaryKey(id);
-        checkPermissionByProductAndDimGroup(ctx, crowdFileInfo.getProduct_code(), crowdFileInfo.getDim_group());
+        zdhPermissionService.checkAttrPermissionByProductAndDimGroup(ctx, crowdFileInfo.getProduct_code(), crowdFileInfo.getDim_group(), Const.ATTR_ACTIONS_SELECT);
         return crowdFileInfo;
     }
 
@@ -182,40 +182,5 @@ public class CrowdFileServiceImpl implements CrowdFileService {
      */
     private String getLikeCondition(String condition){
         return "%"+condition+"%";
-    }
-
-    /**
-     * 通过归属产品+归属组双重控制数据权限(dim_group in 可见归属组, product_code in 可见产品集合)
-     * @param ctx 用户上下文
-     * @param criteria
-     * @throws Exception
-     */
-    private void dynamicPermissionByProductAndGroup(UserContext ctx, Example.Criteria criteria) throws Exception {
-        Map<String, List<String>> dimMap = zdhPermissionService.dynamicPermissionByProductAndGroup(ctx);
-        criteria.andIn("dim_group", dimMap.get("dim_groups"));
-        criteria.andIn("product_code", dimMap.get("product_codes"));
-    }
-
-    /**
-     * 通过指定产品和用户组校验是否有对应权限(不含动作校验)
-     * @param ctx 用户上下文
-     * @param product_code
-     * @param dim_group
-     * @throws Exception
-     */
-    private void checkPermissionByProductAndDimGroup(UserContext ctx, String product_code, String dim_group) throws Exception {
-        if(StringUtils.isEmpty(product_code)){
-            throw new Exception("产品code为空");
-        }
-        if(StringUtils.isEmpty(dim_group)){
-            throw new Exception("维度-归属组为空");
-        }
-        Map<String, List<String>> dims = zdhPermissionService.dynamicPermissionByProductAndGroup(ctx);
-        if(!dims.get("product_codes").contains(product_code)){
-            throw new Exception("无产品权限,产品code: "+product_code);
-        }
-        if(!dims.get("dim_groups").contains(dim_group)){
-            throw new Exception("无归属组权限,归属组code: "+dim_group);
-        }
     }
 }

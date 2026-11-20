@@ -20,6 +20,7 @@ import java.util.Map;
 /**
  * drools任务业务服务实现
  */
+@Deprecated
 @Service
 public class ZdhDroolsServiceImpl implements ZdhDroolsService {
 

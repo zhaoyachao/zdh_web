@@ -654,6 +654,148 @@
             margin-right: 5px;
         }
 
+        /* 场景切换 */
+        .wb-scenario-seg {
+            display: inline-flex;
+            margin-right: 8px;
+            padding: 2px;
+            background: #f2f4f7;
+            border-radius: 10px;
+        }
+
+        .wb-scenario-btn {
+            padding: 5px 12px;
+            font-size: 12px;
+            color: var(--wb-text-2);
+            background: transparent;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all .15s ease;
+            white-space: nowrap;
+        }
+
+        .wb-scenario-btn.active {
+            color: #fff;
+            background: var(--wb-primary);
+            box-shadow: 0 2px 6px rgba(77, 107, 254, .35);
+        }
+
+        /* 业务指令标准结构卡片 */
+        .wb-cmd-card {
+            width: 100%;
+            padding: 12px 14px;
+            background: #f8f9fb;
+            border: 1px solid var(--wb-border);
+            border-radius: 12px;
+        }
+
+        .wb-cmd-head {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .wb-cmd-stage {
+            padding: 2px 10px;
+            font-size: 12px;
+            border-radius: 999px;
+        }
+
+        .wb-cmd-stage.stage-CONFIRM { color: #b45309; background: #fef3c7; }
+        .wb-cmd-stage.stage-DONE { color: #15803d; background: #dcfce7; }
+        .wb-cmd-stage.stage-FAILED { color: #b91c1c; background: #fee2e2; }
+        .wb-cmd-stage.stage-RUNNING { color: #1d4ed8; background: #dbeafe; }
+        .wb-cmd-stage.stage-CLARIFY { color: #57534e; background: #e7e5e4; }
+
+        .wb-cmd-intent { font-size: 13px; font-weight: 600; color: var(--wb-text); }
+        .wb-cmd-conf { font-size: 12px; color: var(--wb-text-2); }
+        .wb-cmd-ver { margin-left: auto; font-size: 11px; color: #a8b0bf; }
+
+        .wb-cmd-slots {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 10px;
+        }
+
+        .wb-cmd-slot {
+            padding: 3px 10px;
+            font-size: 12px;
+            color: var(--wb-primary-dark);
+            background: #eef2ff;
+            border-radius: 999px;
+        }
+
+        .wb-cmd-sublist { margin-top: 10px; border-top: 1px dashed var(--wb-border); }
+
+        .wb-cmd-sub {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 0;
+            border-bottom: 1px dashed var(--wb-border);
+        }
+
+        .wb-cmd-sub:last-child { border-bottom: none; }
+
+        .wb-cmd-sub-name { font-size: 13px; color: var(--wb-text); }
+        .wb-cmd-sub-cost { font-size: 11px; color: #a8b0bf; }
+
+        .wb-cmd-status { font-size: 11px; padding: 1px 8px; border-radius: 999px; }
+        .wb-cmd-status.st-PENDING { color: #6b7280; background: #f3f4f6; }
+        .wb-cmd-status.st-RUNNING { color: #1d4ed8; background: #dbeafe; }
+        .wb-cmd-status.st-SUCCESS { color: #15803d; background: #dcfce7; }
+        .wb-cmd-status.st-FAILED { color: #b91c1c; background: #fee2e2; }
+
+        .wb-cmd-detail-toggle {
+            margin-left: auto;
+            font-size: 12px;
+            color: var(--wb-primary-dark);
+            background: transparent;
+            border: none;
+            cursor: pointer;
+        }
+
+        .wb-cmd-detail {
+            display: none;
+            margin: 0 0 8px;
+            padding: 8px 10px;
+            font-size: 12px;
+            background: #fff;
+            border-radius: 8px;
+            border: 1px solid var(--wb-border);
+            word-break: break-all;
+        }
+
+        .wb-cmd-detail.open { display: block; }
+
+        .wb-cmd-detail-label { color: #a8b0bf; margin-bottom: 4px; }
+
+        .wb-cmd-msg { margin-top: 10px; font-size: 13px; color: var(--wb-text-2); }
+
+        .wb-cmd-footer {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .wb-cmd-confirm-btn {
+            padding: 6px 16px;
+            font-size: 13px;
+            color: #fff;
+            background: var(--wb-primary);
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .wb-cmd-confirm-btn:hover { background: var(--wb-primary-dark); }
+
+        .wb-cmd-confirm-tip { font-size: 12px; color: var(--wb-text-2); }
+
         /* 输入区知识库选择器 */
         .wb-kb-picker {
             position: relative;
@@ -980,6 +1122,10 @@
                         <textarea id="questionInput" rows="1" placeholder="输入你的问题，或让我帮你创建平台任务…"></textarea>
                         <div class="wb-composer-bar">
                             <div class="wb-composer-tools">
+                                <div class="wb-scenario-seg" id="scenarioSeg">
+                                    <button type="button" class="wb-scenario-btn active" data-scenario="ai" onclick="setScenario('ai')">AI问答</button>
+                                    <button type="button" class="wb-scenario-btn" data-scenario="command" onclick="setScenario('command')">业务指令</button>
+                                </div>
                                 <div class="wb-kb-picker" id="kbPicker">
                                     <button type="button" class="wb-tool-btn" id="kbContextBtn" onclick="toggleKbPopover(event)" title="选择提问时关联的知识库">
                                         <i class="fa fa-book"></i><span id="kbContextLabel">选择知识库</span><i class="fa fa-caret-down"></i>
@@ -1031,7 +1177,7 @@
 
     <script>
         /* ================= 会话状态(服务端持久化) ================= */
-        var state = { convs: [], convId: null, messages: [] };
+        var state = { convs: [], convId: null, messages: [], scenario: 'ai', pendingCommand: null };
 
         // 从服务端加载会话列表
         function loadConvList(done) {
@@ -1225,9 +1371,9 @@
                 '      <div class="wb-cap-title">知识库问答</div>' +
                 '      <div class="wb-cap-desc">上传运维文档，构建专属知识库，答案更有针对性</div>' +
                 '    </div>' +
-                '    <div class="wb-cap" onclick="useSuggestion(\'帮我创建一个每日凌晨2点执行的数据备份任务\')"><i class="fa fa-tasks"></i>' +
-                '      <div class="wb-cap-title">任务创建<span class="soon">即将上线</span></div>' +
-                '      <div class="wb-cap-desc">用一句话描述需求，通过对话创建并管理平台任务</div>' +
+                '    <div class="wb-cap" onclick="startCommand(\'帮我创建一个每日凌晨2点执行的数据备份任务\')"><i class="fa fa-tasks"></i>' +
+                '      <div class="wb-cap-title">业务指令</div>' +
+                '      <div class="wb-cap-desc">描述业务需求，意图识别后回复「确定」逐个子Prompt执行</div>' +
                 '    </div>' +
                 '    <div class="wb-cap" onclick="useSuggestion(\'云服务任务失败如何排查？\')"><i class="fa fa-search"></i>' +
                 '      <div class="wb-cap-title">故障诊断</div>' +
@@ -1369,17 +1515,38 @@
                 return;
             }
 
-            // 无当前会话时先在服务端创建, 再发送
-            if (state.convId) {
-                doAsk(question);
-            } else {
-                setSending(true);
-                createConversationOnServer(question, function () {
-                    doAsk(question);
-                }, function () {
-                    setSending(false);
-                });
+            if (state.scenario === 'command') {
+                // 待确认的指令会话中回复"确定"即执行
+                if (state.pendingCommand && /^(确定|确认|执行|yes|ok)$/i.test(question)) {
+                    runWithConversation(question, function () {
+                        appendChatMessage('user', question);
+                        saveMsgToServer('user', question);
+                        $('#questionInput').val('').trigger('input');
+                        doCommandExecute();
+                    });
+                } else {
+                    runWithConversation(question, function () {
+                        doCommandIntent(question);
+                    });
+                }
+                return;
             }
+
+            runWithConversation(question, function () {
+                doAsk(question);
+            });
+        }
+
+        // 无当前会话时先在服务端创建, 再执行动作
+        function runWithConversation(question, action) {
+            if (state.convId) {
+                action();
+                return;
+            }
+            setSending(true);
+            createConversationOnServer(question, action, function () {
+                setSending(false);
+            });
         }
 
         function doAsk(question) {
@@ -1426,6 +1593,234 @@
         function setSending(sending) {
             $('#sendBtn').prop('disabled', sending)
                 .find('i').attr('class', sending ? 'fa fa-spinner fa-spin' : 'fa fa-paper-plane');
+        }
+
+        /* ================= 业务指令场景 ================= */
+        var SCENARIO_PLACEHOLDER = {
+            ai: '输入你的问题，或让我帮你创建平台任务…',
+            command: '业务指令模式：描述你要执行的业务，如「帮我创建一个每日凌晨2点的数据备份任务」…'
+        };
+
+        var CMD_STAGE_TEXT = { INTENT: '意图识别', CONFIRM: '待确认', RUNNING: '执行中', DONE: '执行完成', FAILED: '执行失败', CLARIFY: '需要澄清' };
+
+        function setScenario(scenario) {
+            state.scenario = scenario;
+            state.pendingCommand = null;
+            $('.wb-scenario-btn').removeClass('active');
+            $('.wb-scenario-btn[data-scenario="' + scenario + '"]').addClass('active');
+            $('#questionInput').attr('placeholder', SCENARIO_PLACEHOLDER[scenario] || '');
+        }
+
+        // 欢迎页卡片入口: 切到业务指令场景并预填
+        function startCommand(text) {
+            setScenario('command');
+            $('#questionInput').val(text).trigger('input').focus();
+        }
+
+        function escHtml(t) {
+            return $('<div>').text(t == null ? '' : String(t)).html();
+        }
+
+        // 业务指令: 意图路由 + 子Prompt抽取
+        function doCommandIntent(question) {
+            appendChatMessage('user', question);
+            saveMsgToServer('user', question);
+            $('#questionInput').val('').trigger('input');
+
+            var thinkingId = appendChatMessage('assistant', getThinkingHtml(), true);
+            setSending(true);
+
+            $.ajax({
+                type: 'POST',
+                url: server_context + "/cloud_command_intent",
+                dataType: 'json',
+                data: { "session_id": state.pendingCommand || '', "question": question },
+                success: function (data) {
+                    if (data.code != "200" || !data.result) {
+                        finishAnswer((data && data.msg) || '指令识别失败，请稍后重试', thinkingId);
+                        return;
+                    }
+                    var env = data.result;
+                    state.pendingCommand = env.need_confirm ? env.session_id : null;
+                    renderCommandEnvelope(env, thinkingId);
+                },
+                error: function () {
+                    finishAnswer('服务请求异常，请稍后重试', thinkingId);
+                }
+            });
+        }
+
+        // 业务指令: 用户回复"确定"后执行计划
+        function doCommandExecute() {
+            var sessionId = state.pendingCommand;
+            state.pendingCommand = null;
+
+            var thinkingId = appendChatMessage('assistant', getThinkingHtml(), true);
+            setSending(true);
+
+            $.ajax({
+                type: 'POST',
+                url: server_context + "/cloud_command_execute",
+                dataType: 'json',
+                data: { "session_id": sessionId },
+                success: function (data) {
+                    if (data.code != "200" || !data.result) {
+                        finishAnswer((data && data.msg) || '指令执行失败，请稍后重试', thinkingId);
+                        return;
+                    }
+                    renderCommandEnvelope(data.result, thinkingId);
+                },
+                error: function () {
+                    finishAnswer('服务请求异常，请稍后重试', thinkingId);
+                }
+            });
+        }
+
+        // 指令卡片上的确认按钮
+        function confirmCommand() {
+            if (!state.pendingCommand) {
+                return;
+            }
+            appendChatMessage('user', '确定');
+            saveMsgToServer('user', '确定');
+            doCommandExecute();
+        }
+
+        function toggleCmdDetail(btn) {
+            $(btn).closest('.wb-cmd-sub-wrap').find('.wb-cmd-detail').toggleClass('open');
+        }
+
+        // 渲染业务指令标准结构信封
+        function renderCommandEnvelope(env, thinkingId) {
+            var messageSelector = thinkingId ? '#' + thinkingId : '[id^="thinking-message-"]:last';
+            var contentDiv = $(messageSelector + ' .message-content');
+            contentDiv.html(buildCommandCardHtml(env));
+            $(messageSelector).removeAttr('id');
+
+            // 服务端持久化保存可读文本
+            saveMsgToServer('assistant', commandSummaryText(env));
+            scrollToBottom();
+            setSending(false);
+        }
+
+        function buildCommandCardHtml(env) {
+            var stage = env.stage || 'INTENT';
+            var stageText = CMD_STAGE_TEXT[stage] || stage;
+            var html = '<div class="wb-cmd-card">';
+
+            // 头部: 阶段/意图/置信度/版本
+            html += '<div class="wb-cmd-head">';
+            html += '<span class="wb-cmd-stage stage-' + escHtml(stage) + '">' + escHtml(stageText) + '</span>';
+            if (env.intent && env.intent.name) {
+                html += '<span class="wb-cmd-intent">' + escHtml(env.intent.name) + '</span>';
+                if (env.intent.confidence != null) {
+                    html += '<span class="wb-cmd-conf">置信度 ' + Math.round(env.intent.confidence * 100) + '%</span>';
+                }
+            }
+            html += '<span class="wb-cmd-ver">结构 v' + escHtml(env.version || '1.0') + '</span>';
+            html += '</div>';
+
+            // 槽位
+            if (env.intent && env.intent.slots) {
+                var slotKeys = Object.keys(env.intent.slots);
+                if (slotKeys.length) {
+                    html += '<div class="wb-cmd-slots">';
+                    $.each(slotKeys, function (i, k) {
+                        var v = env.intent.slots[k];
+                        if (v) {
+                            html += '<span class="wb-cmd-slot">' + escHtml(k) + '=' + escHtml(v) + '</span>';
+                        }
+                    });
+                    html += '</div>';
+                }
+            }
+
+            // 子Prompt列表
+            if (env.sub_prompts && env.sub_prompts.length) {
+                html += '<div class="wb-cmd-sublist">';
+                $.each(env.sub_prompts, function (i, sp) {
+                    var st = sp.status || 'PENDING';
+                    html += '<div class="wb-cmd-sub-wrap">';
+                    html += '<div class="wb-cmd-sub">';
+                    html += '<span class="wb-cmd-sub-name">' + escHtml(sp.name || sp.id) + '</span>';
+                    html += '<span class="wb-cmd-status st-' + escHtml(st) + '">' + escHtml(st) + '</span>';
+                    if (sp.cost_ms > 0) {
+                        html += '<span class="wb-cmd-sub-cost">' + sp.cost_ms + 'ms</span>';
+                    }
+                    if (sp.prompt || (sp.output && (sp.output.text || sp.output.data))) {
+                        html += '<button type="button" class="wb-cmd-detail-toggle" onclick="toggleCmdDetail(this)">详情</button>';
+                    }
+                    html += '</div>';
+                    if (sp.prompt || (sp.output && (sp.output.text || sp.output.data))) {
+                        html += '<div class="wb-cmd-detail">';
+                        if (sp.prompt) {
+                            html += '<div class="wb-cmd-detail-label">Prompt</div><div>' + escHtml(sp.prompt) + '</div>';
+                        }
+                        if (sp.output && sp.output.text) {
+                            html += '<div class="wb-cmd-detail-label" style="margin-top:6px;">输出</div><div>' + escHtml(sp.output.text).replace(/\n/g, '<br>') + '</div>';
+                        }
+                        if (sp.output && sp.output.data) {
+                            html += '<div class="wb-cmd-detail-label" style="margin-top:6px;">结构化数据</div><pre style="margin:0;white-space:pre-wrap;">' + escHtml(JSON.stringify(sp.output.data, null, 2)) + '</pre>';
+                        }
+                        html += '</div>';
+                    }
+                    html += '</div>';
+                });
+                html += '</div>';
+            }
+
+            // 可读消息
+            if (env.message) {
+                html += '<div class="wb-cmd-msg">' + escHtml(env.message) + '</div>';
+            }
+
+            // 待确认脚注: 提示回复"确定"或点击按钮
+            if (env.need_confirm) {
+                html += '<div class="wb-cmd-footer">';
+                html += '<button type="button" class="wb-cmd-confirm-btn" onclick="confirmCommand()">确认执行</button>';
+                html += '<span class="wb-cmd-confirm-tip">或直接回复「确定」开始执行</span>';
+                html += '</div>';
+            }
+
+            html += '</div>';
+            return html;
+        }
+
+        // 标准结构转可读文本(用于服务端消息持久化)
+        function commandSummaryText(env) {
+            var lines = [];
+            var stage = env.stage || 'INTENT';
+            lines.push('[业务指令] 阶段: ' + (CMD_STAGE_TEXT[stage] || stage)
+                + (env.intent && env.intent.name ? ' | 意图: ' + env.intent.name : '')
+                + (env.intent && env.intent.confidence != null ? ' | 置信度: ' + Math.round(env.intent.confidence * 100) + '%' : ''));
+            if (env.intent && env.intent.slots) {
+                var pairs = [];
+                $.each(Object.keys(env.intent.slots), function (i, k) {
+                    if (env.intent.slots[k]) {
+                        pairs.push(k + '=' + env.intent.slots[k]);
+                    }
+                });
+                if (pairs.length) {
+                    lines.push('槽位: ' + pairs.join(', '));
+                }
+            }
+            if (env.sub_prompts && env.sub_prompts.length) {
+                $.each(env.sub_prompts, function (i, sp) {
+                    var line = (i + 1) + '. ' + (sp.name || sp.id) + ' [' + (sp.status || 'PENDING') + ']';
+                    if (sp.output && sp.output.text) {
+                        var t = sp.output.text.replace(/\s+/g, ' ');
+                        line += ': ' + (t.length > 200 ? t.substring(0, 200) + '…' : t);
+                    }
+                    lines.push(line);
+                });
+            }
+            if (env.message) {
+                lines.push(env.message);
+            }
+            if (env.need_confirm) {
+                lines.push('请回复「确定」以执行。');
+            }
+            return lines.join('\n');
         }
 
         /* ================= 知识库抽屉 ================= */

@@ -32,7 +32,7 @@ public class ZdhMoreEtlServiceImpl implements ZdhMoreEtlService {
     @Override
     public EtlMoreTaskInfo detail(UserContext ctx, String id) throws Exception {
         EtlMoreTaskInfo etlMoreTaskInfo = etlMoreTaskMapper.selectByPrimaryKey(id);
-        checkPermissionByProductAndDimGroup(ctx, etlMoreTaskInfo.getProduct_code(), etlMoreTaskInfo.getDim_group());
+        zdhPermissionService.checkAttrPermissionByProductAndDimGroup(ctx, etlMoreTaskInfo.getProduct_code(), etlMoreTaskInfo.getDim_group(), Const.ATTR_ACTIONS_SELECT);
         return etlMoreTaskInfo;
     }
 
@@ -125,24 +125,5 @@ public class ZdhMoreEtlServiceImpl implements ZdhMoreEtlService {
             return condition;
         }
         return "%" + condition + "%";
-    }
-
-    /**
-     * 通过指定产品和用户组校验是否有对应权限
-     */
-    private void checkPermissionByProductAndDimGroup(UserContext ctx, String product_code, String dim_group) throws Exception {
-        if (StringUtils.isEmpty(product_code)) {
-            throw new Exception("产品code为空");
-        }
-        if (StringUtils.isEmpty(dim_group)) {
-            throw new Exception("维度-归属组为空");
-        }
-        Map<String, List<String>> dims = zdhPermissionService.dynamicPermissionByProductAndGroup(ctx);
-        if (!dims.get("product_codes").contains(product_code)) {
-            throw new Exception("无产品权限,产品code: " + product_code);
-        }
-        if (!dims.get("dim_groups").contains(dim_group)) {
-            throw new Exception("无归属组权限,归属组code: " + dim_group);
-        }
     }
 }

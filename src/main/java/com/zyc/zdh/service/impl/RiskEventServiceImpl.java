@@ -1,6 +1,5 @@
 package com.zyc.zdh.service.impl;
 
-import com.google.common.collect.Lists;
 import com.zyc.zdh.context.UserContext;
 import com.zyc.zdh.dao.primary.RiskEventMapper;
 import com.zyc.zdh.dao.primary.StrategyGroupInstanceMapper;
@@ -11,11 +10,7 @@ import com.zyc.zdh.entity.ZdhLogs;
 import com.zyc.zdh.job.SnowflakeIdWorker;
 import com.zyc.zdh.service.RiskEventService;
 import com.zyc.zdh.service.ZdhPermissionService;
-import com.zyc.zdh.util.ConfigUtil;
-import com.zyc.zdh.util.Const;
-import com.zyc.zdh.util.HttpServerSignUtil;
-import com.zyc.zdh.util.HttpUtil;
-import com.zyc.zdh.util.JsonUtil;
+import com.zyc.zdh.util.*;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -78,7 +73,7 @@ public class RiskEventServiceImpl implements RiskEventService {
         Example.Criteria criteria=example.createCriteria();
         criteria.andEqualTo("is_delete", Const.NOT_DELETE);
         //动态增加数据权限控制
-        dynamicPermissionByProductAndGroup(ctx, criteria);
+        zdhPermissionService.dynamicPermissionByProductAndDimGroup(ctx, criteria);
 
         if(!StringUtils.isEmpty(product_code)){
             criteria.andEqualTo("product_code", product_code);
@@ -103,13 +98,13 @@ public class RiskEventServiceImpl implements RiskEventService {
     @Override
     public RiskEventInfo riskEventDetail(UserContext ctx, String id) throws Exception {
         RiskEventInfo riskEventInfo = riskEventMapper.selectByPrimaryKey(id);
-        checkPermissionByProduct(ctx, riskEventInfo.getProduct_code());
+        zdhPermissionService.checkAttrPermissionByProduct(ctx, riskEventInfo.getProduct_code(), Const.ATTR_ACTIONS_SELECT);
         return riskEventInfo;
     }
 
     @Override
     @Transactional(propagation = Propagation.NESTED, rollbackFor = Exception.class)
-    public RiskEventInfo riskEventUpdate(RiskEventInfo riskEventInfo, String[] param_code, String[] param_context, String[] param_type, String[] param_operate, String[] param_value) throws Exception {
+    public RiskEventInfo riskEventUpdate(UserContext ctx, RiskEventInfo riskEventInfo, String[] param_code, String[] param_context, String[] param_type, String[] param_operate, String[] param_value) throws Exception {
         RiskEventInfo oldRiskEventInfo = riskEventMapper.selectByPrimaryKey(riskEventInfo.getId());
 
         List<Map<String, Object>> jsonArray = JsonUtil.createEmptyListMap();
@@ -132,6 +127,10 @@ public class RiskEventServiceImpl implements RiskEventService {
         riskEventInfo.setCreate_time(oldRiskEventInfo.getCreate_time());
         riskEventInfo.setUpdate_time(new Timestamp(System.currentTimeMillis()));
         riskEventInfo.setIs_delete(Const.NOT_DELETE);
+        zdhPermissionService.checkAttrPermissionByProductAndDimGroup(ctx, riskEventInfo.getProduct_code(), riskEventInfo.getDim_group(), Const.ATTR_ACTIONS_ADD);
+        zdhPermissionService.checkAttrPermissionByProductAndDimGroup(ctx, oldRiskEventInfo.getProduct_code(), riskEventInfo.getDim_group(), Const.ATTR_ACTIONS_ADD);
+
+
         riskEventMapper.updateByPrimaryKeySelective(riskEventInfo);
 
         return riskEventInfo;
@@ -162,6 +161,7 @@ public class RiskEventServiceImpl implements RiskEventService {
         riskEventInfo.setIs_delete(Const.NOT_DELETE);
         riskEventInfo.setCreate_time(new Timestamp(System.currentTimeMillis()));
         riskEventInfo.setUpdate_time(new Timestamp(System.currentTimeMillis()));
+        zdhPermissionService.checkAttrPermissionByProductAndDimGroup(ctx, riskEventInfo.getProduct_code(), riskEventInfo.getDim_group(), Const.ATTR_ACTIONS_ADD);
         riskEventMapper.insertSelective(riskEventInfo);
         return riskEventInfo;
     }
@@ -209,34 +209,6 @@ public class RiskEventServiceImpl implements RiskEventService {
             jsonObject = JsonUtil.toJavaMap(zdhLogs.get(0).getMsg());
         }
         return jsonObject;
-    }
-
-    /**
-     * 通过归属产品校验权限(按BaseController.checkPermissionByProduct原语义复刻)
-     * @param ctx 用户上下文
-     * @param product_code 产品code
-     * @throws Exception
-     */
-    private void checkPermissionByProduct(UserContext ctx, String product_code) throws Exception {
-        if(StringUtils.isEmpty(product_code)){
-            throw new Exception("产品code为空");
-        }
-        Map<String, List<String>> dims = zdhPermissionService.dynamicPermissionByProductAndGroup(ctx);
-        if(!dims.get("product_codes").contains(product_code)){
-            throw new Exception("无产品权限,产品code: "+product_code);
-        }
-    }
-
-    /**
-     * 动态增加数据权限控制(按BaseController.dynamicPermissionByProductAndGroup原语义复刻)
-     * @param ctx 用户上下文
-     * @param criteria 查询条件
-     * @throws Exception
-     */
-    private void dynamicPermissionByProductAndGroup(UserContext ctx, Example.Criteria criteria) throws Exception {
-        Map<String, List<String>> dimMap = zdhPermissionService.dynamicPermissionByProductAndGroup(ctx);
-        criteria.andIn("dim_group", dimMap.getOrDefault("dim_groups", Lists.newArrayList(PERM_FILTER_NONE)));
-        criteria.andIn("product_code", dimMap.getOrDefault("product_codes", Lists.newArrayList(PERM_FILTER_NONE)));
     }
 
     /**

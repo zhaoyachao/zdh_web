@@ -16,7 +16,6 @@ import tk.mybatis.mapper.entity.Example;
 
 import java.sql.Timestamp;
 import java.util.List;
-import java.util.Map;
 
 /**
  * 数据标识组业务服务实现
@@ -37,6 +36,9 @@ public class DataTagGroupServiceImpl implements DataTagGroupService {
         Example.Criteria criteria = example.createCriteria();
         criteria.andEqualTo("is_delete", Const.NOT_DELETE);
         criteria.andEqualTo("product_code", product_code);
+
+        zdhPermissionService.dynamicPermissionByProduct(ctx, criteria);
+
         Example.Criteria criteria2 = example.createCriteria();
         if (!StringUtils.isEmpty(tag_context)) {
             criteria2.orLike("tag_codes", getLikeCondition(tag_context));
@@ -61,8 +63,8 @@ public class DataTagGroupServiceImpl implements DataTagGroupService {
     public int update(UserContext ctx, DataTagGroupInfo dataTagGroupInfo) throws Exception {
         DataTagGroupInfo oldDataTagGroupInfo = dataTagGroupMapper.selectByPrimaryKey(dataTagGroupInfo.getId());
 
-        checkPermissionByProduct(ctx, dataTagGroupInfo.getProduct_code());
-        checkPermissionByProduct(ctx, oldDataTagGroupInfo.getProduct_code());
+        zdhPermissionService.checkAttrPermissionByProduct(ctx, dataTagGroupInfo.getProduct_code(), Const.ATTR_ACTIONS_EDIT);
+        zdhPermissionService.checkAttrPermissionByProduct(ctx, oldDataTagGroupInfo.getProduct_code(), Const.ATTR_ACTIONS_EDIT);
 
         dataTagGroupInfo.setOwner(oldDataTagGroupInfo.getOwner());
         dataTagGroupInfo.setCreate_time(oldDataTagGroupInfo.getCreate_time());
@@ -82,7 +84,7 @@ public class DataTagGroupServiceImpl implements DataTagGroupService {
         dataTagGroupInfo.setCreate_time(new Timestamp(System.currentTimeMillis()));
         dataTagGroupInfo.setUpdate_time(new Timestamp(System.currentTimeMillis()));
 
-        checkPermissionByProduct(ctx, dataTagGroupInfo.getProduct_code());
+        zdhPermissionService.checkAttrPermissionByProduct(ctx, dataTagGroupInfo.getProduct_code(), Const.ATTR_ACTIONS_ADD);
         return dataTagGroupMapper.insertSelective(dataTagGroupInfo);
     }
 
@@ -91,19 +93,6 @@ public class DataTagGroupServiceImpl implements DataTagGroupService {
     public int delete(UserContext ctx, String[] ids) throws Exception {
         zdhPermissionService.checkAttrPermissionByIds(ctx, dataTagGroupMapper, dataTagGroupMapper.getTable(), ids, Const.ATTR_ACTIONS_DEL);
         return dataTagGroupMapper.deleteLogicByIds(dataTagGroupMapper.getTable(), ids, new Timestamp(System.currentTimeMillis()));
-    }
-
-    /**
-     * 通过归属产品校验数据权限(通过产品code为空校验与产品权限校验)
-     */
-    private void checkPermissionByProduct(UserContext ctx, String product_code) throws Exception {
-        if (StringUtils.isEmpty(product_code)) {
-            throw new Exception("产品code为空");
-        }
-        Map<String, List<String>> dims = zdhPermissionService.dynamicPermissionByProductAndGroup(ctx);
-        if (!dims.get("product_codes").contains(product_code)) {
-            throw new Exception("无产品权限,产品code: " + product_code);
-        }
     }
 
     /**

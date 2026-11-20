@@ -49,7 +49,7 @@ public class WechatMediaServiceImpl implements WechatMediaService {
         Example example=new Example(WechatMediaInfo.class);
         Example.Criteria criteria=example.createCriteria();
         criteria.andEqualTo("is_delete", Const.NOT_DELETE);
-        dynamicPermissionByProduct(ctx, criteria);
+        zdhPermissionService.dynamicPermissionByProduct(ctx, criteria);
 
         if(!StringUtils.isEmpty(product_code)){
             criteria.andEqualTo("product_code", product_code);
@@ -81,7 +81,7 @@ public class WechatMediaServiceImpl implements WechatMediaService {
         Example.Criteria criteria=example.createCriteria();
         criteria.andEqualTo("is_delete", Const.NOT_DELETE);
 
-        dynamicPermissionByProduct(ctx, criteria);
+        zdhPermissionService.dynamicPermissionByProduct(ctx, criteria);
 
         if(!StringUtils.isEmpty(product_code)){
             criteria.andEqualTo("product_code", product_code);
@@ -117,7 +117,7 @@ public class WechatMediaServiceImpl implements WechatMediaService {
     @Override
     public WechatMediaInfo selectById(UserContext ctx, String id) throws Exception {
         WechatMediaInfo wechatMediaInfo = wechatMediaMapper.selectByPrimaryKey(id);
-        checkAttrPermissionByProduct(ctx, wechatMediaInfo.getProduct_code(), Const.ATTR_ACTIONS_SELECT);
+        zdhPermissionService.checkAttrPermissionByProduct(ctx, wechatMediaInfo.getProduct_code(), Const.ATTR_ACTIONS_SELECT);
         return wechatMediaInfo;
     }
 
@@ -127,8 +127,8 @@ public class WechatMediaServiceImpl implements WechatMediaService {
 
         WechatMediaInfo oldWechatMediaInfo = wechatMediaMapper.selectByPrimaryKey(wechatMediaInfo.getId());
 
-        checkAttrPermissionByProduct(ctx, wechatMediaInfo.getProduct_code(), Const.ATTR_ACTIONS_EDIT);
-        checkAttrPermissionByProduct(ctx, oldWechatMediaInfo.getProduct_code(), Const.ATTR_ACTIONS_EDIT);
+        zdhPermissionService.checkAttrPermissionByProduct(ctx, wechatMediaInfo.getProduct_code(), Const.ATTR_ACTIONS_EDIT);
+        zdhPermissionService.checkAttrPermissionByProduct(ctx, oldWechatMediaInfo.getProduct_code(), Const.ATTR_ACTIONS_EDIT);
 
         oldWechatMediaInfo.setMedia_name(wechatMediaInfo.getMedia_name());
         oldWechatMediaInfo.setMedia_desc(wechatMediaInfo.getMedia_desc());
@@ -152,7 +152,7 @@ public class WechatMediaServiceImpl implements WechatMediaService {
         String base64Str = ImageUtils.fileToBase64(jar_files, true);
         wechatMediaInfo.setMedia_str(base64Str);
 
-        checkAttrPermissionByProduct(ctx, wechatMediaInfo.getProduct_code(), Const.ATTR_ACTIONS_ADD);
+        zdhPermissionService.checkAttrPermissionByProduct(ctx, wechatMediaInfo.getProduct_code(), Const.ATTR_ACTIONS_ADD);
 
         //调用微信/企业微信素材上传接口,按素材分类分流
         WechatMediaResponse mediaResponse;
@@ -202,57 +202,6 @@ public class WechatMediaServiceImpl implements WechatMediaService {
             }
             wechatMediaMapper.deleteLogicByIds(wechatMediaMapper.getTable(),new String[]{wechatMediaInfo.getId()}, new Timestamp(System.currentTimeMillis()));
         }
-    }
-
-    /**
-     * 通过归属产品控制数据权限
-     * @param ctx 用户上下文
-     * @param criteria 查询条件
-     * @throws Exception
-     */
-    private void dynamicPermissionByProduct(UserContext ctx, Example.Criteria criteria) throws Exception {
-
-        //根据账号,查询归属产品
-        UserAndGroupPermissionDimensionValueInfo dim_permission = zdhPermissionService.get_dim_permission(ctx.getProductCode(), ctx.getOwner(), ctx.getUserGroup());
-
-        List<String> dim_products = dim_permission.getDim_products();
-        if(dim_products != null && dim_products.size() == 0){
-            dim_products.add(PERM_FILTER_NONE);
-        }
-        criteria.andIn("product_code", dim_products);
-    }
-
-    /**
-     * 通过指定产品校验是否有对应(增,删,改,查)权限
-     * @param ctx 用户上下文
-     * @param product_code 产品code
-     * @param actions 权限动作
-     * @throws Exception
-     */
-    private void checkAttrPermissionByProduct(UserContext ctx, String product_code, String[] actions) throws Exception {
-        if(StringUtils.isEmpty(product_code)){
-            throw new Exception("产品code为空");
-        }
-        Map<String, List<String>> dims = zdhPermissionService.dynamicPermissionByProductAndGroup(ctx);
-        if(!dims.get("product_codes").contains(product_code)){
-            throw new Exception("无产品权限,产品code: "+product_code);
-        }
-
-
-        //检查是否有维度对应自定义权限(增,删,改,审批等)
-        Map<String, Map<String, String>> dim_product_attrs = zdhPermissionService.get_dim_value_attr_by_user_account(ctx.getProductCode(),ctx.getOwner(),ctx.getUserGroup(), Const.PERMISSION_DIM_PRODUCT_CODE);
-        for (String action: actions){
-            if(action.equalsIgnoreCase(Const.ATTR_ACTION_SELECT)){
-                continue;
-            }
-            if(!dim_product_attrs.containsKey(product_code)){
-                throw new Exception("无归属产品权限,归属产品code: "+product_code);
-            }
-            if(!dim_product_attrs.get(product_code).containsKey(action) || !dim_product_attrs.get(product_code).get(action).equalsIgnoreCase("true")){
-                throw new Exception("归属产品code: "+product_code+", 无"+action+"权限");
-            }
-        }
-
     }
 
     /**

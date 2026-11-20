@@ -326,7 +326,7 @@ public class PermissionController extends BaseController {
     @ResponseBody
     public ReturnInfo<RoleInfo> role_by_code(String code, String product_code) {
         try {
-            RoleInfo roleInfo = permissionService.roleByCode(code, product_code);
+            RoleInfo roleInfo = permissionService.roleByCode(userContext(), code, product_code);
             return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(), "查询成功", roleInfo);
         } catch (Exception e) {
             LogUtil.error(this.getClass(), e);

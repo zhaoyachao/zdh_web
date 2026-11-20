@@ -53,7 +53,7 @@ public class WechatOpTaskServiceImpl implements WechatOpTaskService {
         Example example = new Example(WechatOpTask.class);
         Example.Criteria criteria = example.createCriteria();
         criteria.andEqualTo("is_delete", Const.NOT_DELETE);
-        criteria.andIn("wechat_channel", getWechatChannelList(ctx));
+        criteria.andIn("wechat_channel", zdhPermissionService.getWechatChannelList(ctx));
 
         if (!StringUtils.isEmpty(product_code)) {
             criteria.andEqualTo("product_code", product_code);
@@ -84,7 +84,7 @@ public class WechatOpTaskServiceImpl implements WechatOpTaskService {
     @Override
     public WechatOpTask detail(UserContext ctx, String id) throws Exception {
         WechatOpTask task = wechatOpTaskMapper.selectByPrimaryKey(id);
-        checkAttrPermissionByProduct(ctx, task.getProduct_code(), Const.ATTR_ACTIONS_SELECT);
+        zdhPermissionService.checkAttrPermissionByProduct(ctx, task.getProduct_code(), Const.ATTR_ACTIONS_SELECT);
         return task;
     }
 
@@ -103,7 +103,7 @@ public class WechatOpTaskServiceImpl implements WechatOpTaskService {
             task.setNext_exec_time(nextTime);
         }
 
-        checkAttrPermissionByProduct(ctx, task.getProduct_code(), Const.ATTR_ACTIONS_ADD);
+        zdhPermissionService.checkAttrPermissionByProduct(ctx, task.getProduct_code(), Const.ATTR_ACTIONS_ADD);
 
         wechatOpTaskMapper.insertSelective(task);
         return task;
@@ -114,8 +114,8 @@ public class WechatOpTaskServiceImpl implements WechatOpTaskService {
     public WechatOpTask update(UserContext ctx, WechatOpTask task) throws Exception {
         WechatOpTask old = wechatOpTaskMapper.selectByPrimaryKey(task.getId());
 
-        checkAttrPermissionByProduct(ctx, old.getProduct_code(), Const.ATTR_ACTIONS_EDIT);
-        checkAttrPermissionByProduct(ctx, task.getProduct_code(), Const.ATTR_ACTIONS_EDIT);
+        zdhPermissionService.checkAttrPermissionByProduct(ctx, old.getProduct_code(), Const.ATTR_ACTIONS_EDIT);
+        zdhPermissionService.checkAttrPermissionByProduct(ctx, task.getProduct_code(), Const.ATTR_ACTIONS_EDIT);
 
         // 重新计算下次执行时间
         if (StringUtils.isNotEmpty(task.getCron_expression())) {
@@ -138,7 +138,7 @@ public class WechatOpTaskServiceImpl implements WechatOpTaskService {
         List<WechatOpTask> list = wechatOpTaskMapper.selectObjectByIds(wechatOpTaskMapper.getTable(), ids);
         Set<String> collect = list.stream().map(item -> item.getProduct_code()).collect(Collectors.toSet());
         for (String pc : collect) {
-            checkAttrPermissionByProduct(ctx, pc, Const.ATTR_ACTIONS_DEL);
+            zdhPermissionService.checkAttrPermissionByProduct(ctx, pc, Const.ATTR_ACTIONS_DEL);
         }
         wechatOpTaskMapper.deleteLogicByIds(wechatOpTaskMapper.getTable(), ids, new Timestamp(System.currentTimeMillis()));
     }
@@ -160,78 +160,6 @@ public class WechatOpTaskServiceImpl implements WechatOpTaskService {
             LogUtil.error(this.getClass(), "解析cron表达式失败: " + cronExpression, e);
             return null;
         }
-    }
-
-    /**
-     * 查询用户及用户组绑定的产品code集合
-     * @param ctx 用户上下文
-     * @return
-     * @throws Exception
-     */
-    private List<String> getPermissionByProduct(UserContext ctx) throws Exception {
-
-        //根据账号,查询归属产品
-        UserAndGroupPermissionDimensionValueInfo dim_permission = zdhPermissionService.get_dim_permission(ctx.getProductCode(), ctx.getOwner(), ctx.getUserGroup());
-
-        List<String> dim_products = dim_permission.getDim_products();
-        if(dim_products != null && dim_products.size() == 0){
-            dim_products.add(PERM_FILTER_NONE);
-        }
-        return dim_products;
-    }
-
-    /**
-     * 获取有权限的服务号列表
-     * @param ctx 用户上下文
-     * @return
-     * @throws Exception
-     */
-    private List<String> getWechatChannelList(UserContext ctx) throws Exception {
-        List<String> permissionByProduct = getPermissionByProduct(ctx);
-        //根据产品code查询所有的服务号
-        Example example = ExampleBuilder.forEntity(WechatInfo.class)
-                .andEqualTo("is_delete", Const.NOT_DELETE)
-                .andIn("product_code", permissionByProduct)
-                .build();
-        List<WechatInfo> wechatInfos = wechatMapper.selectByExample(example);
-        List<String> collect = wechatInfos.stream().map(wechatInfo -> wechatInfo.getWechat_channel()).collect(Collectors.toList());
-        if(collect.isEmpty()){
-            collect.add("");
-        }
-        return collect;
-    }
-
-    /**
-     * 通过指定产品校验是否有对应(增,删,改,查)权限
-     * @param ctx 用户上下文
-     * @param product_code
-     * @param actions
-     * @throws Exception
-     */
-    private void checkAttrPermissionByProduct(UserContext ctx, String product_code, String[] actions) throws Exception {
-        if(StringUtils.isEmpty(product_code)){
-            throw new Exception("产品code为空");
-        }
-        Map<String, List<String>> dims = zdhPermissionService.dynamicPermissionByProductAndGroup(ctx);
-        if(!dims.get("product_codes").contains(product_code)){
-            throw new Exception("无产品权限,产品code: "+product_code);
-        }
-
-
-        //检查是否有维度对应自定义权限(增,删,改,审批等)
-        Map<String, Map<String, String>> dim_product_attrs = zdhPermissionService.get_dim_value_attr_by_user_account(ctx.getProductCode(),ctx.getOwner(),ctx.getUserGroup(), "dim_product");
-        for (String action: actions){
-            if(action.equalsIgnoreCase("select")){
-                continue;
-            }
-            if(!dim_product_attrs.containsKey(product_code)){
-                throw new Exception("无归属产品权限,归属产品code: "+product_code);
-            }
-            if(!dim_product_attrs.get(product_code).containsKey(action) || !dim_product_attrs.get(product_code).get(action).equalsIgnoreCase("true")){
-                throw new Exception("归属产品code: "+product_code+", 无"+action+"权限");
-            }
-        }
-
     }
 
     /**

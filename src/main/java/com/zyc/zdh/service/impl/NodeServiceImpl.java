@@ -26,6 +26,7 @@ import java.util.List;
 /**
  * 升级扩容server业务服务实现
  */
+@Deprecated
 @Service
 public class NodeServiceImpl implements NodeService {
 

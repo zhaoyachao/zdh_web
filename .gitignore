@@ -42,6 +42,7 @@ quick.bat
 *-RELEASE/
 *-RELEASE.tar
 doc/*
+docs/*
 smart_doc/*
 
 .comate

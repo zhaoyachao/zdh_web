@@ -46,7 +46,7 @@ public class BeaconFireAlarmGroupServiceImpl implements BeaconFireAlarmGroupServ
         Example.Criteria criteria = example.createCriteria();
         criteria.andEqualTo("is_delete", Const.NOT_DELETE);
 
-        dynamicPermissionByProductAndGroup(ctx, criteria);
+        zdhPermissionService.dynamicPermissionByProductAndDimGroup(ctx, criteria);
 
         if (!StringUtils.isEmpty(product_code)) {
             criteria.andEqualTo("product_code", product_code);
@@ -135,26 +135,11 @@ public class BeaconFireAlarmGroupServiceImpl implements BeaconFireAlarmGroupServ
         Example.Criteria criteria = example.createCriteria();
         criteria.andEqualTo("is_delete", Const.NOT_DELETE);
 
-        dynamicPermissionByProductAndGroup(ctx, criteria);
-
-        //criteria.andEqualTo("product_code", product_code);
-        //criteria.andEqualTo("dim_group", dim_group);
+        zdhPermissionService.dynamicPermissionByProductAndDimGroup(ctx, criteria);
 
         List<BeaconFireAlarmGroupInfo> beaconFireAlarmGroupInfos = beaconFireAlarmGroupMapper.selectByExample(example);
 
         return beaconFireAlarmGroupInfos;
-    }
-
-    /**
-     * 动态增加数据权限控制(按BaseController.dynamicPermissionByProductAndGroup原语义复刻)
-     * @param ctx 用户上下文
-     * @param criteria 查询条件
-     * @throws Exception
-     */
-    private void dynamicPermissionByProductAndGroup(UserContext ctx, Example.Criteria criteria) throws Exception {
-        Map<String, List<String>> dimMap = zdhPermissionService.dynamicPermissionByProductAndGroup(ctx);
-        criteria.andIn("dim_group", dimMap.getOrDefault("dim_groups", Lists.newArrayList(PERM_FILTER_NONE)));
-        criteria.andIn("product_code", dimMap.getOrDefault("product_codes", Lists.newArrayList(PERM_FILTER_NONE)));
     }
 
     /**

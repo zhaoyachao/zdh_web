@@ -9,6 +9,7 @@ import com.zyc.zdh.entity.PermissionDimensionInfo;
 import com.zyc.zdh.entity.PermissionUserDimensionValueInfo;
 import com.zyc.zdh.entity.ProductTagInfo;
 import com.zyc.zdh.service.PermissionUserDimensionValueService;
+import com.zyc.zdh.service.ZdhPermissionService;
 import com.zyc.zdh.util.Const;
 import com.zyc.zdh.util.JsonUtil;
 import com.zyc.zdh.util.LogUtil;
@@ -38,11 +39,11 @@ public class PermissionUserDimensionValueServiceImpl implements PermissionUserDi
     private PermissionDimensionMapper permissionDimensionMapper;
 
     @Autowired
-    private ProductTagMapper productTagMapper;
+    private ZdhPermissionService zdhPermissionService;
 
     @Override
     public List<PermissionDimensionInfo> dimensionList(UserContext ctx, String context, String product_code, String user_account) throws Exception {
-        checkPermissionByOwner(ctx, product_code);
+        zdhPermissionService.checkAdminPermission(ctx, product_code);
         checkParam(user_account, "用户账户");
 
         List<PermissionDimensionInfo> permissionUserDimensionValueInfos = permissionUserDimensionValueMapper.selectDimByUser(product_code, user_account);
@@ -52,7 +53,7 @@ public class PermissionUserDimensionValueServiceImpl implements PermissionUserDi
 
     @Override
     public List<PermissionUserDimensionValueInfo> list(UserContext ctx, String context, String product_code, String user_account, String dim_code) throws Exception {
-        checkPermissionByOwner(ctx, product_code);
+        zdhPermissionService.checkAdminPermission(ctx, product_code);
         checkParam(user_account, "用户账户");
 
         Example example=new Example(PermissionUserDimensionValueInfo.class);
@@ -70,7 +71,7 @@ public class PermissionUserDimensionValueServiceImpl implements PermissionUserDi
     @Override
     public PermissionUserDimensionValueInfo detail(UserContext ctx, String id) throws Exception {
         PermissionUserDimensionValueInfo permissionUserDimensionValueInfo = permissionUserDimensionValueMapper.selectByPrimaryKey(id);
-        checkPermissionByOwner(ctx, permissionUserDimensionValueInfo.getProduct_code());
+        zdhPermissionService.checkAdminPermission(ctx, permissionUserDimensionValueInfo.getProduct_code());
         return permissionUserDimensionValueInfo;
     }
 
@@ -81,7 +82,7 @@ public class PermissionUserDimensionValueServiceImpl implements PermissionUserDi
         List<PermissionDimensionInfo> permissionDimensionInfos = permissionDimensionMapper.selectObjectByIds(permissionDimensionMapper.getTable(), ids);
 
         for (PermissionDimensionInfo permissionDimensionInfo: permissionDimensionInfos){
-            checkPermissionByOwner(ctx, permissionDimensionInfo.getProduct_code());
+            zdhPermissionService.checkAdminPermission(ctx, permissionDimensionInfo.getProduct_code());
 
             Example example=new Example(PermissionUserDimensionValueInfo.class);
             Example.Criteria criteria=example.createCriteria();
@@ -96,7 +97,8 @@ public class PermissionUserDimensionValueServiceImpl implements PermissionUserDi
     @Override
     @Transactional(propagation = Propagation.NESTED, rollbackFor = Exception.class)
     public void updateBinding(UserContext ctx, String product_code, String dim_code, String user_account, String[] dim_value_codes) throws Exception {
-        checkPermissionByOwner(ctx, product_code);
+        zdhPermissionService.checkAdminPermission(ctx, product_code);
+
         Example example=new Example(PermissionUserDimensionValueInfo.class);
         Example.Criteria criteria=example.createCriteria();
         criteria.andEqualTo("is_delete", Const.NOT_DELETE);
@@ -152,7 +154,7 @@ public class PermissionUserDimensionValueServiceImpl implements PermissionUserDi
 
     @Override
     public PermissionUserDimensionValueInfo attr(UserContext ctx, String dim_value_code, String product_code, String user_account, String dim_code) throws Exception {
-        checkPermissionByOwner(ctx, product_code);
+        zdhPermissionService.checkAdminPermission(ctx, product_code);
         checkParam(user_account, "用户账户");
 
         Example example=new Example(PermissionUserDimensionValueInfo.class);
@@ -175,7 +177,7 @@ public class PermissionUserDimensionValueServiceImpl implements PermissionUserDi
     @Transactional(propagation = Propagation.NESTED, rollbackFor = Exception.class)
     public PermissionUserDimensionValueInfo attrUpdate(UserContext ctx, String product_code, String dim_code, String user_account, String dim_value_code,
                                                        String add,String edit,String del,String approve, String auto_attr) throws Exception {
-        checkPermissionByOwner(ctx, product_code);
+        zdhPermissionService.checkAdminPermission(ctx, product_code);
 
         Map<String, Object> ext = JsonUtil.createEmptyMap();
 
@@ -236,51 +238,6 @@ public class PermissionUserDimensionValueServiceImpl implements PermissionUserDi
         }
 
         return permissionUserDimensionValueInfo;
-    }
-
-    /**
-     * 当前登录用户操作产品权限(仅产品管理员)
-     * @param ctx 用户上下文
-     * @param product_code
-     * @return
-     */
-    private void checkPermissionByOwner(UserContext ctx, String product_code) throws Exception {
-        boolean isPermission = checkPermission(ctx, product_code);
-        if(!isPermission){
-            throw new Exception("产品code: "+product_code+" ,无权限");
-        }
-    }
-
-    /**
-     * 用户操作产品权限(仅产品管理员)
-     * @param ctx 用户上下文
-     * @param product_code
-     * @param owner
-     * @return
-     */
-    private boolean checkPermission(UserContext ctx, String product_code){
-        try{
-
-            if(StringUtils.isEmpty(product_code) || StringUtils.isEmpty(ctx.getOwner())){
-                throw new Exception("产品code或者用户账号为空");
-            }
-
-            Example example=new Example(ProductTagInfo.class);
-            Example.Criteria criteria=example.createCriteria();
-            criteria.andEqualTo("is_delete", Const.NOT_DELETE);
-            criteria.andCondition("find_in_set('"+ctx.getOwner()+"', product_admin)");
-            criteria.andEqualTo("product_code", product_code);
-            int count = productTagMapper.selectCountByExample(example);
-
-            if(count != 1){
-                return false;
-            }
-            return true;
-        }catch (Exception e){
-            LogUtil.error(this.getClass(), e);
-        }
-
-        return false;
     }
 
     /**

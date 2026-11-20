@@ -46,7 +46,7 @@ public class WeMockServiceImpl implements WeMockService {
         if(StringUtils.isEmpty(product_code)){
             throw new Exception("参数产品代码必填");
         }
-        checkPermissionByProduct(ctx, product_code);
+        zdhPermissionService.checkAttrPermissionByProduct(ctx, product_code, Const.ATTR_ACTIONS_SELECT);
 
         Example example=new Example(WeMockTreeInfo.class);
 
@@ -67,7 +67,7 @@ public class WeMockServiceImpl implements WeMockService {
             return ReturnInfo.build(RETURN_CODE.FAIL.getCode(), "产品代码不可为空", null);
         }
 
-        checkPermissionByProduct(ctx, wmti.getProduct_code());
+        zdhPermissionService.checkAttrPermissionByProduct(ctx, wmti.getProduct_code(), Const.ATTR_ACTIONS_ADD);
 
         //校验是否当前产品下已经存在根
         WeMockTreeInfo resourceTreeInfo=new WeMockTreeInfo();
@@ -103,7 +103,7 @@ public class WeMockServiceImpl implements WeMockService {
     public WeMockTreeInfo selectNodeById(UserContext ctx, String id) throws Exception {
         //{ "id" : "ajson1", "parent" : "#", "text" : "Simple root node" },
         WeMockTreeInfo weMockTreeInfo=weMockTreeMapper.selectByPrimaryKey(id);
-        checkPermissionByProduct(ctx, weMockTreeInfo.getProduct_code());
+        zdhPermissionService.checkAttrPermissionByProduct(ctx, weMockTreeInfo.getProduct_code(), Const.ATTR_ACTIONS_SELECT);
 
         return weMockTreeInfo;
     }
@@ -121,7 +121,7 @@ public class WeMockServiceImpl implements WeMockService {
             return ReturnInfo.build(RETURN_CODE.FAIL.getCode(), "主键不可为空", null);
         }
 
-        checkPermissionByProduct(ctx, wmti.getProduct_code());
+        zdhPermissionService.checkAttrPermissionByProduct(ctx, wmti.getProduct_code(), Const.ATTR_ACTIONS_EDIT);
 
         wmti.setUpdate_time(new Timestamp(System.currentTimeMillis()));
         wmti.setIs_delete(Const.NOT_DELETE);
@@ -153,7 +153,7 @@ public class WeMockServiceImpl implements WeMockService {
             return ReturnInfo.build(RETURN_CODE.FAIL.getCode(), "父节点不可为空", null);
         }
 
-        checkPermissionByProduct(ctx, wmti.getProduct_code());
+        zdhPermissionService.checkAttrPermissionByProduct(ctx, wmti.getProduct_code(), Const.ATTR_ACTIONS_ADD);
 
         String id = SnowflakeIdWorker.getInstance().nextId() + "";
         wmti.setId(id);
@@ -185,14 +185,14 @@ public class WeMockServiceImpl implements WeMockService {
         if(wmti.getLevel().equalsIgnoreCase("1")){
             throw new Exception("根节点不可删除");
         }
-        checkPermissionByProduct(ctx, wmti.getProduct_code());
+        zdhPermissionService.checkAttrPermissionByProduct(ctx, wmti.getProduct_code(), Const.ATTR_ACTIONS_DEL);
         weMockTreeMapper.deleteLogicByIds("we_mock_tree_info", new String[]{id}, new Timestamp(System.currentTimeMillis()));
     }
 
     @Override
     public void updateParent(UserContext ctx, String id, String parent_id, String level) throws Exception {
         WeMockTreeInfo wmti = weMockTreeMapper.selectByPrimaryKey(id);
-        checkPermissionByProduct(ctx, wmti.getProduct_code());
+        zdhPermissionService.checkAttrPermissionByProduct(ctx, wmti.getProduct_code(), Const.ATTR_ACTIONS_EDIT);
         weMockTreeMapper.updateParentById(id, parent_id, level);
         //递归修改层级
         update_level(id, Integer.parseInt(level));
@@ -231,7 +231,7 @@ public class WeMockServiceImpl implements WeMockService {
         WeMockTreeInfo weMockTreeInfo=weMockTreeMapper.selectByPrimaryKey(mock_tree_id);
         String product_code = weMockTreeInfo.getProduct_code();
 
-        checkPermissionByProduct(ctx, product_code);
+        zdhPermissionService.checkAttrPermissionByProduct(ctx, product_code, Const.ATTR_ACTIONS_SELECT);
 
         //获取这个产品下所有的信息
         if(weMockTreeInfo.getLevel().equalsIgnoreCase("1")){
@@ -258,7 +258,7 @@ public class WeMockServiceImpl implements WeMockService {
             throw new Exception("主键必填");
         }
         WeMockDataInfo weMockDataInfo=weMockDataMapper.selectByPrimaryKey(id);
-        checkPermissionByProduct(ctx, weMockDataInfo.getProduct_code());
+        zdhPermissionService.checkAttrPermissionByProduct(ctx, weMockDataInfo.getProduct_code(), Const.ATTR_ACTIONS_SELECT);
 
         String http = ConfigUtil.getValue(ConfigUtil.ZDH_WEMOCK_SHORT_HOST, "http://127.0.0.1:9001");
         if(http.endsWith("/")){
@@ -276,7 +276,7 @@ public class WeMockServiceImpl implements WeMockService {
         if(StringUtils.isEmpty(weMockDataInfo.getMock_tree_id())){
             throw new Exception("mock树节点必填");
         }
-        checkPermissionByProduct(ctx, weMockDataInfo.getProduct_code());
+        zdhPermissionService.checkAttrPermissionByProduct(ctx, weMockDataInfo.getProduct_code(), Const.ATTR_ACTIONS_ADD);
 
         weMockDataInfo.setId(SnowflakeIdWorker.getInstance().nextId()+"");
         weMockDataInfo.setOwner(ctx.getOwner());
@@ -298,7 +298,7 @@ public class WeMockServiceImpl implements WeMockService {
         if(StringUtils.isEmpty(weMockDataInfo.getMock_tree_id())){
             throw new Exception("mock树节点必填");
         }
-        checkPermissionByProduct(ctx, weMockDataInfo.getProduct_code());
+        zdhPermissionService.checkAttrPermissionByProduct(ctx, weMockDataInfo.getProduct_code(), Const.ATTR_ACTIONS_EDIT);
 
         weMockDataInfo.setUpdate_time(new Timestamp(System.currentTimeMillis()));
         weMockDataInfo.setOwner(ctx.getOwner());
@@ -313,7 +313,7 @@ public class WeMockServiceImpl implements WeMockService {
         if(ids==null || ids.length==0){
             throw new Exception("请选择删除的数据");
         }
-        checkPermissionByProductAndDimGroup(ctx, weMockDataMapper, weMockDataMapper.getTable(), ids);
+        zdhPermissionService.checkAttrPermissionByIds(ctx, weMockDataMapper, weMockDataMapper.getTable(), ids, Const.ATTR_ACTIONS_DEL);
 
         weMockDataMapper.deleteLogicByIds("we_mock_data_info", ids, new Timestamp(System.currentTimeMillis()));
     }
@@ -354,53 +354,6 @@ public class WeMockServiceImpl implements WeMockService {
         // 简单的URL验证逻辑
         String urlPattern = "^(https?|ftp)://[^\\s/$.?#].[^\\s]*$";
         return url.matches(urlPattern);
-    }
-
-    /**
-     * 通过指定产品校验是否有对应权限
-     * @param ctx 用户上下文
-     * @param product_code
-     * @throws Exception
-     */
-    private void checkPermissionByProduct(UserContext ctx, String product_code) throws Exception {
-        if(StringUtils.isEmpty(product_code)){
-            throw new Exception("产品code为空");
-        }
-        Map<String, List<String>> dims = zdhPermissionService.dynamicPermissionByProductAndGroup(ctx);
-        if(!dims.get("product_codes").contains(product_code)){
-            throw new Exception("无产品权限,产品code: "+product_code);
-        }
-    }
-
-    /**
-     * 通过主键查询信息,并验证是否有产品和用户组权限
-     * 当前数据中不包含产品,用户组字段时,不校验权限
-     * @param ctx 用户上下文
-     * @param baseMapper
-     * @param table
-     * @param ids
-     * @throws Exception
-     */
-    private void checkPermissionByProductAndDimGroup(UserContext ctx, BaseMapper baseMapper, String table, String[] ids) throws Exception {
-        Map<String, List<String>> dims = zdhPermissionService.dynamicPermissionByProductAndGroup(ctx);
-        List<Map<String,Object>> list = baseMapper.selectListMapByIds(table, ids);
-        if(list == null || list.size() == 0){
-            throw new Exception("权限验证,未找到相关数据信息");
-        }
-        for(Map<String, Object> objectMap : list){
-            if(objectMap.containsKey("product_code")){
-                String product_code = objectMap.getOrDefault("product_code", "").toString();
-                if(!dims.get("product_codes").contains(product_code)){
-                    throw new Exception("无产品权限,产品code: "+product_code);
-                }
-            }
-            if(objectMap.containsKey("dim_group")){
-                String dim_group = objectMap.getOrDefault("dim_group", "").toString();
-                if(!dims.get("dim_groups").contains(dim_group)){
-                    throw new Exception("无归属组权限,归属组code: "+dim_group);
-                }
-            }
-        }
     }
 
     /**

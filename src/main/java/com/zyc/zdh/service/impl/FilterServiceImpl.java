@@ -32,8 +32,6 @@ import java.util.concurrent.TimeUnit;
 @Service
 public class FilterServiceImpl implements FilterService {
 
-    private String ZDH_PERMISSION_PRODUCT_DIM_GROUP_SELECT="zdh_permission_product_dim_group_select";
-
     /**
      * 数据权限过滤:无权限时用于占位过滤的值(不存在的维度值,保证查询结果为空)
      */
@@ -53,7 +51,7 @@ public class FilterServiceImpl implements FilterService {
         criteria.andEqualTo("is_delete", Const.NOT_DELETE);
 
         //动态增加数据权限控制
-        dynamicPermissionByProductAndGroup(ctx, criteria);
+        zdhPermissionService.dynamicPermissionByProductAndDimGroup(ctx, criteria);
 
         if(!StringUtils.isEmpty(product_code)){
             criteria.andEqualTo("product_code", product_code);
@@ -79,7 +77,7 @@ public class FilterServiceImpl implements FilterService {
     @Override
     public FilterInfo selectById(UserContext ctx, String id) throws Exception {
         FilterInfo filterInfo = filterMapper.selectByPrimaryKey(id);
-        checkPermissionByProduct(ctx, filterInfo.getProduct_code());
+        zdhPermissionService.checkAttrPermissionByProduct(ctx, filterInfo.getProduct_code(), Const.ATTR_ACTIONS_SELECT);
         return filterInfo;
     }
 
@@ -147,82 +145,11 @@ public class FilterServiceImpl implements FilterService {
     }
 
     /**
-     * 通过归属产品+归属组双重控制数据权限
-     *
-     * 对于查询权限,支持外部归属组控制,需要单独配置dim_group_select维度信息
-     *
-     * @param ctx 用户上下文
-     * @param criteria
-     * @throws Exception
-     */
-    private void dynamicPermissionByProductAndGroup(UserContext ctx, Example.Criteria criteria) throws Exception {
-        Map<String,List<String>> dimMap = new HashMap<>();
-        String cacheKey = ZDH_PERMISSION_PRODUCT_DIM_GROUP_SELECT+"-"+ctx.getOwner();
-        //检查缓存
-        String cache = getCache(cacheKey);
-        if(!StringUtils.isEmpty(cache)){
-            dimMap = JsonUtil.toJavaObj(cache, new TypeReference<Map<String,List<String>>>(){});
-            criteria.andIn("dim_group", dimMap.getOrDefault("dim_groups", Lists.newArrayList(PERM_FILTER_NONE)));
-            criteria.andIn("product_code", dimMap.getOrDefault("product_codes", Lists.newArrayList(PERM_FILTER_NONE)));
-            return;
-        }
-
-        //查询用户是否有所在组
-        UserAndGroupPermissionDimensionValueInfo dim_permission = zdhPermissionService.get_dim_permission(ctx.getProductCode(), ctx.getOwner(), ctx.getUserGroup());
-
-        List<String> dim_groups = dim_permission.getDim_groups();
-
-        if(dim_groups != null && dim_groups.size() == 0){
-            dim_groups.add(PERM_FILTER_NONE);
-        }
-
-        List<String> dim_products = dim_permission.getDim_products();
-
-        if(dim_products != null && dim_products.size() == 0){
-            dim_products.add(PERM_FILTER_NONE);
-        }
-
-
-        dimMap.put("dim_groups", dim_groups);
-        dimMap.put("product_codes", dim_products);
-
-        setCache(cacheKey, JsonUtil.formatJsonString(dimMap));
-        criteria.andIn("dim_group", dim_groups);
-        criteria.andIn("product_code", dim_products);
-    }
-
-    /**
-     * 通过产品校验权限
-     * @param ctx 用户上下文
-     * @param product_code
-     * @throws Exception
-     */
-    private void checkPermissionByProduct(UserContext ctx, String product_code) throws Exception {
-        if(StringUtils.isEmpty(product_code)){
-            throw new Exception("产品code为空");
-        }
-        Map<String, List<String>> dims = zdhPermissionService.dynamicPermissionByProductAndGroup(ctx);
-        if(!dims.get("product_codes").contains(product_code)){
-            throw new Exception("无产品权限,产品code: "+product_code);
-        }
-    }
-
-    /**
      * 返回 %conditon% 格式
      * @param condition
      * @return
      */
     private String getLikeCondition(String condition){
         return "%"+condition+"%";
-    }
-
-    private void setCache(String key, String data){
-        RedisUtil redisUtil= (RedisUtil) SpringContext.getBean("redisUtil");
-        redisUtil.set(key, data, 300L, TimeUnit.SECONDS);
-    }
-
-    private String getCache(String key){
-        RedisUtil redisUtil= (RedisUtil) SpringContext.getBean("redisUtil");
-        return redisUtil.get(key,"").toString();
     }
 }

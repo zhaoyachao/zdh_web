@@ -44,7 +44,8 @@ public class GeofenceServiceImpl implements GeofenceService {
         Example example = new Example(GeofenceTask.class);
         Example.Criteria criteria = example.createCriteria();
         criteria.andEqualTo("is_delete", Const.NOT_DELETE);
-        criteria.andIn("product_code", getPermissionByProduct(ctx));
+
+        zdhPermissionService.dynamicPermissionByProduct(ctx, criteria);
 
         if (!StringUtils.isEmpty(product_code)) {
             criteria.andEqualTo("product_code", product_code);
@@ -77,7 +78,7 @@ public class GeofenceServiceImpl implements GeofenceService {
     @Override
     public GeofenceTask geofence_detail(UserContext ctx, String id) throws Exception {
         GeofenceTask task = geofenceTaskMapper.selectByPrimaryKey(id);
-        checkAttrPermissionByProduct(ctx, task.getProduct_code(), Const.ATTR_ACTIONS_SELECT);
+        zdhPermissionService.checkAttrPermissionByProduct(ctx, task.getProduct_code(), Const.ATTR_ACTIONS_SELECT);
         return task;
     }
 
@@ -90,7 +91,7 @@ public class GeofenceServiceImpl implements GeofenceService {
         task.setCreate_time(new Timestamp(System.currentTimeMillis()));
         task.setUpdate_time(new Timestamp(System.currentTimeMillis()));
 
-        checkAttrPermissionByProduct(ctx, task.getProduct_code(), Const.ATTR_ACTIONS_ADD);
+        zdhPermissionService.checkAttrPermissionByProduct(ctx, task.getProduct_code(), Const.ATTR_ACTIONS_ADD);
 
         geofenceTaskMapper.insertSelective(task);
         return task;
@@ -101,8 +102,8 @@ public class GeofenceServiceImpl implements GeofenceService {
     public GeofenceTask geofence_update(UserContext ctx, GeofenceTask task) throws Exception {
         GeofenceTask old = geofenceTaskMapper.selectByPrimaryKey(task.getId());
 
-        checkAttrPermissionByProduct(ctx, old.getProduct_code(), Const.ATTR_ACTIONS_EDIT);
-        checkAttrPermissionByProduct(ctx, task.getProduct_code(), Const.ATTR_ACTIONS_EDIT);
+        zdhPermissionService.checkAttrPermissionByProduct(ctx, old.getProduct_code(), Const.ATTR_ACTIONS_EDIT);
+        zdhPermissionService.checkAttrPermissionByProduct(ctx, task.getProduct_code(), Const.ATTR_ACTIONS_EDIT);
 
         task.setCreate_time(old.getCreate_time());
         task.setOwner(old.getOwner());
@@ -119,61 +120,11 @@ public class GeofenceServiceImpl implements GeofenceService {
         List<GeofenceTask> list = geofenceTaskMapper.selectObjectByIds(geofenceTaskMapper.getTable(), ids);
         Set<String> collect = list.stream().map(item -> item.getProduct_code()).collect(Collectors.toSet());
         for (String pc : collect) {
-            checkAttrPermissionByProduct(ctx, pc, Const.ATTR_ACTIONS_DEL);
+            zdhPermissionService.checkAttrPermissionByProduct(ctx, pc, Const.ATTR_ACTIONS_DEL);
         }
         geofenceTaskMapper.deleteLogicByIds(geofenceTaskMapper.getTable(), ids, new Timestamp(System.currentTimeMillis()));
     }
 
-    /**
-     * 查询用户及用户组绑定的产品code集合(按BaseController.getPermissionByProduct原语义复刻)
-     * @param ctx 用户上下文
-     * @return
-     * @throws Exception
-     */
-    private List<String> getPermissionByProduct(UserContext ctx) throws Exception {
-
-        //根据账号,查询归属产品
-        UserAndGroupPermissionDimensionValueInfo dim_permission = zdhPermissionService.get_dim_permission(ctx.getProductCode(), ctx.getOwner(), ctx.getUserGroup());
-
-        List<String> dim_products = dim_permission.getDim_products();
-        if (dim_products != null && dim_products.size() == 0) {
-            dim_products.add(PERM_FILTER_NONE);
-        }
-        return dim_products;
-    }
-
-    /**
-     * 通过指定产品校验是否有对应(增,删,改,查)权限(按BaseController.checkAttrPermissionByProduct原语义复刻)
-     * @param ctx 用户上下文
-     * @param product_code 产品code
-     * @param actions 权限动作
-     * @throws Exception
-     */
-    private void checkAttrPermissionByProduct(UserContext ctx, String product_code, String[] actions) throws Exception {
-        if (StringUtils.isEmpty(product_code)) {
-            throw new Exception("产品code为空");
-        }
-        Map<String, List<String>> dims = zdhPermissionService.dynamicPermissionByProductAndGroup(ctx);
-        if (!dims.get("product_codes").contains(product_code)) {
-            throw new Exception("无产品权限,产品code: " + product_code);
-        }
-
-
-        //检查是否有维度对应自定义权限(增,删,改,审批等)
-        Map<String, Map<String, String>> dim_product_attrs = zdhPermissionService.get_dim_value_attr_by_user_account(ctx.getProductCode(), ctx.getOwner(), ctx.getUserGroup(), "dim_product");
-        for (String action : actions) {
-            if (action.equalsIgnoreCase("select")) {
-                continue;
-            }
-            if (!dim_product_attrs.containsKey(product_code)) {
-                throw new Exception("无归属产品权限,归属产品code: " + product_code);
-            }
-            if (!dim_product_attrs.get(product_code).containsKey(action) || !dim_product_attrs.get(product_code).get(action).equalsIgnoreCase("true")) {
-                throw new Exception("归属产品code: " + product_code + ", 无" + action + "权限");
-            }
-        }
-
-    }
 
     /**
      * 返回 %conditon% 格式(按BaseController.getLikeCondition原语义复刻)

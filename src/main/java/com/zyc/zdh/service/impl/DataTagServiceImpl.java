@@ -40,6 +40,9 @@ public class DataTagServiceImpl implements DataTagService {
         Example.Criteria criteria = example.createCriteria();
         criteria.andEqualTo("is_delete", Const.NOT_DELETE);
         criteria.andEqualTo("product_code", product_code);
+
+        zdhPermissionService.dynamicPermissionByProduct(ctx, criteria);
+
         Example.Criteria criteria2 = example.createCriteria();
         if (!StringUtils.isEmpty(tag_context)) {
             criteria2.orLike("tag_code", getLikeCondition(tag_context));
@@ -62,17 +65,20 @@ public class DataTagServiceImpl implements DataTagService {
     }
 
     @Override
-    public List<DataTagInfo> selectByProductCode(String product_code) throws Exception {
+    public List<DataTagInfo> selectByProductCode(UserContext ctx, String product_code) throws Exception {
         Example example = new Example(DataTagInfo.class);
         Example.Criteria criteria = example.createCriteria();
         criteria.andEqualTo("is_delete", Const.NOT_DELETE);
         criteria.andEqualTo("product_code", product_code);
+        zdhPermissionService.dynamicPermissionByProduct(ctx, criteria);
         return dataTagMapper.selectByExample(example);
     }
 
     @Override
-    public DataTagInfo selectById(String id) throws Exception {
-        return dataTagMapper.selectByPrimaryKey(id);
+    public DataTagInfo selectById(UserContext ctx, String id) throws Exception {
+        DataTagInfo dataTagInfo = dataTagMapper.selectByPrimaryKey(id);
+        zdhPermissionService.checkAttrPermissionByProduct(ctx, dataTagInfo.getProduct_code(), Const.ATTR_ACTIONS_SELECT);
+        return dataTagInfo;
     }
 
     @Override

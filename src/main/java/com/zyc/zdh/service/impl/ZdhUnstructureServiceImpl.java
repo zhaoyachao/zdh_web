@@ -84,7 +84,7 @@ public class ZdhUnstructureServiceImpl implements ZdhUnstructureService {
         Example.Criteria criteria = example.createCriteria();
         criteria.andEqualTo("is_delete", Const.NOT_DELETE);
         //动态增加数据权限控制
-        addProductAndDimGroupPermission(ctx, criteria);
+        zdhPermissionService.dynamicPermissionByProductAndDimGroup(ctx, criteria);
 
         if (!StringUtils.isEmpty(product_code)) {
             criteria.andEqualTo("product_code", product_code);
@@ -115,7 +115,7 @@ public class ZdhUnstructureServiceImpl implements ZdhUnstructureService {
         Example.Criteria criteria = example.createCriteria();
         criteria.andEqualTo("is_delete", Const.NOT_DELETE);
         //动态增加数据权限控制
-        addProductAndDimGroupPermission(ctx, criteria);
+        zdhPermissionService.dynamicPermissionByProductAndDimGroup(ctx, criteria);
 
         if (!StringUtils.isEmpty(product_code)) {
             criteria.andEqualTo("product_code", product_code);
@@ -395,17 +395,6 @@ public class ZdhUnstructureServiceImpl implements ZdhUnstructureService {
     public int deleteLogs(UserContext ctx, String[] ids) throws Exception {
         zdhPermissionService.checkAttrPermissionByIds(ctx, etlTaskUnstructureLogMapper, etlTaskUnstructureLogMapper.getTable(), ids, Const.ATTR_ACTIONS_DEL);
         return etlTaskUnstructureLogMapper.deleteLogicByIds("etl_task_unstructure_log_info", ids, new Timestamp(System.currentTimeMillis()));
-    }
-
-    /**
-     * 通过归属产品+归属组双重控制数据权限
-     * @param ctx 用户上下文
-     * @param criteria 查询条件
-     */
-    private void addProductAndDimGroupPermission(UserContext ctx, Example.Criteria criteria) throws Exception {
-        Map<String, List<String>> dimMap = zdhPermissionService.dynamicPermissionByProductAndGroup(ctx);
-        criteria.andIn("dim_group", dimMap.getOrDefault("dim_groups", Collections.singletonList(PERM_FILTER_NONE)));
-        criteria.andIn("product_code", dimMap.getOrDefault("product_codes", Collections.singletonList(PERM_FILTER_NONE)));
     }
 
     /**

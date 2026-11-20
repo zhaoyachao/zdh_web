@@ -49,7 +49,7 @@ public class FunctionServiceImpl implements FunctionService {
         Example.Criteria criteria=example.createCriteria();
         criteria.andEqualTo("is_delete", Const.NOT_DELETE);
 
-        dynamicPermissionByProduct(ctx, criteria);
+        zdhPermissionService.dynamicPermissionByProduct(ctx, criteria);
 
         Example.Criteria criteria2=example.createCriteria();
         if(!StringUtils.isEmpty(context)){
@@ -69,7 +69,7 @@ public class FunctionServiceImpl implements FunctionService {
         Example.Criteria criteria=example.createCriteria();
         criteria.andEqualTo("is_delete", Const.NOT_DELETE);
 
-        dynamicPermissionByProduct(ctx, criteria);
+        zdhPermissionService.dynamicPermissionByProduct(ctx, criteria);
 
         if(!StringUtils.isEmpty(product_code)){
             criteria.andEqualTo("product_code", product_code);
@@ -97,7 +97,7 @@ public class FunctionServiceImpl implements FunctionService {
     @Override
     public FunctionInfo selectById(UserContext ctx, String id) throws Exception {
         FunctionInfo functionInfo = functionMapper.selectByPrimaryKey(id);
-        checkPermissionByProduct(ctx, functionInfo.getProduct_code());
+        zdhPermissionService.checkAttrPermissionByProduct(ctx, functionInfo.getProduct_code(), Const.ATTR_ACTIONS_SELECT);
         return functionInfo;
     }
 
@@ -124,6 +124,10 @@ public class FunctionServiceImpl implements FunctionService {
         functionInfo.setCreate_time(oldFunctionInfo.getCreate_time());
         functionInfo.setUpdate_time(new Timestamp(System.currentTimeMillis()));
         functionInfo.setIs_delete(Const.NOT_DELETE);
+
+        zdhPermissionService.checkAttrPermissionByProduct(ctx, oldFunctionInfo.getProduct_code(), Const.ATTR_ACTIONS_EDIT);
+        zdhPermissionService.checkAttrPermissionByProduct(ctx, functionInfo.getProduct_code(), Const.ATTR_ACTIONS_EDIT);
+
         functionMapper.updateByPrimaryKeySelective(functionInfo);
 
         return functionInfo;
@@ -151,6 +155,9 @@ public class FunctionServiceImpl implements FunctionService {
         functionInfo.setIs_delete(Const.NOT_DELETE);
         functionInfo.setCreate_time(new Timestamp(System.currentTimeMillis()));
         functionInfo.setUpdate_time(new Timestamp(System.currentTimeMillis()));
+
+        zdhPermissionService.checkAttrPermissionByProduct(ctx, functionInfo.getProduct_code(), Const.ATTR_ACTIONS_ADD);
+
         functionMapper.insertSelective(functionInfo);
         return functionInfo;
     }
@@ -169,7 +176,7 @@ public class FunctionServiceImpl implements FunctionService {
         functionInfo.setFunction_name(function_name);
         functionInfo.setIs_delete(Const.NOT_DELETE);
         functionInfo = functionMapper.selectOne(functionInfo);
-        checkPermissionByProduct(ctx, functionInfo.getProduct_code());
+        zdhPermissionService.checkAttrPermissionByProduct(ctx, functionInfo.getProduct_code(), Const.ATTR_ACTIONS_SELECT);
         return functionInfo;
     }
 
@@ -241,40 +248,6 @@ public class FunctionServiceImpl implements FunctionService {
             return ret;
         }
         return null;
-    }
-
-    /**
-     * 通过归属产品控制数据权限
-     * @param ctx 用户上下文
-     * @param criteria
-     * @throws Exception
-     */
-    private void dynamicPermissionByProduct(UserContext ctx, Example.Criteria criteria) throws Exception {
-
-        //根据账号,查询归属产品
-        UserAndGroupPermissionDimensionValueInfo dim_permission = zdhPermissionService.get_dim_permission(ctx.getProductCode(), ctx.getOwner(), ctx.getUserGroup());
-
-        List<String> dim_products = dim_permission.getDim_products();
-        if(dim_products != null && dim_products.size() == 0){
-            dim_products.add(PERM_FILTER_NONE);
-        }
-        criteria.andIn("product_code", dim_products);
-    }
-
-    /**
-     * 通过产品校验权限
-     * @param ctx 用户上下文
-     * @param product_code
-     * @throws Exception
-     */
-    private void checkPermissionByProduct(UserContext ctx, String product_code) throws Exception {
-        if(StringUtils.isEmpty(product_code)){
-            throw new Exception("产品code为空");
-        }
-        Map<String, List<String>> dims = zdhPermissionService.dynamicPermissionByProductAndGroup(ctx);
-        if(!dims.get("product_codes").contains(product_code)){
-            throw new Exception("无产品权限,产品code: "+product_code);
-        }
     }
 
     /**

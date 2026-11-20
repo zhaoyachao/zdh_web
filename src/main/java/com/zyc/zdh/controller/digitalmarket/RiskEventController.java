@@ -135,7 +135,7 @@ public class RiskEventController extends BaseController {
     @ResponseBody
     public ReturnInfo<RiskEventInfo> risk_event_update(RiskEventInfo riskEventInfo, String[] param_code, String[] param_context, String[] param_type,String[] param_operate, String[] param_value) {
         try {
-            RiskEventInfo update = riskEventService.riskEventUpdate(riskEventInfo, param_code, param_context, param_type, param_operate, param_value);
+            RiskEventInfo update = riskEventService.riskEventUpdate(userContext(), riskEventInfo, param_code, param_context, param_type, param_operate, param_value);
             return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(), "更新成功", update);
         } catch (Exception e) {
             LogUtil.error(this.getClass(), e);

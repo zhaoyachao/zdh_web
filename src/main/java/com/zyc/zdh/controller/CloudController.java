@@ -8,7 +8,9 @@ import com.zyc.zdh.entity.KnowledgeBaseInfo;
 import com.zyc.zdh.entity.KnowledgeFileInfo;
 import com.zyc.zdh.entity.RagResponse;
 import com.zyc.zdh.entity.ReturnInfo;
+import com.zyc.zdh.entity.command.CommandEnvelope;
 import com.zyc.zdh.service.CloudConsoleService;
+import com.zyc.zdh.service.CommandDispatchService;
 import com.zyc.zdh.util.LogUtil;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
@@ -28,6 +30,8 @@ public class CloudController extends BaseController {
 
     @Autowired
     private CloudConsoleService cloudConsoleService;
+    @Autowired
+    private CommandDispatchService commandDispatchService;
 
     /**
      * 项目信息列表首页
@@ -51,6 +55,42 @@ public class CloudController extends BaseController {
     public ReturnInfo<RagResponse.RagData> cloud_question(String question, String kb_id) {
         try{
             return ReturnInfo.buildSuccess(cloudConsoleService.question(userContext(), question, kb_id));
+        }catch(Exception e){
+            LogUtil.error(this.getClass(), e);
+            return ReturnInfo.buildError("服务异常,重试或者联系管理员", e);
+        }
+    }
+
+    /**
+     * 业务指令: 意图路由 + 子Prompt抽取
+     * 场景=业务指令时调用, 返回标准结构, need_confirm=true时等待用户回复"确定"
+     * @param session_id 指令会话id(可选, 为空则生成)
+     * @param question 用户输入
+     * @return
+     */
+    @SentinelResource(value = "cloud_command_intent", blockHandler = "handleReturn")
+    @RequestMapping(value = "/cloud_command_intent", method = RequestMethod.POST, produces = "application/json;charset=UTF-8")
+    @ResponseBody
+    public ReturnInfo<CommandEnvelope> cloud_command_intent(String session_id, String question) {
+        try{
+            return ReturnInfo.buildSuccess(commandDispatchService.resolveIntent(userContext(), session_id, question));
+        }catch(Exception e){
+            LogUtil.error(this.getClass(), e);
+            return ReturnInfo.buildError("服务异常,重试或者联系管理员", e);
+        }
+    }
+
+    /**
+     * 业务指令: 执行已确认的指令计划(顺序调度子Prompt)
+     * @param session_id 已完成意图识别的指令会话id
+     * @return
+     */
+    @SentinelResource(value = "cloud_command_execute", blockHandler = "handleReturn")
+    @RequestMapping(value = "/cloud_command_execute", method = RequestMethod.POST, produces = "application/json;charset=UTF-8")
+    @ResponseBody
+    public ReturnInfo<CommandEnvelope> cloud_command_execute(String session_id) {
+        try{
+            return ReturnInfo.buildSuccess(commandDispatchService.executePlan(userContext(), session_id));
         }catch(Exception e){
             LogUtil.error(this.getClass(), e);
             return ReturnInfo.buildError("服务异常,重试或者联系管理员", e);

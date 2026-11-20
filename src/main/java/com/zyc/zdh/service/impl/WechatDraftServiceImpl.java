@@ -44,7 +44,7 @@ public class WechatDraftServiceImpl implements WechatDraftService {
         Example example=new Example(WechatDraftInfo.class);
         Example.Criteria criteria=example.createCriteria();
         criteria.andEqualTo("is_delete", Const.NOT_DELETE);
-        dynamicPermissionByProduct(ctx, criteria);
+        zdhPermissionService.dynamicPermissionByProduct(ctx, criteria);
 
         if(!StringUtils.isEmpty(product_code)){
             criteria.andEqualTo("product_code", product_code);
@@ -69,7 +69,7 @@ public class WechatDraftServiceImpl implements WechatDraftService {
         Example.Criteria criteria=example.createCriteria();
         criteria.andEqualTo("is_delete", Const.NOT_DELETE);
 
-        dynamicPermissionByProduct(ctx, criteria);
+        zdhPermissionService.dynamicPermissionByProduct(ctx, criteria);
 
         if(!StringUtils.isEmpty(product_code)){
             criteria.andEqualTo("product_code", product_code);
@@ -99,7 +99,7 @@ public class WechatDraftServiceImpl implements WechatDraftService {
     @Override
     public WechatDraftInfo selectById(UserContext ctx, String id) throws Exception {
         WechatDraftInfo wechatDraftInfo = wechatDraftMapper.selectByPrimaryKey(id);
-        checkAttrPermissionByProduct(ctx, wechatDraftInfo.getProduct_code(), Const.ATTR_ACTIONS_SELECT);
+        zdhPermissionService.checkAttrPermissionByProduct(ctx, wechatDraftInfo.getProduct_code(), Const.ATTR_ACTIONS_SELECT);
         return wechatDraftInfo;
     }
 
@@ -109,8 +109,8 @@ public class WechatDraftServiceImpl implements WechatDraftService {
 
         WechatDraftInfo oldWechatDraftInfo = wechatDraftMapper.selectByPrimaryKey(wechatDraftInfo.getId());
 
-        checkAttrPermissionByProduct(ctx, wechatDraftInfo.getProduct_code(), Const.ATTR_ACTIONS_EDIT);
-        checkAttrPermissionByProduct(ctx, oldWechatDraftInfo.getProduct_code(), Const.ATTR_ACTIONS_EDIT);
+        zdhPermissionService.checkAttrPermissionByProduct(ctx, wechatDraftInfo.getProduct_code(), Const.ATTR_ACTIONS_EDIT);
+        zdhPermissionService.checkAttrPermissionByProduct(ctx, oldWechatDraftInfo.getProduct_code(), Const.ATTR_ACTIONS_EDIT);
 
 
         wechatDraftInfo.setCreate_time(oldWechatDraftInfo.getCreate_time());
@@ -135,7 +135,7 @@ public class WechatDraftServiceImpl implements WechatDraftService {
         wechatDraftInfo.setCreate_time(new Timestamp(System.currentTimeMillis()));
         wechatDraftInfo.setUpdate_time(new Timestamp(System.currentTimeMillis()));
 
-        checkAttrPermissionByProduct(ctx, wechatDraftInfo.getProduct_code(), Const.ATTR_ACTIONS_ADD);
+        zdhPermissionService.checkAttrPermissionByProduct(ctx, wechatDraftInfo.getProduct_code(), Const.ATTR_ACTIONS_ADD);
 
         //调用pushx上传草稿
         WechatDraftResponse wechatDraftResponse = pushxWechatDraftService.addDraft(wechatDraftInfo);
@@ -161,57 +161,6 @@ public class WechatDraftServiceImpl implements WechatDraftService {
             }
             throw new Exception(wechatDraftResponse.getMsg());
         }
-    }
-
-    /**
-     * 通过归属产品控制数据权限
-     * @param ctx 用户上下文
-     * @param criteria 查询条件
-     * @throws Exception
-     */
-    private void dynamicPermissionByProduct(UserContext ctx, Example.Criteria criteria) throws Exception {
-
-        //根据账号,查询归属产品
-        UserAndGroupPermissionDimensionValueInfo dim_permission = zdhPermissionService.get_dim_permission(ctx.getProductCode(), ctx.getOwner(), ctx.getUserGroup());
-
-        List<String> dim_products = dim_permission.getDim_products();
-        if(dim_products != null && dim_products.size() == 0){
-            dim_products.add(PERM_FILTER_NONE);
-        }
-        criteria.andIn("product_code", dim_products);
-    }
-
-    /**
-     * 通过指定产品校验是否有对应(增,删,改,查)权限
-     * @param ctx 用户上下文
-     * @param product_code 产品code
-     * @param actions 权限动作
-     * @throws Exception
-     */
-    private void checkAttrPermissionByProduct(UserContext ctx, String product_code, String[] actions) throws Exception {
-        if(StringUtils.isEmpty(product_code)){
-            throw new Exception("产品code为空");
-        }
-        Map<String, List<String>> dims = zdhPermissionService.dynamicPermissionByProductAndGroup(ctx);
-        if(!dims.get("product_codes").contains(product_code)){
-            throw new Exception("无产品权限,产品code: "+product_code);
-        }
-
-
-        //检查是否有维度对应自定义权限(增,删,改,审批等)
-        Map<String, Map<String, String>> dim_product_attrs = zdhPermissionService.get_dim_value_attr_by_user_account(ctx.getProductCode(),ctx.getOwner(),ctx.getUserGroup(), Const.PERMISSION_DIM_PRODUCT_CODE);
-        for (String action: actions){
-            if(action.equalsIgnoreCase(Const.ATTR_ACTION_SELECT)){
-                continue;
-            }
-            if(!dim_product_attrs.containsKey(product_code)){
-                throw new Exception("无归属产品权限,归属产品code: "+product_code);
-            }
-            if(!dim_product_attrs.get(product_code).containsKey(action) || !dim_product_attrs.get(product_code).get(action).equalsIgnoreCase("true")){
-                throw new Exception("归属产品code: "+product_code+", 无"+action+"权限");
-            }
-        }
-
     }
 
     /**
