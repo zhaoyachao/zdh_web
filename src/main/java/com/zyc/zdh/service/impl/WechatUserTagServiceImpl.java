@@ -1,26 +1,20 @@
 package com.zyc.zdh.service.impl;
 
 import com.google.common.collect.Lists;
-import com.zyc.notscan.ExampleBuilder;
 import com.zyc.zdh.context.UserContext;
 import com.zyc.zdh.dao.primary.WechatMapper;
 import com.zyc.zdh.dao.primary.WechatTagMapper;
 import com.zyc.zdh.dao.primary.WechatUserTagMapper;
-import com.zyc.zdh.entity.BaseWechatChannelAuthInfo;
 import com.zyc.zdh.entity.PageResult;
-import com.zyc.zdh.entity.UserAndGroupPermissionDimensionValueInfo;
-import com.zyc.zdh.entity.WechatInfo;
 import com.zyc.zdh.entity.WechatTagInfo;
 import com.zyc.zdh.entity.WechatUserTagInfo;
 import com.zyc.zdh.job.SnowflakeIdWorker;
 import com.zyc.zdh.pushx.PushxWechatTagService;
 import com.zyc.zdh.pushx.entity.WechatTagResponse;
+import com.zyc.zdh.service.BaseService;
 import com.zyc.zdh.service.WechatUserTagService;
 import com.zyc.zdh.service.ZdhPermissionService;
-import com.zyc.zdh.shiro.RedisUtil;
 import com.zyc.zdh.util.Const;
-import com.zyc.zdh.util.JsonUtil;
-import com.zyc.zdh.util.SpringContext;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.ibatis.session.RowBounds;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -33,19 +27,13 @@ import java.sql.Timestamp;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 
 /**
  * 微信用户标签明细业务服务实现
  */
 @Service
-public class WechatUserTagServiceImpl implements WechatUserTagService {
-
-    private String ZDH_PERMISSION_WECHAT_CHANNEL="zdh_permission_wechat_channel";
-
-    /** 数据权限过滤:无权限时用于占位过滤的值(不存在的维度值,保证查询结果为空) */
-    private static final String PERM_FILTER_NONE = "-1";
+public class WechatUserTagServiceImpl extends BaseService implements WechatUserTagService {
 
     @Autowired
     private WechatTagMapper wechatTagMapper;
@@ -55,8 +43,6 @@ public class WechatUserTagServiceImpl implements WechatUserTagService {
     private ZdhPermissionService zdhPermissionService;
     @Autowired
     private PushxWechatTagService pushxWechatTagService;
-    @Autowired
-    private WechatMapper wechatMapper;
 
     @Override
     public List<WechatUserTagInfo> selectByParams(UserContext ctx, String context, String wechat_channel) throws Exception {
@@ -175,14 +161,5 @@ public class WechatUserTagServiceImpl implements WechatUserTagService {
             throw new Exception(batchuntagging.getMsg());
         }
         wechatUserTagMapper.deleteLogicByIds(wechatUserTagMapper.getTable(),ids, new Timestamp(System.currentTimeMillis()));
-    }
-
-    /**
-     * 返回 %conditon% 格式
-     * @param condition
-     * @return
-     */
-    private String getLikeCondition(String condition){
-        return "%"+condition+"%";
     }
 }

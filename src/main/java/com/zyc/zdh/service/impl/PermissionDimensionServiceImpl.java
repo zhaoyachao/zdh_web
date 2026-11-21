@@ -4,6 +4,7 @@ import com.zyc.zdh.context.UserContext;
 import com.zyc.zdh.dao.primary.PermissionDimensionMapper;
 import com.zyc.zdh.entity.PageResult;
 import com.zyc.zdh.entity.PermissionDimensionInfo;
+import com.zyc.zdh.service.BaseService;
 import com.zyc.zdh.service.PermissionDimensionService;
 import com.zyc.zdh.service.ZdhPermissionService;
 import com.zyc.zdh.util.Const;
@@ -22,7 +23,7 @@ import java.util.List;
  * 维度信息业务服务实现
  */
 @Service
-public class PermissionDimensionServiceImpl implements PermissionDimensionService {
+public class PermissionDimensionServiceImpl extends BaseService implements PermissionDimensionService {
 
     @Autowired
     private PermissionDimensionMapper permissionDimensionMapper;
@@ -39,8 +40,7 @@ public class PermissionDimensionServiceImpl implements PermissionDimensionServic
         criteria.andEqualTo("product_code", product_code);
         example.setDistinct(true);
         example.selectProperties("dim_code","dim_name");
-        List<PermissionDimensionInfo> permissionDimensionInfos = permissionDimensionMapper.selectByExample(example);
-        return permissionDimensionInfos;
+        return permissionDimensionMapper.selectByExample(example);
     }
 
     @Override
@@ -116,14 +116,5 @@ public class PermissionDimensionServiceImpl implements PermissionDimensionServic
             }
         }
         permissionDimensionMapper.deleteLogicByIds(permissionDimensionMapper.getTable(),ids, new Timestamp(System.currentTimeMillis()));
-    }
-
-    /**
-     * 返回 %conditon% 格式
-     * @param condition
-     * @return
-     */
-    private String getLikeCondition(String condition){
-        return "%"+condition+"%";
     }
 }

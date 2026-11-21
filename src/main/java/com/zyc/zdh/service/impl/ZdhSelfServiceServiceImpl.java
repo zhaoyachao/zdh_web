@@ -6,6 +6,7 @@ import com.zyc.zdh.dao.primary.SelfHistoryMapper;
 import com.zyc.zdh.entity.DataSourcesInfo;
 import com.zyc.zdh.entity.SelfHistory;
 import com.zyc.zdh.job.SnowflakeIdWorker;
+import com.zyc.zdh.service.BaseService;
 import com.zyc.zdh.service.ZdhSelfServiceService;
 import com.zyc.zdh.util.Const;
 import com.zyc.zdh.util.DBUtil;
@@ -24,7 +25,7 @@ import java.util.Map;
  * 自助服务业务服务实现
  */
 @Service
-public class ZdhSelfServiceServiceImpl implements ZdhSelfServiceService {
+public class ZdhSelfServiceServiceImpl extends BaseService implements ZdhSelfServiceService {
 
     @Autowired
     private SelfHistoryMapper selfHistoryMapper;
@@ -97,15 +98,5 @@ public class ZdhSelfServiceServiceImpl implements ZdhSelfServiceService {
         List<Map<String, Object>> result = new DBUtil().R5(dataSourcesInfo.getDriver(), dataSourcesInfo.getUrl(), dataSourcesInfo.getUsername(), dataSourcesInfo.getPassword(),
                 etl_sql);
         return result;
-    }
-
-    /**
-     * 模糊查询条件, 返回 %condition% 格式
-     */
-    private String getLikeCondition(String condition) {
-        if (StringUtils.isEmpty(condition)) {
-            return condition;
-        }
-        return "%" + condition + "%";
     }
 }

@@ -9,6 +9,7 @@ import com.zyc.zdh.entity.ServerTaskInstance;
 import com.zyc.zdh.entity.ZdhHaInfo;
 import com.zyc.zdh.job.SetUpJob;
 import com.zyc.zdh.job.SnowflakeIdWorker;
+import com.zyc.zdh.service.BaseService;
 import com.zyc.zdh.service.NodeService;
 import com.zyc.zdh.util.DateUtil;
 import com.zyc.zdh.util.LogUtil;
@@ -28,7 +29,7 @@ import java.util.List;
  */
 @Deprecated
 @Service
-public class NodeServiceImpl implements NodeService {
+public class NodeServiceImpl extends BaseService implements NodeService {
 
     @Autowired
     private ZdhHaInfoMapper zdhHaInfoMapper;
@@ -135,14 +136,5 @@ public class NodeServiceImpl implements NodeService {
     @Transactional(propagation = Propagation.NESTED, rollbackFor = Exception.class)
     public void deleteLogs(String[] ids) throws Exception {
         serverTaskInstanceMappeer.deleteById(ids);
-    }
-
-    /**
-     * 返回 %conditon% 格式
-     * @param condition
-     * @return
-     */
-    private String getLikeCondition(String condition){
-        return "%"+condition+"%";
     }
 }

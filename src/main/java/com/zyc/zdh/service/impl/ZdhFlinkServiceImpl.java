@@ -7,6 +7,7 @@ import com.zyc.zdh.entity.EtlTaskFlinkInfo;
 import com.zyc.zdh.entity.EtlTaskUpdateLogs;
 import com.zyc.zdh.entity.PageResult;
 import com.zyc.zdh.job.SnowflakeIdWorker;
+import com.zyc.zdh.service.BaseService;
 import com.zyc.zdh.service.ZdhFlinkService;
 import com.zyc.zdh.service.ZdhPermissionService;
 import com.zyc.zdh.util.Const;
@@ -24,7 +25,7 @@ import java.util.Map;
  * FLINK采集任务业务服务实现
  */
 @Service
-public class ZdhFlinkServiceImpl implements ZdhFlinkService {
+public class ZdhFlinkServiceImpl extends BaseService implements ZdhFlinkService {
 
     @Autowired
     private EtlTaskFlinkMapper etlTaskFlinkMapper;
@@ -120,16 +121,6 @@ public class ZdhFlinkServiceImpl implements ZdhFlinkService {
             insertUpdateLogs(etlTaskFlinkInfo.getId(), etlTaskFlinkInfo.getUpdate_context(), owner);
         }
         return 1;
-    }
-
-    /**
-     * 模糊查询条件, 返回 %condition% 格式
-     */
-    private String getLikeCondition(String condition) {
-        if (StringUtils.isEmpty(condition)) {
-            return condition;
-        }
-        return "%" + condition + "%";
     }
 
     /**

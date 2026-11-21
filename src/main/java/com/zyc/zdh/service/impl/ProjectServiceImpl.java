@@ -5,6 +5,7 @@ import com.zyc.zdh.dao.primary.ProjectMapper;
 import com.zyc.zdh.entity.PageResult;
 import com.zyc.zdh.entity.ProjectInfo;
 import com.zyc.zdh.job.SnowflakeIdWorker;
+import com.zyc.zdh.service.BaseService;
 import com.zyc.zdh.service.ProjectService;
 import com.zyc.zdh.service.ZdhPermissionService;
 import com.zyc.zdh.util.Const;
@@ -25,7 +26,7 @@ import java.util.Map;
  * 项目信息业务服务实现
  */
 @Service
-public class ProjectServiceImpl implements ProjectService {
+public class ProjectServiceImpl extends BaseService implements ProjectService {
 
     @Autowired
     private ProjectMapper projectMapper;
@@ -157,15 +158,5 @@ public class ProjectServiceImpl implements ProjectService {
         zdhPermissionService.checkAttrPermissionByIds(ctx, projectMapper, projectMapper.getTable(), ids, Const.ATTR_ACTIONS_DEL);
         projectMapper.deleteLogicByIds("project_info", ids, new Timestamp(System.currentTimeMillis()));
         return 1;
-    }
-
-    /**
-     * 模糊查询条件, 返回 %condition% 格式
-     */
-    private String getLikeCondition(String condition) {
-        if (StringUtils.isEmpty(condition)) {
-            return condition;
-        }
-        return "%" + condition + "%";
     }
 }

@@ -4,16 +4,8 @@ import com.google.common.collect.Lists;
 import com.zyc.zdh.context.UserContext;
 import com.zyc.zdh.dao.primary.PermissionMapper;
 import com.zyc.zdh.dao.primary.ProductTagMapper;
-import com.zyc.zdh.entity.PermissionUserInfo;
-import com.zyc.zdh.entity.ProductTagInfo;
-import com.zyc.zdh.entity.RETURN_CODE;
-import com.zyc.zdh.entity.ReturnInfo;
-import com.zyc.zdh.entity.User;
-import com.zyc.zdh.entity.UserAndGroupPermissionDimensionValueInfo;
-import com.zyc.zdh.service.AccountService;
-import com.zyc.zdh.service.JemailService;
-import com.zyc.zdh.service.LoginService;
-import com.zyc.zdh.service.ZdhPermissionService;
+import com.zyc.zdh.entity.*;
+import com.zyc.zdh.service.*;
 import com.zyc.zdh.shiro.MyAuthenticationToken;
 import com.zyc.zdh.shiro.MyRealm;
 import com.zyc.zdh.util.ConfigUtil;
@@ -42,21 +34,15 @@ import java.awt.*;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.sql.Timestamp;
-import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
-import java.util.Map;
-import java.util.Random;
+import java.util.*;
 import java.util.regex.Pattern;
 
 /**
  * 登录注册业务服务实现
  */
 @Service
-public class LoginServiceImpl implements LoginService {
-
-    /** 数据权限过滤:无权限时用于占位过滤的值(不存在的维度值,保证查询结果为空) */
-    private static final String PERM_FILTER_NONE = "-1";
+public class LoginServiceImpl extends BaseService implements LoginService {
 
     @Autowired
     private AccountService accountService;
@@ -99,7 +85,7 @@ public class LoginServiceImpl implements LoginService {
         //判断是否存在用户
         List<User> users = accountService.findByUserName(user);
 
-        if (users.size() > 0) {
+        if (!users.isEmpty()) {
             json.put("error", "账户已存在");
             return ReturnInfo.build(RETURN_CODE.FAIL.getCode(), "账户已存在", null);
         }
@@ -119,7 +105,7 @@ public class LoginServiceImpl implements LoginService {
         String product_code = user.getProduct_code();
         pui.setProduct_code(product_code);
         List<PermissionUserInfo> puis = permissionMapper.select(pui);
-        if(puis != null && puis.size() > 0){
+        if(puis != null && !puis.isEmpty()){
             return ReturnInfo.build(RETURN_CODE.FAIL.getCode(), "存在重复账号", null);
         }
         pui.setEnable(Const.FALSE);
@@ -204,7 +190,7 @@ public class LoginServiceImpl implements LoginService {
     public ReturnInfo<Object> updateUser(User user) throws Exception {
         Map<String, Object> json = JsonUtil.createEmptyMap();
         User user_old = (User) SecurityUtils.getSubject().getPrincipal();
-        if (user.getPassword().equals("")) {
+        if (StringUtils.isEmpty(user.getPassword())) {
             user.setPassword(user_old.getPassword());
         }else{
             user.setPassword(Encrypt.AESencrypt(user.getPassword()));
@@ -213,7 +199,7 @@ public class LoginServiceImpl implements LoginService {
         user.setId(user_old.getId());
         if (!user_old.getUserName().equals(user.getUserName())) {
             List<User> users = accountService.findByUserName(user);
-            if (users.size() > 0) {
+            if (!users.isEmpty()) {
                 json.put("status", "已经存在相同用户名");
                 return ReturnInfo.build(RETURN_CODE.FAIL.getCode(), "已经存在相同用户名", null);
             }
@@ -249,18 +235,18 @@ public class LoginServiceImpl implements LoginService {
     }
 
     @Override
-    public ReturnInfo retrievePassword(String username) throws Exception {
+    public ReturnInfo<String> retrievePassword(String username) throws Exception {
         User user = new User();
         user.setUserName(username);
         List<User> users = accountService.findByUserName(user);
 
         if (users.size() != 1) {
-            return ReturnInfo.build(RETURN_CODE.FAIL.getCode(), "请检查用户名是否正确", null);
+            return ReturnInfo.build(RETURN_CODE.FAIL.getCode(), "请检查用户名是否正确", "");
         } else {
             System.out.println("username:" + username);
             jemailService.sendEmail(new String[]{users.get(0).getEmail()}, "找回密码", "你好,你正在使用大数据采集平台zdh,您的密码是:"
                     + Encrypt.AESdecrypt(users.get(0).getPassword()));
-            return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(), "密码已发送到注册邮箱,如果你已忘记注册邮箱,请联系管理员解决", null);
+            return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(), "密码已发送到注册邮箱,如果你已忘记注册邮箱,请联系管理员解决", "");
         }
     }
 
@@ -274,7 +260,7 @@ public class LoginServiceImpl implements LoginService {
             criteria.andLike("user_account", "%" + username + "%");
         }
 
-        dynamicPermissionByProduct(ctx, criteria);
+        zdhPermissionService.dynamicPermissionByProduct(ctx, criteria);
 
         List<PermissionUserInfo> permissionUserInfos = permissionMapper.selectByExample(example);
         List<Map<String, Object>> user_names = new ArrayList<>();
@@ -339,24 +325,6 @@ public class LoginServiceImpl implements LoginService {
 //			System.out.println("写入session"+sRand);
         g.dispose();
         ImageIO.write(image, "JPEG", response.getOutputStream());
-    }
-
-    /**
-     * 通过归属产品控制数据权限
-     * @param ctx 用户上下文
-     * @param criteria 查询条件
-     * @throws Exception
-     */
-    private void dynamicPermissionByProduct(UserContext ctx, Example.Criteria criteria) throws Exception {
-
-        //根据账号,查询归属产品
-        UserAndGroupPermissionDimensionValueInfo dim_permission = zdhPermissionService.get_dim_permission(ctx.getProductCode(), ctx.getOwner(), ctx.getUserGroup());
-
-        List<String> dim_products = dim_permission.getDim_products();
-        if(dim_products != null && dim_products.size() == 0){
-            dim_products.add(PERM_FILTER_NONE);
-        }
-        criteria.andIn("product_code", dim_products);
     }
 
     private String getRandomChar() {

@@ -2,6 +2,7 @@ package com.zyc.zdh.service.impl;
 
 import com.zyc.zdh.dao.primary.DispatchTaskMapper;
 import com.zyc.zdh.entity.DispatchTaskInfo;
+import com.zyc.zdh.service.BaseService;
 import com.zyc.zdh.service.DispatchTaskService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -10,7 +11,7 @@ import java.util.List;
 
 @Deprecated
 @Service
-public class DispatchTaskServiceImpl implements DispatchTaskService {
+public class DispatchTaskServiceImpl extends BaseService implements DispatchTaskService {
 
     @Autowired
     private DispatchTaskMapper dispatchTaskMapper;

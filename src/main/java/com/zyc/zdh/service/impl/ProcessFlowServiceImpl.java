@@ -7,6 +7,7 @@ import com.zyc.zdh.dao.primary.*;
 import com.zyc.zdh.entity.*;
 import com.zyc.zdh.job.EmailJob;
 import com.zyc.zdh.job.SnowflakeIdWorker;
+import com.zyc.zdh.service.BaseService;
 import com.zyc.zdh.service.BpmRuntimeService;
 import com.zyc.zdh.service.ProcessFlowService;
 import com.zyc.zdh.util.*;
@@ -22,7 +23,7 @@ import java.util.stream.Collectors;
  * 审批流服务实现
  */
 @Service
-public class ProcessFlowServiceImpl implements ProcessFlowService {
+public class ProcessFlowServiceImpl extends BaseService implements ProcessFlowService {
 
     @Autowired
     private ProcessFlowMapper processFlowMapper;
@@ -620,12 +621,5 @@ public class ProcessFlowServiceImpl implements ProcessFlowService {
         }
         EmailJob.send_notice(userAccount, "流程进度", "你的流程【" + context + "】 已到下一环节, 审批人: " + auditors, EmailJob.MSG_TYPE_NOTICE);
         return flow_id;
-    }
-
-    /**
-     * 模糊查询条件拼接
-     */
-    private String getLikeCondition(String condition) {
-        return "%" + condition + "%";
     }
 }

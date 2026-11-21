@@ -3,16 +3,11 @@ package com.zyc.zdh.service.impl;
 import com.zyc.zdh.context.UserContext;
 import com.zyc.zdh.dao.primary.LabelMapper;
 import com.zyc.zdh.entity.LabelInfo;
-import com.zyc.zdh.entity.UserAndGroupPermissionDimensionValueInfo;
 import com.zyc.zdh.job.SnowflakeIdWorker;
+import com.zyc.zdh.service.BaseService;
 import com.zyc.zdh.service.LabelService;
 import com.zyc.zdh.service.ZdhPermissionService;
-import com.zyc.zdh.util.ConfigUtil;
-import com.zyc.zdh.util.Const;
-import com.zyc.zdh.util.HttpServerSignUtil;
-import com.zyc.zdh.util.HttpUtil;
-import com.zyc.zdh.util.JsonUtil;
-import com.zyc.zdh.util.LogUtil;
+import com.zyc.zdh.util.*;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -28,12 +23,7 @@ import java.util.Map;
  * 智能营销-标签业务服务实现
  */
 @Service
-public class LabelServiceImpl implements LabelService {
-
-    /**
-     * 数据权限过滤:无权限时用于占位过滤的值(不存在的维度值,保证查询结果为空)
-     */
-    private static final String PERM_FILTER_NONE = "-1";
+public class LabelServiceImpl extends BaseService implements LabelService {
 
     @Autowired
     private LabelMapper labelMapper;
@@ -273,14 +263,5 @@ public class LabelServiceImpl implements LabelService {
             throw  new Exception(name+"参数不可为空");
         }
         return true;
-    }
-
-    /**
-     * 返回 %conditon% 格式
-     * @param condition
-     * @return
-     */
-    private String getLikeCondition(String condition){
-        return "%"+condition+"%";
     }
 }

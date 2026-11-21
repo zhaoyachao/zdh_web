@@ -1,31 +1,13 @@
 package com.zyc.zdh.service.impl;
 
 import com.zyc.zdh.context.UserContext;
-import com.zyc.zdh.dao.primary.ApplyMapper;
-import com.zyc.zdh.dao.primary.DataSourcesMapper;
-import com.zyc.zdh.dao.primary.EnumMapper;
-import com.zyc.zdh.dao.primary.IssueDataMapper;
-import com.zyc.zdh.dao.primary.PermissionDimensionValueMapper;
-import com.zyc.zdh.dao.primary.PermissionMapper;
-import com.zyc.zdh.entity.ApplyAlarmInfo;
-import com.zyc.zdh.entity.ApplyInfo;
-import com.zyc.zdh.entity.DataSourcesInfo;
-import com.zyc.zdh.entity.EnumInfo;
-import com.zyc.zdh.entity.IssueDataInfo;
-import com.zyc.zdh.entity.PermissionDimensionValueInfo;
-import com.zyc.zdh.entity.PermissionDimensionValueNodeInfo;
-import com.zyc.zdh.entity.PermissionUserInfo;
-import com.zyc.zdh.entity.column_data;
-import com.zyc.zdh.entity.RETURN_CODE;
-import com.zyc.zdh.entity.ReturnInfo;
+import com.zyc.zdh.dao.primary.*;
+import com.zyc.zdh.entity.*;
 import com.zyc.zdh.job.EmailJob;
+import com.zyc.zdh.service.BaseService;
 import com.zyc.zdh.service.ZdhDataWareService;
 import com.zyc.zdh.service.ZdhPermissionService;
-import com.zyc.zdh.util.Const;
-import com.zyc.zdh.util.DBUtil;
-import com.zyc.zdh.util.ExportUtil;
-import com.zyc.zdh.util.JsonUtil;
-import com.zyc.zdh.util.LogUtil;
+import com.zyc.zdh.util.*;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -43,7 +25,7 @@ import java.util.stream.Collectors;
  * 新数据仓库业务服务实现
  */
 @Service
-public class ZdhDataWareServiceImpl implements ZdhDataWareService {
+public class ZdhDataWareServiceImpl extends BaseService implements ZdhDataWareService {
 
     @Autowired
     private IssueDataMapper issueDataMapper;
@@ -306,15 +288,5 @@ public class ZdhDataWareServiceImpl implements ZdhDataWareService {
 
         EmailJob.sendHtmlEmail(to.toArray(new String[]{}), subject, context);
         return applyAlarmInfos;
-    }
-
-    /**
-     * 模糊查询条件, 返回 %condition% 格式
-     */
-    private String getLikeCondition(String condition) {
-        if (StringUtils.isEmpty(condition)) {
-            return condition;
-        }
-        return "%" + condition + "%";
     }
 }

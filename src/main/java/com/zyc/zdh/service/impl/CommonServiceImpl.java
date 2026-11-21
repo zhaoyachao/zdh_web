@@ -6,6 +6,7 @@ import com.zyc.zdh.dao.primary.CrowdRuleMapper;
 import com.zyc.zdh.entity.CrowdFileInfo;
 import com.zyc.zdh.entity.CrowdRuleInfo;
 import com.zyc.zdh.entity.PermissionDimensionValueInfo;
+import com.zyc.zdh.service.BaseService;
 import com.zyc.zdh.service.CommonService;
 import com.zyc.zdh.service.ZdhPermissionService;
 import com.zyc.zdh.util.Const;
@@ -20,7 +21,7 @@ import java.util.List;
  * 智能营销-配置策略公共业务服务实现
  */
 @Service
-public class CommonServiceImpl implements CommonService {
+public class CommonServiceImpl extends BaseService implements CommonService {
 
     @Autowired
     private CrowdRuleMapper crowdRuleMapper;

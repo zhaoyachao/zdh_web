@@ -11,6 +11,7 @@ import com.zyc.zdh.entity.SqlTaskInfo;
 import com.zyc.zdh.entity.meta_database_info;
 import com.zyc.zdh.job.JobCommon2;
 import com.zyc.zdh.job.SnowflakeIdWorker;
+import com.zyc.zdh.service.BaseService;
 import com.zyc.zdh.service.ZdhPermissionService;
 import com.zyc.zdh.service.ZdhSqlService;
 import com.zyc.zdh.util.Const;
@@ -33,7 +34,7 @@ import java.util.Map;
  * spark sql任务业务服务实现
  */
 @Service
-public class ZdhSqlServiceImpl implements ZdhSqlService {
+public class ZdhSqlServiceImpl extends BaseService implements ZdhSqlService {
 
     @Autowired
     private ZdhHaInfoMapper zdhHaInfoMapper;
@@ -233,15 +234,5 @@ public class ZdhSqlServiceImpl implements ZdhSqlService {
 
 
         return "";
-    }
-
-    /**
-     * 模糊查询条件, 返回 %condition% 格式
-     */
-    private String getLikeCondition(String condition) {
-        if (StringUtils.isEmpty(condition)) {
-            return condition;
-        }
-        return "%" + condition + "%";
     }
 }

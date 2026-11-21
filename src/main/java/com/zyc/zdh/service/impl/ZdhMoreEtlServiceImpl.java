@@ -5,6 +5,7 @@ import com.zyc.zdh.dao.primary.EtlMoreTaskMapper;
 import com.zyc.zdh.entity.EtlMoreTaskInfo;
 import com.zyc.zdh.entity.PageResult;
 import com.zyc.zdh.job.SnowflakeIdWorker;
+import com.zyc.zdh.service.BaseService;
 import com.zyc.zdh.service.ZdhMoreEtlService;
 import com.zyc.zdh.service.ZdhPermissionService;
 import com.zyc.zdh.util.Const;
@@ -22,7 +23,7 @@ import java.util.Map;
  * 多源ETL任务业务服务实现
  */
 @Service
-public class ZdhMoreEtlServiceImpl implements ZdhMoreEtlService {
+public class ZdhMoreEtlServiceImpl extends BaseService implements ZdhMoreEtlService {
 
     @Autowired
     private EtlMoreTaskMapper etlMoreTaskMapper;
@@ -115,15 +116,5 @@ public class ZdhMoreEtlServiceImpl implements ZdhMoreEtlService {
 
         etlMoreTaskMapper.updateByPrimaryKeySelective(etlMoreTaskInfo);
         return 1;
-    }
-
-    /**
-     * 模糊查询条件, 返回 %condition% 格式
-     */
-    private String getLikeCondition(String condition) {
-        if (StringUtils.isEmpty(condition)) {
-            return condition;
-        }
-        return "%" + condition + "%";
     }
 }

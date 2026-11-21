@@ -8,30 +8,15 @@ import com.zyc.zdh.dao.primary.StrategyGroupInstanceMapper;
 import com.zyc.zdh.dao.primary.StrategyGroupLogMapper;
 import com.zyc.zdh.dao.primary.StrategyGroupMapper;
 import com.zyc.zdh.dao.primary.StrategyInstanceMapper;
-import com.zyc.zdh.entity.PageResult;
-import com.zyc.zdh.entity.RETURN_CODE;
-import com.zyc.zdh.entity.ReturnInfo;
-import com.zyc.zdh.entity.StrategyGroupInfo;
-import com.zyc.zdh.entity.StrategyGroupInstance;
-import com.zyc.zdh.entity.StrategyGroupLog;
-import com.zyc.zdh.entity.StrategyInstance;
-import com.zyc.zdh.job.InstanceType;
-import com.zyc.zdh.job.JobDigitalMarket;
-import com.zyc.zdh.job.JobStatus;
-import com.zyc.zdh.job.ScheduleSource;
-import com.zyc.zdh.job.SnowflakeIdWorker;
+import com.zyc.zdh.entity.*;
+import com.zyc.zdh.job.*;
 import com.zyc.zdh.quartz.QuartzManager2;
+import com.zyc.zdh.service.BaseService;
 import com.zyc.zdh.service.FileStorageFactory;
 import com.zyc.zdh.service.StrategyGroupService;
 import com.zyc.zdh.service.ZdhPermissionService;
 import com.zyc.zdh.shiro.RedisUtil;
-import com.zyc.zdh.util.ConfigUtil;
-import com.zyc.zdh.util.Const;
-import com.zyc.zdh.util.DAG;
-import com.zyc.zdh.util.DateUtil;
-import com.zyc.zdh.util.JsonUtil;
-import com.zyc.zdh.util.LogUtil;
-import com.zyc.zdh.util.MapStructMapper;
+import com.zyc.zdh.util.*;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.ibatis.session.RowBounds;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -41,30 +26,15 @@ import org.springframework.transaction.annotation.Transactional;
 import tk.mybatis.mapper.entity.Example;
 
 import javax.servlet.http.HttpServletResponse;
-import java.io.BufferedInputStream;
-import java.io.File;
-import java.io.FileInputStream;
-import java.io.InputStream;
-import java.io.OutputStream;
-import java.io.IOException;
+import java.io.*;
 import java.sql.Timestamp;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 
 /**
  * 智能营销-策略组业务实现
  */
 @Service
-public class StrategyGroupServiceImpl implements StrategyGroupService {
-
-    /**
-     * 数据权限过滤:无权限时用于占位过滤的值(不存在的维度值,保证查询结果为空)
-     */
-    private static final String PERM_FILTER_NONE = "-1";
+public class StrategyGroupServiceImpl extends BaseService implements StrategyGroupService {
 
     private static List<String> delRunJsmindDataKeys = Lists.newArrayList(Const.STRATEGY_INSTANCE_SUCCESS_NUM, Const.STRATEGY_INSTANCE_FAILED_NUM,
             Const.STRATEGY_INSTANCE_RETRY_COUNT, Const.STRATEGY_INSTANCE_DOUBLECHECK_TIME, Const.STRATEGY_INSTANCE_ASYNC_TASK_ID,
@@ -677,14 +647,5 @@ public class StrategyGroupServiceImpl implements StrategyGroupService {
             strategyGroupLog.setLog_version(log_version);
             strategyGroupLogMapper.insertSelective(strategyGroupLog);
         }
-    }
-
-    /**
-     * 返回 %conditon% 格式(按BaseController.getLikeCondition原语义复刻)
-     * @param condition
-     * @return
-     */
-    private String getLikeCondition(String condition){
-        return "%"+condition+"%";
     }
 }

@@ -5,6 +5,7 @@ import com.zyc.zdh.dao.primary.ZdhDownloadMapper;
 import com.zyc.zdh.dao.primary.ZdhNginxMapper;
 import com.zyc.zdh.entity.ZdhDownloadInfo;
 import com.zyc.zdh.entity.ZdhNginx;
+import com.zyc.zdh.service.BaseService;
 import com.zyc.zdh.service.ZdhDownService;
 import com.zyc.zdh.util.Const;
 import com.zyc.zdh.util.LogUtil;
@@ -16,20 +17,14 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.servlet.http.HttpServletResponse;
-import java.io.BufferedInputStream;
-import java.io.File;
-import java.io.FileInputStream;
-import java.io.FileNotFoundException;
-import java.io.IOException;
-import java.io.OutputStream;
-import java.io.UnsupportedEncodingException;
+import java.io.*;
 import java.util.List;
 
 /**
  * 文件下载业务服务实现
  */
 @Service
-public class ZdhDownServiceImpl implements ZdhDownService {
+public class ZdhDownServiceImpl extends BaseService implements ZdhDownService {
 
     @Autowired
     private ZdhDownloadMapper zdhDownloadMapper;
@@ -114,15 +109,5 @@ public class ZdhDownServiceImpl implements ZdhDownService {
                 }
             }
         }
-    }
-
-    /**
-     * 模糊查询条件, 返回 %condition% 格式
-     */
-    private String getLikeCondition(String condition) {
-        if (StringUtils.isEmpty(condition)) {
-            return condition;
-        }
-        return "%" + condition + "%";
     }
 }

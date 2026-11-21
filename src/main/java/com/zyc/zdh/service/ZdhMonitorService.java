@@ -1,12 +1,7 @@
 package com.zyc.zdh.service;
 
 import com.zyc.zdh.context.UserContext;
-import com.zyc.zdh.entity.EtlEcharts;
-import com.zyc.zdh.entity.PageResult;
-import com.zyc.zdh.entity.QuartzJobInfo;
-import com.zyc.zdh.entity.TaskGroupLogInstance;
-import com.zyc.zdh.entity.TaskLogInstance;
-import com.zyc.zdh.entity.ZdhHaInfo;
+import com.zyc.zdh.entity.*;
 
 import java.util.List;
 import java.util.Map;

@@ -1,10 +1,10 @@
 package com.zyc.zdh.service.impl;
 
-import com.zyc.notscan.BaseMapper;
 import com.zyc.zdh.context.UserContext;
 import com.zyc.zdh.dao.primary.PushChannelMapper;
 import com.zyc.zdh.entity.PageResult;
 import com.zyc.zdh.entity.PushChannelInfo;
+import com.zyc.zdh.service.BaseService;
 import com.zyc.zdh.service.PushChannelService;
 import com.zyc.zdh.service.ZdhPermissionService;
 import com.zyc.zdh.shiro.RedisUtil;
@@ -26,7 +26,7 @@ import java.util.Map;
  * push通道配置业务服务实现
  */
 @Service
-public class PushChannelServiceImpl implements PushChannelService {
+public class PushChannelServiceImpl extends BaseService implements PushChannelService {
 
     @Autowired
     private RedisUtil redisUtil;
@@ -213,14 +213,5 @@ public class PushChannelServiceImpl implements PushChannelService {
         redisUtil.set("FORWARD_"+pushChannelInfo.getChannel_code(), channel_code);
 
         return null;
-    }
-
-    /**
-     * 返回 %conditon% 格式
-     * @param condition
-     * @return
-     */
-    private String getLikeCondition(String condition){
-        return "%"+condition+"%";
     }
 }

@@ -5,6 +5,7 @@ import com.zyc.zdh.dao.primary.PushConfigMapper;
 import com.zyc.zdh.entity.PageResult;
 import com.zyc.zdh.entity.PushConfigInfo;
 import com.zyc.zdh.job.SnowflakeIdWorker;
+import com.zyc.zdh.service.BaseService;
 import com.zyc.zdh.service.PushConfigService;
 import com.zyc.zdh.service.ZdhPermissionService;
 import com.zyc.zdh.util.Const;
@@ -25,10 +26,7 @@ import java.util.List;
  * 使用权限控制需要PushConfigInfo 继承BaseProductAuthInfo 或者 BaseProductAndDimGroupAuthInfo
  */
 @Service
-public class PushConfigServiceImpl implements PushConfigService {
-
-    /** 数据权限过滤:无权限时用于占位过滤的值(不存在的维度值,保证查询结果为空) */
-    private static final String PERM_FILTER_NONE = "-1";
+public class PushConfigServiceImpl extends BaseService implements PushConfigService {
 
     @Autowired
     private PushConfigMapper pushConfigMapper;
@@ -139,14 +137,5 @@ public class PushConfigServiceImpl implements PushConfigService {
     public void delete(UserContext ctx, String[] ids) throws Exception {
         zdhPermissionService.checkAttrPermissionByIds(ctx, pushConfigMapper, pushConfigMapper.getTable(), ids, Const.ATTR_ACTIONS_DEL);
         pushConfigMapper.deleteLogicByIds(pushConfigMapper.getTable(),ids, new Timestamp(System.currentTimeMillis()));
-    }
-
-    /**
-     * 返回 %conditon% 格式
-     * @param condition
-     * @return
-     */
-    private String getLikeCondition(String condition){
-        return "%"+condition+"%";
     }
 }

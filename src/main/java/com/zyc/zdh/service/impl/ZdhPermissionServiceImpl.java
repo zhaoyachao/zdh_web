@@ -7,11 +7,11 @@ import com.zyc.notscan.ExampleBuilder;
 import com.zyc.zdh.context.UserContext;
 import com.zyc.zdh.dao.primary.*;
 import com.zyc.zdh.entity.*;
+import com.zyc.zdh.service.BaseService;
 import com.zyc.zdh.service.ZdhPermissionService;
 import com.zyc.zdh.shiro.RedisUtil;
 import com.zyc.zdh.util.Const;
 import com.zyc.zdh.util.JsonUtil;
-import com.zyc.zdh.util.LogUtil;
 import com.zyc.zdh.util.SpringContext;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -26,7 +26,7 @@ import java.util.stream.Collectors;
  * zdh 数据权限控制
  */
 @Service
-public class ZdhPermissionServiceImpl implements ZdhPermissionService {
+public class ZdhPermissionServiceImpl extends BaseService implements ZdhPermissionService {
 
     private static final String ZDH_PERMISSION_PRODUCT_DIM_GROUP_SELECT = "zdh_permission_product_dim_group_select";
     private static final String ZDH_PERMISSION_PRODUCT_ATTR = "zdh_permission_product_attr";

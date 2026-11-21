@@ -5,6 +5,7 @@ import com.zyc.zdh.dao.primary.EtlTaskDataxAutoMapper;
 import com.zyc.zdh.entity.EtlTaskDataxAutoInfo;
 import com.zyc.zdh.entity.PageResult;
 import com.zyc.zdh.job.SnowflakeIdWorker;
+import com.zyc.zdh.service.BaseService;
 import com.zyc.zdh.service.ZdhEtlDataxAutoService;
 import com.zyc.zdh.service.ZdhPermissionService;
 import com.zyc.zdh.util.Const;
@@ -17,18 +18,13 @@ import org.springframework.transaction.annotation.Transactional;
 import tk.mybatis.mapper.entity.Example;
 
 import java.sql.Timestamp;
-import java.util.Collections;
 import java.util.List;
-import java.util.Map;
 
 /**
  * datax ETL任务业务服务实现
  */
 @Service
-public class ZdhEtlDataxAutoServiceImpl implements ZdhEtlDataxAutoService {
-
-    /** 数据权限过滤:无权限时用于占位过滤的值(不存在的维度值,保证查询结果为空) */
-    private static final String PERM_FILTER_NONE = "-1";
+public class ZdhEtlDataxAutoServiceImpl extends BaseService implements ZdhEtlDataxAutoService {
 
     @Autowired
     private EtlTaskDataxAutoMapper etlTaskDataxAutoMapper;
@@ -126,15 +122,5 @@ public class ZdhEtlDataxAutoServiceImpl implements ZdhEtlDataxAutoService {
         etlTaskDataxAutoInfo.setUpdate_time(new Timestamp(System.currentTimeMillis()));
         etlTaskDataxAutoInfo.setIs_delete(Const.NOT_DELETE);
         return etlTaskDataxAutoMapper.updateByPrimaryKeySelective(etlTaskDataxAutoInfo);
-    }
-
-    /**
-     * 模糊查询条件, 返回 %condition% 格式
-     */
-    private String getLikeCondition(String condition) {
-        if (StringUtils.isEmpty(condition)) {
-            return condition;
-        }
-        return "%" + condition + "%";
     }
 }

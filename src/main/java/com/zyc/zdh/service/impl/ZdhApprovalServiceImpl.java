@@ -5,13 +5,9 @@ import com.zyc.zdh.dao.primary.ApprovalAuditorFlowMapper;
 import com.zyc.zdh.dao.primary.ApprovalAuditorMapper;
 import com.zyc.zdh.dao.primary.ApprovalConfigMapper;
 import com.zyc.zdh.dao.primary.ApprovalEventMapper;
-import com.zyc.zdh.entity.ApprovalAuditorFlowInfo;
-import com.zyc.zdh.entity.ApprovalAuditorInfo;
-import com.zyc.zdh.entity.ApprovalConfigInfo;
-import com.zyc.zdh.entity.ApprovalEventInfo;
-import com.zyc.zdh.entity.PageResult;
-import com.zyc.zdh.entity.UserAndGroupPermissionDimensionValueInfo;
+import com.zyc.zdh.entity.*;
 import com.zyc.zdh.job.SnowflakeIdWorker;
+import com.zyc.zdh.service.BaseService;
 import com.zyc.zdh.service.ZdhApprovalService;
 import com.zyc.zdh.service.ZdhPermissionService;
 import com.zyc.zdh.util.Const;
@@ -25,16 +21,12 @@ import tk.mybatis.mapper.entity.Example;
 
 import java.sql.Timestamp;
 import java.util.List;
-import java.util.Map;
 
 /**
  * 审批流业务服务实现
  */
 @Service
-public class ZdhApprovalServiceImpl implements ZdhApprovalService {
-
-    /** 数据权限过滤:无权限时用于占位过滤的值(不存在的维度值,保证查询结果为空) */
-    private static final String PERM_FILTER_NONE = "-1";
+public class ZdhApprovalServiceImpl extends BaseService implements ZdhApprovalService {
 
     @Autowired
     private ApprovalConfigMapper approvalConfigMapper;
@@ -59,7 +51,9 @@ public class ZdhApprovalServiceImpl implements ZdhApprovalService {
         //动态增加数据权限控制
         zdhPermissionService.dynamicPermissionByProduct(ctx, criteria);
 
-        dynamicPermissionByProductAndFilterProduct(ctx, criteria, product_code);
+        if(!StringUtils.isEmpty(product_code)){
+            criteria.andEqualTo("product_code", product_code);
+        }
 
         if(!StringUtils.isEmpty(approval_context)){
             criteria.orLike("code", getLikeCondition(approval_context));
@@ -75,7 +69,7 @@ public class ZdhApprovalServiceImpl implements ZdhApprovalService {
     @Override
     public ApprovalConfigInfo selectConfigById(UserContext ctx, String id) throws Exception {
         ApprovalConfigInfo approvalConfigInfo = approvalConfigMapper.selectByPrimaryKey(id);
-        checkAttrPermissionByProduct(ctx, approvalConfigInfo.getProduct_code(), Const.ATTR_ACTIONS_SELECT);
+        zdhPermissionService.checkAttrPermissionByProduct(ctx, approvalConfigInfo.getProduct_code(), Const.ATTR_ACTIONS_SELECT);
         return approvalConfigInfo;
     }
 
@@ -89,7 +83,7 @@ public class ZdhApprovalServiceImpl implements ZdhApprovalService {
         approvalConfigInfo.setEmployee_id(ctx.getOwner());
         approvalConfigInfo.setCreate_time(new Timestamp(System.currentTimeMillis()));
 
-        checkAttrPermissionByProduct(ctx, approvalConfigInfo.getProduct_code(), Const.ATTR_ACTIONS_ADD);
+        zdhPermissionService.checkAttrPermissionByProduct(ctx, approvalConfigInfo.getProduct_code(), Const.ATTR_ACTIONS_ADD);
 
         approvalConfigMapper.insertSelective(approvalConfigInfo);
     }
@@ -99,8 +93,8 @@ public class ZdhApprovalServiceImpl implements ZdhApprovalService {
     public void updateConfig(UserContext ctx, ApprovalConfigInfo approvalConfigInfo) throws Exception {
         ApprovalConfigInfo oldApprovalConfigInfo = approvalConfigMapper.selectByPrimaryKey(approvalConfigInfo.getId());
 
-        checkAttrPermissionByProduct(ctx, approvalConfigInfo.getProduct_code(), Const.ATTR_ACTIONS_EDIT);
-        checkAttrPermissionByProduct(ctx, oldApprovalConfigInfo.getProduct_code(), Const.ATTR_ACTIONS_EDIT);
+        zdhPermissionService.checkAttrPermissionByProduct(ctx, approvalConfigInfo.getProduct_code(), Const.ATTR_ACTIONS_EDIT);
+        zdhPermissionService.checkAttrPermissionByProduct(ctx, oldApprovalConfigInfo.getProduct_code(), Const.ATTR_ACTIONS_EDIT);
 
         approvalConfigInfo.setEmployee_id(ctx.getOwner());
         approvalConfigInfo.setCreate_time(oldApprovalConfigInfo.getCreate_time());
@@ -118,7 +112,7 @@ public class ZdhApprovalServiceImpl implements ZdhApprovalService {
     @Override
     @Transactional(propagation = Propagation.NESTED, rollbackFor = Exception.class)
     public void addAuditor(UserContext ctx, ApprovalAuditorInfo approvalAuditorInfo) throws Exception {
-        checkAttrPermissionByProduct(ctx, approvalAuditorInfo.getProduct_code(), Const.ATTR_ACTIONS_ADD);
+        zdhPermissionService.checkAttrPermissionByProduct(ctx, approvalAuditorInfo.getProduct_code(), Const.ATTR_ACTIONS_ADD);
 
         List<ApprovalAuditorInfo> approvalAuditorInfos = approvalAuditorMapper.select(approvalAuditorInfo);
         if(approvalAuditorInfos != null && approvalAuditorInfos.size() > 0){
@@ -141,8 +135,8 @@ public class ZdhApprovalServiceImpl implements ZdhApprovalService {
     public void updateAuditor(UserContext ctx, ApprovalAuditorInfo approvalAuditorInfo) throws Exception {
         ApprovalAuditorInfo old = approvalAuditorMapper.selectByPrimaryKey(approvalAuditorInfo.getId());
 
-        checkAttrPermissionByProduct(ctx, approvalAuditorInfo.getProduct_code(), Const.ATTR_ACTIONS_EDIT);
-        checkAttrPermissionByProduct(ctx, old.getProduct_code(), Const.ATTR_ACTIONS_EDIT);
+        zdhPermissionService.checkAttrPermissionByProduct(ctx, approvalAuditorInfo.getProduct_code(), Const.ATTR_ACTIONS_EDIT);
+        zdhPermissionService.checkAttrPermissionByProduct(ctx, old.getProduct_code(), Const.ATTR_ACTIONS_EDIT);
 
         approvalAuditorInfo.setCreate_time(old.getCreate_time());
         approvalAuditorMapper.updateByPrimaryKeySelective(approvalAuditorInfo);
@@ -151,7 +145,7 @@ public class ZdhApprovalServiceImpl implements ZdhApprovalService {
     @Override
     public ApprovalAuditorInfo selectAuditorById(UserContext ctx, String id) throws Exception {
         ApprovalAuditorInfo approvalAuditorInfo = approvalAuditorMapper.selectById(id);
-        checkAttrPermissionByProduct(ctx, approvalAuditorInfo.getProduct_code(), Const.ATTR_ACTIONS_SELECT);
+        zdhPermissionService.checkAttrPermissionByProduct(ctx, approvalAuditorInfo.getProduct_code(), Const.ATTR_ACTIONS_SELECT);
         return approvalAuditorInfo;
     }
 
@@ -160,7 +154,11 @@ public class ZdhApprovalServiceImpl implements ZdhApprovalService {
         Example example = new Example(ApprovalAuditorFlowInfo.class);
         Example.Criteria criteria = example.createCriteria();
 
-        dynamicPermissionByProductAndFilterProduct(ctx, criteria, product_code);
+        zdhPermissionService.dynamicPermissionByProductAndDimGroup(ctx, criteria);
+
+        if(!StringUtils.isEmpty(product_code)){
+            criteria.andEqualTo("product_code", product_code);
+        }
 
         if(!StringUtils.isEmpty(flow_context)){
             flow_context = getLikeCondition(flow_context);
@@ -183,7 +181,7 @@ public class ZdhApprovalServiceImpl implements ZdhApprovalService {
     @Override
     @Transactional(propagation = Propagation.NESTED, rollbackFor = Exception.class)
     public void addAuditorFlow(UserContext ctx, ApprovalAuditorFlowInfo approvalAuditorFlowInfo) throws Exception {
-        checkPermissionByProduct(ctx, approvalAuditorFlowInfo.getProduct_code());
+        zdhPermissionService.checkAttrPermissionByProduct(ctx, approvalAuditorFlowInfo.getProduct_code(), Const.ATTR_ACTIONS_ADD);
 
         List<ApprovalAuditorFlowInfo> approvalAuditorFlowInfos = approvalAuditorFlowMapper.select(approvalAuditorFlowInfo);
         if(approvalAuditorFlowInfos != null && approvalAuditorFlowInfos.size() > 0){
@@ -209,8 +207,8 @@ public class ZdhApprovalServiceImpl implements ZdhApprovalService {
     public void updateAuditorFlow(UserContext ctx, ApprovalAuditorFlowInfo approvalAuditorFlowInfo) throws Exception {
         ApprovalAuditorFlowInfo old = approvalAuditorFlowMapper.selectByPrimaryKey(approvalAuditorFlowInfo.getId());
 
-        checkAttrPermissionByProduct(ctx, approvalAuditorFlowInfo.getProduct_code(), Const.ATTR_ACTIONS_EDIT);
-        checkAttrPermissionByProduct(ctx, old.getProduct_code(), Const.ATTR_ACTIONS_EDIT);
+        zdhPermissionService.checkAttrPermissionByProduct(ctx, approvalAuditorFlowInfo.getProduct_code(), Const.ATTR_ACTIONS_EDIT);
+        zdhPermissionService.checkAttrPermissionByProduct(ctx, old.getProduct_code(), Const.ATTR_ACTIONS_EDIT);
 
         approvalAuditorFlowInfo.setCreate_time(old.getCreate_time());
         approvalAuditorFlowInfo.setOwner(old.getOwner());
@@ -222,14 +220,14 @@ public class ZdhApprovalServiceImpl implements ZdhApprovalService {
     @Override
     public ApprovalAuditorFlowInfo selectAuditorFlowById(UserContext ctx, String id) throws Exception {
         ApprovalAuditorFlowInfo approvalAuditorFlowInfo = approvalAuditorFlowMapper.selectByPrimaryKey(id);
-        checkAttrPermissionByProduct(ctx, approvalAuditorFlowInfo.getProduct_code(), Const.ATTR_ACTIONS_SELECT);
+        zdhPermissionService.checkAttrPermissionByProduct(ctx, approvalAuditorFlowInfo.getProduct_code(), Const.ATTR_ACTIONS_SELECT);
         return approvalAuditorFlowInfo;
     }
 
     @Override
     @Transactional(propagation = Propagation.NESTED, rollbackFor = Exception.class)
     public void addEvent(UserContext ctx, ApprovalEventInfo approvalEventInfo) throws Exception {
-        checkAttrPermissionByProduct(ctx, approvalEventInfo.getProduct_code(), Const.ATTR_ACTIONS_ADD);
+        zdhPermissionService.checkAttrPermissionByProduct(ctx, approvalEventInfo.getProduct_code(), Const.ATTR_ACTIONS_ADD);
 
         List<ApprovalEventInfo> approvalEventInfos = approvalEventMapper.select(approvalEventInfo);
         if(approvalEventInfos != null && approvalEventInfos.size() > 0){
@@ -243,13 +241,13 @@ public class ZdhApprovalServiceImpl implements ZdhApprovalService {
     @Override
     public ApprovalEventInfo selectEventById(UserContext ctx, String id) throws Exception {
         ApprovalEventInfo approvalEventInfo = approvalEventMapper.selectById(id);
-        checkAttrPermissionByProduct(ctx, approvalEventInfo.getProduct_code(), Const.ATTR_ACTIONS_SELECT);
+        zdhPermissionService.checkAttrPermissionByProduct(ctx, approvalEventInfo.getProduct_code(), Const.ATTR_ACTIONS_SELECT);
         return approvalEventInfo;
     }
 
     @Override
     public List<ApprovalEventInfo> selectEventList(UserContext ctx, String product_code, String event_context) throws Exception {
-        List<String> product_codes = getPermissionByProduct(ctx);
+        List<String> product_codes = zdhPermissionService.get_dim_permission(ctx.getProductCode(), ctx.getOwner(), ctx.getUserGroup()).getDim_products();
         //checkPermissionByOwner(product_code);
         if(!StringUtils.isEmpty(event_context)){
             event_context = getLikeCondition(event_context);
@@ -265,107 +263,11 @@ public class ZdhApprovalServiceImpl implements ZdhApprovalService {
     public void updateEvent(UserContext ctx, ApprovalEventInfo approvalEventInfo) throws Exception {
         ApprovalEventInfo old = approvalEventMapper.selectByPrimaryKey(approvalEventInfo.getId());
 
-        checkAttrPermissionByProduct(ctx, approvalEventInfo.getProduct_code(), Const.ATTR_ACTIONS_EDIT);
-        checkAttrPermissionByProduct(ctx, old.getProduct_code(), Const.ATTR_ACTIONS_EDIT);
+        zdhPermissionService.checkAttrPermissionByProduct(ctx, approvalEventInfo.getProduct_code(), Const.ATTR_ACTIONS_EDIT);
+        zdhPermissionService.checkAttrPermissionByProduct(ctx, old.getProduct_code(), Const.ATTR_ACTIONS_EDIT);
 
         approvalEventInfo.setCreate_time(old.getCreate_time());
         approvalEventInfo.setUpdate_time(new Timestamp(System.currentTimeMillis()));
         approvalEventMapper.updateByPrimaryKeySelective(approvalEventInfo);
-    }
-
-    /**
-     * 查询用户及用户组绑定的产品code集合
-     * @param ctx 用户上下文
-     * @return
-     */
-    private List<String> getPermissionByProduct(UserContext ctx) throws Exception {
-        //根据账号,查询归属产品
-        UserAndGroupPermissionDimensionValueInfo dim_permission = zdhPermissionService.get_dim_permission(
-                ctx.getProductCode(), ctx.getOwner(), ctx.getUserGroup());
-
-        List<String> dim_products = dim_permission.getDim_products();
-        if(dim_products != null && dim_products.size() == 0){
-            dim_products.add(PERM_FILTER_NONE);
-        }
-        return dim_products;
-    }
-
-    /**
-     * 通过归属产品控制数据权限(查询条件过滤)
-     * @param ctx 用户上下文
-     * @param criteria 查询条件
-     * @param product_code 产品code
-     */
-    private void dynamicPermissionByProductAndFilterProduct(UserContext ctx, Example.Criteria criteria, String product_code) throws Exception {
-        //根据账号,查询归属产品
-        UserAndGroupPermissionDimensionValueInfo dim_permission = zdhPermissionService.get_dim_permission(
-                ctx.getProductCode(), ctx.getOwner(), ctx.getUserGroup());
-
-        List<String> dim_products = dim_permission.getDim_products();
-        if(dim_products != null && dim_products.size() == 0){
-            dim_products.add(PERM_FILTER_NONE);
-        }
-
-        criteria.andIn("product_code", dim_products);
-
-        if(!StringUtils.isEmpty(product_code)){
-            criteria.andEqualTo("product_code", product_code);
-        }
-    }
-
-    /**
-     * 通过指定产品校验是否有对应(增,删,改,查)权限
-     * @param ctx 用户上下文
-     * @param product_code 产品code
-     * @param actions 权限动作
-     */
-    private void checkAttrPermissionByProduct(UserContext ctx, String product_code, String[] actions) throws Exception {
-        if(StringUtils.isEmpty(product_code)){
-            throw new Exception("产品code为空");
-        }
-        Map<String, List<String>> dims = zdhPermissionService.dynamicPermissionByProductAndGroup(ctx);
-        if(!dims.get("product_codes").contains(product_code)){
-            throw new Exception("无产品权限,产品code: " + product_code);
-        }
-
-        //检查是否有维度对应自定义权限(增,删,改,审批等)
-        Map<String, Map<String, String>> dim_product_attrs = zdhPermissionService.get_dim_value_attr_by_user_account(
-                ctx.getProductCode(), ctx.getOwner(), ctx.getUserGroup(), "dim_product");
-        for (String action : actions){
-            if(action.equalsIgnoreCase(Const.ATTR_ACTION_SELECT)){
-                continue;
-            }
-            if(!dim_product_attrs.containsKey(product_code)){
-                throw new Exception("无归属产品权限,归属产品code: " + product_code);
-            }
-            if(!dim_product_attrs.get(product_code).containsKey(action) || !dim_product_attrs.get(product_code).get(action).equalsIgnoreCase("true")){
-                throw new Exception("归属产品code: " + product_code + ", 无" + action + "权限");
-            }
-        }
-    }
-
-    /**
-     * 通过产品校验权限
-     * @param ctx 用户上下文
-     * @param product_code 产品code
-     */
-    private void checkPermissionByProduct(UserContext ctx, String product_code) throws Exception {
-        if(StringUtils.isEmpty(product_code)){
-            throw new Exception("产品code为空");
-        }
-        Map<String, List<String>> dims = zdhPermissionService.dynamicPermissionByProductAndGroup(ctx);
-        if(!dims.get("product_codes").contains(product_code)){
-            throw new Exception("无产品权限,产品code: " + product_code);
-        }
-    }
-
-    /**
-     * 模糊查询条件, 返回 %condition% 格式
-     */
-    private String getLikeCondition(String condition) {
-        if (StringUtils.isEmpty(condition)) {
-            return condition;
-        }
-        return "%" + condition + "%";
     }
 }

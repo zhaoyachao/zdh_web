@@ -5,6 +5,7 @@ import com.zyc.zdh.dao.primary.ParkingUserMapper;
 import com.zyc.zdh.entity.ParkingSpot;
 import com.zyc.zdh.entity.ParkingUser;
 import com.zyc.zdh.job.SnowflakeIdWorker;
+import com.zyc.zdh.service.BaseService;
 import com.zyc.zdh.service.ParkingService;
 import com.zyc.zdh.util.Const;
 import com.zyc.zdh.util.LogUtil;
@@ -22,7 +23,7 @@ import java.util.Map;
  * 停车位管理服务实现
  */
 @Service
-public class ParkingServiceImpl implements ParkingService {
+public class ParkingServiceImpl extends BaseService implements ParkingService {
 
     @Autowired
     private ParkingSpotMapper parkingSpotMapper;

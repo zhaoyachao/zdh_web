@@ -3,6 +3,7 @@ package com.zyc.zdh.service.impl;
 import com.zyc.zdh.dao.primary.FileStorageMapper;
 import com.zyc.zdh.entity.FileStorageInfo;
 import com.zyc.zdh.job.SnowflakeIdWorker;
+import com.zyc.zdh.service.BaseService;
 import com.zyc.zdh.service.FileStorageService;
 import com.zyc.zdh.util.*;
 import io.minio.MinioClient;
@@ -38,7 +39,7 @@ import java.util.UUID;
  *   file.storage.dns (访问URL域名,与本地存储共用)
  */
 @Service
-public class MinioFileStorageServiceImpl implements FileStorageService {
+public class MinioFileStorageServiceImpl extends BaseService implements FileStorageService {
 
     private static final String DEFAULT_ENDPOINT = "http://127.0.0.1:9000";
     private static final String DEFAULT_BUCKET = "zdh-files";

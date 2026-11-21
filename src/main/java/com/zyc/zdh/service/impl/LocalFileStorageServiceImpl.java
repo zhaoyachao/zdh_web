@@ -3,6 +3,7 @@ package com.zyc.zdh.service.impl;
 import com.zyc.zdh.dao.primary.FileStorageMapper;
 import com.zyc.zdh.entity.FileStorageInfo;
 import com.zyc.zdh.job.SnowflakeIdWorker;
+import com.zyc.zdh.service.BaseService;
 import com.zyc.zdh.service.FileStorageService;
 import com.zyc.zdh.util.ConfigUtil;
 import com.zyc.zdh.util.Const;
@@ -25,7 +26,7 @@ import java.util.List;
 import java.util.UUID;
 
 @Service
-public class LocalFileStorageServiceImpl implements FileStorageService {
+public class LocalFileStorageServiceImpl extends BaseService implements FileStorageService {
 
     private static final String DEFAULT_BASE_PATH = "/data/zdh/files";
     private static final String DEFAULT_URL_PREFIX = "/files";

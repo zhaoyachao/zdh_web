@@ -2,6 +2,7 @@ package com.zyc.zdh.service.impl;
 
 import com.zyc.zdh.dao.primary.DataSourcesMapper;
 import com.zyc.zdh.entity.DataSourcesInfo;
+import com.zyc.zdh.service.BaseService;
 import com.zyc.zdh.service.DataSourcesService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -13,7 +14,7 @@ import java.util.List;
  */
 @Deprecated
 @Service
-public class DataSourcesServiceImpl implements DataSourcesService {
+public class DataSourcesServiceImpl extends BaseService implements DataSourcesService {
 
     @Autowired
     DataSourcesMapper dataSourcesMapper;

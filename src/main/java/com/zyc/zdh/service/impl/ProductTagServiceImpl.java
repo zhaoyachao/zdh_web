@@ -2,25 +2,10 @@ package com.zyc.zdh.service.impl;
 
 import com.zyc.notscan.ExampleBuilder;
 import com.zyc.zdh.context.UserContext;
-import com.zyc.zdh.dao.primary.ApprovalEventMapper;
-import com.zyc.zdh.dao.primary.BpmDefinitionMapper;
-import com.zyc.zdh.dao.primary.BpmNodeConfigMapper;
-import com.zyc.zdh.dao.primary.PermissionDimensionMapper;
-import com.zyc.zdh.dao.primary.PermissionDimensionValueMapper;
-import com.zyc.zdh.dao.primary.ProductTagMapper;
-import com.zyc.zdh.dao.primary.ResourceTreeMapper;
-import com.zyc.zdh.dao.primary.RoleDao;
-import com.zyc.zdh.dao.primary.RoleResourceMapper;
-import com.zyc.zdh.entity.ApprovalEventInfo;
-import com.zyc.zdh.entity.BpmDefinitionInfo;
-import com.zyc.zdh.entity.BpmNodeConfigInfo;
-import com.zyc.zdh.entity.PermissionDimensionInfo;
-import com.zyc.zdh.entity.PermissionDimensionValueInfo;
-import com.zyc.zdh.entity.ProductTagInfo;
-import com.zyc.zdh.entity.ResourceTreeInfo;
-import com.zyc.zdh.entity.RoleInfo;
-import com.zyc.zdh.entity.RoleResourceInfo;
+import com.zyc.zdh.dao.primary.*;
+import com.zyc.zdh.entity.*;
 import com.zyc.zdh.job.SnowflakeIdWorker;
+import com.zyc.zdh.service.BaseService;
 import com.zyc.zdh.service.ProductTagService;
 import com.zyc.zdh.service.ZdhPermissionService;
 import com.zyc.zdh.util.ConfigUtil;
@@ -45,7 +30,7 @@ import java.util.Map;
  * 产品标识业务服务实现
  */
 @Service
-public class ProductTagServiceImpl implements ProductTagService {
+public class ProductTagServiceImpl extends BaseService implements ProductTagService {
 
     @Autowired
     private ProductTagMapper productTagMapper;
@@ -381,16 +366,6 @@ public class ProductTagServiceImpl implements ProductTagService {
         syncPermissionDimensionInfo(ctx, targetProduct.getProduct_code(), sourceProduct.getProduct_code());
 
         return null;
-    }
-
-    /**
-     * 模糊查询条件, 返回 %condition% 格式
-     */
-    private String getLikeCondition(String condition) {
-        if (StringUtils.isEmpty(condition)) {
-            return condition;
-        }
-        return "%" + condition + "%";
     }
 
     /**

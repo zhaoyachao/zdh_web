@@ -3,6 +3,7 @@ package com.zyc.zdh.service.impl;
 import com.zyc.zdh.context.UserContext;
 import com.zyc.zdh.dao.primary.LabelMapper;
 import com.zyc.zdh.entity.LabelInfo;
+import com.zyc.zdh.service.BaseService;
 import com.zyc.zdh.service.CustomerManageService;
 import com.zyc.zdh.service.ZdhPermissionService;
 import com.zyc.zdh.shiro.RedisUtil;
@@ -23,7 +24,7 @@ import java.util.stream.Collectors;
  * 智能营销-客户管理业务服务实现
  */
 @Service
-public class CustomerManageServiceImpl implements CustomerManageService {
+public class CustomerManageServiceImpl extends BaseService implements CustomerManageService {
 
     @Autowired
     private RedisUtil redisUtil;
@@ -36,7 +37,7 @@ public class CustomerManageServiceImpl implements CustomerManageService {
 
     @Override
     public Collection<Object> selectVariableDetail(UserContext ctx, String product_code, String uid) throws Exception {
-        checkPermissionByProduct(ctx, product_code);
+        zdhPermissionService.checkAttrPermissionByProduct(ctx, product_code, Const.ATTR_ACTIONS_SELECT);
 
         LabelInfo labelInfo = new LabelInfo();
         labelInfo.setIs_delete(Const.NOT_DELETE);
@@ -81,21 +82,5 @@ public class CustomerManageServiceImpl implements CustomerManageService {
         List<String> keys = variable.keySet().stream().map(o->(String)o.toString()).collect(Collectors.toList());
         Collections.sort(keys);
         return keys.stream().map(key->variable.get(key)).collect(Collectors.toList());
-    }
-
-    /**
-     * 通过产品校验权限
-     * @param ctx 用户上下文
-     * @param product_code
-     * @throws Exception
-     */
-    private void checkPermissionByProduct(UserContext ctx, String product_code) throws Exception {
-        if(StringUtils.isEmpty(product_code)){
-            throw new Exception("产品code为空");
-        }
-        Map<String, List<String>> dims = zdhPermissionService.dynamicPermissionByProductAndGroup(ctx);
-        if(!dims.get("product_codes").contains(product_code)){
-            throw new Exception("无产品权限,产品code: "+product_code);
-        }
     }
 }

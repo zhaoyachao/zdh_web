@@ -5,25 +5,15 @@ import com.zyc.zdh.dao.primary.ConversationMapper;
 import com.zyc.zdh.dao.primary.ConversationMessageMapper;
 import com.zyc.zdh.dao.primary.KnowledgeBaseMapper;
 import com.zyc.zdh.dao.primary.KnowledgeFileMapper;
-import com.zyc.zdh.entity.ConversationInfo;
-import com.zyc.zdh.entity.ConversationMessageInfo;
-import com.zyc.zdh.entity.FileStorageInfo;
-import com.zyc.zdh.entity.KnowledgeBaseInfo;
-import com.zyc.zdh.entity.KnowledgeFileInfo;
-import com.zyc.zdh.entity.RETURN_CODE;
-import com.zyc.zdh.entity.ReturnInfo;
-import com.zyc.zdh.entity.RagResponse;
+import com.zyc.zdh.entity.*;
 import com.zyc.zdh.job.SnowflakeIdWorker;
 import com.zyc.zdh.pushx.PushxKnowledgeService;
 import com.zyc.zdh.pushx.entity.PushxBaseResponse;
+import com.zyc.zdh.service.BaseService;
 import com.zyc.zdh.service.CloudConsoleService;
 import com.zyc.zdh.service.FileStorageFactory;
 import com.zyc.zdh.service.FileStorageService;
-import com.zyc.zdh.util.ConfigUtil;
-import com.zyc.zdh.util.Const;
-import com.zyc.zdh.util.HttpUtil;
-import com.zyc.zdh.util.JsonUtil;
-import com.zyc.zdh.util.LogUtil;
+import com.zyc.zdh.util.*;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -40,7 +30,7 @@ import java.util.Map;
  * 云控制台业务服务实现
  */
 @Service
-public class CloudConsoleServiceImpl implements CloudConsoleService {
+public class CloudConsoleServiceImpl extends BaseService implements CloudConsoleService {
 
     @Autowired
     private KnowledgeBaseMapper knowledgeBaseMapper;

@@ -3,7 +3,7 @@ package com.zyc.zdh.service.impl;
 import com.zyc.zdh.context.UserContext;
 import com.zyc.zdh.dao.primary.ParamMapper;
 import com.zyc.zdh.entity.ParamInfo;
-import com.zyc.zdh.entity.UserAndGroupPermissionDimensionValueInfo;
+import com.zyc.zdh.service.BaseService;
 import com.zyc.zdh.service.ZdhParamService;
 import com.zyc.zdh.service.ZdhPermissionService;
 import com.zyc.zdh.shiro.RedisUtil;
@@ -18,17 +18,13 @@ import tk.mybatis.mapper.entity.Example;
 import java.sql.Timestamp;
 import java.util.Arrays;
 import java.util.List;
-import java.util.Map;
 import java.util.concurrent.TimeUnit;
 
 /**
  * 系统参数业务服务实现
  */
 @Service
-public class ZdhParamServiceImpl implements ZdhParamService {
-
-    /** 数据权限过滤:无权限时用于占位过滤的值(不存在的维度值,保证查询结果为空) */
-    private static final String PERM_FILTER_NONE = "-1";
+public class ZdhParamServiceImpl extends BaseService implements ZdhParamService {
 
     @Autowired
     private ParamMapper paramMapper;
@@ -155,15 +151,5 @@ public class ZdhParamServiceImpl implements ZdhParamService {
                 paramMapper.deleteLogicByIds(paramMapper.getTable(), new String[]{id}, new Timestamp(System.currentTimeMillis()));
             }
         }
-    }
-
-    /**
-     * 模糊查询条件, 返回 %condition% 格式
-     */
-    private String getLikeCondition(String condition) {
-        if (StringUtils.isEmpty(condition)) {
-            return condition;
-        }
-        return "%" + condition + "%";
     }
 }

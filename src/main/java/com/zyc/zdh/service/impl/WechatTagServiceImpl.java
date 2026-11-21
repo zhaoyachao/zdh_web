@@ -5,11 +5,11 @@ import com.zyc.zdh.dao.primary.WechatTagMapper;
 import com.zyc.zdh.entity.PageResult;
 import com.zyc.zdh.entity.RETURN_CODE;
 import com.zyc.zdh.entity.ReturnInfo;
-import com.zyc.zdh.entity.UserAndGroupPermissionDimensionValueInfo;
 import com.zyc.zdh.entity.WechatTagInfo;
 import com.zyc.zdh.job.SnowflakeIdWorker;
 import com.zyc.zdh.pushx.PushxWechatTagService;
 import com.zyc.zdh.pushx.entity.WechatTagResponse;
+import com.zyc.zdh.service.BaseService;
 import com.zyc.zdh.service.WechatTagService;
 import com.zyc.zdh.service.ZdhPermissionService;
 import com.zyc.zdh.util.Const;
@@ -23,16 +23,12 @@ import tk.mybatis.mapper.entity.Example;
 
 import java.sql.Timestamp;
 import java.util.List;
-import java.util.Map;
 
 /**
  * 微信标签信息表业务服务实现
  */
 @Service
-public class WechatTagServiceImpl implements WechatTagService {
-
-    /** 数据权限过滤:无权限时用于占位过滤的值(不存在的维度值,保证查询结果为空) */
-    private static final String PERM_FILTER_NONE = "-1";
+public class WechatTagServiceImpl extends BaseService implements WechatTagService {
 
     @Autowired
     private WechatTagMapper wechatTagMapper;
@@ -198,14 +194,5 @@ public class WechatTagServiceImpl implements WechatTagService {
         wechatTagMapper.updateByPrimaryKeySelective(wechatTagInfo);
 
         return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(), "同步成功", null);
-    }
-
-    /**
-     * 返回 %conditon% 格式
-     * @param condition
-     * @return
-     */
-    private String getLikeCondition(String condition){
-        return "%"+condition+"%";
     }
 }

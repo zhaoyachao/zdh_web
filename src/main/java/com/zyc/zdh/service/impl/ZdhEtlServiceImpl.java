@@ -5,19 +5,12 @@ import com.zyc.zdh.dao.primary.DataSourcesMapper;
 import com.zyc.zdh.dao.primary.EtlTaskMapper;
 import com.zyc.zdh.dao.primary.EtlTaskUpdateLogsMapper;
 import com.zyc.zdh.dao.primary.ZdhNginxMapper;
-import com.zyc.zdh.entity.DataSourcesInfo;
-import com.zyc.zdh.entity.EtlTaskInfo;
-import com.zyc.zdh.entity.EtlTaskUpdateLogs;
-import com.zyc.zdh.entity.PageResult;
-import com.zyc.zdh.entity.ZdhNginx;
+import com.zyc.zdh.entity.*;
 import com.zyc.zdh.job.SnowflakeIdWorker;
+import com.zyc.zdh.service.BaseService;
 import com.zyc.zdh.service.ZdhEtlService;
 import com.zyc.zdh.service.ZdhPermissionService;
-import com.zyc.zdh.util.Const;
-import com.zyc.zdh.util.DBUtil;
-import com.zyc.zdh.util.LogUtil;
-import com.zyc.zdh.util.MultipartFileUtil;
-import com.zyc.zdh.util.SFTPUtil;
+import com.zyc.zdh.util.*;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -39,7 +32,7 @@ import java.util.Map;
  * 单源ETL任务业务服务实现
  */
 @Service
-public class ZdhEtlServiceImpl implements ZdhEtlService {
+public class ZdhEtlServiceImpl extends BaseService implements ZdhEtlService {
 
     @Autowired
     private EtlTaskMapper etlTaskMapper;
@@ -206,16 +199,6 @@ public class ZdhEtlServiceImpl implements ZdhEtlService {
             LogUtil.error(this.getClass(), e);
             return new ArrayList<>();
         }
-    }
-
-    /**
-     * 模糊查询条件, 返回 %condition% 格式
-     */
-    private String getLikeCondition(String condition) {
-        if (StringUtils.isEmpty(condition)) {
-            return condition;
-        }
-        return "%" + condition + "%";
     }
 
     /**

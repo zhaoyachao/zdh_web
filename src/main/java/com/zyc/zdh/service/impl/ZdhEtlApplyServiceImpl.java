@@ -4,12 +4,9 @@ import com.zyc.zdh.context.UserContext;
 import com.zyc.zdh.dao.primary.EtlApplyTaskMapper;
 import com.zyc.zdh.dao.primary.EtlTaskUpdateLogsMapper;
 import com.zyc.zdh.dao.primary.ZdhNginxMapper;
-import com.zyc.zdh.entity.EtlApplyTaskInfo;
-import com.zyc.zdh.entity.EtlTaskInfo;
-import com.zyc.zdh.entity.EtlTaskUpdateLogs;
-import com.zyc.zdh.entity.PageResult;
-import com.zyc.zdh.entity.ZdhNginx;
+import com.zyc.zdh.entity.*;
 import com.zyc.zdh.job.SnowflakeIdWorker;
+import com.zyc.zdh.service.BaseService;
 import com.zyc.zdh.service.ZdhEtlApplyService;
 import com.zyc.zdh.service.ZdhPermissionService;
 import com.zyc.zdh.util.Const;
@@ -27,7 +24,7 @@ import java.util.Map;
  * 申请源ETL任务业务服务实现
  */
 @Service
-public class ZdhEtlApplyServiceImpl implements ZdhEtlApplyService {
+public class ZdhEtlApplyServiceImpl extends BaseService implements ZdhEtlApplyService {
 
     @Autowired
     private EtlApplyTaskMapper etlApplyTaskMapper;
@@ -134,16 +131,6 @@ public class ZdhEtlApplyServiceImpl implements ZdhEtlApplyService {
             insertUpdateLogs(etlApplyTaskInfo.getId(), owner, etlApplyTaskInfo.getUpdate_context(), new Timestamp(System.currentTimeMillis()));
         }
         return rows;
-    }
-
-    /**
-     * 模糊查询条件, 返回 %condition% 格式
-     */
-    private String getLikeCondition(String condition) {
-        if (StringUtils.isEmpty(condition)) {
-            return condition;
-        }
-        return "%" + condition + "%";
     }
 
     /**

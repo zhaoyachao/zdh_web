@@ -5,6 +5,7 @@ import com.zyc.zdh.dao.primary.PushChannelPoolMapper;
 import com.zyc.zdh.entity.PageResult;
 import com.zyc.zdh.entity.PushChannelPoolInfo;
 import com.zyc.zdh.job.SnowflakeIdWorker;
+import com.zyc.zdh.service.BaseService;
 import com.zyc.zdh.service.PushChannelPoolService;
 import com.zyc.zdh.service.ZdhPermissionService;
 import com.zyc.zdh.util.Const;
@@ -18,13 +19,12 @@ import tk.mybatis.mapper.entity.Example;
 
 import java.sql.Timestamp;
 import java.util.List;
-import java.util.Map;
 
 /**
  * push通道池配置业务服务实现
  */
 @Service
-public class PushChannelPoolServiceImpl implements PushChannelPoolService {
+public class PushChannelPoolServiceImpl extends BaseService implements PushChannelPoolService {
 
     @Autowired
     private PushChannelPoolMapper pushChannelPoolMapper;
@@ -134,14 +134,5 @@ public class PushChannelPoolServiceImpl implements PushChannelPoolService {
     public void delete(UserContext ctx, String[] ids) throws Exception {
         zdhPermissionService.checkAttrPermissionByIds(ctx, pushChannelPoolMapper, pushChannelPoolMapper.getTable(), ids, Const.ATTR_ACTIONS_DEL);
         pushChannelPoolMapper.deleteLogicByIds(pushChannelPoolMapper.getTable(),ids, new Timestamp(System.currentTimeMillis()));
-    }
-
-    /**
-     * 返回 %conditon% 格式
-     * @param condition
-     * @return
-     */
-    private String getLikeCondition(String condition){
-        return "%"+condition+"%";
     }
 }

@@ -5,12 +5,9 @@ import com.zyc.zdh.dao.primary.EveryDayNoticeMapper;
 import com.zyc.zdh.dao.primary.NoticeMapper;
 import com.zyc.zdh.dao.primary.ProductTagMapper;
 import com.zyc.zdh.dao.primary.ZdhNginxMapper;
-import com.zyc.zdh.entity.EveryDayNotice;
-import com.zyc.zdh.entity.NoticeInfo;
-import com.zyc.zdh.entity.PageResult;
-import com.zyc.zdh.entity.ProductTagInfo;
-import com.zyc.zdh.entity.ZdhNginx;
+import com.zyc.zdh.entity.*;
 import com.zyc.zdh.job.SnowflakeIdWorker;
+import com.zyc.zdh.service.BaseService;
 import com.zyc.zdh.service.SystemService;
 import com.zyc.zdh.util.Const;
 import com.zyc.zdh.util.LogUtil;
@@ -32,7 +29,7 @@ import java.util.Map;
  * 系统业务服务实现(通知/文件服务器/每日登录通知部分)
  */
 @Service
-public class SystemServiceImpl implements SystemService {
+public class SystemServiceImpl extends BaseService implements SystemService {
 
     @Autowired
     private ZdhNginxMapper zdhNginxMapper;
@@ -220,15 +217,5 @@ public class SystemServiceImpl implements SystemService {
         }
 
         return false;
-    }
-
-    /**
-     * 模糊查询条件, 返回 %condition% 格式
-     */
-    private String getLikeCondition(String condition) {
-        if (StringUtils.isEmpty(condition)) {
-            return condition;
-        }
-        return "%" + condition + "%";
     }
 }

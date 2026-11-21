@@ -2,6 +2,7 @@ package com.zyc.zdh.service.impl;
 
 import com.zyc.zdh.dao.primary.ZdhLogsMapper;
 import com.zyc.zdh.entity.ZdhLogs;
+import com.zyc.zdh.service.BaseService;
 import com.zyc.zdh.service.ZdhLogsService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -10,7 +11,7 @@ import java.sql.Timestamp;
 import java.util.List;
 
 @Service
-public class ZdhLogsServiceImpl implements ZdhLogsService {
+public class ZdhLogsServiceImpl extends BaseService implements ZdhLogsService {
 
     @Autowired
     private ZdhLogsMapper zdhLogsMapper;

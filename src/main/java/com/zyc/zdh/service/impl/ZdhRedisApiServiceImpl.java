@@ -1,5 +1,6 @@
 package com.zyc.zdh.service.impl;
 
+import com.zyc.zdh.service.BaseService;
 import com.zyc.zdh.service.ZdhRedisApiService;
 import com.zyc.zdh.shiro.RedisUtil;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -11,7 +12,7 @@ import java.util.Set;
  * redis参数服务实现
  */
 @Service
-public class ZdhRedisApiServiceImpl implements ZdhRedisApiService {
+public class ZdhRedisApiServiceImpl extends BaseService implements ZdhRedisApiService {
 
     @Autowired
     private RedisUtil redisUtil;

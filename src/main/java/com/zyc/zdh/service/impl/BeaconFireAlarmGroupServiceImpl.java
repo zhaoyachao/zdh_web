@@ -1,11 +1,11 @@
 package com.zyc.zdh.service.impl;
 
-import com.google.common.collect.Lists;
 import com.zyc.zdh.context.UserContext;
 import com.zyc.zdh.dao.primary.BeaconFireAlarmGroupMapper;
 import com.zyc.zdh.entity.BeaconFireAlarmGroupInfo;
 import com.zyc.zdh.entity.PageResult;
 import com.zyc.zdh.job.SnowflakeIdWorker;
+import com.zyc.zdh.service.BaseService;
 import com.zyc.zdh.service.BeaconFireAlarmGroupService;
 import com.zyc.zdh.service.ZdhPermissionService;
 import com.zyc.zdh.util.Const;
@@ -27,12 +27,7 @@ import java.util.Map;
  * 烽火台告警组信息服务实现
  */
 @Service
-public class BeaconFireAlarmGroupServiceImpl implements BeaconFireAlarmGroupService {
-
-    /**
-     * 数据权限过滤:无权限时用于占位过滤的值(不存在的维度值,保证查询结果为空)
-     */
-    private static final String PERM_FILTER_NONE = "-1";
+public class BeaconFireAlarmGroupServiceImpl extends BaseService implements BeaconFireAlarmGroupService {
 
     @Autowired
     private BeaconFireAlarmGroupMapper beaconFireAlarmGroupMapper;
@@ -137,17 +132,6 @@ public class BeaconFireAlarmGroupServiceImpl implements BeaconFireAlarmGroupServ
 
         zdhPermissionService.dynamicPermissionByProductAndDimGroup(ctx, criteria);
 
-        List<BeaconFireAlarmGroupInfo> beaconFireAlarmGroupInfos = beaconFireAlarmGroupMapper.selectByExample(example);
-
-        return beaconFireAlarmGroupInfos;
-    }
-
-    /**
-     * 返回 %conditon% 格式(按BaseController.getLikeCondition原语义复刻)
-     * @param condition
-     * @return
-     */
-    private String getLikeCondition(String condition) {
-        return "%" + condition + "%";
+        return beaconFireAlarmGroupMapper.selectByExample(example);
     }
 }

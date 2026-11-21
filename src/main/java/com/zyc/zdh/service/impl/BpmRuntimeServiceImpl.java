@@ -7,6 +7,7 @@ import com.zyc.zdh.entity.BpmDefinitionInfo;
 import com.zyc.zdh.entity.BpmNodeConfigInfo;
 import com.zyc.zdh.entity.ProcessFlowInfo;
 import com.zyc.zdh.job.SnowflakeIdWorker;
+import com.zyc.zdh.service.BaseService;
 import com.zyc.zdh.service.BpmRuntimeService;
 import com.zyc.zdh.util.Const;
 import com.zyc.zdh.util.JsonUtil;
@@ -36,7 +37,7 @@ import java.util.*;
  * 不依赖 approval_event_info / approval_auditor_info / approval_config_info 中间表
  */
 @Service
-public class BpmRuntimeServiceImpl implements BpmRuntimeService {
+public class BpmRuntimeServiceImpl extends BaseService implements BpmRuntimeService {
     @Autowired
     private BpmDefinitionMapper bpmDefinitionMapper;
 

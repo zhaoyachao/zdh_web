@@ -1,6 +1,7 @@
 package com.zyc.zdh.service.impl;
 
 import com.zyc.zdh.dao.primary.DataAndRuleDao;
+import com.zyc.zdh.service.BaseService;
 import com.zyc.zdh.service.DataAndRuleService;
 import com.zyc.zdh.util.SqlResultConstant;
 import org.springframework.stereotype.Service;
@@ -9,7 +10,7 @@ import java.util.List;
 import java.util.Map;
 
 @Service("dataAndRuleService")
-public class DataAndRuleServiceImpl implements DataAndRuleService {
+public class DataAndRuleServiceImpl extends BaseService implements DataAndRuleService {
 
 	//@Autowired
 	private DataAndRuleDao dataAndRuleDao;

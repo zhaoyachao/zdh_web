@@ -4,6 +4,7 @@ import com.zyc.zdh.context.UserContext;
 import com.zyc.zdh.dao.primary.DataTagGroupMapper;
 import com.zyc.zdh.entity.DataTagGroupInfo;
 import com.zyc.zdh.job.SnowflakeIdWorker;
+import com.zyc.zdh.service.BaseService;
 import com.zyc.zdh.service.DataTagGroupService;
 import com.zyc.zdh.service.ZdhPermissionService;
 import com.zyc.zdh.util.Const;
@@ -22,7 +23,7 @@ import java.util.List;
  * 2024-12-31 v5.6.0+版本废弃
  */
 @Service
-public class DataTagGroupServiceImpl implements DataTagGroupService {
+public class DataTagGroupServiceImpl extends BaseService implements DataTagGroupService {
 
     @Autowired
     private DataTagGroupMapper dataTagGroupMapper;
@@ -102,12 +103,5 @@ public class DataTagGroupServiceImpl implements DataTagGroupService {
         if (StringUtils.isEmpty(param)) {
             throw new Exception(name + "参数不可为空");
         }
-    }
-
-    /**
-     * 模糊查询条件, 返回 %condition% 格式
-     */
-    private String getLikeCondition(String condition) {
-        return "%" + condition + "%";
     }
 }

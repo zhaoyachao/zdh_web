@@ -3,6 +3,7 @@ package com.zyc.zdh.service.impl;
 import com.zyc.zdh.context.UserContext;
 import com.zyc.zdh.dao.primary.HelpDocumentMapper;
 import com.zyc.zdh.entity.HelpDocumentInfo;
+import com.zyc.zdh.service.BaseService;
 import com.zyc.zdh.service.HelpDocumentService;
 import com.zyc.zdh.util.Const;
 import org.apache.commons.lang3.StringUtils;
@@ -19,7 +20,7 @@ import java.util.List;
  * 帮助文档业务服务实现
  */
 @Service
-public class HelpDocumentServiceImpl implements HelpDocumentService {
+public class HelpDocumentServiceImpl extends BaseService implements HelpDocumentService {
 
     @Autowired
     private HelpDocumentMapper helpDocumentMapper;
@@ -71,12 +72,5 @@ public class HelpDocumentServiceImpl implements HelpDocumentService {
     @Transactional(propagation = Propagation.NESTED, rollbackFor = Exception.class)
     public int delete(String[] ids) throws Exception {
         return helpDocumentMapper.deleteLogicByIds("help_document_info", ids, new Timestamp(System.currentTimeMillis()));
-    }
-
-    /**
-     * 模糊查询条件, 返回 %condition% 格式
-     */
-    private String getLikeCondition(String condition) {
-        return "%" + condition + "%";
     }
 }

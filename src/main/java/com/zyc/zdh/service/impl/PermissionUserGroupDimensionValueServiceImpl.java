@@ -4,15 +4,13 @@ import com.google.common.collect.Sets;
 import com.zyc.zdh.context.UserContext;
 import com.zyc.zdh.dao.primary.PermissionDimensionMapper;
 import com.zyc.zdh.dao.primary.PermissionUserGroupDimensionValueMapper;
-import com.zyc.zdh.dao.primary.ProductTagMapper;
 import com.zyc.zdh.entity.PermissionDimensionInfo;
 import com.zyc.zdh.entity.PermissionUserGroupDimensionValueInfo;
-import com.zyc.zdh.entity.ProductTagInfo;
+import com.zyc.zdh.service.BaseService;
 import com.zyc.zdh.service.PermissionUserGroupDimensionValueService;
 import com.zyc.zdh.service.ZdhPermissionService;
 import com.zyc.zdh.util.Const;
 import com.zyc.zdh.util.JsonUtil;
-import com.zyc.zdh.util.LogUtil;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -30,7 +28,7 @@ import java.util.Set;
  * 用户组维度关系信息业务服务实现
  */
 @Service
-public class PermissionUserGroupDimensionValueServiceImpl implements PermissionUserGroupDimensionValueService {
+public class PermissionUserGroupDimensionValueServiceImpl extends BaseService implements PermissionUserGroupDimensionValueService {
 
     @Autowired
     private PermissionUserGroupDimensionValueMapper permissionUserGroupDimensionValueMapper;
@@ -239,15 +237,6 @@ public class PermissionUserGroupDimensionValueServiceImpl implements PermissionU
         }
 
         return permissionUserGroupDimensionValueInfo;
-    }
-
-    /**
-     * 返回 %conditon% 格式
-     * @param condition
-     * @return
-     */
-    private String getLikeCondition(String condition){
-        return "%"+condition+"%";
     }
 
     /**

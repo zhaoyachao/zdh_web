@@ -4,6 +4,7 @@ import com.zyc.zdh.context.UserContext;
 import com.zyc.zdh.dao.primary.*;
 import com.zyc.zdh.entity.*;
 import com.zyc.zdh.job.SnowflakeIdWorker;
+import com.zyc.zdh.service.BaseService;
 import com.zyc.zdh.service.PermissionService;
 import com.zyc.zdh.service.ProcessFlowService;
 import com.zyc.zdh.service.ZdhPermissionService;
@@ -26,7 +27,7 @@ import java.util.*;
  * 权限业务服务实现
  */
 @Service
-public class PermissionServiceImpl implements PermissionService {
+public class PermissionServiceImpl extends BaseService implements PermissionService {
 
     @Autowired
     private RedisUtil redisUtil;
@@ -941,15 +942,6 @@ public class PermissionServiceImpl implements PermissionService {
             }
         }
         return permissionRuleList;
-    }
-
-    /**
-     * 返回 %conditon% 格式
-     * @param condition
-     * @return
-     */
-    private String getLikeCondition(String condition){
-        return "%"+condition+"%";
     }
 
     /**

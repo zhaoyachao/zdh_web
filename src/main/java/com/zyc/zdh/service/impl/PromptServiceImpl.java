@@ -1,6 +1,5 @@
 package com.zyc.zdh.service.impl;
 
-import com.google.common.collect.Lists;
 import com.zyc.zdh.context.UserContext;
 import com.zyc.zdh.dao.primary.PromptTagMapper;
 import com.zyc.zdh.dao.primary.PromptTemplateMapper;
@@ -10,6 +9,7 @@ import com.zyc.zdh.entity.PromptTagInfo;
 import com.zyc.zdh.entity.PromptTemplateInfo;
 import com.zyc.zdh.entity.PromptTemplateTagRel;
 import com.zyc.zdh.job.SnowflakeIdWorker;
+import com.zyc.zdh.service.BaseService;
 import com.zyc.zdh.service.PromptService;
 import com.zyc.zdh.service.ZdhPermissionService;
 import com.zyc.zdh.util.Const;
@@ -25,18 +25,12 @@ import java.sql.Timestamp;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
-import java.util.Map;
 
 /**
  * Prompt提示词管理业务服务实现
  */
 @Service
-public class PromptServiceImpl implements PromptService {
-
-    /**
-     * 数据权限过滤:无权限时用于占位过滤的值(不存在的维度值,保证查询结果为空)
-     */
-    private static final String PERM_FILTER_NONE = "-1";
+public class PromptServiceImpl extends BaseService implements PromptService {
 
     /**
      * 提示词状态:1启用,0停用
@@ -135,7 +129,7 @@ public class PromptServiceImpl implements PromptService {
         criteria.andEqualTo("is_delete", Const.NOT_DELETE);
         criteria.andEqualTo("owner", ctx.getOwner());
 
-        dynamicPermissionByProductAndGroup(ctx, criteria);
+        zdhPermissionService.dynamicPermissionByProduct(ctx, criteria);
 
         if (!StringUtils.isEmpty(prompt_name)) {
             criteria.andLike("prompt_name", getLikeCondition(prompt_name));
@@ -376,26 +370,5 @@ public class PromptServiceImpl implements PromptService {
             }
             promptTemplateTagRelMapper.deleteLogicByIds(promptTemplateTagRelMapper.getTable(), relIds, now);
         }
-    }
-
-    /**
-     * 动态增加数据权限控制(按BeaconFireAlarmGroupServiceImpl原语义复刻)
-     * @param ctx 用户上下文
-     * @param criteria 查询条件
-     * @throws Exception
-     */
-    private void dynamicPermissionByProductAndGroup(UserContext ctx, Example.Criteria criteria) throws Exception {
-        Map<String, List<String>> dimMap = zdhPermissionService.dynamicPermissionByProductAndGroup(ctx);
-        criteria.andIn("dim_group", dimMap.getOrDefault("dim_groups", Lists.newArrayList(PERM_FILTER_NONE)));
-        criteria.andIn("product_code", dimMap.getOrDefault("product_codes", Lists.newArrayList(PERM_FILTER_NONE)));
-    }
-
-    /**
-     * 返回 %conditon% 格式(按BeaconFireAlarmGroupServiceImpl原语义复刻)
-     * @param condition
-     * @return
-     */
-    private String getLikeCondition(String condition) {
-        return "%" + condition + "%";
     }
 }

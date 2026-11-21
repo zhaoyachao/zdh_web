@@ -1,10 +1,10 @@
 package com.zyc.zdh.service;
 
+import com.zyc.notscan.BaseMapper;
 import com.zyc.zdh.context.UserContext;
 import com.zyc.zdh.entity.BaseWechatChannelAuthInfo;
 import com.zyc.zdh.entity.PermissionDimensionValueInfo;
 import com.zyc.zdh.entity.UserAndGroupPermissionDimensionValueInfo;
-import com.zyc.notscan.BaseMapper;
 import tk.mybatis.mapper.entity.Example;
 
 import java.util.List;

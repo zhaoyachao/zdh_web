@@ -5,20 +5,10 @@ import com.zyc.zdh.dao.primary.ApplyMapper;
 import com.zyc.zdh.dao.primary.ApprovalEventMapper;
 import com.zyc.zdh.dao.primary.IssueDataMapper;
 import com.zyc.zdh.dao.primary.ResourceTreeMapper;
-import com.zyc.zdh.entity.ApplyAlarmInfo;
-import com.zyc.zdh.entity.ApplyInfo;
-import com.zyc.zdh.entity.ApplyIssueInfo;
-import com.zyc.zdh.entity.ApprovalEventInfo;
-import com.zyc.zdh.entity.IssueDataInfo;
-import com.zyc.zdh.entity.RETURN_CODE;
-import com.zyc.zdh.entity.ResourceTreeInfo;
-import com.zyc.zdh.entity.ReturnInfo;
+import com.zyc.zdh.entity.*;
 import com.zyc.zdh.job.EmailJob;
 import com.zyc.zdh.job.SnowflakeIdWorker;
-import com.zyc.zdh.service.JemailService;
-import com.zyc.zdh.service.ProcessFlowService;
-import com.zyc.zdh.service.ZdhIssueDataService;
-import com.zyc.zdh.service.ZdhPermissionService;
+import com.zyc.zdh.service.*;
 import com.zyc.zdh.util.Const;
 import com.zyc.zdh.util.LogUtil;
 import org.apache.commons.lang3.StringUtils;
@@ -38,7 +28,7 @@ import java.util.Map;
  * 数据仓库发布/申请业务服务实现
  */
 @Service
-public class ZdhIssueDataServiceImpl implements ZdhIssueDataService {
+public class ZdhIssueDataServiceImpl extends BaseService implements ZdhIssueDataService {
 
     @Autowired
     private IssueDataMapper issueDataMapper;
@@ -319,16 +309,6 @@ public class ZdhIssueDataServiceImpl implements ZdhIssueDataService {
     public void dataApprove(UserContext ctx, String id, String status) throws Exception {
         applyMapper.updateStatus(id, status);
         EmailJob.apply_notice();
-    }
-
-    /**
-     * 模糊查询条件, 返回 %condition% 格式
-     */
-    private String getLikeCondition(String condition) {
-        if (StringUtils.isEmpty(condition)) {
-            return condition;
-        }
-        return "%" + condition + "%";
     }
 
     /**

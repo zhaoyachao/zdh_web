@@ -1,6 +1,7 @@
 package com.zyc.zdh.service.impl;
 
 import com.zyc.zdh.dao.secondary.SecondaryDataMapper;
+import com.zyc.zdh.service.BaseService;
 import com.zyc.zdh.service.SecondaryDataSourceService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -12,7 +13,7 @@ import java.util.Map;
  * 第二数据源使用示例 Service
  */
 @Service
-public class SecondaryDataSourceServiceImpl implements SecondaryDataSourceService {
+public class SecondaryDataSourceServiceImpl extends BaseService implements SecondaryDataSourceService {
 
     @Autowired
     private SecondaryDataMapper secondaryDataMapper;

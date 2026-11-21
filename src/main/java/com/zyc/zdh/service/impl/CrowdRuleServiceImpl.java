@@ -4,6 +4,7 @@ import com.zyc.zdh.context.UserContext;
 import com.zyc.zdh.dao.primary.CrowdRuleMapper;
 import com.zyc.zdh.entity.CrowdRuleInfo;
 import com.zyc.zdh.job.SnowflakeIdWorker;
+import com.zyc.zdh.service.BaseService;
 import com.zyc.zdh.service.CrowdRuleService;
 import com.zyc.zdh.service.ZdhPermissionService;
 import com.zyc.zdh.util.Const;
@@ -21,7 +22,7 @@ import java.util.List;
  * 智能营销-客群规则业务服务实现
  */
 @Service
-public class CrowdRuleServiceImpl implements CrowdRuleService {
+public class CrowdRuleServiceImpl extends BaseService implements CrowdRuleService {
 
     @Autowired
     private CrowdRuleMapper crowdRuleMapper;
@@ -85,14 +86,5 @@ public class CrowdRuleServiceImpl implements CrowdRuleService {
     public void delete(UserContext ctx, String[] ids) throws Exception {
         zdhPermissionService.checkAttrPermissionByIds(ctx, crowdRuleMapper, crowdRuleMapper.getTable(), ids, Const.ATTR_ACTIONS_DEL);
         crowdRuleMapper.deleteLogicByIds(crowdRuleMapper.getTable(),ids, new Timestamp(System.currentTimeMillis()));
-    }
-
-    /**
-     * 模糊查询条件, 返回 %condition% 格式
-     * @param condition
-     * @return
-     */
-    private String getLikeCondition(String condition){
-        return "%"+condition+"%";
     }
 }

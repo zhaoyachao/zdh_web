@@ -3,6 +3,7 @@ package com.zyc.zdh.service.impl;
 import com.zyc.zdh.context.UserContext;
 import com.zyc.zdh.entity.PageResult;
 import com.zyc.zdh.entity.PushBudgetInfo;
+import com.zyc.zdh.service.BaseService;
 import com.zyc.zdh.service.PushBudgetService;
 import com.zyc.zdh.service.ZdhPermissionService;
 import com.zyc.zdh.shiro.RedisUtil;
@@ -14,19 +15,13 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.text.SimpleDateFormat;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.Comparator;
-import java.util.Date;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 
 /**
  * 推送预算业务服务实现（数据存储于Redis，非数据库表）
  */
 @Service
-public class PushBudgetServiceImpl implements PushBudgetService {
+public class PushBudgetServiceImpl extends BaseService implements PushBudgetService {
 
     public final static String PUSH_BUDGET_KEY_PREFIX = "budgetinfo-";
     public final static String PUSH_BUDGET_DATA_KEY_PREFIX = "budget-";

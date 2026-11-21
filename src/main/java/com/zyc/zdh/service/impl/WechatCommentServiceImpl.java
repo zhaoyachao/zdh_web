@@ -1,27 +1,17 @@
 package com.zyc.zdh.service.impl;
 
-import com.zyc.notscan.ExampleBuilder;
 import com.zyc.zdh.context.UserContext;
 import com.zyc.zdh.dao.primary.WechatCommentMapper;
 import com.zyc.zdh.dao.primary.WechatMapper;
 import com.zyc.zdh.dao.primary.WechatSendNewsMapper;
-import com.zyc.zdh.entity.BaseWechatChannelAuthInfo;
-import com.zyc.zdh.entity.PageResult;
-import com.zyc.zdh.entity.RETURN_CODE;
-import com.zyc.zdh.entity.ReturnInfo;
-import com.zyc.zdh.entity.UserAndGroupPermissionDimensionValueInfo;
-import com.zyc.zdh.entity.WechatCommentInfo;
-import com.zyc.zdh.entity.WechatInfo;
-import com.zyc.zdh.entity.WechatSendNewsInfo;
+import com.zyc.zdh.entity.*;
 import com.zyc.zdh.pushx.PushxWechatCommentService;
 import com.zyc.zdh.pushx.entity.WechatCommentRequest;
 import com.zyc.zdh.pushx.entity.WechatCommentResponse;
+import com.zyc.zdh.service.BaseService;
 import com.zyc.zdh.service.WechatCommentService;
 import com.zyc.zdh.service.ZdhPermissionService;
-import com.zyc.zdh.shiro.RedisUtil;
 import com.zyc.zdh.util.Const;
-import com.zyc.zdh.util.JsonUtil;
-import com.zyc.zdh.util.SpringContext;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.ibatis.session.RowBounds;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -32,20 +22,12 @@ import tk.mybatis.mapper.entity.Example;
 
 import java.sql.Timestamp;
 import java.util.List;
-import java.util.Map;
-import java.util.concurrent.TimeUnit;
-import java.util.stream.Collectors;
 
 /**
  * 微信评论业务服务实现
  */
 @Service
-public class WechatCommentServiceImpl implements WechatCommentService {
-
-    private String ZDH_PERMISSION_WECHAT_CHANNEL="zdh_permission_wechat_channel";
-
-    /** 数据权限过滤:无权限时用于占位过滤的值(不存在的维度值,保证查询结果为空) */
-    private static final String PERM_FILTER_NONE = "-1";
+public class WechatCommentServiceImpl extends BaseService implements WechatCommentService {
 
     @Autowired
     private WechatCommentMapper wechatCommentMapper;
@@ -214,14 +196,5 @@ public class WechatCommentServiceImpl implements WechatCommentService {
             wechatCommentMapper.deleteLogicByIds(wechatCommentMapper.getTable(), new String[]{item.getId()}, new Timestamp(System.currentTimeMillis()));
         }
         return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(), "删除成功", null);
-    }
-
-    /**
-     * 返回 %conditon% 格式
-     * @param condition
-     * @return
-     */
-    private String getLikeCondition(String condition){
-        return "%"+condition+"%";
     }
 }

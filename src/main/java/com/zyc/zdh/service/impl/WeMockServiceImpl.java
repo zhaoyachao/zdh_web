@@ -1,15 +1,11 @@
 package com.zyc.zdh.service.impl;
 
-import com.zyc.notscan.BaseMapper;
 import com.zyc.zdh.context.UserContext;
 import com.zyc.zdh.dao.primary.WeMockDataMapper;
 import com.zyc.zdh.dao.primary.WeMockTreeMapper;
-import com.zyc.zdh.entity.PageResult;
-import com.zyc.zdh.entity.RETURN_CODE;
-import com.zyc.zdh.entity.ReturnInfo;
-import com.zyc.zdh.entity.WeMockDataInfo;
-import com.zyc.zdh.entity.WeMockTreeInfo;
+import com.zyc.zdh.entity.*;
 import com.zyc.zdh.job.SnowflakeIdWorker;
+import com.zyc.zdh.service.BaseService;
 import com.zyc.zdh.service.WeMockService;
 import com.zyc.zdh.service.ZdhPermissionService;
 import com.zyc.zdh.util.ConfigUtil;
@@ -31,7 +27,7 @@ import java.util.Map;
  * mock数据业务服务实现
  */
 @Service
-public class WeMockServiceImpl implements WeMockService {
+public class WeMockServiceImpl extends BaseService implements WeMockService {
 
     @Autowired
     private WeMockTreeMapper weMockTreeMapper;
@@ -354,14 +350,5 @@ public class WeMockServiceImpl implements WeMockService {
         // 简单的URL验证逻辑
         String urlPattern = "^(https?|ftp)://[^\\s/$.?#].[^\\s]*$";
         return url.matches(urlPattern);
-    }
-
-    /**
-     * 返回 %conditon% 格式
-     * @param condition
-     * @return
-     */
-    private String getLikeCondition(String condition){
-        return "%"+condition+"%";
     }
 }

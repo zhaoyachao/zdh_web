@@ -1,13 +1,11 @@
 package com.zyc.zdh.service.impl;
 
-import com.zyc.notscan.ExampleBuilder;
 import com.zyc.zdh.context.UserContext;
 import com.zyc.zdh.dao.primary.WechatMapper;
 import com.zyc.zdh.dao.primary.WechatOpTaskMapper;
 import com.zyc.zdh.entity.PageResult;
-import com.zyc.zdh.entity.UserAndGroupPermissionDimensionValueInfo;
-import com.zyc.zdh.entity.WechatInfo;
 import com.zyc.zdh.entity.WechatOpTask;
+import com.zyc.zdh.service.BaseService;
 import com.zyc.zdh.service.WechatOpTaskService;
 import com.zyc.zdh.service.ZdhPermissionService;
 import com.zyc.zdh.util.Const;
@@ -27,7 +25,6 @@ import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -35,13 +32,8 @@ import java.util.stream.Collectors;
  * 运营任务管理业务服务实现
  */
 @Service
-public class WechatOpTaskServiceImpl implements WechatOpTaskService {
+public class WechatOpTaskServiceImpl extends BaseService implements WechatOpTaskService {
 
-    /** 数据权限过滤:无权限时用于占位过滤的值(不存在的维度值,保证查询结果为空) */
-    private static final String PERM_FILTER_NONE = "-1";
-
-    @Autowired
-    private WechatMapper wechatMapper;
     @Autowired
     private WechatOpTaskMapper wechatOpTaskMapper;
     @Autowired
@@ -160,14 +152,5 @@ public class WechatOpTaskServiceImpl implements WechatOpTaskService {
             LogUtil.error(this.getClass(), "解析cron表达式失败: " + cronExpression, e);
             return null;
         }
-    }
-
-    /**
-     * 返回 %conditon% 格式
-     * @param condition
-     * @return
-     */
-    private String getLikeCondition(String condition){
-        return "%"+condition+"%";
     }
 }

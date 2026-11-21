@@ -6,8 +6,8 @@ import com.zyc.zdh.entity.PageResult;
 import com.zyc.zdh.entity.PushSceneInfo;
 import com.zyc.zdh.entity.RETURN_CODE;
 import com.zyc.zdh.entity.ReturnInfo;
-import com.zyc.zdh.entity.UserAndGroupPermissionDimensionValueInfo;
 import com.zyc.zdh.job.SnowflakeIdWorker;
+import com.zyc.zdh.service.BaseService;
 import com.zyc.zdh.service.PushSceneService;
 import com.zyc.zdh.service.ZdhPermissionService;
 import com.zyc.zdh.util.Const;
@@ -21,16 +21,12 @@ import tk.mybatis.mapper.entity.Example;
 
 import java.sql.Timestamp;
 import java.util.List;
-import java.util.Map;
 
 /**
  * 场景推送业务服务实现
  */
 @Service
-public class PushSceneServiceImpl implements PushSceneService {
-
-    /** 数据权限过滤:无权限时用于占位过滤的值(不存在的维度值,保证查询结果为空) */
-    private static final String PERM_FILTER_NONE = "-1";
+public class PushSceneServiceImpl extends BaseService implements PushSceneService {
 
     @Autowired
     private PushSceneMapper pushSceneMapper;
@@ -156,15 +152,6 @@ public class PushSceneServiceImpl implements PushSceneService {
     public void deleteScenes(UserContext ctx, String[] ids) throws Exception {
         zdhPermissionService.checkAttrPermissionByIds(ctx, pushSceneMapper, pushSceneMapper.getTable(), ids, Const.ATTR_ACTIONS_DEL);
         pushSceneMapper.deleteLogicByIds(pushSceneMapper.getTable(), ids, new Timestamp(System.currentTimeMillis()));
-    }
-
-    /**
-     * 返回 %conditon% 格式
-     * @param condition
-     * @return
-     */
-    private String getLikeCondition(String condition) {
-        return "%" + condition + "%";
     }
 
     /**

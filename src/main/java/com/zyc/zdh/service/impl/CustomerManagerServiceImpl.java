@@ -6,8 +6,8 @@ import com.zyc.zdh.context.UserContext;
 import com.zyc.zdh.dao.primary.CustomerManagerMapper;
 import com.zyc.zdh.entity.CustomerManagerInfo;
 import com.zyc.zdh.entity.PageResult;
-import com.zyc.zdh.entity.UserAndGroupPermissionDimensionValueInfo;
 import com.zyc.zdh.job.SnowflakeIdWorker;
+import com.zyc.zdh.service.BaseService;
 import com.zyc.zdh.service.CustomerManagerService;
 import com.zyc.zdh.service.ZdhPermissionService;
 import com.zyc.zdh.util.Const;
@@ -34,9 +34,7 @@ import java.util.stream.Collectors;
  * 客户信息表业务服务实现
  */
 @Service
-public class CustomerManagerServiceImpl implements CustomerManagerService {
-
-    private static final String PERM_FILTER_NONE = "-1";
+public class CustomerManagerServiceImpl extends BaseService implements CustomerManagerService {
 
     @Autowired
     private CustomerManagerMapper customerManagerMapper;
@@ -247,14 +245,5 @@ public class CustomerManagerServiceImpl implements CustomerManagerService {
         }
 
         return customerManagerInfo;
-    }
-
-    /**
-     * 模糊查询条件, 返回 %condition% 格式
-     * @param condition
-     * @return
-     */
-    private String getLikeCondition(String condition){
-        return "%"+condition+"%";
     }
 }

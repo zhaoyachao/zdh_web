@@ -1,12 +1,7 @@
 package com.zyc.zdh.service;
 
 import com.zyc.zdh.context.UserContext;
-import com.zyc.zdh.entity.ConversationInfo;
-import com.zyc.zdh.entity.ConversationMessageInfo;
-import com.zyc.zdh.entity.KnowledgeBaseInfo;
-import com.zyc.zdh.entity.KnowledgeFileInfo;
-import com.zyc.zdh.entity.RagResponse;
-import com.zyc.zdh.entity.ReturnInfo;
+import com.zyc.zdh.entity.*;
 
 import java.util.List;
 

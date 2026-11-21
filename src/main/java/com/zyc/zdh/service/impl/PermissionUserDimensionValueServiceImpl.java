@@ -4,15 +4,13 @@ import com.google.common.collect.Sets;
 import com.zyc.zdh.context.UserContext;
 import com.zyc.zdh.dao.primary.PermissionDimensionMapper;
 import com.zyc.zdh.dao.primary.PermissionUserDimensionValueMapper;
-import com.zyc.zdh.dao.primary.ProductTagMapper;
 import com.zyc.zdh.entity.PermissionDimensionInfo;
 import com.zyc.zdh.entity.PermissionUserDimensionValueInfo;
-import com.zyc.zdh.entity.ProductTagInfo;
+import com.zyc.zdh.service.BaseService;
 import com.zyc.zdh.service.PermissionUserDimensionValueService;
 import com.zyc.zdh.service.ZdhPermissionService;
 import com.zyc.zdh.util.Const;
 import com.zyc.zdh.util.JsonUtil;
-import com.zyc.zdh.util.LogUtil;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -30,7 +28,7 @@ import java.util.Set;
  * 用户维度关系信息业务服务实现
  */
 @Service
-public class PermissionUserDimensionValueServiceImpl implements PermissionUserDimensionValueService {
+public class PermissionUserDimensionValueServiceImpl extends BaseService implements PermissionUserDimensionValueService {
 
     @Autowired
     private PermissionUserDimensionValueMapper permissionUserDimensionValueMapper;

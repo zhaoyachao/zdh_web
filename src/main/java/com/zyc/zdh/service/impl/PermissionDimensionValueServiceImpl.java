@@ -4,6 +4,7 @@ import com.zyc.zdh.context.UserContext;
 import com.zyc.zdh.dao.primary.PermissionDimensionValueMapper;
 import com.zyc.zdh.entity.PermissionDimensionValueInfo;
 import com.zyc.zdh.entity.PermissionDimensionValueNodeInfo;
+import com.zyc.zdh.service.BaseService;
 import com.zyc.zdh.service.PermissionDimensionValueService;
 import com.zyc.zdh.service.ZdhPermissionService;
 import com.zyc.zdh.util.Const;
@@ -21,7 +22,7 @@ import java.util.List;
  * 维度值信息业务服务实现
  */
 @Service
-public class PermissionDimensionValueServiceImpl implements PermissionDimensionValueService {
+public class PermissionDimensionValueServiceImpl extends BaseService implements PermissionDimensionValueService {
 
     @Autowired
     private PermissionDimensionValueMapper permissionDimensionValueMapper;
@@ -57,9 +58,7 @@ public class PermissionDimensionValueServiceImpl implements PermissionDimensionV
         criteria.andEqualTo("product_code", product_code);
         criteria.andEqualTo("dim_code", dim_code);
 
-        List<PermissionDimensionValueInfo> permissionDimensionValueInfos = permissionDimensionValueMapper.selectByExample(example);
-
-        return permissionDimensionValueInfos;
+        return permissionDimensionValueMapper.selectByExample(example);
     }
 
     @Override

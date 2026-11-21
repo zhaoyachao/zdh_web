@@ -1,11 +1,7 @@
 package com.zyc.zdh.service;
 
 import com.zyc.zdh.context.UserContext;
-import com.zyc.zdh.entity.PageResult;
-import com.zyc.zdh.entity.ProcessFlowInfo;
-import com.zyc.zdh.entity.PushTemplateDraftInfo;
-import com.zyc.zdh.entity.PushTemplateInfo;
-import com.zyc.zdh.entity.ReturnInfo;
+import com.zyc.zdh.entity.*;
 import com.zyc.zdh.pushx.entity.WechatTemplate;
 
 import java.util.List;

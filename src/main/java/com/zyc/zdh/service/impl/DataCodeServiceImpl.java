@@ -1,11 +1,11 @@
 package com.zyc.zdh.service.impl;
 
-import com.zyc.notscan.BaseMapper;
 import com.zyc.zdh.context.UserContext;
 import com.zyc.zdh.dao.primary.DataCodeMapper;
 import com.zyc.zdh.entity.DataCodeInfo;
 import com.zyc.zdh.entity.PageResult;
 import com.zyc.zdh.job.SnowflakeIdWorker;
+import com.zyc.zdh.service.BaseService;
 import com.zyc.zdh.service.DataCodeService;
 import com.zyc.zdh.service.ZdhPermissionService;
 import com.zyc.zdh.util.Const;
@@ -19,13 +19,12 @@ import tk.mybatis.mapper.entity.Example;
 
 import java.sql.Timestamp;
 import java.util.List;
-import java.util.Map;
 
 /**
  * data节点配置业务服务实现
  */
 @Service
-public class DataCodeServiceImpl implements DataCodeService {
+public class DataCodeServiceImpl extends BaseService implements DataCodeService {
 
     @Autowired
     private DataCodeMapper dataCodeMapper;
@@ -164,14 +163,5 @@ public class DataCodeServiceImpl implements DataCodeService {
     public void delete(UserContext ctx, String[] ids) throws Exception {
         zdhPermissionService.checkAttrPermissionByIds(ctx, dataCodeMapper, dataCodeMapper.getTable(), ids, Const.ATTR_ACTIONS_DEL);
         dataCodeMapper.deleteLogicByIds(dataCodeMapper.getTable(),ids, new Timestamp(System.currentTimeMillis()));
-    }
-
-    /**
-     * 模糊查询条件, 返回 %condition% 格式
-     * @param condition
-     * @return
-     */
-    private String getLikeCondition(String condition){
-        return "%"+condition+"%";
     }
 }

@@ -9,6 +9,7 @@ import com.zyc.zdh.entity.DataSourcesInfo;
 import com.zyc.zdh.entity.EtlTaskKettleInfo;
 import com.zyc.zdh.entity.PageResult;
 import com.zyc.zdh.job.SnowflakeIdWorker;
+import com.zyc.zdh.service.BaseService;
 import com.zyc.zdh.service.EtlTaskKettleService;
 import com.zyc.zdh.service.ZdhPermissionService;
 import com.zyc.zdh.util.Const;
@@ -35,10 +36,7 @@ import java.util.stream.Collectors;
  * kettle任务业务服务实现
  */
 @Service
-public class EtlTaskKettleServiceImpl implements EtlTaskKettleService {
-
-    /** 数据权限过滤:无权限时用于占位过滤的值(不存在的维度值,保证查询结果为空) */
-    private static final String PERM_FILTER_NONE = "-1";
+public class EtlTaskKettleServiceImpl extends BaseService implements EtlTaskKettleService {
 
     @Autowired
     private EtlTaskKettleMapper etlTaskKettleMapper;
@@ -231,12 +229,5 @@ public class EtlTaskKettleServiceImpl implements EtlTaskKettleService {
         } catch (Exception e) {
             return component;
         }
-    }
-
-    /**
-     * 模糊查询条件, 返回 %condition% 格式
-     */
-    private String getLikeCondition(String condition) {
-        return "%" + condition + "%";
     }
 }

@@ -1,6 +1,5 @@
 package com.zyc.zdh.service.impl;
 
-import com.google.common.collect.Lists;
 import com.zyc.zdh.context.UserContext;
 import com.zyc.zdh.dao.primary.BeaconFireMapper;
 import com.zyc.zdh.entity.BeaconFireInfo;
@@ -10,6 +9,7 @@ import com.zyc.zdh.job.JobModel;
 import com.zyc.zdh.job.JobType;
 import com.zyc.zdh.job.SnowflakeIdWorker;
 import com.zyc.zdh.quartz.QuartzManager2;
+import com.zyc.zdh.service.BaseService;
 import com.zyc.zdh.service.BeaconFireService;
 import com.zyc.zdh.service.ZdhPermissionService;
 import com.zyc.zdh.util.Const;
@@ -24,18 +24,12 @@ import tk.mybatis.mapper.entity.Example;
 import java.sql.Timestamp;
 import java.util.Date;
 import java.util.List;
-import java.util.Map;
 
 /**
  * 烽火台信息服务实现
  */
 @Service
-public class BeaconFireServiceImpl implements BeaconFireService {
-
-    /**
-     * 数据权限过滤:无权限时用于占位过滤的值(不存在的维度值,保证查询结果为空)
-     */
-    private static final String PERM_FILTER_NONE = "-1";
+public class BeaconFireServiceImpl extends BaseService implements BeaconFireService {
 
     @Autowired
     private BeaconFireMapper beaconFireMapper;
@@ -142,14 +136,5 @@ public class BeaconFireServiceImpl implements BeaconFireService {
         }
 
         return beaconFireInfo;
-    }
-
-    /**
-     * 返回 %conditon% 格式(按BaseController.getLikeCondition原语义复刻)
-     * @param condition
-     * @return
-     */
-    private String getLikeCondition(String condition) {
-        return "%" + condition + "%";
     }
 }

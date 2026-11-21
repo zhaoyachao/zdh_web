@@ -1,18 +1,14 @@
 package com.zyc.zdh.service.impl;
 
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.google.common.collect.Lists;
 import com.zyc.zdh.context.UserContext;
 import com.zyc.zdh.dao.primary.FilterMapper;
 import com.zyc.zdh.entity.FilterInfo;
-import com.zyc.zdh.entity.UserAndGroupPermissionDimensionValueInfo;
 import com.zyc.zdh.job.SnowflakeIdWorker;
+import com.zyc.zdh.service.BaseService;
 import com.zyc.zdh.service.FilterService;
 import com.zyc.zdh.service.ZdhPermissionService;
 import com.zyc.zdh.shiro.RedisUtil;
 import com.zyc.zdh.util.Const;
-import com.zyc.zdh.util.JsonUtil;
-import com.zyc.zdh.util.SpringContext;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -21,21 +17,13 @@ import org.springframework.transaction.annotation.Transactional;
 import tk.mybatis.mapper.entity.Example;
 
 import java.sql.Timestamp;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
-import java.util.concurrent.TimeUnit;
 
 /**
  * 智能营销-过滤规则业务服务实现
  */
 @Service
-public class FilterServiceImpl implements FilterService {
-
-    /**
-     * 数据权限过滤:无权限时用于占位过滤的值(不存在的维度值,保证查询结果为空)
-     */
-    private static final String PERM_FILTER_NONE = "-1";
+public class FilterServiceImpl extends BaseService implements FilterService {
 
     @Autowired
     private FilterMapper filterMapper;
@@ -142,14 +130,5 @@ public class FilterServiceImpl implements FilterService {
         if(filter_operate.equalsIgnoreCase(Const.FILTER_OPERATE_DEL)){
             redisUtil.getRedisTemplate().delete(filterInfo.getProduct_code()+"_filter:"+filterInfo.getFilter_code()+":"+filter_value);
         }
-    }
-
-    /**
-     * 返回 %conditon% 格式
-     * @param condition
-     * @return
-     */
-    private String getLikeCondition(String condition){
-        return "%"+condition+"%";
     }
 }

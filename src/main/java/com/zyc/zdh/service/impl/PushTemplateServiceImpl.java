@@ -1,27 +1,19 @@
 package com.zyc.zdh.service.impl;
 
 import com.google.common.collect.Lists;
-import com.zyc.notscan.BaseMapper;
 import com.zyc.notscan.ExampleBuilder;
 import com.zyc.zdh.context.UserContext;
 import com.zyc.zdh.dao.primary.PushChannelPoolMapper;
 import com.zyc.zdh.dao.primary.PushTemplateDraftMapper;
 import com.zyc.zdh.dao.primary.PushTemplateMapper;
 import com.zyc.zdh.dao.primary.SmsSignatureMapper;
-import com.zyc.zdh.entity.EventCode;
-import com.zyc.zdh.entity.PageResult;
-import com.zyc.zdh.entity.ProcessFlowInfo;
-import com.zyc.zdh.entity.PushChannelPoolInfo;
-import com.zyc.zdh.entity.PushTemplateDraftInfo;
-import com.zyc.zdh.entity.PushTemplateInfo;
-import com.zyc.zdh.entity.RETURN_CODE;
-import com.zyc.zdh.entity.ReturnInfo;
-import com.zyc.zdh.entity.SmsSignatureInfo;
+import com.zyc.zdh.entity.*;
 import com.zyc.zdh.pushx.PushxSmsTemplateService;
 import com.zyc.zdh.pushx.PushxWechatTemplateService;
 import com.zyc.zdh.pushx.entity.SmsTemplateResponse;
 import com.zyc.zdh.pushx.entity.WechatTemplate;
 import com.zyc.zdh.pushx.entity.WechatTemplateResponse;
+import com.zyc.zdh.service.BaseService;
 import com.zyc.zdh.service.ProcessFlowService;
 import com.zyc.zdh.service.PushTemplateService;
 import com.zyc.zdh.service.ZdhPermissionService;
@@ -47,10 +39,7 @@ import java.util.UUID;
  * push模板配置业务服务实现
  */
 @Service
-public class PushTemplateServiceImpl implements PushTemplateService {
-
-    /** 数据权限过滤:无权限时用于占位过滤的值(不存在的维度值,保证查询结果为空) */
-    private static final String PERM_FILTER_NONE = "-1";
+public class PushTemplateServiceImpl extends BaseService implements PushTemplateService {
 
     @Autowired
     private PushTemplateMapper pushTemplateMapper;
@@ -420,15 +409,6 @@ public class PushTemplateServiceImpl implements PushTemplateService {
         }
 
         throw new Exception("模板类型错误");
-    }
-
-    /**
-     * 返回 %conditon% 格式
-     * @param condition
-     * @return
-     */
-    private String getLikeCondition(String condition) {
-        return "%" + condition + "%";
     }
 
     /**

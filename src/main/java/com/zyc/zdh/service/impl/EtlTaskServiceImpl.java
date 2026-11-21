@@ -3,6 +3,7 @@ package com.zyc.zdh.service.impl;
 import com.zyc.zdh.dao.primary.EtlTaskMapper;
 import com.zyc.zdh.entity.EtlTaskInfo;
 import com.zyc.zdh.entity.QuotaInfo;
+import com.zyc.zdh.service.BaseService;
 import com.zyc.zdh.service.EtlTaskService;
 import org.apache.commons.beanutils.ConvertUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -12,7 +13,7 @@ import java.sql.Timestamp;
 import java.util.List;
 
 @Service
-public class EtlTaskServiceImpl implements EtlTaskService {
+public class EtlTaskServiceImpl extends BaseService implements EtlTaskService {
 
     @Autowired
     private EtlTaskMapper etlTaskMapper;

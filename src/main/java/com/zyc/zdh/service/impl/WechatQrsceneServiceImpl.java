@@ -3,9 +3,9 @@ package com.zyc.zdh.service.impl;
 import com.zyc.zdh.context.UserContext;
 import com.zyc.zdh.dao.primary.WechatQrsceneMapper;
 import com.zyc.zdh.entity.PageResult;
-import com.zyc.zdh.entity.UserAndGroupPermissionDimensionValueInfo;
 import com.zyc.zdh.entity.WechatQrsceneInfo;
 import com.zyc.zdh.job.SnowflakeIdWorker;
+import com.zyc.zdh.service.BaseService;
 import com.zyc.zdh.service.WechatQrsceneService;
 import com.zyc.zdh.service.ZdhPermissionService;
 import com.zyc.zdh.util.Const;
@@ -19,16 +19,12 @@ import tk.mybatis.mapper.entity.Example;
 
 import java.sql.Timestamp;
 import java.util.List;
-import java.util.Map;
 
 /**
  * 微信二维码场景信息表业务服务实现
  */
 @Service
-public class WechatQrsceneServiceImpl implements WechatQrsceneService {
-
-    /** 数据权限过滤:无权限时用于占位过滤的值(不存在的维度值,保证查询结果为空) */
-    private static final String PERM_FILTER_NONE = "-1";
+public class WechatQrsceneServiceImpl extends BaseService implements WechatQrsceneService {
 
     @Autowired
     private WechatQrsceneMapper wechatQrsceneMapper;
@@ -141,14 +137,5 @@ public class WechatQrsceneServiceImpl implements WechatQrsceneService {
     public void delete(UserContext ctx, String[] ids) throws Exception {
         zdhPermissionService.checkAttrPermissionByIds(ctx, wechatQrsceneMapper, wechatQrsceneMapper.getTable(), ids, Const.ATTR_ACTIONS_DEL);
         wechatQrsceneMapper.deleteLogicByIds(wechatQrsceneMapper.getTable(),ids, new Timestamp(System.currentTimeMillis()));
-    }
-
-    /**
-     * 返回 %conditon% 格式
-     * @param condition
-     * @return
-     */
-    private String getLikeCondition(String condition){
-        return "%"+condition+"%";
     }
 }

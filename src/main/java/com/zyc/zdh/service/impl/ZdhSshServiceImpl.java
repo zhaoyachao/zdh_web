@@ -6,19 +6,12 @@ import com.zyc.zdh.dao.primary.EtlTaskUpdateLogsMapper;
 import com.zyc.zdh.dao.primary.JarFileMapper;
 import com.zyc.zdh.dao.primary.SshTaskMapper;
 import com.zyc.zdh.dao.primary.ZdhNginxMapper;
-import com.zyc.zdh.entity.EtlTaskUpdateLogs;
-import com.zyc.zdh.entity.JarFileInfo;
-import com.zyc.zdh.entity.PageResult;
-import com.zyc.zdh.entity.SshTaskInfo;
-import com.zyc.zdh.entity.ZdhNginx;
+import com.zyc.zdh.entity.*;
 import com.zyc.zdh.job.SnowflakeIdWorker;
+import com.zyc.zdh.service.BaseService;
 import com.zyc.zdh.service.ZdhPermissionService;
 import com.zyc.zdh.service.ZdhSshService;
-import com.zyc.zdh.util.Const;
-import com.zyc.zdh.util.DateUtil;
-import com.zyc.zdh.util.LogUtil;
-import com.zyc.zdh.util.MultipartFileUtil;
-import com.zyc.zdh.util.SFTPUtil;
+import com.zyc.zdh.util.*;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -42,7 +35,7 @@ import java.util.stream.Collectors;
  * SSH任务业务服务实现
  */
 @Service
-public class ZdhSshServiceImpl implements ZdhSshService {
+public class ZdhSshServiceImpl extends BaseService implements ZdhSshService {
 
     @Autowired
     private ZdhNginxMapper zdhNginxMapper;
@@ -298,15 +291,5 @@ public class ZdhSshServiceImpl implements ZdhSshService {
         List<JarFileInfo> jarFileInfos = jarFileMapper.select(jarFileInfo);
 
         return jarFileInfos;
-    }
-
-    /**
-     * 模糊查询条件, 返回 %condition% 格式
-     */
-    private String getLikeCondition(String condition) {
-        if (StringUtils.isEmpty(condition)) {
-            return condition;
-        }
-        return "%" + condition + "%";
     }
 }

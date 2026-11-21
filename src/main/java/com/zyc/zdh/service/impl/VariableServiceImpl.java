@@ -1,6 +1,7 @@
 package com.zyc.zdh.service.impl;
 
 import com.zyc.zdh.context.UserContext;
+import com.zyc.zdh.service.BaseService;
 import com.zyc.zdh.service.VariableService;
 import com.zyc.zdh.service.ZdhPermissionService;
 import com.zyc.zdh.shiro.RedisUtil;
@@ -15,7 +16,7 @@ import java.util.Map;
  * 智能营销-变量业务实现
  */
 @Service
-public class VariableServiceImpl implements VariableService {
+public class VariableServiceImpl extends BaseService implements VariableService {
 
     @Autowired
     private RedisUtil redisUtil;

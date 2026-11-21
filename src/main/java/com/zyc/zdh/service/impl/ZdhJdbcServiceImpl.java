@@ -7,6 +7,7 @@ import com.zyc.zdh.entity.EtlTaskJdbcInfo;
 import com.zyc.zdh.entity.EtlTaskUpdateLogs;
 import com.zyc.zdh.entity.PageResult;
 import com.zyc.zdh.job.SnowflakeIdWorker;
+import com.zyc.zdh.service.BaseService;
 import com.zyc.zdh.service.ZdhJdbcService;
 import com.zyc.zdh.service.ZdhPermissionService;
 import com.zyc.zdh.util.Const;
@@ -24,7 +25,7 @@ import java.util.Map;
  * MPP jdbc任务业务服务实现
  */
 @Service
-public class ZdhJdbcServiceImpl implements ZdhJdbcService {
+public class ZdhJdbcServiceImpl extends BaseService implements ZdhJdbcService {
 
     @Autowired
     private EtlTaskJdbcMapper etlTaskJdbcMapper;
@@ -118,16 +119,6 @@ public class ZdhJdbcServiceImpl implements ZdhJdbcService {
             insertUpdateLogs(etlTaskJdbcInfo.getId(), etlTaskJdbcInfo.getUpdate_context(), owner);
         }
         return 1;
-    }
-
-    /**
-     * 模糊查询条件, 返回 %condition% 格式
-     */
-    private String getLikeCondition(String condition) {
-        if (StringUtils.isEmpty(condition)) {
-            return condition;
-        }
-        return "%" + condition + "%";
     }
 
     /**

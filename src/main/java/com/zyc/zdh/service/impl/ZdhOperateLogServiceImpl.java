@@ -3,6 +3,7 @@ package com.zyc.zdh.service.impl;
 import com.zyc.zdh.dao.primary.UserOperateLogMapper;
 import com.zyc.zdh.entity.PageResult;
 import com.zyc.zdh.entity.UserOperateLogInfo;
+import com.zyc.zdh.service.BaseService;
 import com.zyc.zdh.service.ZdhOperateLogService;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.ibatis.session.RowBounds;
@@ -16,7 +17,7 @@ import java.util.List;
  * 操作日志业务服务实现
  */
 @Service
-public class ZdhOperateLogServiceImpl implements ZdhOperateLogService {
+public class ZdhOperateLogServiceImpl extends BaseService implements ZdhOperateLogService {
 
     @Autowired
     private UserOperateLogMapper userOperateLogMapper;
@@ -54,15 +55,5 @@ public class ZdhOperateLogServiceImpl implements ZdhOperateLogService {
         pageResult.setTotal(total);
         pageResult.setRows(userOperateLogInfos);
         return pageResult;
-    }
-
-    /**
-     * 模糊查询条件, 返回 %condition% 格式
-     */
-    private String getLikeCondition(String condition) {
-        if (StringUtils.isEmpty(condition)) {
-            return condition;
-        }
-        return "%" + condition + "%";
     }
 }

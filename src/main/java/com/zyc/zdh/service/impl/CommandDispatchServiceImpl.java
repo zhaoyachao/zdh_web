@@ -7,6 +7,7 @@ import com.zyc.zdh.entity.command.CommandEnvelope;
 import com.zyc.zdh.entity.command.CommandEnvelope.Intent;
 import com.zyc.zdh.entity.command.CommandEnvelope.SubPrompt;
 import com.zyc.zdh.job.SnowflakeIdWorker;
+import com.zyc.zdh.service.BaseService;
 import com.zyc.zdh.service.CommandDispatchService;
 import com.zyc.zdh.service.ZdhEtlService;
 import com.zyc.zdh.util.ConfigUtil;
@@ -17,12 +18,7 @@ import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.HashMap;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
@@ -31,7 +27,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * 通过顺序调用AI服务完成, 每个Prompt输出统一填充到标准结构 CommandEnvelope
  */
 @Service
-public class CommandDispatchServiceImpl implements CommandDispatchService {
+public class CommandDispatchServiceImpl extends BaseService implements CommandDispatchService {
 
     /** 指令会话过期时间(毫秒) */
     private static final long SESSION_TTL_MS = 30 * 60 * 1000L;

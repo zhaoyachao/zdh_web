@@ -5,18 +5,9 @@ import com.zyc.zdh.context.UserContext;
 import com.zyc.zdh.dao.primary.BpmDefinitionMapper;
 import com.zyc.zdh.dao.primary.BpmNodeConfigMapper;
 import com.zyc.zdh.dao.primary.ProcessFlowMapper;
-import com.zyc.zdh.entity.BpmDefinitionInfo;
-import com.zyc.zdh.entity.BpmNodeConfigInfo;
-import com.zyc.zdh.entity.PageResult;
-import com.zyc.zdh.entity.ProcessFlowInfo;
-import com.zyc.zdh.entity.RETURN_CODE;
-import com.zyc.zdh.entity.ReturnInfo;
-import com.zyc.zdh.entity.UserAndGroupPermissionDimensionValueInfo;
+import com.zyc.zdh.entity.*;
 import com.zyc.zdh.job.SnowflakeIdWorker;
-import com.zyc.zdh.service.BpmCompiler;
-import com.zyc.zdh.service.BpmRuntimeService;
-import com.zyc.zdh.service.ZdhBpmService;
-import com.zyc.zdh.service.ZdhPermissionService;
+import com.zyc.zdh.service.*;
 import com.zyc.zdh.util.Const;
 import com.zyc.zdh.util.JsonUtil;
 import com.zyc.zdh.util.LogUtil;
@@ -29,21 +20,13 @@ import org.springframework.transaction.annotation.Transactional;
 import tk.mybatis.mapper.entity.Example;
 
 import java.sql.Timestamp;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.HashMap;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 /**
  * BPMN 流程设计业务服务实现
  */
 @Service
-public class ZdhBpmServiceImpl implements ZdhBpmService {
-
-    /** 数据权限过滤:无权限时用于占位过滤的值(不存在的维度值,保证查询结果为空) */
-    private static final String PERM_FILTER_NONE = "-1";
+public class ZdhBpmServiceImpl extends BaseService implements ZdhBpmService {
 
     @Autowired
     private BpmDefinitionMapper bpmDefinitionMapper;

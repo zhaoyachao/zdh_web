@@ -9,8 +9,8 @@ import com.zyc.zdh.entity.QualityInfo;
 import com.zyc.zdh.entity.QualityRuleInfo;
 import com.zyc.zdh.entity.QualityTaskInfo;
 import com.zyc.zdh.entity.QuotaInfo;
-import com.zyc.zdh.entity.UserAndGroupPermissionDimensionValueInfo;
 import com.zyc.zdh.job.SnowflakeIdWorker;
+import com.zyc.zdh.service.BaseService;
 import com.zyc.zdh.service.ZdhPermissionService;
 import com.zyc.zdh.service.ZdhQualityService;
 import com.zyc.zdh.util.Const;
@@ -23,20 +23,13 @@ import org.springframework.transaction.annotation.Transactional;
 import tk.mybatis.mapper.entity.Example;
 
 import java.sql.Timestamp;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 /**
  * 质量检测业务服务实现
  */
 @Service
-public class ZdhQualityServiceImpl implements ZdhQualityService {
-
-    /** 数据权限过滤:无权限时用于占位过滤的值(不存在的维度值,保证查询结果为空) */
-    private static final String PERM_FILTER_NONE = "-1";
+public class ZdhQualityServiceImpl extends BaseService implements ZdhQualityService {
 
     @Autowired
     private QualityMapper qualityMapper;
@@ -259,15 +252,5 @@ public class ZdhQualityServiceImpl implements ZdhQualityService {
         Example.Criteria criteria = example.createCriteria();
         criteria.andIn("id", Arrays.asList(ids));
         return qualityMapper.deleteByExample(example);
-    }
-
-    /**
-     * 模糊查询条件, 返回 %condition% 格式
-     */
-    private String getLikeCondition(String condition) {
-        if (StringUtils.isEmpty(condition)) {
-            return condition;
-        }
-        return "%" + condition + "%";
     }
 }

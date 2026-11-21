@@ -1,10 +1,10 @@
 package com.zyc.zdh.service.impl;
 
-import com.google.common.collect.Lists;
 import com.zyc.zdh.context.UserContext;
 import com.zyc.zdh.dao.primary.BeaconFireAlarmMsgMapper;
 import com.zyc.zdh.entity.BeaconFireAlarmMsgInfo;
 import com.zyc.zdh.entity.PageResult;
+import com.zyc.zdh.service.BaseService;
 import com.zyc.zdh.service.BeaconFireAlarmMsgService;
 import com.zyc.zdh.service.ZdhPermissionService;
 import com.zyc.zdh.util.Const;
@@ -18,18 +18,12 @@ import tk.mybatis.mapper.entity.Example;
 
 import java.sql.Timestamp;
 import java.util.List;
-import java.util.Map;
 
 /**
  * 烽火台告警信息服务实现
  */
 @Service
-public class BeaconFireAlarmMsgServiceImpl implements BeaconFireAlarmMsgService {
-
-    /**
-     * 数据权限过滤:无权限时用于占位过滤的值(不存在的维度值,保证查询结果为空)
-     */
-    private static final String PERM_FILTER_NONE = "-1";
+public class BeaconFireAlarmMsgServiceImpl extends BaseService implements BeaconFireAlarmMsgService {
 
     @Autowired
     private BeaconFireAlarmMsgMapper beaconFireAlarmMsgMapper;
@@ -76,14 +70,5 @@ public class BeaconFireAlarmMsgServiceImpl implements BeaconFireAlarmMsgService 
     public void beacon_fire_alarm_msg_delete(UserContext ctx, String[] ids) throws Exception {
         zdhPermissionService.checkAttrPermissionByIds(ctx, beaconFireAlarmMsgMapper, beaconFireAlarmMsgMapper.getTable(), ids, Const.ATTR_ACTIONS_DEL);
         beaconFireAlarmMsgMapper.deleteLogicByIds(beaconFireAlarmMsgMapper.getTable(), ids, new Timestamp(System.currentTimeMillis()));
-    }
-
-    /**
-     * 返回 %conditon% 格式(按BaseController.getLikeCondition原语义复刻)
-     * @param condition
-     * @return
-     */
-    private String getLikeCondition(String condition) {
-        return "%" + condition + "%";
     }
 }

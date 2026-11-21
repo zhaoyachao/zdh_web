@@ -1,6 +1,7 @@
 package com.zyc.zdh.service.impl;
 
 import com.zyc.zdh.entity.CommonTreeInfo;
+import com.zyc.zdh.service.BaseService;
 import com.zyc.zdh.service.ServiceManagerService;
 import com.zyc.zdh.shiro.RedisUtil;
 import com.zyc.zdh.util.DateUtil;
@@ -19,7 +20,7 @@ import java.util.Map;
  * 智能营销-服务控制业务实现
  */
 @Service
-public class ServiceManagerServiceImpl implements ServiceManagerService {
+public class ServiceManagerServiceImpl extends BaseService implements ServiceManagerService {
 
     public static String SERVICE_NAME_KEY = "ZDH_SERVER_MANAGER_SERVICE_NAME";
 

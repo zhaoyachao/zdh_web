@@ -5,11 +5,11 @@ import com.zyc.zdh.dao.primary.WechatQrcodeMapper;
 import com.zyc.zdh.entity.PageResult;
 import com.zyc.zdh.entity.RETURN_CODE;
 import com.zyc.zdh.entity.ReturnInfo;
-import com.zyc.zdh.entity.UserAndGroupPermissionDimensionValueInfo;
 import com.zyc.zdh.entity.WechatQrcodeInfo;
 import com.zyc.zdh.job.SnowflakeIdWorker;
 import com.zyc.zdh.pushx.PushxWechatQrcodeService;
 import com.zyc.zdh.pushx.entity.WechatQrcodeResponse;
+import com.zyc.zdh.service.BaseService;
 import com.zyc.zdh.service.WechatQrcodeService;
 import com.zyc.zdh.service.ZdhPermissionService;
 import com.zyc.zdh.util.Const;
@@ -26,16 +26,12 @@ import tk.mybatis.mapper.entity.Example;
 import java.net.URLEncoder;
 import java.sql.Timestamp;
 import java.util.List;
-import java.util.Map;
 
 /**
  * 微信二维码信息表业务服务实现
  */
 @Service
-public class WechatQrcodeServiceImpl implements WechatQrcodeService {
-
-    /** 数据权限过滤:无权限时用于占位过滤的值(不存在的维度值,保证查询结果为空) */
-    private static final String PERM_FILTER_NONE = "-1";
+public class WechatQrcodeServiceImpl extends BaseService implements WechatQrcodeService {
 
     @Autowired
     private WechatQrcodeMapper wechatQrcodeMapper;
@@ -226,14 +222,5 @@ public class WechatQrcodeServiceImpl implements WechatQrcodeService {
             return;
         }
         throw new Exception("发布失败: "+qrcodeResponse.getMsg());
-    }
-
-    /**
-     * 返回 %conditon% 格式
-     * @param condition
-     * @return
-     */
-    private String getLikeCondition(String condition){
-        return "%"+condition+"%";
     }
 }

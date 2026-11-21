@@ -2,33 +2,14 @@ package com.zyc.zdh.service.impl;
 
 import com.jcraft.jsch.SftpException;
 import com.zyc.zdh.context.UserContext;
-import com.zyc.zdh.dao.primary.DataSourcesMapper;
-import com.zyc.zdh.dao.primary.EtlTaskUnstructureLogMapper;
-import com.zyc.zdh.dao.primary.EtlTaskUnstructureMapper;
-import com.zyc.zdh.dao.primary.EtlTaskUpdateLogsMapper;
-import com.zyc.zdh.dao.primary.JarFileMapper;
-import com.zyc.zdh.dao.primary.ZdhNginxMapper;
-import com.zyc.zdh.entity.Dsi_Info;
-import com.zyc.zdh.entity.DataSourcesInfo;
-import com.zyc.zdh.entity.EtlTaskUnstructureInfo;
-import com.zyc.zdh.entity.EtlTaskUnstructureLogInfo;
-import com.zyc.zdh.entity.EtlTaskUpdateLogs;
-import com.zyc.zdh.entity.JarFileInfo;
-import com.zyc.zdh.entity.PageResult;
-import com.zyc.zdh.entity.TaskLogInstance;
-import com.zyc.zdh.entity.ZdhNginx;
+import com.zyc.zdh.dao.primary.*;
+import com.zyc.zdh.entity.*;
 import com.zyc.zdh.job.JobCommon2;
 import com.zyc.zdh.job.SnowflakeIdWorker;
+import com.zyc.zdh.service.BaseService;
 import com.zyc.zdh.service.ZdhPermissionService;
 import com.zyc.zdh.service.ZdhUnstructureService;
-import com.zyc.zdh.util.Const;
-import com.zyc.zdh.util.DBUtil;
-import com.zyc.zdh.util.DateUtil;
-import com.zyc.zdh.util.JsonUtil;
-import com.zyc.zdh.util.LogUtil;
-import com.zyc.zdh.util.MapStructMapper;
-import com.zyc.zdh.util.MultipartFileUtil;
-import com.zyc.zdh.util.SFTPUtil;
+import com.zyc.zdh.util.*;
 import org.apache.commons.io.IOUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.ibatis.session.RowBounds;
@@ -48,18 +29,13 @@ import java.io.InputStream;
 import java.nio.file.Files;
 import java.sql.Timestamp;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
-import java.util.Map;
 
 /**
  * 非结构化任务业务服务实现
  */
 @Service
-public class ZdhUnstructureServiceImpl implements ZdhUnstructureService {
-
-    /** 数据权限过滤:无权限时用于占位过滤的值(不存在的维度值,保证查询结果为空) */
-    private static final String PERM_FILTER_NONE = "-1";
+public class ZdhUnstructureServiceImpl extends BaseService implements ZdhUnstructureService {
 
     @Autowired
     private ZdhNginxMapper zdhNginxMapper;
@@ -395,15 +371,5 @@ public class ZdhUnstructureServiceImpl implements ZdhUnstructureService {
     public int deleteLogs(UserContext ctx, String[] ids) throws Exception {
         zdhPermissionService.checkAttrPermissionByIds(ctx, etlTaskUnstructureLogMapper, etlTaskUnstructureLogMapper.getTable(), ids, Const.ATTR_ACTIONS_DEL);
         return etlTaskUnstructureLogMapper.deleteLogicByIds("etl_task_unstructure_log_info", ids, new Timestamp(System.currentTimeMillis()));
-    }
-
-    /**
-     * 模糊查询条件, 返回 %condition% 格式
-     */
-    private String getLikeCondition(String condition) {
-        if (StringUtils.isEmpty(condition)) {
-            return condition;
-        }
-        return "%" + condition + "%";
     }
 }

@@ -8,6 +8,7 @@ import com.zyc.zdh.entity.RiskEventInfo;
 import com.zyc.zdh.entity.StrategyGroupInstance;
 import com.zyc.zdh.entity.ZdhLogs;
 import com.zyc.zdh.job.SnowflakeIdWorker;
+import com.zyc.zdh.service.BaseService;
 import com.zyc.zdh.service.RiskEventService;
 import com.zyc.zdh.service.ZdhPermissionService;
 import com.zyc.zdh.util.*;
@@ -28,12 +29,7 @@ import java.util.stream.Collectors;
  * 风控事件信息服务实现
  */
 @Service
-public class RiskEventServiceImpl implements RiskEventService {
-
-    /**
-     * 数据权限过滤:无权限时用于占位过滤的值(不存在的维度值,保证查询结果为空)
-     */
-    private static final String PERM_FILTER_NONE = "-1";
+public class RiskEventServiceImpl extends BaseService implements RiskEventService {
 
     @Autowired
     private RiskEventMapper riskEventMapper;
@@ -209,14 +205,5 @@ public class RiskEventServiceImpl implements RiskEventService {
             jsonObject = JsonUtil.toJavaMap(zdhLogs.get(0).getMsg());
         }
         return jsonObject;
-    }
-
-    /**
-     * 返回 %conditon% 格式(按BaseController.getLikeCondition原语义复刻)
-     * @param condition
-     * @return
-     */
-    private String getLikeCondition(String condition){
-        return "%"+condition+"%";
     }
 }

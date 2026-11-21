@@ -1,16 +1,7 @@
 package com.zyc.zdh.service;
 
 import com.zyc.zdh.context.UserContext;
-import com.zyc.zdh.entity.DataTagGroupInfo;
-import com.zyc.zdh.entity.PageResult;
-import com.zyc.zdh.entity.PermissionApplyInfo;
-import com.zyc.zdh.entity.PermissionBigdataInfo;
-import com.zyc.zdh.entity.PermissionUserInfo;
-import com.zyc.zdh.entity.ResourceTreeInfo;
-import com.zyc.zdh.entity.RoleInfo;
-import com.zyc.zdh.entity.RoleResourceInfo;
-import com.zyc.zdh.entity.UserGroupInfo;
-import com.zyc.zdh.entity.UserResourceInfo2;
+import com.zyc.zdh.entity.*;
 
 import java.util.List;
 import java.util.Map;

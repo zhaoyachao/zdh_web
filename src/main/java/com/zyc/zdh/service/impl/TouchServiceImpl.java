@@ -1,10 +1,10 @@
 package com.zyc.zdh.service.impl;
 
-import com.google.common.collect.Lists;
 import com.zyc.zdh.context.UserContext;
 import com.zyc.zdh.dao.primary.TouchConfigMapper;
 import com.zyc.zdh.entity.PageResult;
 import com.zyc.zdh.entity.TouchConfigInfo;
+import com.zyc.zdh.service.BaseService;
 import com.zyc.zdh.service.TouchService;
 import com.zyc.zdh.service.ZdhPermissionService;
 import com.zyc.zdh.util.Const;
@@ -19,18 +19,12 @@ import tk.mybatis.mapper.entity.Example;
 import java.sql.Timestamp;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 
 /**
  * 智能营销-过滤规则(触达配置)业务实现
  */
 @Service
-public class TouchServiceImpl implements TouchService {
-
-    /**
-     * 数据权限过滤:无权限时用于占位过滤的值(不存在的维度值,保证查询结果为空)
-     */
-    private static final String PERM_FILTER_NONE = "-1";
+public class TouchServiceImpl extends BaseService implements TouchService {
 
     @Autowired
     private TouchConfigMapper touchConfigMapper;
@@ -144,14 +138,5 @@ public class TouchServiceImpl implements TouchService {
 
         List<TouchConfigInfo> touchConfigInfos = touchConfigMapper.selectByExample(example);
         return touchConfigInfos;
-    }
-
-    /**
-     * 返回 %conditon% 格式(按BaseController.getLikeCondition原语义复刻)
-     * @param condition
-     * @return
-     */
-    private String getLikeCondition(String condition){
-        return "%"+condition+"%";
     }
 }

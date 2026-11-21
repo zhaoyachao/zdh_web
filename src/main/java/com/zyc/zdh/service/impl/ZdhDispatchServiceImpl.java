@@ -1,30 +1,14 @@
 package com.zyc.zdh.service.impl;
 
 import com.zyc.zdh.context.UserContext;
-import com.zyc.zdh.dao.primary.QrtzSchedulerStateMapper;
-import com.zyc.zdh.dao.primary.QuartzExecutorMapper;
-import com.zyc.zdh.dao.primary.QuartzJobMapper;
-import com.zyc.zdh.dao.primary.TaskGroupLogInstanceMapper;
-import com.zyc.zdh.dao.primary.ZdhHaInfoMapper;
-import com.zyc.zdh.entity.QrtzSchedulerState;
-import com.zyc.zdh.entity.QuartzExecutorInfo;
-import com.zyc.zdh.entity.QuartzJobInfo;
-import com.zyc.zdh.entity.RETURN_CODE;
-import com.zyc.zdh.entity.ReturnInfo;
-import com.zyc.zdh.entity.TaskGroupLogInstance;
-import com.zyc.zdh.job.JobCommon2;
-import com.zyc.zdh.job.JobStatus;
-import com.zyc.zdh.job.JobType;
-import com.zyc.zdh.job.ScheduleSource;
-import com.zyc.zdh.job.SnowflakeIdWorker;
+import com.zyc.zdh.dao.primary.*;
+import com.zyc.zdh.entity.*;
+import com.zyc.zdh.job.*;
 import com.zyc.zdh.quartz.QuartzManager2;
+import com.zyc.zdh.service.BaseService;
 import com.zyc.zdh.service.ZdhDispatchService;
 import com.zyc.zdh.service.ZdhPermissionService;
-import com.zyc.zdh.util.Const;
-import com.zyc.zdh.util.DateUtil;
-import com.zyc.zdh.util.LogUtil;
-import com.zyc.zdh.util.MapStructMapper;
-import com.zyc.zdh.util.SpringContext;
+import com.zyc.zdh.util.*;
 import org.apache.commons.lang3.EnumUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.quartz.Trigger;
@@ -37,17 +21,13 @@ import org.springframework.transaction.annotation.Transactional;
 import tk.mybatis.mapper.entity.Example;
 
 import java.sql.Timestamp;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Date;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 /**
  * 调度业务服务实现
  */
 @Service
-public class ZdhDispatchServiceImpl implements ZdhDispatchService {
+public class ZdhDispatchServiceImpl extends BaseService implements ZdhDispatchService {
 
     @Autowired
     private QuartzJobMapper quartzJobMapper;
@@ -380,15 +360,5 @@ public class ZdhDispatchServiceImpl implements ZdhDispatchService {
             quartzJobMapper.deleteByPrimaryKey(id);
         }
         return null;
-    }
-
-    /**
-     * 模糊查询条件, 返回 %condition% 格式
-     */
-    private String getLikeCondition(String condition) {
-        if (StringUtils.isEmpty(condition)) {
-            return condition;
-        }
-        return "%" + condition + "%";
     }
 }

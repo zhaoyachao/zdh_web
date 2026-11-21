@@ -1,7 +1,5 @@
 package com.zyc.zdh.service.impl;
 
-import com.google.common.collect.Lists;
-import com.zyc.notscan.BaseMapper;
 import com.zyc.zdh.context.UserContext;
 import com.zyc.zdh.dao.primary.SmsSignatureMapper;
 import com.zyc.zdh.entity.PageResult;
@@ -10,6 +8,7 @@ import com.zyc.zdh.entity.ReturnInfo;
 import com.zyc.zdh.entity.SmsSignatureInfo;
 import com.zyc.zdh.pushx.PushxSmsSignatureService;
 import com.zyc.zdh.pushx.entity.SmsSignatureResponse;
+import com.zyc.zdh.service.BaseService;
 import com.zyc.zdh.service.SmsSignatureService;
 import com.zyc.zdh.service.ZdhPermissionService;
 import com.zyc.zdh.util.Const;
@@ -36,10 +35,7 @@ import java.util.Map;
  * 短信签名管理业务服务实现
  */
 @Service
-public class SmsSignatureServiceImpl implements SmsSignatureService {
-
-    /** 数据权限过滤:无权限时用于占位过滤的值(不存在的维度值,保证查询结果为空) */
-    private static final String PERM_FILTER_NONE = "-1";
+public class SmsSignatureServiceImpl extends BaseService implements SmsSignatureService {
 
     @Autowired
     private SmsSignatureMapper smsSignatureMapper;
@@ -305,14 +301,5 @@ public class SmsSignatureServiceImpl implements SmsSignatureService {
                 }
             }
         }
-    }
-
-    /**
-     * 返回 %conditon% 格式
-     * @param condition
-     * @return
-     */
-    private String getLikeCondition(String condition) {
-        return "%" + condition + "%";
     }
 }

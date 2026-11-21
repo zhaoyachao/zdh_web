@@ -1,5 +1,6 @@
 package com.zyc.zdh.service.impl;
 
+import com.zyc.zdh.service.BaseService;
 import com.zyc.zdh.service.JemailService;
 import com.zyc.zdh.util.LogUtil;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -13,7 +14,7 @@ import javax.mail.MessagingException;
 import javax.mail.internet.MimeMessage;
 
 @Service
-public class JemailServiceImpl implements JemailService{
+public class JemailServiceImpl extends BaseService implements JemailService{
 
 
     @Value("${spring.mail.username}")

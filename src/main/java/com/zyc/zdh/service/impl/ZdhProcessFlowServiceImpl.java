@@ -4,11 +4,8 @@ import com.zyc.zdh.context.UserContext;
 import com.zyc.zdh.dao.primary.ApplyMapper;
 import com.zyc.zdh.dao.primary.IssueDataMapper;
 import com.zyc.zdh.dao.primary.PermissionApplyMapper;
-import com.zyc.zdh.entity.ApplyInfo;
-import com.zyc.zdh.entity.IssueDataInfo;
-import com.zyc.zdh.entity.PageResult;
-import com.zyc.zdh.entity.PermissionApplyInfo;
-import com.zyc.zdh.entity.ProcessFlowInfo;
+import com.zyc.zdh.entity.*;
+import com.zyc.zdh.service.BaseService;
 import com.zyc.zdh.service.ProcessFlowService;
 import com.zyc.zdh.service.ZdhProcessFlowService;
 import org.apache.commons.lang3.StringUtils;
@@ -23,7 +20,7 @@ import java.util.Map;
  * 审批流补充服务实现
  */
 @Service
-public class ZdhProcessFlowServiceImpl implements ZdhProcessFlowService {
+public class ZdhProcessFlowServiceImpl extends BaseService implements ZdhProcessFlowService {
 
     @Autowired
     private ProcessFlowService processFlowService;

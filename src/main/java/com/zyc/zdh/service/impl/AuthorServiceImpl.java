@@ -1,6 +1,7 @@
 package com.zyc.zdh.service.impl;
 
 import com.zyc.zdh.service.AuthorService;
+import com.zyc.zdh.service.BaseService;
 import com.zyc.zdh.service.JemailService;
 import com.zyc.zdh.util.ConfigUtil;
 import org.apache.commons.lang3.StringUtils;
@@ -11,7 +12,7 @@ import org.springframework.stereotype.Service;
  * 联系开发者业务服务实现
  */
 @Service
-public class AuthorServiceImpl implements AuthorService {
+public class AuthorServiceImpl extends BaseService implements AuthorService {
 
     @Autowired
     private JemailService jemailService;

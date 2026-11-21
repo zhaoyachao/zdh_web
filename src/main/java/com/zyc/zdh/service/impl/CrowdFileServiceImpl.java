@@ -7,6 +7,7 @@ import com.zyc.zdh.dao.primary.CrowdFileMapper;
 import com.zyc.zdh.entity.CrowdFileInfo;
 import com.zyc.zdh.entity.FileStorageInfo;
 import com.zyc.zdh.entity.PageResult;
+import com.zyc.zdh.service.BaseService;
 import com.zyc.zdh.service.CrowdFileService;
 import com.zyc.zdh.service.FileStorageFactory;
 import com.zyc.zdh.service.ZdhPermissionService;
@@ -26,14 +27,13 @@ import java.io.FileInputStream;
 import java.sql.Timestamp;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import java.util.stream.Collectors;
 
 /**
  * 智能营销-人群文件业务服务实现
  */
 @Service
-public class CrowdFileServiceImpl implements CrowdFileService {
+public class CrowdFileServiceImpl extends BaseService implements CrowdFileService {
 
     @Autowired
     private CrowdFileMapper crowdFileMapper;
@@ -173,14 +173,5 @@ public class CrowdFileServiceImpl implements CrowdFileService {
         for (List<String> row: lines){
             redisUtil.set(oldCrowdFileInfo.getProduct_code()+"_crowd_file_"+oldCrowdFileInfo.getId()+"_"+row.get(0), row.get(0));
         }
-    }
-
-    /**
-     * 模糊查询条件, 返回 %condition% 格式
-     * @param condition
-     * @return
-     */
-    private String getLikeCondition(String condition){
-        return "%"+condition+"%";
     }
 }

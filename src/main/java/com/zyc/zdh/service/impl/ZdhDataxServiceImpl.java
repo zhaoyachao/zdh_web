@@ -7,6 +7,7 @@ import com.zyc.zdh.entity.EtlTaskDataxInfo;
 import com.zyc.zdh.entity.EtlTaskUpdateLogs;
 import com.zyc.zdh.entity.PageResult;
 import com.zyc.zdh.job.SnowflakeIdWorker;
+import com.zyc.zdh.service.BaseService;
 import com.zyc.zdh.service.ZdhDataxService;
 import com.zyc.zdh.service.ZdhPermissionService;
 import com.zyc.zdh.util.Const;
@@ -20,13 +21,12 @@ import tk.mybatis.mapper.entity.Example;
 
 import java.sql.Timestamp;
 import java.util.List;
-import java.util.Map;
 
 /**
  * ETL-datax任务业务服务实现
  */
 @Service
-public class ZdhDataxServiceImpl implements ZdhDataxService {
+public class ZdhDataxServiceImpl extends BaseService implements ZdhDataxService {
 
     @Autowired
     private EtlTaskUpdateLogsMapper etlTaskUpdateLogsMapper;
@@ -144,15 +144,5 @@ public class ZdhDataxServiceImpl implements ZdhDataxService {
             etlTaskUpdateLogs.setOwner(owner);
             etlTaskUpdateLogsMapper.insertSelective(etlTaskUpdateLogs);
         }
-    }
-
-    /**
-     * 模糊查询条件, 返回 %condition% 格式
-     */
-    private String getLikeCondition(String condition) {
-        if (StringUtils.isEmpty(condition)) {
-            return condition;
-        }
-        return "%" + condition + "%";
     }
 }

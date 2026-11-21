@@ -4,6 +4,7 @@ import cn.hutool.core.util.ReUtil;
 import com.google.common.collect.Lists;
 import com.zyc.zdh.dao.primary.*;
 import com.zyc.zdh.entity.*;
+import com.zyc.zdh.service.BaseService;
 import com.zyc.zdh.service.ZdhPermissionApiService;
 import com.zyc.zdh.shiro.SessionDao;
 import com.zyc.zdh.util.Const;
@@ -25,7 +26,7 @@ import java.util.*;
  * api 统一权限处理service
  */
 @Service("zdhPermissionApiService")
-public class ZdhPermissionApiServiceImpl implements ZdhPermissionApiService {
+public class ZdhPermissionApiServiceImpl extends BaseService implements ZdhPermissionApiService {
 
     @Autowired
     private SessionDao sessionDao;

@@ -5,6 +5,7 @@ import com.zyc.zdh.dao.primary.*;
 import com.zyc.zdh.entity.*;
 import com.zyc.zdh.job.SnowflakeIdWorker;
 import com.zyc.zdh.service.AccountService;
+import com.zyc.zdh.service.BaseService;
 import com.zyc.zdh.service.JemailService;
 import com.zyc.zdh.service.QuickSetupService;
 import com.zyc.zdh.util.ConfigUtil;
@@ -24,7 +25,7 @@ import java.util.List;
 import java.util.Map;
 
 @Service
-public class QuickSetupServiceImpl implements QuickSetupService {
+public class QuickSetupServiceImpl extends BaseService implements QuickSetupService {
 
     @Autowired
     private ProductTagMapper productTagMapper;

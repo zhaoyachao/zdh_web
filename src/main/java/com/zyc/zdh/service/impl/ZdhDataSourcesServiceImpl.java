@@ -3,6 +3,7 @@ package com.zyc.zdh.service.impl;
 import com.zyc.zdh.context.UserContext;
 import com.zyc.zdh.dao.primary.DataSourcesMapper;
 import com.zyc.zdh.entity.DataSourcesInfo;
+import com.zyc.zdh.service.BaseService;
 import com.zyc.zdh.service.ZdhDataSourcesService;
 import com.zyc.zdh.service.ZdhPermissionService;
 import com.zyc.zdh.util.Const;
@@ -21,7 +22,7 @@ import java.util.Map;
  * 数据源业务服务实现
  */
 @Service
-public class ZdhDataSourcesServiceImpl implements ZdhDataSourcesService {
+public class ZdhDataSourcesServiceImpl extends BaseService implements ZdhDataSourcesService {
 
     @Autowired
     private DataSourcesMapper dataSourcesMapper;
@@ -134,15 +135,5 @@ public class ZdhDataSourcesServiceImpl implements ZdhDataSourcesService {
         new DBUtil().R3(dataSourcesInfo.getDriver(), dataSourcesInfo.getUrl(), dataSourcesInfo.getUsername(), dataSourcesInfo.getPassword(),
                 "");
         return null;
-    }
-
-    /**
-     * 模糊查询条件, 返回 %condition% 格式
-     */
-    private String getLikeCondition(String condition) {
-        if (StringUtils.isEmpty(condition)) {
-            return condition;
-        }
-        return "%" + condition + "%";
     }
 }

@@ -1,31 +1,21 @@
 package com.zyc.zdh.service.impl;
 
-import com.zyc.notscan.BaseMapper;
 import com.zyc.zdh.context.UserContext;
 import com.zyc.zdh.dao.primary.QuartzJobMapper;
 import com.zyc.zdh.dao.primary.TaskGroupLogInstanceMapper;
 import com.zyc.zdh.dao.primary.TaskLogInstanceMapper;
 import com.zyc.zdh.dao.primary.ZdhHaInfoMapper;
-import com.zyc.zdh.entity.EtlEcharts;
-import com.zyc.zdh.entity.PageResult;
-import com.zyc.zdh.entity.QuartzJobInfo;
-import com.zyc.zdh.entity.TaskGroupLogInstance;
-import com.zyc.zdh.entity.TaskLogInstance;
-import com.zyc.zdh.entity.ZdhHaInfo;
-import com.zyc.zdh.entity.ZdhLogs;
+import com.zyc.zdh.entity.*;
 import com.zyc.zdh.job.JobCommon2;
 import com.zyc.zdh.job.JobStatus;
 import com.zyc.zdh.job.ProcessEnum;
 import com.zyc.zdh.job.SnowflakeIdWorker;
 import com.zyc.zdh.quartz.QuartzManager2;
+import com.zyc.zdh.service.BaseService;
 import com.zyc.zdh.service.ZdhLogsService;
 import com.zyc.zdh.service.ZdhMonitorService;
 import com.zyc.zdh.service.ZdhPermissionService;
-import com.zyc.zdh.util.ConfigUtil;
-import com.zyc.zdh.util.Const;
-import com.zyc.zdh.util.DateUtil;
-import com.zyc.zdh.util.JsonUtil;
-import com.zyc.zdh.util.SpringContext;
+import com.zyc.zdh.util.*;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.mongodb.core.MongoTemplate;
@@ -36,18 +26,13 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.sql.Timestamp;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Date;
-import java.util.Iterator;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 /**
  * 监控业务服务实现
  */
 @Service
-public class ZdhMonitorServiceImpl implements ZdhMonitorService {
+public class ZdhMonitorServiceImpl extends BaseService implements ZdhMonitorService {
 
     @Autowired
     private QuartzJobMapper quartzJobMapper;
@@ -217,7 +202,7 @@ public class ZdhMonitorServiceImpl implements ZdhMonitorService {
     @Override
     public List<TaskLogInstance> taskLogInstanceList(UserContext ctx, String status, String group_id) throws Exception {
         TaskGroupLogInstance taskGroupLogInstance = taskGroupLogInstanceMapper.selectByPrimaryKey(group_id);
-        checkPermissionByProductAndDimGroup(ctx, taskGroupLogInstance.getProduct_code(), taskGroupLogInstance.getDim_group());
+        zdhPermissionService.checkAttrPermissionByProductAndDimGroup(ctx, taskGroupLogInstance.getProduct_code(), taskGroupLogInstance.getDim_group(), Const.ATTR_ACTIONS_SELECT);
 
         return taskLogInstanceMapper.selectByTaskLogs2(ctx.getOwner(), null, null, status, group_id);
     }
@@ -251,7 +236,7 @@ public class ZdhMonitorServiceImpl implements ZdhMonitorService {
 
     @Override
     public List<TaskGroupLogInstance> taskGroupLogInstanceList3(UserContext ctx, String[] ids) throws Exception {
-        checkPermissionByProductAndDimGroupByIds(ctx, taskGroupLogInstanceMapper, taskGroupLogInstanceMapper.getTable(), ids);
+        zdhPermissionService.checkAttrPermissionByIds(ctx, taskGroupLogInstanceMapper, taskGroupLogInstanceMapper.getTable(), ids, Const.ATTR_ACTIONS_SELECT);
         return taskGroupLogInstanceMapper.selectByIds(ids, null);
     }
 
@@ -394,50 +379,5 @@ public class ZdhMonitorServiceImpl implements ZdhMonitorService {
         tgli.setNotice_error(qji.getNotice_error());
         tgli.setNotice_finish(qji.getNotice_finish());
         tgli.setNotice_timeout(qji.getNotice_timeout());
-    }
-
-    /**
-     * 通过指定产品和用户组校验是否有对应权限
-     */
-    private void checkPermissionByProductAndDimGroup(UserContext ctx, String product_code, String dim_group) throws Exception {
-        if (StringUtils.isEmpty(product_code)) {
-            throw new Exception("产品code为空");
-        }
-        if (StringUtils.isEmpty(dim_group)) {
-            throw new Exception("维度-归属组为空");
-        }
-        Map<String, List<String>> dims = zdhPermissionService.dynamicPermissionByProductAndGroup(ctx);
-        if (!dims.get("product_codes").contains(product_code)) {
-            throw new Exception("无产品权限,产品code: " + product_code);
-        }
-        if (!dims.get("dim_groups").contains(dim_group)) {
-            throw new Exception("无归属组权限,归属组code: " + dim_group);
-        }
-    }
-
-    /**
-     * 通过主键查询信息,并验证是否有产品和用户组权限
-     * 当前数据中不包含产品,用户组字段时,不校验权限
-     */
-    private void checkPermissionByProductAndDimGroupByIds(UserContext ctx, BaseMapper baseMapper, String table, String[] ids) throws Exception {
-        Map<String, List<String>> dims = zdhPermissionService.dynamicPermissionByProductAndGroup(ctx);
-        List<Map<String, Object>> list = baseMapper.selectListMapByIds(table, ids);
-        if (list == null || list.size() == 0) {
-            throw new Exception("权限验证,未找到相关数据信息");
-        }
-        for (Map<String, Object> objectMap : list) {
-            if (objectMap.containsKey("product_code")) {
-                String product_code = objectMap.getOrDefault("product_code", "").toString();
-                if (!dims.get("product_codes").contains(product_code)) {
-                    throw new Exception("无产品权限,产品code: " + product_code);
-                }
-            }
-            if (objectMap.containsKey("dim_group")) {
-                String dim_group = objectMap.getOrDefault("dim_group", "").toString();
-                if (!dims.get("dim_groups").contains(dim_group)) {
-                    throw new Exception("无归属组权限,归属组code: " + dim_group);
-                }
-            }
-        }
     }
 }

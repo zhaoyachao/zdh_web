@@ -3,9 +3,9 @@ package com.zyc.zdh.service.impl;
 import com.zyc.zdh.context.UserContext;
 import com.zyc.zdh.dao.primary.WechatRuleMapper;
 import com.zyc.zdh.entity.PageResult;
-import com.zyc.zdh.entity.UserAndGroupPermissionDimensionValueInfo;
 import com.zyc.zdh.entity.WechatRuleInfo;
 import com.zyc.zdh.job.SnowflakeIdWorker;
+import com.zyc.zdh.service.BaseService;
 import com.zyc.zdh.service.WechatRuleService;
 import com.zyc.zdh.service.ZdhPermissionService;
 import com.zyc.zdh.util.Const;
@@ -20,16 +20,12 @@ import tk.mybatis.mapper.entity.Example;
 
 import java.sql.Timestamp;
 import java.util.List;
-import java.util.Map;
 
 /**
  * 微信回复规则表业务服务实现
  */
 @Service
-public class WechatRuleServiceImpl implements WechatRuleService {
-
-    /** 数据权限过滤:无权限时用于占位过滤的值(不存在的维度值,保证查询结果为空) */
-    private static final String PERM_FILTER_NONE = "-1";
+public class WechatRuleServiceImpl extends BaseService implements WechatRuleService {
 
     @Autowired
     private WechatRuleMapper wechatRuleMapper;
@@ -183,14 +179,5 @@ public class WechatRuleServiceImpl implements WechatRuleService {
         oldWechatRuleInfo.setStatus(status);
         oldWechatRuleInfo.setUpdate_time(new Timestamp(System.currentTimeMillis()));
         wechatRuleMapper.updateByPrimaryKeySelective(oldWechatRuleInfo);
-    }
-
-    /**
-     * 返回 %conditon% 格式
-     * @param condition
-     * @return
-     */
-    private String getLikeCondition(String condition){
-        return "%"+condition+"%";
     }
 }

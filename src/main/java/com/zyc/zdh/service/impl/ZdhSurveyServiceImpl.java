@@ -4,12 +4,9 @@ import com.zyc.zdh.context.UserContext;
 import com.zyc.zdh.dao.primary.SurveyAnswerMapper;
 import com.zyc.zdh.dao.primary.SurveyMapper;
 import com.zyc.zdh.dao.primary.SurveyQuestionMapper;
-import com.zyc.zdh.entity.PageResult;
-import com.zyc.zdh.entity.SurveyAnswerInfo;
-import com.zyc.zdh.entity.SurveyInfo;
-import com.zyc.zdh.entity.SurveyQuestionInfo;
-import com.zyc.zdh.entity.SurveySaveRequest;
+import com.zyc.zdh.entity.*;
 import com.zyc.zdh.job.SnowflakeIdWorker;
+import com.zyc.zdh.service.BaseService;
 import com.zyc.zdh.service.ZdhSurveyService;
 import com.zyc.zdh.util.Const;
 import com.zyc.zdh.util.JsonUtil;
@@ -31,7 +28,7 @@ import java.util.Map;
  * 问卷调研业务服务实现
  */
 @Service
-public class ZdhSurveyServiceImpl implements ZdhSurveyService {
+public class ZdhSurveyServiceImpl extends BaseService implements ZdhSurveyService {
 
     @Autowired
     private SurveyMapper surveyMapper;

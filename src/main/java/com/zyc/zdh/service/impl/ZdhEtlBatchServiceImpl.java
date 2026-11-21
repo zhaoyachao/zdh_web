@@ -4,20 +4,13 @@ import com.zyc.zdh.context.UserContext;
 import com.zyc.zdh.dao.primary.DataSourcesMapper;
 import com.zyc.zdh.dao.primary.EtlTaskBatchMapper;
 import com.zyc.zdh.dao.primary.EtlTaskUpdateLogsMapper;
-import com.zyc.zdh.entity.DataSourcesInfo;
-import com.zyc.zdh.entity.EtlTaskBatchInfo;
-import com.zyc.zdh.entity.EtlTaskInfo;
-import com.zyc.zdh.entity.EtlTaskUpdateLogs;
-import com.zyc.zdh.entity.column_data;
+import com.zyc.zdh.entity.*;
 import com.zyc.zdh.job.SnowflakeIdWorker;
+import com.zyc.zdh.service.BaseService;
 import com.zyc.zdh.service.EtlTaskService;
 import com.zyc.zdh.service.ZdhEtlBatchService;
 import com.zyc.zdh.service.ZdhPermissionService;
-import com.zyc.zdh.util.Const;
-import com.zyc.zdh.util.DBUtil;
-import com.zyc.zdh.util.JsonUtil;
-import com.zyc.zdh.util.LogUtil;
-import com.zyc.zdh.util.MapStructMapper;
+import com.zyc.zdh.util.*;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -27,18 +20,13 @@ import tk.mybatis.mapper.entity.Example;
 
 import java.sql.Timestamp;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
-import java.util.Map;
 
 /**
  * 批量任务业务服务实现
  */
 @Service
-public class ZdhEtlBatchServiceImpl implements ZdhEtlBatchService {
-
-    /** 数据权限过滤:无权限时用于占位过滤的值(不存在的维度值,保证查询结果为空) */
-    private static final String PERM_FILTER_NONE = "-1";
+public class ZdhEtlBatchServiceImpl extends BaseService implements ZdhEtlBatchService {
 
     @Autowired
     private EtlTaskService etlTaskService;
@@ -224,16 +212,6 @@ public class ZdhEtlBatchServiceImpl implements ZdhEtlBatchService {
             LogUtil.error(this.getClass(), e);
             return new ArrayList<String>();
         }
-    }
-
-    /**
-     * 模糊查询条件, 返回 %condition% 格式
-     */
-    private String getLikeCondition(String condition) {
-        if (StringUtils.isEmpty(condition)) {
-            return condition;
-        }
-        return "%" + condition + "%";
     }
 
     /**

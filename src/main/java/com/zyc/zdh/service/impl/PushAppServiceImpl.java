@@ -5,6 +5,7 @@ import com.zyc.zdh.dao.primary.PushAppMapper;
 import com.zyc.zdh.entity.PageResult;
 import com.zyc.zdh.entity.PushAppInfo;
 import com.zyc.zdh.job.SnowflakeIdWorker;
+import com.zyc.zdh.service.BaseService;
 import com.zyc.zdh.service.PushAppService;
 import com.zyc.zdh.service.ZdhPermissionService;
 import com.zyc.zdh.util.Const;
@@ -25,7 +26,7 @@ import java.util.Map;
  * push app 配置业务服务实现
  */
 @Service
-public class PushAppServiceImpl implements PushAppService {
+public class PushAppServiceImpl extends BaseService implements PushAppService {
 
     @Autowired
     private PushAppMapper pushAppMapper;
@@ -169,14 +170,5 @@ public class PushAppServiceImpl implements PushAppService {
 
             }
         }
-    }
-
-    /**
-     * 返回 %conditon% 格式
-     * @param condition
-     * @return
-     */
-    private String getLikeCondition(String condition){
-        return "%"+condition+"%";
     }
 }
