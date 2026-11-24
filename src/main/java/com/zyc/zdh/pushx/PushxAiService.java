@@ -1,4 +1,4 @@
-package com.zyc.zdh.service;
+package com.zyc.zdh.pushx;
 
 import com.zyc.zdh.context.UserContext;
 import com.zyc.zdh.entity.*;
@@ -10,7 +10,7 @@ import java.util.List;
  * 负责云问答(RAG检索)、知识库管理、知识库文件绑定与同步(pushx中台)、对话会话管理
  * 用户账号及相关信息通过UserContext传入
  */
-public interface CloudConsoleService {
+public interface PushxAiService {
 
     /**
      * 云问答, 基于RAG服务检索问答

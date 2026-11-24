@@ -1713,6 +1713,9 @@
             html += '<span class="wb-cmd-stage stage-' + escHtml(stage) + '">' + escHtml(stageText) + '</span>';
             if (env.intent && env.intent.name) {
                 html += '<span class="wb-cmd-intent">' + escHtml(env.intent.name) + '</span>';
+                if (env.intent.code) {
+                    html += '<span class="wb-cmd-conf">' + escHtml(env.intent.code) + '</span>';
+                }
                 if (env.intent.confidence != null) {
                     html += '<span class="wb-cmd-conf">置信度 ' + Math.round(env.intent.confidence * 100) + '%</span>';
                 }

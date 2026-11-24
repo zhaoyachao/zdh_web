@@ -1,4 +1,4 @@
-package com.zyc.zdh.service.impl;
+package com.zyc.zdh.pushx.impl;
 
 import com.zyc.zdh.context.UserContext;
 import com.zyc.zdh.dao.primary.ConversationMapper;
@@ -7,10 +7,9 @@ import com.zyc.zdh.dao.primary.KnowledgeBaseMapper;
 import com.zyc.zdh.dao.primary.KnowledgeFileMapper;
 import com.zyc.zdh.entity.*;
 import com.zyc.zdh.job.SnowflakeIdWorker;
+import com.zyc.zdh.pushx.PushxAiService;
 import com.zyc.zdh.pushx.PushxKnowledgeService;
 import com.zyc.zdh.pushx.entity.PushxBaseResponse;
-import com.zyc.zdh.service.BaseService;
-import com.zyc.zdh.service.CloudConsoleService;
 import com.zyc.zdh.service.FileStorageFactory;
 import com.zyc.zdh.service.FileStorageService;
 import com.zyc.zdh.util.*;
@@ -30,7 +29,7 @@ import java.util.Map;
  * 云控制台业务服务实现
  */
 @Service
-public class CloudConsoleServiceImpl extends BaseService implements CloudConsoleService {
+public class PushxAiServiceImpl implements PushxAiService {
 
     @Autowired
     private KnowledgeBaseMapper knowledgeBaseMapper;

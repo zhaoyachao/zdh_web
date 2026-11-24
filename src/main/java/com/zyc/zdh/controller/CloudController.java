@@ -9,7 +9,7 @@ import com.zyc.zdh.entity.KnowledgeFileInfo;
 import com.zyc.zdh.entity.RagResponse;
 import com.zyc.zdh.entity.ReturnInfo;
 import com.zyc.zdh.entity.command.CommandEnvelope;
-import com.zyc.zdh.service.CloudConsoleService;
+import com.zyc.zdh.pushx.PushxAiService;
 import com.zyc.zdh.service.CommandDispatchService;
 import com.zyc.zdh.util.LogUtil;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -23,13 +23,13 @@ import java.util.List;
 /**
  * 云控制台服务
  * 含云问答与知识库管理
- * 负责会话信息构建与请求转发, 业务逻辑下沉至CloudConsoleService
+ * 负责会话信息构建与请求转发, 业务逻辑下沉至pushxAiService
  */
 @Controller
 public class CloudController extends BaseController {
 
     @Autowired
-    private CloudConsoleService cloudConsoleService;
+    private PushxAiService pushxAiService;
     @Autowired
     private CommandDispatchService commandDispatchService;
 
@@ -54,7 +54,7 @@ public class CloudController extends BaseController {
     @ResponseBody
     public ReturnInfo<RagResponse.RagData> cloud_question(String question, String kb_id) {
         try{
-            return ReturnInfo.buildSuccess(cloudConsoleService.question(userContext(), question, kb_id));
+            return ReturnInfo.buildSuccess(pushxAiService.question(userContext(), question, kb_id));
         }catch(Exception e){
             LogUtil.error(this.getClass(), e);
             return ReturnInfo.buildError("服务异常,重试或者联系管理员", e);
@@ -108,7 +108,7 @@ public class CloudController extends BaseController {
     @ResponseBody
     public ReturnInfo<String> kb_add(String kb_name, String description) {
         try {
-            return cloudConsoleService.addKb(userContext(), kb_name, description);
+            return pushxAiService.addKb(userContext(), kb_name, description);
         } catch (Exception e) {
             LogUtil.error(this.getClass(), e);
             return ReturnInfo.buildError(e);
@@ -124,7 +124,7 @@ public class CloudController extends BaseController {
     @ResponseBody
     public ReturnInfo<List<KnowledgeBaseInfo>> kb_list() {
         try {
-            return cloudConsoleService.listKb(userContext());
+            return pushxAiService.listKb(userContext());
         } catch (Exception e) {
             LogUtil.error(this.getClass(), e);
             return ReturnInfo.buildError(e);
@@ -141,7 +141,7 @@ public class CloudController extends BaseController {
     @ResponseBody
     public ReturnInfo<String> kb_delete(String id) {
         try {
-            return cloudConsoleService.deleteKb(userContext(), id);
+            return pushxAiService.deleteKb(userContext(), id);
         } catch (Exception e) {
             LogUtil.error(this.getClass(), e);
             return ReturnInfo.buildError(e);
@@ -163,7 +163,7 @@ public class CloudController extends BaseController {
     public ReturnInfo<String> kb_file_add(String kb_id, String file_name, String file_token,
                                           Long file_size, String content_type) {
         try {
-            return cloudConsoleService.addKbFile(userContext(), kb_id, file_name, file_token, file_size, content_type);
+            return pushxAiService.addKbFile(userContext(), kb_id, file_name, file_token, file_size, content_type);
         } catch (Exception e) {
             LogUtil.error(this.getClass(), e);
             return ReturnInfo.buildError(e);
@@ -180,7 +180,7 @@ public class CloudController extends BaseController {
     @ResponseBody
     public ReturnInfo<List<KnowledgeFileInfo>> kb_file_list(String kb_id) {
         try {
-            return cloudConsoleService.listKbFile(userContext(), kb_id);
+            return pushxAiService.listKbFile(userContext(), kb_id);
         } catch (Exception e) {
             LogUtil.error(this.getClass(), e);
             return ReturnInfo.buildError(e);
@@ -197,7 +197,7 @@ public class CloudController extends BaseController {
     @ResponseBody
     public ReturnInfo<String> kb_file_delete(String id) {
         try {
-            return cloudConsoleService.deleteKbFile(userContext(), id);
+            return pushxAiService.deleteKbFile(userContext(), id);
         } catch (Exception e) {
             LogUtil.error(this.getClass(), e);
             return ReturnInfo.buildError(e);
@@ -214,7 +214,7 @@ public class CloudController extends BaseController {
     @ResponseBody
     public ReturnInfo<String> kb_file_sync(String id) {
         try {
-            return cloudConsoleService.syncKbFile(userContext(), id);
+            return pushxAiService.syncKbFile(userContext(), id);
         } catch (Exception e) {
             LogUtil.error(this.getClass(), e);
             return ReturnInfo.buildError(e);
@@ -231,7 +231,7 @@ public class CloudController extends BaseController {
     @ResponseBody
     public ReturnInfo<String> conv_add(String title) {
         try {
-            return cloudConsoleService.addConversation(userContext(), title);
+            return pushxAiService.addConversation(userContext(), title);
         } catch (Exception e) {
             LogUtil.error(this.getClass(), e);
             return ReturnInfo.buildError(e);
@@ -247,7 +247,7 @@ public class CloudController extends BaseController {
     @ResponseBody
     public ReturnInfo<List<ConversationInfo>> conv_list() {
         try {
-            return cloudConsoleService.listConversations(userContext());
+            return pushxAiService.listConversations(userContext());
         } catch (Exception e) {
             LogUtil.error(this.getClass(), e);
             return ReturnInfo.buildError(e);
@@ -264,7 +264,7 @@ public class CloudController extends BaseController {
     @ResponseBody
     public ReturnInfo<String> conv_delete(String id) {
         try {
-            return cloudConsoleService.deleteConversation(userContext(), id);
+            return pushxAiService.deleteConversation(userContext(), id);
         } catch (Exception e) {
             LogUtil.error(this.getClass(), e);
             return ReturnInfo.buildError(e);
@@ -281,7 +281,7 @@ public class CloudController extends BaseController {
     @ResponseBody
     public ReturnInfo<String> conv_clear(String id) {
         try {
-            return cloudConsoleService.clearConversation(userContext(), id);
+            return pushxAiService.clearConversation(userContext(), id);
         } catch (Exception e) {
             LogUtil.error(this.getClass(), e);
             return ReturnInfo.buildError(e);
@@ -300,7 +300,7 @@ public class CloudController extends BaseController {
     @ResponseBody
     public ReturnInfo<String> conv_msg_add(String conv_id, String role, String content) {
         try {
-            return cloudConsoleService.addConversationMessage(userContext(), conv_id, role, content);
+            return pushxAiService.addConversationMessage(userContext(), conv_id, role, content);
         } catch (Exception e) {
             LogUtil.error(this.getClass(), e);
             return ReturnInfo.buildError(e);
@@ -317,7 +317,7 @@ public class CloudController extends BaseController {
     @ResponseBody
     public ReturnInfo<List<ConversationMessageInfo>> conv_msg_list(String conv_id) {
         try {
-            return cloudConsoleService.listConversationMessages(userContext(), conv_id);
+            return pushxAiService.listConversationMessages(userContext(), conv_id);
         } catch (Exception e) {
             LogUtil.error(this.getClass(), e);
             return ReturnInfo.buildError(e);
