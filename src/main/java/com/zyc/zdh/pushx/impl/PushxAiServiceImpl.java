@@ -45,7 +45,7 @@ public class PushxAiServiceImpl implements PushxAiService {
     private FileStorageFactory fileStorageFactory;
 
     @Override
-    public RagResponse.RagData question(UserContext ctx, String question, String kb_id) throws Exception {
+    public RagResponse.RagData question(UserContext ctx, String question, String system_prompt, String kb_id) throws Exception {
         // 选择知识库时, 用该知识库名称作为RAG检索集合(与pushx同步知识库时的集合规则一致)
         String collection = "rag_zdh";
         if (StringUtils.isNotBlank(kb_id)) {
@@ -61,6 +61,7 @@ public class PushxAiServiceImpl implements PushxAiService {
         Map<String, Object> params = new HashMap<>();
         params.put("query", question);
         params.put("collection", collection);
+        params.put("system_prompt", system_prompt);
         params.put("user_id", ctx.getProductCode() + "_" + ctx.getOwner());
         params.put("top_k", 5);
 

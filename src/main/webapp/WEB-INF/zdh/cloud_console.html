@@ -1101,6 +1101,10 @@
                 <button type="button" class="wb-side-btn" onclick="openKbDrawer()">
                     <i class="fa fa-book"></i> 知识库管理
                 </button>
+
+                <button type="button" class="wb-side-btn" onclick="window.open(server_context + '/prompt_index')">
+                    <i class="fa fa-magic"></i> 提示词管理
+                </button>
             </div>
         </aside>
 
@@ -1634,7 +1638,7 @@
                 type: 'POST',
                 url: server_context + "/cloud_command_intent",
                 dataType: 'json',
-                data: { "session_id": state.pendingCommand || '', "question": question },
+                data: { "session_id": state.pendingCommand || '', "question": question, "kb_id": currentKbId() },
                 success: function (data) {
                     if (data.code != "200" || !data.result) {
                         finishAnswer((data && data.msg) || '指令识别失败，请稍后重试', thinkingId);
@@ -1662,7 +1666,7 @@
                 type: 'POST',
                 url: server_context + "/cloud_command_execute",
                 dataType: 'json',
-                data: { "session_id": sessionId },
+                data: { "session_id": sessionId, "kb_id": currentKbId() },
                 success: function (data) {
                     if (data.code != "200" || !data.result) {
                         finishAnswer((data && data.msg) || '指令执行失败，请稍后重试', thinkingId);

@@ -37,6 +37,11 @@ public class PromptTemplateInfo extends BaseProductAuthInfo{
     private String content;
 
     /**
+     * 系统提示词约束,拼接在提示词内容之后的约束条件(输出格式/边界/安全等)
+     */
+    private String system_constraint;
+
+    /**
      * 场景:intent_route意图路由,slot_extract槽位提取,sub_prompt子提示词,common通用
      */
     private String scene;
@@ -111,6 +116,14 @@ public class PromptTemplateInfo extends BaseProductAuthInfo{
 
     public void setContent(String content) {
         this.content = content;
+    }
+
+    public String getSystem_constraint() {
+        return system_constraint;
+    }
+
+    public void setSystem_constraint(String system_constraint) {
+        this.system_constraint = system_constraint;
     }
 
     public String getScene() {

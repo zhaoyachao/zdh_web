@@ -20,7 +20,7 @@ public interface PushxAiService {
      * @param kb_id 关联知识库id(可选)
      * @return
      */
-    RagResponse.RagData question(UserContext ctx, String question, String kb_id) throws Exception;
+    RagResponse.RagData question(UserContext ctx, String question, String system_prompt, String kb_id) throws Exception;
 
     /**
      * 新建知识库(当前用户名下)

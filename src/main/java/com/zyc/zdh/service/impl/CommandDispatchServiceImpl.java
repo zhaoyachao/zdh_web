@@ -70,7 +70,7 @@ public class CommandDispatchServiceImpl extends BaseService implements CommandDi
     /* ================= 意图路由(提示词驱动) + 意图提示词预分析 ================= */
 
     @Override
-    public CommandEnvelope resolveIntent(UserContext ctx, String session_id, String question) throws Exception {
+    public CommandEnvelope resolveIntent(UserContext ctx, String session_id, String question, String kb_id) throws Exception {
         long start = System.currentTimeMillis();
         cleanupExpiredSessions();
 
@@ -78,9 +78,12 @@ public class CommandDispatchServiceImpl extends BaseService implements CommandDi
         CommandEnvelope env = baseEnvelope(sid);
 
         // 1. 从prompt_template_info(scene=intent_route)加载意图识别提示词, 未配置时用内置默认
-        String routePrompt = loadPromptByScene("intent_route");
-        if (StringUtils.isBlank(routePrompt)) {
-            routePrompt = DEFAULT_INTENT_ROUTE_PROMPT;
+        PromptTemplateInfo promptTemplateInfo = loadPromptByScene("intent_route");
+        String routePrompt = DEFAULT_INTENT_ROUTE_PROMPT;
+        String system_constraint = null;
+        if (promptTemplateInfo !=null) {
+            routePrompt = promptTemplateInfo.getContent();
+            system_constraint = promptTemplateInfo.getSystem_constraint();
         }
         routePrompt = routePrompt
                 .replace("{{intent}}", buildIntentCatalog())
@@ -90,7 +93,7 @@ public class CommandDispatchServiceImpl extends BaseService implements CommandDi
         String intentCode = null;
         Double confidence = null;
         try {
-            String answer = callAi(ctx, routePrompt);
+            String answer = callAi(ctx, routePrompt,system_constraint, kb_id);
             Map<String, Object> parsed = extractJson(answer);
             Object code = parsed.get("intentCode");
             if (code != null && StringUtils.isNotBlank(String.valueOf(code))) {
@@ -136,6 +139,7 @@ public class CommandDispatchServiceImpl extends BaseService implements CommandDi
         }
         String intentPrompt = promptInfo.getContent();
 
+
         // 6. 根据意图提示词调用AI, 生成必要的参数信息(JSON), 解析后返回给前端供用户确认
         Map<String, String> params = new LinkedHashMap<>();
         String analysis = "";
@@ -143,7 +147,7 @@ public class CommandDispatchServiceImpl extends BaseService implements CommandDi
                 .replace("{{input}}", question == null ? "" : question)
                 .replace("{{intent}}", intentCode);
         try {
-            analysis = callAi(ctx, filled);
+            analysis = callAi(ctx, filled, promptInfo.getSystem_constraint(),kb_id);
             Map<String, Object> parsed = extractJson(analysis);
             for (Map.Entry<String, Object> entry : parsed.entrySet()) {
                 Object value = entry.getValue();
@@ -492,15 +496,15 @@ public class CommandDispatchServiceImpl extends BaseService implements CommandDi
     /**
      * AI调用统一入口: 通过pushxAiService走RAG服务(默认集合), 返回AI回答文本
      */
-    private String callAi(UserContext ctx, String prompt) throws Exception {
-        com.zyc.zdh.entity.RagResponse.RagData data = pushxAiService.question(ctx, prompt, null);
+    private String callAi(UserContext ctx, String prompt, String system_prompt, String kb_id) throws Exception {
+        com.zyc.zdh.entity.RagResponse.RagData data = pushxAiService.question(ctx, prompt,system_prompt, kb_id);
         return data == null || data.getAnswer() == null ? "" : data.getAnswer();
     }
 
     /**
      * 按场景加载启用的意图识别提示词(prompt_template_info, scene=intent_route), 取版本最高的一条
      */
-    private String loadPromptByScene(String scene) {
+    private PromptTemplateInfo loadPromptByScene(String scene) {
         try {
             Example example = new Example(PromptTemplateInfo.class);
             example.createCriteria()
@@ -509,11 +513,22 @@ public class CommandDispatchServiceImpl extends BaseService implements CommandDi
                     .andEqualTo("is_delete", Const.NOT_DELETE);
             example.setOrderByClause("version desc");
             List<PromptTemplateInfo> list = promptTemplateMapper.selectByExample(example);
-            return list.isEmpty() ? null : list.get(0).getContent();
+            return list.isEmpty() ? null : list.get(0);
         } catch (Exception e) {
             LogUtil.warn(this.getClass(), "意图识别提示词加载失败, 使用内置默认: " + e.getMessage());
             return null;
         }
+    }
+
+    /**
+     * 提示词内容拼接系统提示词约束(约束拼接在内容之后, 以空行分隔)
+     */
+    private String buildPromptWithConstraint(PromptTemplateInfo promptInfo) {
+        String content = promptInfo.getContent();
+        if (StringUtils.isBlank(promptInfo.getSystem_constraint())) {
+            return content;
+        }
+        return content + "\n\n约束:\n" + promptInfo.getSystem_constraint();
     }
 
     /**
@@ -560,20 +575,7 @@ public class CommandDispatchServiceImpl extends BaseService implements CommandDi
      * 构建预定义意图清单(供{{intent}}占位符填充)
      */
     private String buildIntentCatalog() {
-        String s = "## ZdhEtlController（单源ETL任务服务）\n" +
-                "\n" +
-                "| 意图码 | 意图名称 | 触发关键词 | 槽位 | 后端接口 | 类型 | 说明 |\n" +
-                "|---|---|---|---|---|---|---|\n" +
-                "| ETL_TASK_DETAIL | 单源ETL任务明细 | etl明细,任务详情 | id=主键ID | POST /etl_task_detail | 查询 | 按ID获取单源ETL任务明细 |\n" +
-                "| ETL_TASK_LIST | 单源ETL任务列表 | etl任务列表,单源任务查询 | etl_context=任务描述关键字, file_name=数据源关键字, product_code=产品代码, dim_group=归属组 | POST /etl_task_list2 | 查询 | 模糊查询单源ETL任务 |\n" +
-                "| ETL_TASK_LIST_PAGE | 单源ETL任务分页查询 | etl任务分页,任务分页,查询任务 | etl_context=任务描述关键字, file_name=数据源关键字, product_code=产品代码, dim_group=归属组, limit=分页大小, offset=分页下标 | POST /etl_task_list_by_page | 查询 | 分页查询单源ETL任务 |\n" +
-                "| ETL_TASK_DELETE | 单源ETL任务删除 | 删除etl任务 | ids=ID数组 | POST /etl_task_delete | 删除 | 批量删除单源ETL任务 |\n" +
-                "| ETL_TASK_ADD | 单源ETL任务新增 | 新增etl任务,建etl任务 | etlTaskInfo=ETL任务对象 | POST /etl_task_add | 写入 | 新增单源ETL任务（外部上传类型自动补文件服务器信息） |\n" +
-                "| ETL_TASK_ADD_FILE | ETL外部文件上传 | 上传外部文件,etl上传文件 | up_file=上传文件 | POST /etl_task_add_file | 写入 | 单源ETL输入数据源为外部上传时上传文件 |\n" +
-                "| ETL_TASK_UPDATE | 单源ETL任务更新 | 更新etl任务 | etlTaskInfo=ETL任务对象 | POST /etl_task_update | 写入 | 更新单源ETL任务 |\n" +
-                "| ETL_TASK_TABLES | 数据源表列表 | 查表,数据源表名,获取表列表 | id=数据源id | POST /etl_task_tables | 查询 | 根据数据源id获取所有表名 |\n" +
-                "| ETL_TASK_SCHEMA | 表结构字段查询 | 表结构,schema字段,查字段 | id=数据源id, table_name=表名 | POST /etl_task_schema | 查询 | 根据数据源id和表名获取表schema字段 |\n";
-        return s;
+        return "";
     }
 
     /**

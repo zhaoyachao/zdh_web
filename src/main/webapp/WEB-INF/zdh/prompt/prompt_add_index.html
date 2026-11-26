@@ -46,16 +46,6 @@
                         </div>
 
                         <div class="form-group">
-                            <label class="col-sm-2 control-label">归属组</label>
-                            <div class="col-sm-10">
-                                <select id="dim_group" name="dim_group"
-                                        data-placeholder="归属组...."
-                                        class="chosen-select form-control m-b" >
-                                </select>
-                            </div>
-                        </div>
-
-                        <div class="form-group">
                             <label class="col-sm-2 control-label">提示词编码</label>
                             <div class="col-sm-10">
                                 <input id="prompt_code" name="prompt_code" type="text"
@@ -98,6 +88,15 @@
                             <div class="col-sm-10">
                                 <textarea id="content" name="content" rows="10"
                                           placeholder="提示词内容" class="form-control" aria-required="true"></textarea>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="col-sm-2 control-label">系统提示词约束</label>
+                            <div class="col-sm-10">
+                                <textarea id="system_constraint" name="system_constraint" rows="6"
+                                          placeholder="系统提示词约束,如: 1.只输出json,不要其他文字; 2.不要编造数据; 约束会拼接在提示词内容之后"
+                                          class="form-control"></textarea>
                             </div>
                         </div>
 
@@ -157,7 +156,6 @@
 <script src="js/plugins/layer/layer.min.js"></script>
 
 <script src="js/admin/dim_product_common.js"></script>
-<script src="js/admin/dim_group_common.js"></script>
 
 <script>
 
@@ -281,10 +279,6 @@
                             $("#product_code").val(product_code);
                             $("#product_code").trigger("chosen:updated");
 
-                            var dim_group=data.result.dim_group;
-                            $("#dim_group").val(dim_group);
-                            $("#dim_group").trigger("chosen:updated");
-
                             var prompt_code = data.result.prompt_code;
                             $("#prompt_code").val(prompt_code);
 
@@ -299,6 +293,9 @@
 
                             var content = data.result.content;
                             $("#content").val(content);
+
+                            var system_constraint = data.result.system_constraint;
+                            $("#system_constraint").val(system_constraint);
 
                             var update_context = data.result.update_context;
                             $("#update_context").val(update_context);
@@ -349,10 +346,6 @@
         }
         if ($('#product_code').val() == '') {
             layer.msg("归属产品不能为空！");
-            return;
-        }
-        if ($('#dim_group').val() == '') {
-            layer.msg("归属组不能为空！");
             return;
         }
 
@@ -410,10 +403,6 @@
         }
         if ($('#product_code').val() == '') {
             layer.msg("归属产品不能为空！");
-            return;
-        }
-        if ($('#dim_group').val() == '') {
-            layer.msg("归属组不能为空！");
             return;
         }
 

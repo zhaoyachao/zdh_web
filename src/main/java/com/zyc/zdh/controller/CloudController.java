@@ -54,7 +54,7 @@ public class CloudController extends BaseController {
     @ResponseBody
     public ReturnInfo<RagResponse.RagData> cloud_question(String question, String kb_id) {
         try{
-            return ReturnInfo.buildSuccess(pushxAiService.question(userContext(), question, kb_id));
+            return ReturnInfo.buildSuccess(pushxAiService.question(userContext(), question,"", kb_id));
         }catch(Exception e){
             LogUtil.error(this.getClass(), e);
             return ReturnInfo.buildError("服务异常,重试或者联系管理员", e);
@@ -71,9 +71,9 @@ public class CloudController extends BaseController {
     @SentinelResource(value = "cloud_command_intent", blockHandler = "handleReturn")
     @RequestMapping(value = "/cloud_command_intent", method = RequestMethod.POST, produces = "application/json;charset=UTF-8")
     @ResponseBody
-    public ReturnInfo<CommandEnvelope> cloud_command_intent(String session_id, String question) {
+    public ReturnInfo<CommandEnvelope> cloud_command_intent(String session_id, String question, String kb_id) {
         try{
-            return ReturnInfo.buildSuccess(commandDispatchService.resolveIntent(userContext(), session_id, question));
+            return ReturnInfo.buildSuccess(commandDispatchService.resolveIntent(userContext(), session_id, question, kb_id));
         }catch(Exception e){
             LogUtil.error(this.getClass(), e);
             return ReturnInfo.buildError("服务异常,重试或者联系管理员", e);

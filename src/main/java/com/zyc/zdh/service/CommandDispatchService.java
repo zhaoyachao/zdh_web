@@ -17,7 +17,7 @@ public interface CommandDispatchService {
      * @param question 用户输入
      * @return 标准输出结构
      */
-    CommandEnvelope resolveIntent(UserContext ctx, String session_id, String question) throws Exception;
+    CommandEnvelope resolveIntent(UserContext ctx, String session_id, String question, String kb_id) throws Exception;
 
     /**
      * 执行已确认的指令计划: 顺序调度子Prompt, 每个子Prompt输出统一填充到标准结构
