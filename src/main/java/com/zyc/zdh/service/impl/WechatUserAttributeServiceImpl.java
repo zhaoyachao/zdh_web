@@ -1,7 +1,6 @@
 package com.zyc.zdh.service.impl;
 
 import com.zyc.zdh.context.UserContext;
-import com.zyc.zdh.dao.primary.WechatMapper;
 import com.zyc.zdh.dao.primary.WechatUserAttributeMapper;
 import com.zyc.zdh.entity.PageResult;
 import com.zyc.zdh.entity.WechatUserAttribute;

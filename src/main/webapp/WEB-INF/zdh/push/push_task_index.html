@@ -74,6 +74,10 @@
                     <input id="search" οnsubmit='return false' type="button" class="btn btn-primary form-control" style="margin-bottom:0px" value="查询"/>
                 </div>
 
+                <div class="form-group">
+                    <input id="retry_strategy" type="button" class="btn btn-info form-control" style="margin-bottom:0px" value="重试策略"/>
+                </div>
+
             </form>
 
             <div class="row row-lg">
@@ -124,6 +128,129 @@
 
 <script src="js/push/push_task.js"></script>
 
+<script src="js/plugins/layer/laydate/laydate.js"></script>
+
+<!-- 重试策略配置弹框(隐藏, 点击重试策略按钮弹出) -->
+<div id="retry_strategy_div" style="display:none;padding:15px 10px;">
+    <form role="form" class="form-horizontal" id="retry_strategy_form">
+
+        <div class="form-group">
+            <label class="col-sm-3 control-label">template_id</label>
+            <div class="col-sm-8">
+                <input id="retry_template_id" name="template_id" type="text"
+                       placeholder="推送模板id, 多个逗号分隔" class="form-control">
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label class="col-sm-3 control-label">acc</label>
+            <div class="col-sm-8">
+                <input id="retry_acc" name="acc" type="text"
+                       placeholder="接收账号, 多个逗号分隔" class="form-control">
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label class="col-sm-3 control-label">push_servers</label>
+            <div class="col-sm-8">
+                <select id="retry_push_servers" name="push_servers" multiple
+                        data-placeholder="选择推送渠道, 可多选"
+                        class="chosen-select form-control m-b">
+                    <option value="sms">短信</option>
+                    <option value="voice">语音</option>
+                    <option value="miniprogramalipay">支付宝小程序</option>
+                    <option value="miniprogramwechat">微信小程序</option>
+                    <option value="miniprogrambaidu">百度小程序</option>
+                    <option value="miniprogramdouyin">抖音小程序</option>
+                    <option value="feishu">飞书</option>
+                    <option value="feishurobot">飞书机器人</option>
+                    <option value="email">邮箱</option>
+                    <option value="dingding">钉钉</option>
+                    <option value="wechatofficialaccount">公众号</option>
+                    <option value="wechatcustommessage">公众号客服消息</option>
+                    <option value="wechatnews">公众号图文消息</option>
+                    <option value="qywechatrobot">企微机器人</option>
+                    <option value="qywechatapp">企微应用号</option>
+                    <option value="qqrobot">QQ机器人</option>
+                    <option value="apppush">APPPUSH推送</option>
+                    <option value="appactivity">APPPUSH实时窗</option>
+                    <option value="webhook">webhook</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label class="col-sm-3 control-label">start_time</label>
+            <div class="col-sm-8">
+                <input id="retry_start_time" name="start_time" type="text" readonly
+                       placeholder="重试范围开始时间" class="form-control">
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label class="col-sm-3 control-label">end_time</label>
+            <div class="col-sm-8">
+                <input id="retry_end_time" name="end_time" type="text" readonly
+                       placeholder="重试范围结束时间" class="form-control">
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label class="col-sm-3 control-label">业务错误码</label>
+            <div class="col-sm-8">
+                <input id="retry_error_code" name="error_code" type="text"
+                       placeholder="业务错误码, 多个逗号分隔, 为空则不过滤" class="form-control">
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label class="col-sm-3 control-label">第三方错误码</label>
+            <div class="col-sm-8">
+                <input id="retry_third_code" name="third_code" type="text"
+                       placeholder="第三方错误码, 多个逗号分隔, 为空则不过滤" class="form-control">
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label class="col-sm-3 control-label">请求id</label>
+            <div class="col-sm-8">
+                <input id="retry_request_id" name="request_id" type="text"
+                       placeholder="请求id, 多个逗号分隔" class="form-control">
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label class="col-sm-3 control-label">message_id</label>
+            <div class="col-sm-8">
+                <input id="retry_message_id" name="message_id" type="text"
+                       placeholder="消息id, 多个逗号分隔" class="form-control">
+            </div>
+        </div>
+
+        <!-- 任务状态选项按实际业务枚举调整 -->
+        <div class="form-group">
+            <label class="col-sm-3 control-label">任务状态</label>
+            <div class="col-sm-8">
+                <select id="retry_status" name="status" class="form-control m-b">
+                    <option value="">全部</option>
+                    <option value="success">发送成功</option>
+                    <option value="fail">发送失败</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="hr-line-dashed"></div>
+
+        <div class="form-group">
+            <div class="text-center">
+                <button id="retry_confirm" type="button" class="btn btn-primary">确定</button>
+                <button id="retry_cancel" type="button" class="btn btn-white">取消</button>
+            </div>
+        </div>
+
+    </form>
+</div>
+
 <script>
 
     $(document).ready(function () {
@@ -145,6 +272,67 @@
                 },
             });
         })
+
+        // ============== 重试策略弹框 ==============
+        var retryLayerIndex = null;
+
+        // 重试策略按钮: 弹出配置弹框
+        $('#retry_strategy').click(function () {
+            retryLayerIndex = layer.open({
+                type: 1,
+                title: '重试策略配置',
+                area: ['640px', '700px'],
+                content: $('#retry_strategy_div'),
+                success: function () {
+                    // 弹框可见后再初始化chosen多选, 避免隐藏时宽度计算为0
+                    if (!$("#retry_push_servers").data('chosen')) {
+                        $("#retry_push_servers").chosen({width: "100%", search_contains: true});
+                    } else {
+                        $("#retry_push_servers").trigger("chosen:updated");
+                    }
+                },
+                end: function () {
+                    $('#retry_strategy_div').hide();
+                }
+            });
+        });
+
+        // 时间范围选择
+        var retry_start_time = {elem: '#retry_start_time', format: 'YYYY-MM-DD hh:mm:ss', istime: true, istoday: true};
+        var retry_end_time = {elem: '#retry_end_time', format: 'YYYY-MM-DD hh:mm:ss', istime: true, istoday: true};
+        laydate(retry_start_time);
+        laydate(retry_end_time);
+
+        // 取消: 关闭弹框
+        $('#retry_cancel').click(function () {
+            layer.close(retryLayerIndex);
+        });
+
+        // 确定: 收集配置提交后台
+        $('#retry_confirm').click(function () {
+            var data = $("#retry_strategy_form").serialize();
+            var loadIndex = layer.load(1);
+            $.ajax({
+                type: 'POST',
+                url: server_context + "/push_task_retry_strategy",
+                data: data,
+                dataType: 'json',
+                success: function (data) {
+                    layer.close(loadIndex);
+                    if (data.code == '200') {
+                        layer.msg("重试策略提交成功");
+                        layer.close(retryLayerIndex);
+                    } else {
+                        layer.msg(data.msg || "提交失败");
+                    }
+                },
+                error: function (data) {
+                    layer.close(loadIndex);
+                    console.info("error: " + data.responseText);
+                    layer.msg("请求失败, 后台接口未实现或不可用");
+                }
+            });
+        });
 
     })
 

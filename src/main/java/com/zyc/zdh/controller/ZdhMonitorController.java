@@ -2,14 +2,7 @@ package com.zyc.zdh.controller;
 
 import com.alibaba.csp.sentinel.annotation.SentinelResource;
 import com.zyc.zdh.annotation.White;
-import com.zyc.zdh.entity.EtlEcharts;
-import com.zyc.zdh.entity.PageResult;
-import com.zyc.zdh.entity.QuartzJobInfo;
-import com.zyc.zdh.entity.RETURN_CODE;
-import com.zyc.zdh.entity.ReturnInfo;
-import com.zyc.zdh.entity.TaskGroupLogInstance;
-import com.zyc.zdh.entity.TaskLogInstance;
-import com.zyc.zdh.entity.ZdhHaInfo;
+import com.zyc.zdh.entity.*;
 import com.zyc.zdh.monitor.Server;
 import com.zyc.zdh.service.ZdhMonitorService;
 import com.zyc.zdh.util.Const;

@@ -65,4 +65,19 @@ public interface PushTaskService {
      * @param ids id数组
      */
     void delete(UserContext ctx, String[] ids) throws Exception;
+
+    /**
+     * 推送任务基础表重试策略配置(含数据权限校验)
+     * @param ctx 用户上下文
+     * @param template_id 模板ID
+     * @param acc 账号
+     * @param push_servers 推送服务器列表
+     * @param start_time 开始时间
+     * @param end_time 结束时间
+     * @param error_code 错误码
+     * @param third_code 第三方错误码
+     * @param request_id 请求ID
+     * @param message_id 消息ID
+     */
+    void retryStrategy(UserContext ctx, String template_id, String acc, List<String> push_servers, Long start_time, Long end_time, String error_code, String third_code, Long request_id, Long message_id) throws Exception;
 }

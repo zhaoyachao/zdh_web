@@ -2,7 +2,6 @@ package com.zyc.zdh.service.impl;
 
 import com.google.common.collect.Lists;
 import com.zyc.zdh.context.UserContext;
-import com.zyc.zdh.dao.primary.WechatMapper;
 import com.zyc.zdh.dao.primary.WechatTagMapper;
 import com.zyc.zdh.dao.primary.WechatUserTagMapper;
 import com.zyc.zdh.entity.PageResult;

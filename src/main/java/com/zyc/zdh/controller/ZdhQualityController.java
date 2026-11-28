@@ -1,12 +1,7 @@
 package com.zyc.zdh.controller;
 
 import com.alibaba.csp.sentinel.annotation.SentinelResource;
-import com.zyc.zdh.entity.QualityInfo;
-import com.zyc.zdh.entity.QualityRuleInfo;
-import com.zyc.zdh.entity.QualityTaskInfo;
-import com.zyc.zdh.entity.QuotaInfo;
-import com.zyc.zdh.entity.RETURN_CODE;
-import com.zyc.zdh.entity.ReturnInfo;
+import com.zyc.zdh.entity.*;
 import com.zyc.zdh.service.ZdhQualityService;
 import com.zyc.zdh.util.LogUtil;
 import org.apache.commons.lang3.StringUtils;

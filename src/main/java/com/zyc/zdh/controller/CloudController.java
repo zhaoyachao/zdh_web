@@ -2,12 +2,7 @@ package com.zyc.zdh.controller;
 
 
 import com.alibaba.csp.sentinel.annotation.SentinelResource;
-import com.zyc.zdh.entity.ConversationInfo;
-import com.zyc.zdh.entity.ConversationMessageInfo;
-import com.zyc.zdh.entity.KnowledgeBaseInfo;
-import com.zyc.zdh.entity.KnowledgeFileInfo;
-import com.zyc.zdh.entity.RagResponse;
-import com.zyc.zdh.entity.ReturnInfo;
+import com.zyc.zdh.entity.*;
 import com.zyc.zdh.entity.command.CommandEnvelope;
 import com.zyc.zdh.pushx.PushxAiService;
 import com.zyc.zdh.service.CommandDispatchService;

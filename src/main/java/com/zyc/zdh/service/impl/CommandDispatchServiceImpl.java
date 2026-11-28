@@ -11,7 +11,6 @@ import com.zyc.zdh.job.SnowflakeIdWorker;
 import com.zyc.zdh.pushx.PushxAiService;
 import com.zyc.zdh.service.BaseService;
 import com.zyc.zdh.service.CommandDispatchService;
-import com.zyc.zdh.service.ZdhEtlService;
 import com.zyc.zdh.util.Const;
 import com.zyc.zdh.util.JsonUtil;
 import com.zyc.zdh.util.LogUtil;

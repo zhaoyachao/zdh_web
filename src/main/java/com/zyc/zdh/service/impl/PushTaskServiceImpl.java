@@ -5,6 +5,8 @@ import com.zyc.zdh.dao.primary.PushTaskMapper;
 import com.zyc.zdh.entity.PageResult;
 import com.zyc.zdh.entity.PushTaskLog;
 import com.zyc.zdh.job.SnowflakeIdWorker;
+import com.zyc.zdh.pushx.PushxService;
+import com.zyc.zdh.pushx.entity.PushxBaseResponse;
 import com.zyc.zdh.service.BaseService;
 import com.zyc.zdh.service.PushTaskService;
 import com.zyc.zdh.service.ZdhPermissionService;
@@ -30,6 +32,8 @@ public class PushTaskServiceImpl extends BaseService implements PushTaskService 
     private PushTaskMapper pushTaskMapper;
     @Autowired
     private ZdhPermissionService zdhPermissionService;
+    @Autowired
+    private PushxService pushxService;
 
     @Override
     public List<PushTaskLog> selectByParams(UserContext ctx, String context, String product_code, String dim_group) throws Exception {
@@ -139,5 +143,15 @@ public class PushTaskServiceImpl extends BaseService implements PushTaskService 
     public void delete(UserContext ctx, String[] ids) throws Exception {
         zdhPermissionService.checkAttrPermissionByIds(ctx, pushTaskMapper, pushTaskMapper.getTable(), ids, Const.ATTR_ACTIONS_DEL);
         pushTaskMapper.deleteLogicByIds(pushTaskMapper.getTable(), ids, new Timestamp(System.currentTimeMillis()));
+    }
+
+    @Override
+    public void retryStrategy(UserContext ctx, String template_id, String acc, List<String> push_servers, Long start_time, Long end_time, String error_code, String third_code, Long request_id, Long message_id) throws Exception {
+        zdhPermissionService.checkAdminPermission(ctx, ctx.getProductCode());
+        //调用pushx重试策略接口
+        PushxBaseResponse pushxBaseResponse = pushxService.retrySend(template_id, acc, push_servers, start_time, end_time, error_code, third_code, request_id, message_id);
+        if (!pushxBaseResponse.isSuccess()) {
+            throw new RuntimeException(pushxBaseResponse.getMsg());
+        }
     }
 }

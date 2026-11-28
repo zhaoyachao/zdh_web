@@ -1,6 +1,7 @@
 package com.zyc.zdh.controller.zdhpush;
 
 import com.alibaba.csp.sentinel.annotation.SentinelResource;
+import com.google.common.collect.Lists;
 import com.zyc.zdh.controller.BaseController;
 import com.zyc.zdh.entity.PageResult;
 import com.zyc.zdh.entity.PushTaskLog;
@@ -8,12 +9,14 @@ import com.zyc.zdh.entity.RETURN_CODE;
 import com.zyc.zdh.entity.ReturnInfo;
 import com.zyc.zdh.service.PushTaskService;
 import com.zyc.zdh.util.LogUtil;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -164,4 +167,31 @@ public class PushTaskController extends BaseController {
             return ReturnInfo.build(RETURN_CODE.FAIL.getCode(), "删除失败", e.getMessage());
         }
     }
+
+        /**
+     * 推送任务基础表重试策略配置
+     * @param template_id 模板ID
+     * @param acc 账号
+     * @param push_servers 推送服务器列表
+     * @param start_time 开始时间
+     * @param end_time 结束时间
+     * @param error_code 错误码
+     * @param third_code 第三方错误码
+     * @param request_id 请求ID
+     * @param message_id 消息ID
+     * @return
+     */
+    @SentinelResource(value = "push_task_retry_strategy", blockHandler = "handleReturn")
+    @RequestMapping(value = "/push_task_retry_strategy", method = RequestMethod.POST, produces = "application/json;charset=UTF-8")
+    @ResponseBody
+    public ReturnInfo push_task_retry_strategy(String template_id, String acc, String push_servers, Long start_time, Long end_time, String error_code, String third_code, Long request_id, Long message_id) {
+        try {
+            pushTaskService.retryStrategy(userContext(), template_id, acc, StringUtils.isEmpty(push_servers)?new ArrayList<>() : Lists.newArrayList(push_servers.split(",")), start_time, end_time, error_code, third_code, request_id, message_id);
+            return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(), "重试策略配置成功", null);
+        } catch (Exception e) {
+            LogUtil.error(this.getClass(), e);
+            return ReturnInfo.build(RETURN_CODE.FAIL.getCode(), "重试策略配置失败", e.getMessage());
+        }
+    }
+    
 }

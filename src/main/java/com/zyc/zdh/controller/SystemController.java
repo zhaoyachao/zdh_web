@@ -2,13 +2,7 @@ package com.zyc.zdh.controller;
 
 import com.alibaba.csp.sentinel.annotation.SentinelResource;
 import com.zyc.zdh.annotation.White;
-import com.zyc.zdh.entity.EveryDayNotice;
-import com.zyc.zdh.entity.LoginBaseInfo;
-import com.zyc.zdh.entity.NoticeInfo;
-import com.zyc.zdh.entity.PageResult;
-import com.zyc.zdh.entity.RETURN_CODE;
-import com.zyc.zdh.entity.ReturnInfo;
-import com.zyc.zdh.entity.ZdhNginx;
+import com.zyc.zdh.entity.*;
 import com.zyc.zdh.service.SystemService;
 import com.zyc.zdh.util.ConfigUtil;
 import com.zyc.zdh.util.Const;
