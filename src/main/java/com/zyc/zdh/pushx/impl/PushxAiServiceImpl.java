@@ -63,7 +63,7 @@ public class PushxAiServiceImpl implements PushxAiService {
         params.put("collection", collection);
         params.put("system_prompt", system_prompt);
         params.put("user_id", ctx.getProductCode() + "_" + ctx.getOwner());
-        params.put("top_k", 5);
+        //params.put("top_k", 5);
 
 
         String ask = HttpUtil.builder()
