@@ -639,6 +639,11 @@ public class SystemCommandLineRunner implements CommandLineRunner {
                                 TriggerKey triggerKey = new TriggerKey(quartzJobInfo.getJob_id(), quartzJobInfo.getEtl_task_id());
                                 Trigger.TriggerState triggerState = schedulerFactoryBean.getScheduler().getTriggerState(triggerKey);
                                 if(triggerState == null || triggerState.equals(Trigger.TriggerState.NONE)){
+                                    if(quartzJobInfo.getStatus().equalsIgnoreCase(JobStatus.RUNNING.getValue())){
+                                        //自动恢复
+                                        quartzManager2.addTaskToQuartz(quartzJobInfo);
+                                        continue;
+                                    }
                                     LogUtil.info(this.getClass(), "异步检查基础quartz任务【"+quartzJobInfo.getJob_type()+"】,未启用");
                                     Object alarmUserStr = ConfigUtil.getParamUtil().getValue(ConfigUtil.getValue(ConfigUtil.ZDP_PRODUCT), Const.SYSTEM_ALARM_USER);
                                     if(alarmUserStr != null){
@@ -656,6 +661,8 @@ public class SystemCommandLineRunner implements CommandLineRunner {
                     } catch (InterruptedException e) {
                         LogUtil.error(this.getClass(), e);
                     } catch (SchedulerException e) {
+                        LogUtil.error(this.getClass(), e);
+                    } catch (Exception e) {
                         LogUtil.error(this.getClass(), e);
                     }
                 }

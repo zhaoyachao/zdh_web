@@ -41,7 +41,7 @@ public class ZdhRedisApiServiceImpl extends BaseService implements ZdhRedisApiSe
 
     @Override
     public Set<String> keys() {
-        return redisUtil.keys();
+        return redisUtil.scan("*");
     }
 
     @Override

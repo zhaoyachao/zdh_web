@@ -215,9 +215,9 @@ public class RedisConfig extends CachingConfigurerSupport {
 	 * @return RedisTemplate
 	 */
 	@Bean
-	public RedisTemplate<String, Object> redisTemplate(
+	public RedisTemplate<String, String> redisTemplate(
 			JedisConnectionFactory redisConnectionFactory) {
-		RedisTemplate<String, Object> redisTemplate = new RedisTemplate<>();
+		RedisTemplate<String, String> redisTemplate = new RedisTemplate<>();
 		redisTemplate.setConnectionFactory(redisConnectionFactory);
 		RedisSerializer<String> redisSerializer = new StringRedisSerializer();
 		redisTemplate.setKeySerializer(redisSerializer);
@@ -229,7 +229,7 @@ public class RedisConfig extends CachingConfigurerSupport {
 	}
 
 	@Bean
-	public RedisUtil redisUtil(RedisTemplate<String,Object> redisTemplate) {
+	public RedisUtil redisUtil(RedisTemplate<String,String> redisTemplate) {
 		RedisUtil redisUtil = new RedisUtil();
 		redisUtil.setRedisTemplate(redisTemplate);
 		return redisUtil;
@@ -284,7 +284,7 @@ public class RedisConfig extends CachingConfigurerSupport {
 	 * @return
 	 */
 	@Bean
-	public MyRedisCache myRedisCache(RedisCacheManager redisCacheManager,RedisTemplate<String,Object> redisTemplate){
+	public MyRedisCache myRedisCache(RedisCacheManager redisCacheManager,RedisTemplate<String,String> redisTemplate){
 		MyRedisCache myRedisCache=new MyRedisCache();
 		//自定义属性配置缓存名称
 		myRedisCache.setName(Const.JAVA_REDISCACHE);

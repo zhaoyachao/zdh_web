@@ -15,15 +15,15 @@ public class MyRedisCache implements Cache {
 
 	private String name;
 
-	private RedisTemplate<String,Object> redisTemplate;
+	private RedisTemplate<String,String> redisTemplate;
 
 	private RedisCacheManager redisCacheManager;
 
-	public RedisTemplate<String, Object> getRedisTemplate() {
+	public RedisTemplate<String, String> getRedisTemplate() {
 		return redisTemplate;
 	}
 
-	public void setRedisTemplate(RedisTemplate<String, Object> redisTemplate) {
+	public void setRedisTemplate(RedisTemplate<String, String> redisTemplate) {
 		this.redisTemplate = redisTemplate;
 	}
 

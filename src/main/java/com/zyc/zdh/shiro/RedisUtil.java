@@ -1,37 +1,34 @@
 package com.zyc.zdh.shiro;
 
+import com.zyc.zdh.util.JsonUtil;
 import com.zyc.zdh.util.LogUtil;
-import org.springframework.dao.DataAccessException;
 import org.springframework.data.redis.connection.DataType;
-import org.springframework.data.redis.connection.RedisConnection;
 import org.springframework.data.redis.core.*;
-import org.springframework.data.redis.core.ZSetOperations.TypedTuple;
-import org.springframework.data.redis.serializer.RedisSerializer;
 
+import java.nio.charset.StandardCharsets;
 import java.util.*;
 import java.util.concurrent.TimeUnit;
 
 /**
- * @author: zhaoyachao
- * @date:2017年6月30日 上午9:26:55
- * @description:
- * @version :
- * 
+ * Redis 工具类, 底层使用 RedisTemplate<String, String>(全 String 序列化器)。
+ * <p>
+ * 存储约定:
+ * - String 值原样存储(与历史行为一致);
+ * - 非 String 对象(List/Set/Map/POJO)统一转 JSON 字符串存储;
+ * - get() 返回原始字符串/字符串集合, 调用方按写入时的约定自行反序列化(如 JsonUtil.toJavaMap)。
  */
-
 public class RedisUtil {
 
-	public RedisTemplate<String, Object> getRedisTemplate() {
+	public RedisTemplate<String, String> getRedisTemplate() {
 		return redisTemplate;
 	}
 
-	private RedisTemplate<String, Object> redisTemplate;
+	private RedisTemplate<String, String> redisTemplate;
+
+	// ==================== key / type 操作 ====================
 
 	/**
-	 * 根据key获取数据类型
-	 * 
-	 * @param key
-	 * @return
+	 * 根据key获取数据类型(string/list/set/hash/zset/none)
 	 */
 	public String type(String key) {
 		DataType type = redisTemplate.type(key);
@@ -39,29 +36,36 @@ public class RedisUtil {
 	}
 
 	/**
-	 * 根据key 和缓存库索引 获取数据类型
-	 * 
-	 * @param key
-	 * @param dbIndex
-	 * @return
+	 * 判断缓存中是否存在对应的key
 	 */
-	public String type(final String key, final int dbIndex) {
-		DataType type = redisTemplate.execute(new RedisCallback<DataType>() {
+	public boolean exists(final String key) {
+		return redisTemplate.hasKey(key);
+	}
 
-			@Override
-			public DataType doInRedis(RedisConnection connection)
-					throws DataAccessException {
-				connection.select(dbIndex);
-				return connection.type(getKeySerializable(key));
+	/**
+	 * scan 实现, 避免大库上 keys 阻塞
+	 *
+	 * @param pattern 表达式，如：abc*，找出所有以abc开始的键
+	 */
+	public Set<String> scan(String pattern) {
+		return redisTemplate.execute((RedisCallback<Set<String>>) connection -> {
+			Set<String> keysTmp = new HashSet<>();
+			try (Cursor<byte[]> cursor = connection.scan(new ScanOptions.ScanOptionsBuilder()
+					.match(pattern)
+					.count(10000).build())) {
+				while (cursor.hasNext()) {
+					keysTmp.add(new String(cursor.next(), StandardCharsets.UTF_8));
+				}
+			} catch (Exception e) {
+				LogUtil.error(this.getClass(), e.getMessage(), e);
+				throw new RuntimeException(e);
 			}
+			return keysTmp;
 		});
-		return type.code();
 	}
 
 	/**
 	 * 批量删除对应的value
-	 * 
-	 * @param keys
 	 */
 	public void remove(final String... keys) {
 		for (String key : keys) {
@@ -70,24 +74,10 @@ public class RedisUtil {
 	}
 
 	/**
-	 * 批量删除key
-	 * 
-	 * @param pattern
-	 */
-	public void removePattern(final String pattern) {
-		Set<String> keys = redisTemplate.keys(pattern);
-		if (keys.size() > 0) {
-            redisTemplate.delete(keys);
-        }
-	}
-
-	/**
 	 * 删除对应的value
-	 * 
-	 * @param key
 	 */
 	public void remove(final String key) {
-        LogUtil.debug(this.getClass(), "redis remove key: {}", key);
+		LogUtil.debug(this.getClass(), "redis remove key: {}", key);
 		if (exists(key)) {
 			redisTemplate.delete(key);
 		}
@@ -95,491 +85,224 @@ public class RedisUtil {
 
 	/**
 	 * 删除指定索引数据库中的指定键对应的value
-	 * 
-	 * @param key
-	 *            键
-	 * @param dbIndex
-	 *            缓存数据库索引
 	 */
 	public void remove(final String key, final int dbIndex) {
-		redisTemplate.execute(new RedisCallback<Boolean>() {
-
-			@Override
-			public Boolean doInRedis(RedisConnection connection)
-					throws DataAccessException {
-				connection.select(dbIndex);
-				if (connection.exists(redisTemplate.getStringSerializer()
-						.serialize(key))) {
-					connection.del(redisTemplate.getStringSerializer()
-							.serialize(key));
-				}
-				return true;
+		redisTemplate.execute((RedisCallback<Boolean>) connection -> {
+			connection.select(dbIndex);
+			byte[] keyBytes = redisTemplate.getStringSerializer().serialize(key);
+			if (connection.exists(keyBytes)) {
+				connection.del(keyBytes);
 			}
+			return true;
 		});
 	}
 
-	/**
-	 * 判断缓存中是否有对应的value
-	 * 
-	 * @param key
-	 * @return
-	 */
-	public boolean exists(final String key) {
-		return redisTemplate.hasKey(key);
-	}
+	// ==================== get 操作 ====================
 
 	/**
-	 * 获取所有的key 查询默认的缓存数据库db0
-	 * 
-	 * @return
-	 */
-	public Set<String> keys() {
-		return redisTemplate.keys("*");
-	}
-
-	public Set<String> keys(String pattern) {
-		return redisTemplate.keys(pattern);
-	}
-
-	/**
-	 * scan 实现
-	 * @param pattern       表达式，如：abc*，找出所有以abc开始的键
-	 */
-	public Set<String> scan(String pattern){
-
-		return redisTemplate.execute((RedisCallback<Set<String>>) connection -> {
-			Set<String> keysTmp = new HashSet<>();
-			try (Cursor<byte[]> cursor = connection.scan(new ScanOptions.ScanOptionsBuilder()
-					.match(pattern)
-					.count(10000).build())) {
-
-				while (cursor.hasNext()) {
-					keysTmp.add(new String(cursor.next(), "Utf-8"));
-				}
-			} catch (Exception e) {
-                LogUtil.error(this.getClass(), e.getMessage(), e);
-				throw new RuntimeException(e);
-			}
-			return keysTmp;
-		});
-	}
-
-	/**
-	 * 根据缓存数据库索引,获取所有的key
-	 * 
-	 * @param dbIndex
-	 * @return
-	 */
-	public Set<String> keys(final int dbIndex) {
-		return redisTemplate.execute(new RedisCallback<Set<String>>() {
-			@Override
-			public Set<String> doInRedis(RedisConnection connection)
-					throws DataAccessException {
-				connection.select(dbIndex);
-				Set<byte[]> keys = connection.keys(redisTemplate
-						.getStringSerializer().serialize("*"));
-				Set<String> keySet = new HashSet<>();
-				for (byte[] b : keys) {
-					keySet.add(Arrays.toString(b));
-				}
-				return keySet;
-			}
-		});
-
-	}
-
-	public Object getBoundValueOps(final String key) {
-		return redisTemplate.boundValueOps(key).get(0,-1);
-	}
-	/**
-	 * 读取缓存
-	 * 
-	 * @param key
-	 * @return
+	 * 读取缓存, 根据key的实际数据结构自动选择读取方式。
+	 * 返回值均为字符串或字符串集合, 复杂对象读取后由调用方反序列化。
 	 */
 	public Object get(final String key) {
 		Object result = null;
 		String type = type(key);
 		switch (type) {
 		case "string":
-			ValueOperations<String, Object> operations = redisTemplate
-					.opsForValue();
-			result = operations.get(key);
+			result = redisTemplate.opsForValue().get(key);
 			break;
 		case "list":
-			ListOperations<String, Object> opsForList = redisTemplate
-					.opsForList();
-			long end = opsForList.size(key);
-			result = opsForList.range(key, 0, end);
+			result = redisTemplate.opsForList().range(key, 0, -1);
 			break;
 		case "set":
-			SetOperations<String, Object> opsForSet = redisTemplate.opsForSet();
-			result = opsForSet.members(key);
+			result = redisTemplate.opsForSet().members(key);
 			break;
 		case "hash":
-			HashOperations<String, Object, Object> opsForHash = redisTemplate
-					.opsForHash();
-			result = opsForHash.entries(key);
+			result = redisTemplate.opsForHash().entries(key);
 			break;
 		default:
-			ValueOperations<String, Object> operations1 = redisTemplate
-					.opsForValue();
-			result = operations1.get(key);
+			result = redisTemplate.opsForValue().get(key);
 			break;
 		}
-        LogUtil.debug(this.getClass(), "redis get key: {}, value: {}", key, result);
+		LogUtil.debug(this.getClass(), "redis get key: {}, value: {}", key, result);
 		return result;
 	}
 
 	/**
 	 * 根据key 获取缓存,增加默认值实现
-	 * @param key
-	 * @param default_value
-	 * @return
 	 */
 	public Object get(final String key, final String default_value) {
 		Object value = get(key);
-		if(value==null){
+		if (value == null) {
 			return default_value;
 		}
 		return value;
 	}
-	/**
-	 * 根据key获取集合类型 因myRedis~keys
-	 * 的集合是redis自己插入的没有使用序列化，所以不能直接使用redisTemplate.opsForZSet()
-	 * 
-	 * @param key
-	 * @return
-	 */
-	public Set<String> getZset(final String key) {
-		Set<byte[]> setb = redisTemplate
-				.execute(new RedisCallback<Set<byte[]>>() {
-
-					@Override
-					public Set<byte[]> doInRedis(RedisConnection connection)
-							throws DataAccessException {
-						return connection
-								.zRange(getKeySerializable(key), 0, -1);
-					}
-				});
-		Set<String> sets = new HashSet<String>();
-		for (byte[] b : setb) {
-			sets.add(new String(b));
-		}
-		return sets;
-
-	}
 
 	/**
 	 * 指定数据库读取缓存
-	 * 
-	 * @param key
-	 *            键
-	 * @param dbIndex
-	 *            读取数据库索引
-	 * @return
 	 */
 	public Object get(final String key, final int dbIndex) {
-		String v1 = redisTemplate.execute(new RedisCallback<String>() {
-			@Override
-			public String doInRedis(RedisConnection connection)
-					throws DataAccessException {
-				connection.select(dbIndex);
-				byte[] value = connection.get(redisTemplate
-						.getStringSerializer().serialize(key));
-				String v = redisTemplate.getStringSerializer().deserialize(
-						value);
-				return v;
-			}
-
+		return redisTemplate.execute((RedisCallback<String>) connection -> {
+			connection.select(dbIndex);
+			byte[] value = connection.get(redisTemplate
+					.getStringSerializer().serialize(key));
+			return redisTemplate.getStringSerializer().deserialize(value);
 		});
-
-		return v1;
 	}
 
 	/**
-	 * 写入缓存
-	 * 
-	 * @param key
-	 *            键
-	 * @param value
-	 *            值
-	 * @return
+	 * 根据key获取zset集合 因myRedis~keys
+	 * 的集合是redis自己插入的没有使用序列化，所以不能直接使用redisTemplate.opsForZSet()
+	 */
+	public Set<String> getZset(final String key) {
+		Set<byte[]> setb = redisTemplate
+				.execute((RedisCallback<Set<byte[]>>) connection ->
+						connection.zRange(getKeySerializable(key), 0, -1));
+		Set<String> sets = new HashSet<>();
+		for (byte[] b : setb) {
+			sets.add(new String(b, StandardCharsets.UTF_8));
+		}
+		return sets;
+	}
+
+	public Object getBoundValueOps(final String key) {
+		return redisTemplate.boundValueOps(key).get(0, -1);
+	}
+
+	// ==================== set 操作 ====================
+
+	/**
+	 * 写入缓存。
+	 * String 原样存储; List/Set 逐元素写入; Map 逐项写入hash; 其他对象转JSON。
 	 */
 	public boolean set(final String key, Object value) {
-        LogUtil.debug(this.getClass(), "redis set key: {}, value: {}", key, value);
-		boolean result = false;
-		try {
-			if (value instanceof List) {
-				ListOperations<String, Object> opsForList = redisTemplate
-						.opsForList();
-				for (Object o : (List) value) {
-					opsForList.leftPush(key, value);
-				}
-				result = true;
-			} else if (value instanceof Set) {
-				SetOperations<String, Object> opsForSet = redisTemplate
-						.opsForSet();
-				Iterator iterator = ((Set) value).iterator();
-				while (iterator.hasNext()) {
-					opsForSet.add(key, iterator.next());
-				}
-				result = true;
-			} else if (value instanceof Map) {
-				HashOperations<String, Object, Object> opsForHash = redisTemplate
-						.opsForHash();
-				opsForHash.putAll(key,
-						(Map<? extends Object, ? extends Object>) value);
-				result = true;
-			} else {
-				ValueOperations<String, Object> operations = redisTemplate
-						.opsForValue();
-				operations.set(key, value);
-				result = true;
-			}
-		} catch (Exception e) {
-            LogUtil.error(this.getClass(), e);
-		}
-		return result;
+		LogUtil.debug(this.getClass(), "redis set key: {}, value: {}", key, value);
+		return doSet(key, value, null, null);
 	}
 
 	/**
-	 * 写入缓存
-	 * 
-	 * @param key
-	 *            键
-	 * @param value
-	 *            值
-	 * @param dbIndex
-	 *            写入数据库索引
-	 * @return
-	 */
-	public boolean set(final String key, final Object value, final int dbIndex) {
-		boolean result = redisTemplate.execute(new RedisCallback<Boolean>() {
-
-			@Override
-			public Boolean doInRedis(RedisConnection connection)
-					throws DataAccessException {
-
-				connection.select(dbIndex);
-				connection.set(getKeySerializable(key),
-						getValueSerializable(value));
-				return true;
-			}
-		});
-
-		return result;
-	}
-
-	/**
-	 * 写入缓存
-	 * 
-	 * @param key
-	 *            键
-	 * @param value
-	 *            值
-	 * @param expireTime
-	 *            过期时间,默认我们以天为单位
-	 * @return
+	 * 写入缓存, 以天为单位设置过期时间
 	 */
 	public boolean set(final String key, Object value, Long expireTime) {
-        LogUtil.debug(this.getClass(), "redis set key: {}, value: {}, expire: {}", key, value, expireTime);
-		boolean result = false;
-		try {
-			if (value instanceof List) {
-				ListOperations<String, Object> opsForList = redisTemplate
-						.opsForList();
-				opsForList.leftPush(key, value);
-				result = true;
-			} else if (value instanceof Set) {
-				ZSetOperations<String, Object> opsForZSet = redisTemplate
-						.opsForZSet();
-				opsForZSet.add(key, (Set<TypedTuple<Object>>) value);
-				result = true;
-			} else if (value instanceof Map) {
-				HashOperations<String, Object, Object> opsForHash = redisTemplate
-						.opsForHash();
-				opsForHash.putAll(key,
-						(Map<? extends Object, ? extends Object>) value);
-				result = true;
-			} else {
-				ValueOperations<String, Object> operations = redisTemplate
-						.opsForValue();
-				operations.set(key, value, expireTime, TimeUnit.DAYS);
-				result = true;
-			}
-			redisTemplate.expire(key, expireTime, TimeUnit.DAYS);
-			result = true;
-		} catch (Exception e) {
-            LogUtil.error(this.getClass(), e);
-		}
-		return result;
+		LogUtil.debug(this.getClass(), "redis set key: {}, value: {}, expire: {}", key, value, expireTime);
+		return doSet(key, value, expireTime, TimeUnit.DAYS);
 	}
 
 	/**
 	 * 写入缓存
-	 * 
-	 * @param key
-	 *            键
-	 * @param value
-	 *            值
-	 * @param dbIndex
-	 *            写入库索引
-	 * @param expireTime
-	 *            过期时间,默认我们以天为单位
-	 * @return
-	 */
-	public boolean set(final String key, final Object value, final int dbIndex,
-			final Long expireTime) {
-		boolean result = redisTemplate.execute(new RedisCallback<Boolean>() {
-
-			@Override
-			public Boolean doInRedis(RedisConnection connection)
-					throws DataAccessException {
-
-				connection.select(dbIndex);
-				connection.set(getKeySerializable(key),
-						getValueSerializable(value));
-				connection.expire(redisTemplate.getStringSerializer()
-						.serialize(key), TimeoutUtils.toSeconds(expireTime,
-						TimeUnit.DAYS));
-				return true;
-			}
-		});
-
-		return result;
-	}
-
-	/**
-	 * 写入缓存
-	 * 
-	 * @param key
-	 *            键
-	 * @param value
-	 *            值
-	 * @param expireTime
-	 *            过期时间
-	 * @param time
-	 *            过期时间单位
-	 * @return
+	 *
+	 * @param time 过期时间单位, null 时按天处理
 	 */
 	public boolean set(final String key, Object value, Long expireTime,
 			TimeUnit time) {
-        LogUtil.debug(this.getClass(), "redis set key: {}, value: {}, expire: {}, unit: {}", key, value, expireTime, time);
-		boolean result = false;
+		LogUtil.debug(this.getClass(), "redis set key: {}, value: {}, expire: {}, unit: {}", key, value, expireTime, time);
 		if (time == null) {
 			return set(key, value, expireTime);
 		}
+		return doSet(key, value, expireTime, time);
+	}
+
+	/**
+	 * 写入缓存的统一实现: 先按数据结构写入值, 再统一设置过期时间
+	 */
+	private boolean doSet(final String key, Object value, Long expireTime, TimeUnit time) {
+		boolean result = false;
 		try {
 			if (value instanceof List) {
-				ListOperations<String, Object> opsForList = redisTemplate
-						.opsForList();
-				opsForList.leftPush(key, value);
-				result = true;
+				ListOperations<String, String> opsForList = redisTemplate.opsForList();
+				for (Object o : (List<?>) value) {
+					opsForList.leftPush(key, toJsonString(o));
+				}
 			} else if (value instanceof Set) {
-				ZSetOperations<String, Object> opsForZSet = redisTemplate
-						.opsForZSet();
-				opsForZSet.add(key, (Set<TypedTuple<Object>>) value);
-				result = true;
+				SetOperations<String, String> opsForSet = redisTemplate.opsForSet();
+				for (Object o : (Set<?>) value) {
+					opsForSet.add(key, toJsonString(o));
+				}
 			} else if (value instanceof Map) {
-				HashOperations<String, Object, Object> opsForHash = redisTemplate
-						.opsForHash();
-				opsForHash.putAll(key,
-						(Map<? extends Object, ? extends Object>) value);
-				result = true;
+				HashOperations<String, String, String> opsForHash = redisTemplate.opsForHash();
+				Map<String, String> map = new HashMap<>();
+				for (Map.Entry<?, ?> entry : ((Map<?, ?>) value).entrySet()) {
+					map.put(String.valueOf(entry.getKey()), toJsonString(entry.getValue()));
+				}
+				opsForHash.putAll(key, map);
 			} else {
-				ValueOperations<String, Object> operations = redisTemplate
-						.opsForValue();
-				operations.set(key, value, expireTime, time);
-				result = true;
+				redisTemplate.opsForValue().set(key, toJsonString(value));
 			}
-			redisTemplate.expire(key, expireTime, time);
+			if (expireTime != null) {
+				redisTemplate.expire(key, expireTime, time == null ? TimeUnit.DAYS : time);
+			}
 			result = true;
 		} catch (Exception e) {
-            LogUtil.error(this.getClass(), e);
+			LogUtil.error(this.getClass(), e);
 		}
 		return result;
 	}
 
 	/**
-	 * 写入缓存
-	 * 
-	 * @param key
-	 *            键
-	 * @param value
-	 *            值
-	 * @param dbIndex
-	 *            写入库的索引
-	 * @param expireTime
-	 *            过期时间
-	 * @param time
-	 *            过期单位
-	 * @return
+	 * 写入指定数据库
+	 */
+	public boolean set(final String key, final Object value, final int dbIndex) {
+		return set(key, value, dbIndex, null, null);
+	}
+
+	/**
+	 * 写入指定数据库, 以天为单位设置过期时间
+	 */
+	public boolean set(final String key, final Object value, final int dbIndex,
+			final Long expireTime) {
+		return set(key, value, dbIndex, expireTime, TimeUnit.DAYS);
+	}
+
+	/**
+	 * 写入指定数据库
+	 *
+	 * @param time 过期时间单位, null 时按天处理
 	 */
 	public boolean set(final String key, final Object value, final int dbIndex,
 			final Long expireTime, final TimeUnit time) {
-		if (time == null) {
-			return set(key, value, dbIndex, expireTime);
-		}
-		boolean result = redisTemplate.execute(new RedisCallback<Boolean>() {
-
-			@Override
-			public Boolean doInRedis(RedisConnection connection)
-					throws DataAccessException {
-
-				connection.select(dbIndex);
-				connection.set(getKeySerializable(key),
-						getValueSerializable(value));
+		return redisTemplate.execute((RedisCallback<Boolean>) connection -> {
+			TimeUnit unit = time == null ? TimeUnit.DAYS : time;
+			connection.select(dbIndex);
+			connection.set(getKeySerializable(key),
+					getValueSerializable(value));
+			if (expireTime != null) {
 				connection.expire(redisTemplate.getStringSerializer()
-						.serialize(key), TimeoutUtils.toSeconds(expireTime,
-						time));
-				return true;
-
+								.serialize(key),
+						TimeoutUtils.toSeconds(expireTime, unit));
 			}
+			return true;
 		});
-		return result;
 	}
 
-	public Long increment(String key,Long value){
-		ValueOperations<String, Object> operations = redisTemplate
-				.opsForValue();
-		Long result = operations.increment(key,value);
+	// ==================== 其他操作 ====================
+
+	/**
+	 * 自增并设置60秒过期(保持历史行为)
+	 */
+	public Long increment(String key, Long value) {
+		Long result = redisTemplate.opsForValue().increment(key, value);
 		redisTemplate.expire(key, 60, TimeUnit.SECONDS);
 		return result;
 	}
 
-	public void setRedisTemplate(RedisTemplate<String, Object> redisTemplate) {
+	public void setRedisTemplate(RedisTemplate<String, String> redisTemplate) {
 		this.redisTemplate = redisTemplate;
 	}
 
+	// ==================== 内部工具 ====================
+
 	private byte[] getKeySerializable(String key) {
-		@SuppressWarnings("unchecked")
-		RedisSerializer<String> keySerializer = (RedisSerializer<String>) redisTemplate
-				.getKeySerializer();
-		return keySerializer.serialize(key);
+		return redisTemplate.getStringSerializer().serialize(key);
 	}
 
 	private byte[] getValueSerializable(Object value) {
-		@SuppressWarnings("unchecked")
-		RedisSerializer<Object> valueSerializer = (RedisSerializer<Object>) redisTemplate
-				.getValueSerializer();
-		return valueSerializer.serialize(value);
+		return redisTemplate.getStringSerializer().serialize(toJsonString(value));
 	}
 
 	/**
-	 * 使用redisTemplate.execute()示例
+	 * String 原样返回(保持与纯字符串存储行为一致), 其他类型转 JSON 字符串
 	 */
-	public void execute() {
-		String v1 = redisTemplate.execute(new RedisCallback<String>() {
-			@Override
-			public String doInRedis(RedisConnection connection)
-					throws DataAccessException {
-				byte[] value = connection.get(getKeySerializable(""));
-				String v = redisTemplate.getStringSerializer().deserialize(
-						value);
-				return v;
-			}
-
-		});
+	private String toJsonString(Object o) {
+		return (o instanceof String) ? (String) o : JsonUtil.formatJsonString(o);
 	}
 }
