@@ -236,7 +236,7 @@ public class ZdhDispatchServiceImpl extends BaseService implements ZdhDispatchSe
     public void deleteQuartz(UserContext ctx, QuartzJobInfo quartzJobInfo) throws Exception {
         QuartzJobInfo qji = quartzJobMapper.selectByPrimaryKey(quartzJobInfo);
         zdhPermissionService.checkAttrPermissionByProductAndDimGroup(ctx, qji.getProduct_code(), qji.getDim_group(), Const.ATTR_ACTIONS_EDIT);
-        quartzManager2.deleteTask(qji, "remove");
+        quartzManager2.deleteTask(qji, JobStatus.REMOVE.getValue());
     }
 
     @Override
@@ -289,10 +289,10 @@ public class ZdhDispatchServiceImpl extends BaseService implements ZdhDispatchSe
                 TriggerKey triggerKey = new TriggerKey(quartzJobInfo.getJob_id(), quartzJobInfo.getEtl_task_id());
                 Trigger.TriggerState triggerState = schedulerFactoryBean.getScheduler().getTriggerState(triggerKey);
                 if(triggerState == null || triggerState.equals(Trigger.TriggerState.NONE)){
-                    quartzJobInfo.setStatus("remove");
+                    quartzJobInfo.setStatus(JobStatus.REMOVE.getValue());
                 }
                 if(triggerState.equals(Trigger.TriggerState.PAUSED)){
-                    quartzJobInfo.setStatus("pause");
+                    quartzJobInfo.setStatus(JobStatus.PAUSE.getValue());
                 }
             }
         }
@@ -355,7 +355,7 @@ public class ZdhDispatchServiceImpl extends BaseService implements ZdhDispatchSe
         quartzJobMapper.deleteBySql(sql);
         quartzJobMapper.deleteBySql(sql2);
         quartzJobMapper.deleteBySql(sql3);
-        quartzManager2.deleteTask(qji, "remove");
+        quartzManager2.deleteTask(qji, JobStatus.REMOVE.getValue());
         if(!StringUtils.isEmpty(is_delete) && is_delete.equalsIgnoreCase(Const.TRUR)){
             quartzJobMapper.deleteByPrimaryKey(id);
         }

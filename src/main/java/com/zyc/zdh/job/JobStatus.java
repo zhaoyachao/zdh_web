@@ -16,7 +16,8 @@ public enum JobStatus {
     FINISH("finish","完成数据采集"),
     SUB_TASK_DISPATCH("sub_task_dispatch","子任务调度中"),
     SKIP("skip","跳过"),
-    PAUSE("pause","暂停");//暂停仅适用调度发现模块
+    PAUSE("pause","暂停"),//暂停仅适用调度发现模块
+    REMOVE("remove", "停用");//停用和暂停区别,不可点击暂停恢复
 
     private String value;
     private String desc;
