@@ -57,7 +57,9 @@ public class BeaconFireServiceImpl extends BaseService implements BeaconFireServ
 
         Example.Criteria criteria2 = example.createCriteria();
         if (!StringUtils.isEmpty(context)) {
-            criteria2.orLike("context", getLikeCondition(context));
+            criteria2.orLike("beacon_fire_context", getLikeCondition(context));
+            criteria2.orLike("sql_script", getLikeCondition(context));
+            criteria2.orLike("groovy_script", getLikeCondition(context));
             example.and(criteria2);
         }
         example.setOrderByClause("id desc");

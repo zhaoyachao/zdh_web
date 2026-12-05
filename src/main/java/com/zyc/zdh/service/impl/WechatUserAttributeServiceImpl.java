@@ -43,7 +43,8 @@ public class WechatUserAttributeServiceImpl extends BaseService implements Wecha
 
         Example.Criteria criteria2=example.createCriteria();
         if(!StringUtils.isEmpty(context)){
-            criteria2.orLike("context", getLikeCondition(context));
+            criteria2.orLike("attribute_type", getLikeCondition(context));
+            criteria2.orLike("attribute_value", getLikeCondition(context));
             example.and(criteria2);
         }
         example.setOrderByClause("id desc");

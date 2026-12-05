@@ -53,7 +53,8 @@ public class PermissionDimensionServiceImpl extends BaseService implements Permi
         criteria.andEqualTo("product_code", product_code);
         Example.Criteria criteria2=example.createCriteria();
         if(!StringUtils.isEmpty(context)){
-            criteria2.orLike("context", getLikeCondition(context));
+            criteria2.orLike("dim_code", getLikeCondition(context));
+            criteria2.orLike("dim_name", getLikeCondition(context));
             example.and(criteria2);
         }
 

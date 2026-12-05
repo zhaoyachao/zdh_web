@@ -45,7 +45,10 @@ public class PushSceneExecLogServiceImpl extends BaseService implements PushScen
 
         Example.Criteria criteria2 = example.createCriteria();
         if (!StringUtils.isEmpty(context)) {
-            criteria2.orLike("context", getLikeCondition(context));
+            criteria2.orLike("scene_code", getLikeCondition(context));
+            criteria2.orLike("scene_name", getLikeCondition(context));
+            criteria2.orLike("scene_config", getLikeCondition(context));
+            criteria2.orLike("description", getLikeCondition(context));
             example.and(criteria2);
         }
         example.setOrderByClause("id desc");
@@ -70,7 +73,10 @@ public class PushSceneExecLogServiceImpl extends BaseService implements PushScen
 
         Example.Criteria criteria2 = example.createCriteria();
         if (!StringUtils.isEmpty(context)) {
-            criteria2.orLike("context", getLikeCondition(context));
+            criteria2.orLike("scene_code", getLikeCondition(context));
+            criteria2.orLike("scene_name", getLikeCondition(context));
+            criteria2.orLike("scene_config", getLikeCondition(context));
+            criteria2.orLike("description", getLikeCondition(context));
             example.and(criteria2);
         }
         example.setOrderByClause("id desc");

@@ -48,7 +48,10 @@ public class FunctionServiceImpl extends BaseService implements FunctionService 
 
         Example.Criteria criteria2=example.createCriteria();
         if(!StringUtils.isEmpty(context)){
-            criteria2.orLike("context", getLikeCondition(context));
+            criteria2.orLike("function_name", getLikeCondition(context));
+            criteria2.orLike("function_code", getLikeCondition(context));
+            criteria2.orLike("function_context", getLikeCondition(context));
+            criteria2.orLike("function_script", getLikeCondition(context));
             example.and(criteria2);
         }
         example.setOrderByClause("id desc");
@@ -72,7 +75,10 @@ public class FunctionServiceImpl extends BaseService implements FunctionService 
 
         Example.Criteria criteria2=example.createCriteria();
         if(!StringUtils.isEmpty(context)){
-            criteria2.orLike("context", getLikeCondition(context));
+            criteria2.orLike("function_name", getLikeCondition(context));
+            criteria2.orLike("function_code", getLikeCondition(context));
+            criteria2.orLike("function_context", getLikeCondition(context));
+            criteria2.orLike("function_script", getLikeCondition(context));
             example.and(criteria2);
         }
         example.setOrderByClause("id desc");

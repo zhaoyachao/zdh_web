@@ -32,7 +32,8 @@ public class HelpDocumentServiceImpl extends BaseService implements HelpDocument
         criteria.andEqualTo("is_delete", Const.NOT_DELETE);
         Example.Criteria criteria2 = example.createCriteria();
         if (!StringUtils.isEmpty(context)) {
-            criteria2.orLike("context", getLikeCondition(context));
+            criteria2.orLike("doc_context", getLikeCondition(context));
+            criteria2.orLike("title", getLikeCondition(context));
             example.and(criteria2);
         }
 

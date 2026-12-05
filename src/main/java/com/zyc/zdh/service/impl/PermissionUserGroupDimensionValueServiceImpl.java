@@ -61,7 +61,8 @@ public class PermissionUserGroupDimensionValueServiceImpl extends BaseService im
         criteria.andEqualTo("dim_code", dim_code);
         Example.Criteria criteria2=example.createCriteria();
         if(!StringUtils.isEmpty(context)){
-            criteria2.orLike("context", getLikeCondition(context));
+            criteria2.orLike("dim_value_code", getLikeCondition(context));
+            criteria2.orLike("ext", getLikeCondition(context));
             example.and(criteria2);
         }
 

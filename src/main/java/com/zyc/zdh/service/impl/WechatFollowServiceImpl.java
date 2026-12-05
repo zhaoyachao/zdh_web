@@ -54,7 +54,8 @@ public class WechatFollowServiceImpl extends BaseService implements WechatFollow
 
         Example.Criteria criteria2=example.createCriteria();
         if(!StringUtils.isEmpty(context)){
-            criteria2.orLike("context", getLikeCondition(context));
+            criteria2.orLike("wechat_channel", getLikeCondition(context));
+            criteria2.orLike("remark", getLikeCondition(context));
             example.and(criteria2);
         }
         example.setOrderByClause("id desc");
@@ -77,7 +78,8 @@ public class WechatFollowServiceImpl extends BaseService implements WechatFollow
 
         Example.Criteria criteria2=example.createCriteria();
         if(!StringUtils.isEmpty(context)){
-            criteria2.orLike("context", getLikeCondition(context));
+            criteria2.orLike("wechat_channel", getLikeCondition(context));
+            criteria2.orLike("remark", getLikeCondition(context));
             example.and(criteria2);
         }
         example.setOrderByClause("id desc");

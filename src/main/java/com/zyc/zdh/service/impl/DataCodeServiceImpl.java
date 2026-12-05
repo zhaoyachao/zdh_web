@@ -46,7 +46,9 @@ public class DataCodeServiceImpl extends BaseService implements DataCodeService 
         }
         Example.Criteria criteria2=example.createCriteria();
         if(!StringUtils.isEmpty(context)){
-            criteria2.orLike("context", getLikeCondition(context));
+            criteria2.orLike("code_desc", getLikeCondition(context));
+            criteria2.orLike("code_name", getLikeCondition(context));
+            criteria2.orLike("code", getLikeCondition(context));
             example.and(criteria2);
         }
         example.setOrderByClause("id desc");

@@ -55,7 +55,7 @@ public class CustomerManagerServiceImpl extends BaseService implements CustomerM
 
         Example.Criteria criteria2=example.createCriteria();
         if(!StringUtils.isEmpty(context)){
-            criteria2.orLike("context", getLikeCondition(context));
+            criteria2.orLike("config", getLikeCondition(context));
             example.and(criteria2);
         }
 
@@ -82,7 +82,7 @@ public class CustomerManagerServiceImpl extends BaseService implements CustomerM
 
         Example.Criteria criteria2=example.createCriteria();
         if(!StringUtils.isEmpty(context)){
-            criteria2.orLike("context", getLikeCondition(context));
+            criteria2.orLike("config", getLikeCondition(context));
             example.and(criteria2);
         }
         example.setOrderByClause("id desc");

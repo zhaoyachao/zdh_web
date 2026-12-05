@@ -58,7 +58,8 @@ public class WechatUserTagServiceImpl extends BaseService implements WechatUserT
 
         Example.Criteria criteria2=example.createCriteria();
         if(!StringUtils.isEmpty(context)){
-            criteria2.orLike("context", getLikeCondition(context));
+            criteria2.orLike("wechat_channel", getLikeCondition(context));
+            criteria2.orLike("tag_id", getLikeCondition(context));
             example.and(criteria2);
         }
         example.setOrderByClause("id desc");
@@ -83,7 +84,8 @@ public class WechatUserTagServiceImpl extends BaseService implements WechatUserT
 
         Example.Criteria criteria2=example.createCriteria();
         if(!StringUtils.isEmpty(context)){
-            criteria2.orLike("context", getLikeCondition(context));
+            criteria2.orLike("wechat_channel", getLikeCondition(context));
+            criteria2.orLike("tag_id", getLikeCondition(context));
             example.and(criteria2);
         }
         example.setOrderByClause("id desc");

@@ -91,7 +91,8 @@ public class EtlTaskKettleServiceImpl extends BaseService implements EtlTaskKett
 
         Example.Criteria criteria2 = example.createCriteria();
         if (!StringUtils.isEmpty(context)) {
-            criteria2.orLike("context", getLikeCondition(context));
+            criteria2.orLike("etl_context", getLikeCondition(context));
+            criteria2.orLike("kettle_repository_path", getLikeCondition(context));
             example.and(criteria2);
         }
         example.setOrderByClause("id desc");

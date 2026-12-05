@@ -76,7 +76,9 @@ public class PushChannelPoolServiceImpl extends BaseService implements PushChann
 
         Example.Criteria criteria2=example.createCriteria();
         if(!StringUtils.isEmpty(context)){
-            criteria2.orLike("context", getLikeCondition(context));
+            criteria2.orLike("pool_name", getLikeCondition(context));
+            criteria2.orLike("pool_code", getLikeCondition(context));
+            criteria2.orLike("pool_config", getLikeCondition(context));
             example.and(criteria2);
         }
         example.setOrderByClause("id desc");
