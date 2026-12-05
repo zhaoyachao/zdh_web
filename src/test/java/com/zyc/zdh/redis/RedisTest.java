@@ -3,6 +3,7 @@ package com.zyc.zdh.redis;
 import com.zyc.zdh.ProfilesResolver;
 import com.zyc.zdh.ZdhApplication;
 import com.zyc.zdh.shiro.RedisUtil;
+import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -45,9 +46,10 @@ public class RedisTest {
 		System.out.println(((Map) redisUtil.get("map1")).size());
 	}
 
-	// @TestA
+	@Test
 	public void redisTest() {
 		redisUtil.set("abc", "zyc");
+		redisUtil.set("abc1", 123);
 		redisUtil.set("twodb", "twodb", 1);
 		System.out.println(redisUtil.get("abc"));
 		System.out.println(redisUtil.get("www.boco.com", 1));

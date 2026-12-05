@@ -185,13 +185,13 @@ public class RedisUtil {
 	 */
 	public boolean set(final String key, Object value, Long expireTime) {
 		LogUtil.debug(this.getClass(), "redis set key: {}, value: {}, expire: {}", key, value, expireTime);
-		return doSet(key, value, expireTime, TimeUnit.DAYS);
+		return doSet(key, value, expireTime, TimeUnit.SECONDS);
 	}
 
 	/**
 	 * 写入缓存
 	 *
-	 * @param time 过期时间单位, null 时按天处理
+	 * @param time 过期时间单位, null 时按秒处理
 	 */
 	public boolean set(final String key, Object value, Long expireTime,
 			TimeUnit time) {
@@ -229,7 +229,7 @@ public class RedisUtil {
 				redisTemplate.opsForValue().set(key, toJsonString(value));
 			}
 			if (expireTime != null) {
-				redisTemplate.expire(key, expireTime, time == null ? TimeUnit.DAYS : time);
+				redisTemplate.expire(key, expireTime, time == null ? TimeUnit.SECONDS : time);
 			}
 			result = true;
 		} catch (Exception e) {
@@ -246,11 +246,11 @@ public class RedisUtil {
 	}
 
 	/**
-	 * 写入指定数据库, 以天为单位设置过期时间
+	 * 写入指定数据库, 以秒为单位设置过期时间
 	 */
 	public boolean set(final String key, final Object value, final int dbIndex,
 			final Long expireTime) {
-		return set(key, value, dbIndex, expireTime, TimeUnit.DAYS);
+		return set(key, value, dbIndex, expireTime, TimeUnit.SECONDS);
 	}
 
 	/**
@@ -261,7 +261,7 @@ public class RedisUtil {
 	public boolean set(final String key, final Object value, final int dbIndex,
 			final Long expireTime, final TimeUnit time) {
 		return redisTemplate.execute((RedisCallback<Boolean>) connection -> {
-			TimeUnit unit = time == null ? TimeUnit.DAYS : time;
+			TimeUnit unit = time == null ? TimeUnit.SECONDS : time;
 			connection.select(dbIndex);
 			connection.set(getKeySerializable(key),
 					getValueSerializable(value));
