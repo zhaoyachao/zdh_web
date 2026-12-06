@@ -5272,6 +5272,25 @@
     KEY `idx_conv` (`conv_id`,`is_delete`,`create_time`)
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='云控制台对话消息';
 
+    CREATE TABLE `prompt_template_info` (
+    `id` varchar(64) NOT NULL COMMENT '主键ID',
+    `prompt_code` varchar(128) NOT NULL COMMENT '提示词编码,全局唯一,如SLOT_EXTRACT',
+    `prompt_name` varchar(256) DEFAULT NULL COMMENT '提示词名称',
+    `content` mediumtext COMMENT '提示词内容',
+    `system_constraint` text COMMENT '系统提示词约束,拼接在提示词内容之后',
+    `scene` varchar(64) DEFAULT NULL COMMENT '使用场景(intent_route/slot_extract/sub_prompt/common)',
+    `status` varchar(2) DEFAULT '1' COMMENT '状态(1:启用,0:停用)',
+    `version` int DEFAULT '1' COMMENT '版本号',
+    `update_context` varchar(512) DEFAULT NULL COMMENT '更新说明',
+    `owner` varchar(128) DEFAULT NULL COMMENT '创建人',
+    `product_code` varchar(64) DEFAULT NULL COMMENT '产品code',
+    `is_delete` varchar(2) DEFAULT '0' COMMENT '是否删除(0:否,1:是)',
+    `create_time` datetime(3) DEFAULT NULL COMMENT '创建时间',
+    `update_time` datetime(3) DEFAULT NULL COMMENT '更新时间',
+    PRIMARY KEY (`id`),
+    KEY `idx_owner` (`product_code`,`prompt_code`)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='提示词模板';
+
     INSERT INTO resource_tree_info
     (id, parent, `text`, `level`, owner, icon, resource_desc, `order`, is_enable, create_time, update_time, url, resource_type, notice_title, event_code, product_code, qps)
     VALUES(1579062718743187456, '1444502365553037312', '提示词列表页面', '3', 'zyc', 'fa fa-coffee', '', '', '1', '2026-12-06 09:11:30', '2026-12-06 09:11:30', 'prompt_index', '3', '', '', 'zdh', '');

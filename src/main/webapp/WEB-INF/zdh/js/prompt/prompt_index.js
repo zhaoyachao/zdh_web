@@ -26,24 +26,6 @@
           });
       });
 
-      //标签管理入口
-      $('#tag_manage').click(function () {
-          parent.layer.open({
-              type: 2,
-              title: '标签管理',
-              shadeClose: false,
-              resize: true,
-              fixed: false,
-              maxmin: true,
-              shade: 0.1,
-              area : ['60%', '70%'],
-              content: server_context+"/prompt_tag_index", //iframe的url
-              end : function () {
-                  refreshTable();
-              }
-          });
-      });
-
       $('#remove').click(function () {
 
         var rows = $("#exampleTableEvents").bootstrapTable('getSelections');// 获得要删除的数据
