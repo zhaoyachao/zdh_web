@@ -158,6 +158,8 @@
                                     <input id="check_feishu" name="check_feishu"  type="checkbox"><i></i> 飞书</label>
                                 <label class="no-padding">
                                     <input id="check_webhook" name="check_webhook"  type="checkbox"><i></i> webhook</label>
+                                <label class="no-padding">
+                                    <input id="check_qqrobot" name="check_qqrobot"  type="checkbox"><i></i> QQ机器人</label>
                             </div>
                         </div>
 
@@ -1304,6 +1306,7 @@
                                                             <option value="bark">Bark</option>
                                                             <option value="wxpusher">WxPusher</option>
                                                             <option value="welink">WeLink</option>
+                                                            <option value="ntfy">ntfy</option>
                                                             <option value="dingding">钉钉</option>
                                                         </select>
                                                     </div>
@@ -1328,6 +1331,46 @@
                                                     <label class="col-sm-2 control-label">跳转链接</label>
                                                     <div class="col-sm-10">
                                                         <textarea id="webhook_url" name="webhook_url" class="form-control" rows="3" placeholder="这里输入内容" ></textarea>
+                                                    </div>
+                                                </div>
+
+                                                <div class="form-group webhook_div webhook_ntfy_div">
+                                                    <label class="col-sm-2 control-label">订阅主题</label>
+                                                    <div class="col-sm-10">
+                                                        <input id="webhook_topic" name="webhook_topic" class="form-control" type="text" value="" placeholder="订阅主题" >
+                                                    </div>
+                                                </div>
+
+                                                <div class="form-group webhook_div webhook_ntfy_div">
+                                                    <label class="col-sm-2 control-label">跳转链接</label>
+                                                    <div class="col-sm-10">
+                                                        <textarea id="webhook_click" name="webhook_click" class="form-control" rows="3" placeholder="这里输入内容" ></textarea>
+                                                    </div>
+                                                </div>
+
+                                                <div class="form-group webhook_div webhook_ntfy_div">
+                                                    <label class="col-sm-2 control-label">文件地址</label>
+                                                    <div class="col-sm-10">
+                                                        <textarea id="webhook_attach" name="webhook_attach" class="form-control" rows="3" placeholder="这里输入内容" ></textarea>
+                                                    </div>
+                                                </div>
+                                                <div class="form-group webhook_div webhook_ntfy_div">
+                                                    <label class="col-sm-2 control-label">文件名称</label>
+                                                    <div class="col-sm-10">
+                                                        <input id="webhook_filename" name="webhook_filename" class="form-control" type="text" value="" placeholder="文件名称" >
+                                                    </div>
+                                                </div>
+
+                                                <div class="form-group webhook_div webhook_ntfy_div">
+                                                    <label class="col-sm-2 control-label">图标URL</label>
+                                                    <div class="col-sm-10">
+                                                        <input id="webhook_icon" name="webhook_icon" class="form-control" type="text" value="" placeholder="图标URL" >
+                                                    </div>
+                                                </div>
+                                                <div class="form-group webhook_div webhook_ntfy_div">
+                                                    <label class="col-sm-2 control-label">优先级</label>
+                                                    <div class="col-sm-10">
+                                                        <input id="webhook_priority" name="webhook_priority" class="form-control" type="text" value="" placeholder="优先级 1 最低、3 默认、5 最高" >
                                                     </div>
                                                 </div>
 
@@ -1863,6 +1906,9 @@
                 $('.webhook_div').hide();
                 if(plugin=="bark" || plugin == "wxpusher"){
                     $('.webhook_bark_div').show();
+                }
+                if(plugin=="ntfy"){
+                    $('.webhook_ntfy_div').show();
                 }
             }
 
@@ -2460,6 +2506,14 @@
                             $("#webhook_title").val(data.result.configMap.webhook.title);
                             $("#webhook_content").val(data.result.configMap.webhook.content);
                             $("#webhook_url").val(data.result.configMap.webhook.url);
+
+                            $("#webhook_topic").val(data.result.configMap.webhook.topic);
+                            $("#webhook_click").val(data.result.configMap.webhook.click);
+                            $("#webhook_attach").val(data.result.configMap.webhook.attach);
+                            $("#webhook_filename").val(data.result.configMap.webhook.filename);
+                            $("#webhook_icon").val(data.result.configMap.webhook.icon);
+                            $("#webhook_priority").val(data.result.configMap.webhook.priority);
+
                             setParamSelectValues("webhook_params", data.result.configMap.webhook.params);
 
                         }
@@ -2990,6 +3044,12 @@
             "title": $("#webhook_title").val(),
             "content": $("#webhook_content").val(),
             "url": $("#webhook_url").val(),
+            "topic": $("#webhook_topic").val(),
+            "click": $("#webhook_click").val(),
+            "attach": $("#webhook_attach").val(),
+            "filename": $("#webhook_filename").val(),
+            "icon": $("#webhook_icon").val(),
+            "priority": $("#webhook_priority").val(),
             "params": getParamSelectValues("webhook_params")
         };
 
