@@ -5263,6 +5263,7 @@
     `conv_id` varchar(64) NOT NULL COMMENT '所属对话id',
     `role` varchar(16) NOT NULL COMMENT '角色(user/assistant)',
     `content` mediumtext COMMENT '消息内容',
+    `system_constraint` text COMMENT '系统提示词约束,拼接在提示词内容之后',
     `owner` varchar(128) DEFAULT NULL COMMENT '归属用户',
     `is_delete` varchar(1) DEFAULT '0' COMMENT '是否删除(0:否,1:是)',
     `create_time` datetime DEFAULT CURRENT_TIMESTAMP,
@@ -5270,3 +5271,82 @@
     PRIMARY KEY (`id`),
     KEY `idx_conv` (`conv_id`,`is_delete`,`create_time`)
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='云控制台对话消息';
+
+    INSERT INTO resource_tree_info
+    (id, parent, `text`, `level`, owner, icon, resource_desc, `order`, is_enable, create_time, update_time, url, resource_type, notice_title, event_code, product_code, qps)
+    VALUES(1579062718743187456, '1444502365553037312', '提示词列表页面', '3', 'zyc', 'fa fa-coffee', '', '', '1', '2026-12-06 09:11:30', '2026-12-06 09:11:30', 'prompt_index', '3', '', '', 'zdh', '');
+    INSERT INTO resource_tree_info
+    (id, parent, `text`, `level`, owner, icon, resource_desc, `order`, is_enable, create_time, update_time, url, resource_type, notice_title, event_code, product_code, qps)
+    VALUES(1579062771692081152, '1579062718743187456', '提示词列表页面-列表', '4', 'zyc', 'fa fa-coffee', '', '1', '1', '2026-12-06 09:11:42', '2026-12-06 09:11:42', 'prompt_list', '5', '', '', 'zdh', '');
+    INSERT INTO resource_tree_info
+    (id, parent, `text`, `level`, owner, icon, resource_desc, `order`, is_enable, create_time, update_time, url, resource_type, notice_title, event_code, product_code, qps)
+    VALUES(1579062771692081153, '1579062718743187456', '提示词列表页面-分页列表', '4', 'zyc', 'fa fa-coffee', '', '2', '1', '2026-12-06 09:11:42', '2026-12-06 09:11:42', 'prompt_list_by_page', '5', '', '', 'zdh', '');
+    INSERT INTO resource_tree_info
+    (id, parent, `text`, `level`, owner, icon, resource_desc, `order`, is_enable, create_time, update_time, url, resource_type, notice_title, event_code, product_code, qps)
+    VALUES(1579062771692081154, '1579062718743187456', '提示词列表页面-新增页面', '4', 'zyc', 'fa fa-coffee', '', '3', '1', '2026-12-06 09:11:42', '2026-12-06 09:11:42', 'prompt_add_index', '3', '', '', 'zdh', '');
+    INSERT INTO resource_tree_info
+    (id, parent, `text`, `level`, owner, icon, resource_desc, `order`, is_enable, create_time, update_time, url, resource_type, notice_title, event_code, product_code, qps)
+    VALUES(1579062771692081155, '1579062718743187456', '提示词列表页面-明细', '4', 'zyc', 'fa fa-coffee', '', '4', '1', '2026-12-06 09:11:42', '2026-12-06 09:11:42', 'prompt_detail', '5', '', '', 'zdh', '');
+    INSERT INTO resource_tree_info
+    (id, parent, `text`, `level`, owner, icon, resource_desc, `order`, is_enable, create_time, update_time, url, resource_type, notice_title, event_code, product_code, qps)
+    VALUES(1579062771692081156, '1579062718743187456', '提示词列表页面-新增', '4', 'zyc', 'fa fa-coffee', '', '5', '1', '2026-12-06 09:11:42', '2026-12-06 09:11:42', 'prompt_add', '5', '', '', 'zdh', '');
+    INSERT INTO resource_tree_info
+    (id, parent, `text`, `level`, owner, icon, resource_desc, `order`, is_enable, create_time, update_time, url, resource_type, notice_title, event_code, product_code, qps)
+    VALUES(1579062771692081157, '1579062718743187456', '提示词列表页面-更新', '4', 'zyc', 'fa fa-coffee', '', '6', '1', '2026-12-06 09:11:42', '2026-12-06 09:11:42', 'prompt_update', '5', '', '', 'zdh', '');
+    INSERT INTO resource_tree_info
+    (id, parent, `text`, `level`, owner, icon, resource_desc, `order`, is_enable, create_time, update_time, url, resource_type, notice_title, event_code, product_code, qps)
+    VALUES(1579062771692081158, '1579062718743187456', '提示词列表页面-删除', '4', 'zyc', 'fa fa-coffee', '', '7', '1', '2026-12-06 09:11:42', '2026-12-06 09:11:42', 'prompt_delete', '5', '', '', 'zdh', '');
+    INSERT INTO resource_tree_info
+    (id, parent, `text`, `level`, owner, icon, resource_desc, `order`, is_enable, create_time, update_time, url, resource_type, notice_title, event_code, product_code, qps)
+    VALUES(1579063090614374400, '1579062718743187456', '提示词列表页面-根据code查询提示词', '4', 'zyc', 'fa fa-coffee', '', '', '1', '2026-12-06 09:12:58', '2026-12-06 09:12:58', 'prompt_select_by_code', '5', '', '', 'zdh', '');
+    INSERT INTO resource_tree_info
+    (id, parent, `text`, `level`, owner, icon, resource_desc, `order`, is_enable, create_time, update_time, url, resource_type, notice_title, event_code, product_code, qps)
+    VALUES(1579063567980695552, '1444502365553037312', '知识库列表页面', '3', 'zyc', 'fa fa-coffee', '', '', '1', '2026-12-06 09:14:52', '2026-12-06 09:14:52', 'kb_index', '3', '', '', 'zdh', '');
+    INSERT INTO resource_tree_info
+    (id, parent, `text`, `level`, owner, icon, resource_desc, `order`, is_enable, create_time, update_time, url, resource_type, notice_title, event_code, product_code, qps)
+    VALUES(1579063813360062464, '1579063567980695552', '知识库列表页面-新增', '4', 'zyc', 'fa fa-coffee', '', '', '1', '2026-12-06 09:15:51', '2026-12-06 09:15:51', 'kb_add', '5', '', '', 'zdh', '');
+    INSERT INTO resource_tree_info
+    (id, parent, `text`, `level`, owner, icon, resource_desc, `order`, is_enable, create_time, update_time, url, resource_type, notice_title, event_code, product_code, qps)
+    VALUES(1579063923619926016, '1579063567980695552', '知识库列表页面-列表', '4', 'zyc', 'fa fa-coffee', '', '', '1', '2026-12-06 09:16:17', '2026-12-06 09:16:17', 'kb_list', '5', '', '', 'zdh', '');
+    INSERT INTO resource_tree_info
+    (id, parent, `text`, `level`, owner, icon, resource_desc, `order`, is_enable, create_time, update_time, url, resource_type, notice_title, event_code, product_code, qps)
+    VALUES(1579064031862329344, '1579063567980695552', '知识库列表页面-删除', '4', 'zyc', 'fa fa-coffee', '', '', '1', '2026-12-06 09:16:43', '2026-12-06 09:16:43', 'kb_delete', '5', '', '', 'zdh', '');
+    INSERT INTO resource_tree_info
+    (id, parent, `text`, `level`, owner, icon, resource_desc, `order`, is_enable, create_time, update_time, url, resource_type, notice_title, event_code, product_code, qps)
+    VALUES(1579064104885161984, '1579063567980695552', '知识库列表页面-上传文件', '4', 'zyc', 'fa fa-coffee', '', '', '1', '2026-12-06 09:17:00', '2026-12-06 09:17:00', 'kb_file_add', '5', '', '', 'zdh', '');
+    INSERT INTO resource_tree_info
+    (id, parent, `text`, `level`, owner, icon, resource_desc, `order`, is_enable, create_time, update_time, url, resource_type, notice_title, event_code, product_code, qps)
+    VALUES(1579064224523489280, '1579063567980695552', '知识库列表页面-文件列表', '4', 'zyc', 'fa fa-coffee', '', '', '1', '2026-12-06 09:17:29', '2026-12-06 09:17:29', 'kb_file_list', '5', '', '', 'zdh', '');
+    INSERT INTO resource_tree_info
+    (id, parent, `text`, `level`, owner, icon, resource_desc, `order`, is_enable, create_time, update_time, url, resource_type, notice_title, event_code, product_code, qps)
+    VALUES(1579064280571973632, '1579063567980695552', '知识库列表页面-文件删除', '4', 'zyc', 'fa fa-coffee', '', '', '1', '2026-12-06 09:17:42', '2026-12-06 09:17:42', 'kb_file_delete', '5', '', '', 'zdh', '');
+    INSERT INTO resource_tree_info
+    (id, parent, `text`, `level`, owner, icon, resource_desc, `order`, is_enable, create_time, update_time, url, resource_type, notice_title, event_code, product_code, qps)
+    VALUES(1579064350738485248, '1579063567980695552', '知识库列表页面-文件同步知识库', '4', 'zyc', 'fa fa-coffee', '', '', '1', '2026-12-06 09:17:59', '2026-12-06 09:17:59', 'kb_file_sync', '5', '', '', 'zdh', '');
+    INSERT INTO resource_tree_info
+    (id, parent, `text`, `level`, owner, icon, resource_desc, `order`, is_enable, create_time, update_time, url, resource_type, notice_title, event_code, product_code, qps)
+    VALUES(1579064749713264640, '1444502365553037312', 'AI问答', '3', 'zyc', 'fa fa-coffee', '', '', '1', '2026-12-06 09:19:34', '2026-12-06 09:19:34', 'cloud_question', '5', '', '', 'zdh', '');
+    INSERT INTO resource_tree_info
+    (id, parent, `text`, `level`, owner, icon, resource_desc, `order`, is_enable, create_time, update_time, url, resource_type, notice_title, event_code, product_code, qps)
+    VALUES(1579064980416761856, '1579064749713264640', '业务指令-意图识别', '4', 'zyc', 'fa fa-coffee', '', '', '1', '2026-12-06 09:20:29', '2026-12-06 09:20:29', 'cloud_command_intent', '5', '', '', 'zdh', '');
+    INSERT INTO resource_tree_info
+    (id, parent, `text`, `level`, owner, icon, resource_desc, `order`, is_enable, create_time, update_time, url, resource_type, notice_title, event_code, product_code, qps)
+    VALUES(1579065127284510720, '1579064749713264640', '业务指令-意图执行', '4', 'zyc', 'fa fa-coffee', '', '', '1', '2026-12-06 09:21:04', '2026-12-06 09:21:04', 'cloud_command_execute', '5', '', '', 'zdh', '');
+    INSERT INTO resource_tree_info
+    (id, parent, `text`, `level`, owner, icon, resource_desc, `order`, is_enable, create_time, update_time, url, resource_type, notice_title, event_code, product_code, qps)
+    VALUES(1579065263146405888, '1579064749713264640', 'AI问答-新建对话', '4', 'zyc', 'fa fa-coffee', '', '', '1', '2026-12-06 09:21:36', '2026-12-06 09:21:36', 'conv_add', '5', '', '', 'zdh', '');
+    INSERT INTO resource_tree_info
+    (id, parent, `text`, `level`, owner, icon, resource_desc, `order`, is_enable, create_time, update_time, url, resource_type, notice_title, event_code, product_code, qps)
+    VALUES(1579065337041653760, '1579064749713264640', 'AI问答-对话列表', '4', 'zyc', 'fa fa-coffee', '', '', '1', '2026-12-06 09:21:54', '2026-12-06 09:21:54', 'conv_list', '5', '', '', 'zdh', '');
+    INSERT INTO resource_tree_info
+    (id, parent, `text`, `level`, owner, icon, resource_desc, `order`, is_enable, create_time, update_time, url, resource_type, notice_title, event_code, product_code, qps)
+    VALUES(1579065385083211776, '1579064749713264640', 'AI问答-对话删除', '4', 'zyc', 'fa fa-coffee', '', '', '1', '2026-12-06 09:22:05', '2026-12-06 09:22:05', 'conv_delete', '5', '', '', 'zdh', '');
+    INSERT INTO resource_tree_info
+    (id, parent, `text`, `level`, owner, icon, resource_desc, `order`, is_enable, create_time, update_time, url, resource_type, notice_title, event_code, product_code, qps)
+    VALUES(1579065444537470976, '1579064749713264640', 'AI问答-对话清空', '4', 'zyc', 'fa fa-coffee', '', '', '1', '2026-12-06 09:22:20', '2026-12-06 09:22:20', 'conv_clear', '5', '', '', 'zdh', '');
+    INSERT INTO resource_tree_info
+    (id, parent, `text`, `level`, owner, icon, resource_desc, `order`, is_enable, create_time, update_time, url, resource_type, notice_title, event_code, product_code, qps)
+    VALUES(1579065515240853504, '1579064749713264640', 'AI问答-追加对话消息', '4', 'zyc', 'fa fa-coffee', '', '', '1', '2026-12-06 09:22:36', '2026-12-06 09:23:04', 'conv_msg_add', '5', '', '', 'zdh', '');
+    INSERT INTO resource_tree_info
+    (id, parent, `text`, `level`, owner, icon, resource_desc, `order`, is_enable, create_time, update_time, url, resource_type, notice_title, event_code, product_code, qps)
+    VALUES(1579065587319967744, '1579064749713264640', 'AI问答-对话消息列表', '4', 'zyc', 'fa fa-coffee', '', '', '1', '2026-12-06 09:22:54', '2026-12-06 09:22:54', 'conv_msg_list', '5', '', '', 'zdh', '');

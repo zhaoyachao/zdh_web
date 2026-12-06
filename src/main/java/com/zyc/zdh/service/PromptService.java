@@ -2,7 +2,6 @@ package com.zyc.zdh.service;
 
 import com.zyc.zdh.context.UserContext;
 import com.zyc.zdh.entity.PageResult;
-import com.zyc.zdh.entity.PromptTagInfo;
 import com.zyc.zdh.entity.PromptTemplateInfo;
 
 import java.util.List;
@@ -68,46 +67,4 @@ public interface PromptService {
      * @return 查不到返回null
      */
     PromptTemplateInfo selectByCode(UserContext ctx, String prompt_code) throws Exception;
-
-    /**
-     * 新增标签(标签名称非空校验)
-     * @param ctx 用户上下文
-     * @param promptTagInfo 标签信息
-     * @return
-     */
-    int addTag(UserContext ctx, PromptTagInfo promptTagInfo) throws Exception;
-
-    /**
-     * 批量删除标签(逻辑删除, 同步逻辑删除绑定关系中引用)
-     * @param ctx 用户上下文
-     * @param ids id数组
-     * @return
-     */
-    int deleteTags(UserContext ctx, String[] ids) throws Exception;
-
-    /**
-     * 查询标签字典(owner维度)
-     * @param ctx 用户上下文
-     * @param tag_type 标签类型
-     * @param tag_name 标签名称关键字
-     * @return
-     */
-    List<PromptTagInfo> listTags(UserContext ctx, String tag_type, String tag_name) throws Exception;
-
-    /**
-     * 提示词绑定标签(含数据权限校验, 先逻辑删除旧绑定关系再插入新绑定关系)
-     * @param ctx 用户上下文
-     * @param template_id 提示词模板id
-     * @param tag_ids 标签id数组
-     * @return
-     */
-    int bindTags(UserContext ctx, String template_id, String[] tag_ids) throws Exception;
-
-    /**
-     * 查询提示词已绑定的标签列表
-     * @param ctx 用户上下文
-     * @param template_id 提示词模板id
-     * @return
-     */
-    List<PromptTagInfo> listTagsByTemplate(UserContext ctx, String template_id) throws Exception;
 }

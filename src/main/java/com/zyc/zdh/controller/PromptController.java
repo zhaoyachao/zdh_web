@@ -2,7 +2,6 @@ package com.zyc.zdh.controller;
 
 import com.alibaba.csp.sentinel.annotation.SentinelResource;
 import com.zyc.zdh.entity.PageResult;
-import com.zyc.zdh.entity.PromptTagInfo;
 import com.zyc.zdh.entity.PromptTemplateInfo;
 import com.zyc.zdh.entity.ReturnInfo;
 import com.zyc.zdh.service.PromptService;
@@ -46,25 +45,6 @@ public class PromptController extends BaseController{
         return "prompt/prompt_add_index";
     }
 
-    /**
-     * 标签管理页面
-     * @return
-     */
-    @RequestMapping("/prompt_tag_index")
-    public String prompt_tag_index() {
-
-        return "prompt/prompt_tag_index";
-    }
-
-    /**
-     * 标签新增页面
-     * @return
-     */
-    @RequestMapping("/prompt_tag_add_index")
-    public String prompt_tag_add_index() {
-
-        return "prompt/prompt_tag_add_index";
-    }
 
     /**
      * 新增提示词
@@ -176,98 +156,6 @@ public class PromptController extends BaseController{
         }catch (Exception e){
             LogUtil.error(this.getClass(), e);
             return ReturnInfo.buildError("提示词编码查询失败", e);
-        }
-    }
-
-    /**
-     * 新增标签
-     * @param promptTagInfo 标签信息
-     * @return
-     */
-    @SentinelResource(value = "prompt_tag_add", blockHandler = "handleReturn")
-    @RequestMapping(value="/prompt_tag_add", method = RequestMethod.POST, produces = "application/json;charset=UTF-8")
-    @ResponseBody
-    public ReturnInfo prompt_tag_add(PromptTagInfo promptTagInfo) {
-        try{
-            promptService.addTag(userContext(), promptTagInfo);
-            return ReturnInfo.buildSuccess();
-        }catch (Exception e){
-            LogUtil.error(this.getClass(), e);
-            return ReturnInfo.buildError("标签新增失败", e);
-        }
-    }
-
-    /**
-     * 批量删除标签
-     * @param ids id数组
-     * @return
-     */
-    @SentinelResource(value = "prompt_tag_delete", blockHandler = "handleReturn")
-    @RequestMapping(value = "/prompt_tag_delete", method = RequestMethod.POST, produces = "application/json;charset=UTF-8")
-    @ResponseBody
-    public ReturnInfo prompt_tag_delete(String[] ids) {
-        try{
-            promptService.deleteTags(userContext(), ids);
-            return ReturnInfo.buildSuccess();
-        }catch (Exception e){
-            LogUtil.error(this.getClass(), e);
-            return ReturnInfo.buildError("标签删除失败", e);
-        }
-    }
-
-    /**
-     * 查询标签列表
-     * @param tag_type 标签类型
-     * @param tag_name 标签名称关键字
-     * @return
-     */
-    @SentinelResource(value = "prompt_tag_list", blockHandler = "handleReturn")
-    @RequestMapping(value = "/prompt_tag_list", method = RequestMethod.POST, produces = "application/json;charset=UTF-8")
-    @ResponseBody
-    public ReturnInfo<List<PromptTagInfo>> prompt_tag_list(String tag_type, String tag_name) {
-        try{
-            List<PromptTagInfo> list = promptService.listTags(userContext(), tag_type, tag_name);
-            return ReturnInfo.buildSuccess(list);
-        }catch (Exception e){
-            LogUtil.error(this.getClass(), e);
-            return ReturnInfo.buildError("标签列表查询失败", e);
-        }
-    }
-
-    /**
-     * 提示词绑定标签
-     * @param template_id 提示词模板id
-     * @param tag_ids 标签id数组
-     * @return
-     */
-    @SentinelResource(value = "prompt_tag_bind", blockHandler = "handleReturn")
-    @RequestMapping(value = "/prompt_tag_bind", method = RequestMethod.POST, produces = "application/json;charset=UTF-8")
-    @ResponseBody
-    public ReturnInfo prompt_tag_bind(String template_id, String[] tag_ids) {
-        try{
-            promptService.bindTags(userContext(), template_id, tag_ids);
-            return ReturnInfo.buildSuccess();
-        }catch (Exception e){
-            LogUtil.error(this.getClass(), e);
-            return ReturnInfo.buildError("提示词绑定标签失败", e);
-        }
-    }
-
-    /**
-     * 查询提示词已绑定的标签列表
-     * @param template_id 提示词模板id
-     * @return
-     */
-    @SentinelResource(value = "prompt_tag_list_by_template", blockHandler = "handleReturn")
-    @RequestMapping(value = "/prompt_tag_list_by_template", method = RequestMethod.POST, produces = "application/json;charset=UTF-8")
-    @ResponseBody
-    public ReturnInfo<List<PromptTagInfo>> prompt_tag_list_by_template(String template_id) {
-        try{
-            List<PromptTagInfo> list = promptService.listTagsByTemplate(userContext(), template_id);
-            return ReturnInfo.buildSuccess(list);
-        }catch (Exception e){
-            LogUtil.error(this.getClass(), e);
-            return ReturnInfo.buildError("提示词已绑定标签查询失败", e);
         }
     }
 }
