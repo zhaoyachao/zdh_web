@@ -176,16 +176,16 @@
                             </div>
                         </div>
 
-                        <div class="form-group">
-                            <label class="col-sm-2 control-label">异步执行</label>
-                            <div class="col-sm-10">
-                                <select id="is_async" name="is_async" data-placeholder=""
-                                        class="chosen-select form-control m-b" tabindex="2">
-                                    <option value="true" mytype="">是</option>
-                                    <option value="false" mytype="" selected>否</option>
-                                </select>
-                            </div>
-                        </div>
+<!--                        <div class="form-group">-->
+<!--                            <label class="col-sm-2 control-label">异步执行</label>-->
+<!--                            <div class="col-sm-10">-->
+<!--                                <select id="is_async" name="is_async" data-placeholder=""-->
+<!--                                        class="chosen-select form-control m-b" tabindex="2">-->
+<!--                                    <option value="true" mytype="">是</option>-->
+<!--                                    <option value="false" mytype="" selected>否</option>-->
+<!--                                </select>-->
+<!--                            </div>-->
+<!--                        </div>-->
 
                         <div class="form-group">
                             <label class="col-sm-2 control-label">重试次数</label>
@@ -273,6 +273,7 @@
                 s[pa[i].split("=")[0]] = unescape(pa[i].split("=")[1]);
             }
 
+            var product_code = s.product_code;
 
             function init_filter() {
                 $.ajax({
@@ -280,7 +281,7 @@
                     url: server_context+"/filter_list",
                     dataType: 'json',
                     async: false,
-                    data: {},
+                    data: {product_code: product_code},
                     //成功返回
                     success: function (data) {
                         if(data.code != "200"){

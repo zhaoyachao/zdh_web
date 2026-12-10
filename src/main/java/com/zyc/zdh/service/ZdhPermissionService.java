@@ -77,7 +77,7 @@ public interface ZdhPermissionService {
     public void checkAttrPermissionByIds(UserContext ctx, BaseMapper baseMapper, String table, String[] ids, String[] actions) throws Exception;
 
     /**
-     * 动态增加产品权限
+     * 动态增加产品权限过滤条件
      * @param ctx
      * @param criteria
      * @throws Exception
@@ -85,7 +85,7 @@ public interface ZdhPermissionService {
     public void dynamicPermissionByProduct(UserContext ctx, Example.Criteria criteria) throws Exception;
 
     /**
-     * 动态增加产品,归属组权限
+     * 动态增加产品,归属组权限过滤条件
      * @param ctx
      * @param criteria
      * @throws Exception

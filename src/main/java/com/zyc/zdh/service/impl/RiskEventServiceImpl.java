@@ -170,10 +170,14 @@ public class RiskEventServiceImpl extends BaseService implements RiskEventServic
     }
 
     @Override
-    public RiskEventInfo riskEventDetailByCode(String plugin_code) throws Exception {
+    public RiskEventInfo riskEventDetailByCode(UserContext ctx, String event_code, String product_code) throws Exception {
         RiskEventInfo riskEventInfo = new RiskEventInfo();
-        riskEventInfo.setEvent_code(plugin_code);
+        riskEventInfo.setEvent_code(event_code);
+        if(!StringUtils.isEmpty(product_code)){
+            riskEventInfo.setProduct_code(product_code);
+        }
         riskEventInfo = riskEventMapper.selectOne(riskEventInfo);
+        zdhPermissionService.checkAttrPermissionByProduct(ctx, riskEventInfo.getProduct_code(), Const.ATTR_ACTIONS_SELECT);
         return riskEventInfo;
     }
 

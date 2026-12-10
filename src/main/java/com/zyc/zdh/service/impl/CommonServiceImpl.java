@@ -37,11 +37,14 @@ public class CommonServiceImpl extends BaseService implements CommonService {
     }
 
     @Override
-    public List<CrowdFileInfo> listCrowdFilesByOwner(UserContext ctx) throws Exception {
+    public List<CrowdFileInfo> listCrowdFilesByOwner(UserContext ctx, String product_code) throws Exception {
         Example example=new Example(CrowdFileInfo.class);
         Example.Criteria criteria=example.createCriteria();
         criteria.andEqualTo("is_delete", Const.NOT_DELETE);
         criteria.andEqualTo("owner", ctx.getOwner());
+        if(!StringUtils.isEmpty(product_code)){
+            criteria.andEqualTo("product_code", product_code);
+        }
 
         List<CrowdFileInfo> crowdFileInfos = crowdFileMapper.selectByExample(example);
 

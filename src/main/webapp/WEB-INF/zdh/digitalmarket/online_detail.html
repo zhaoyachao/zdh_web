@@ -173,16 +173,16 @@
                             </div>
                         </div>
 
-                        <div class="form-group">
-                            <label class="col-sm-2 control-label">异步执行</label>
-                            <div class="col-sm-10">
-                                <select id="is_async" name="is_async" data-placeholder=""
-                                        class="chosen-select form-control m-b" tabindex="2">
-                                    <option value="true" mytype="">是</option>
-                                    <option value="false" mytype="" selected>否</option>
-                                </select>
-                            </div>
-                        </div>
+<!--                        <div class="form-group">-->
+<!--                            <label class="col-sm-2 control-label">异步执行</label>-->
+<!--                            <div class="col-sm-10">-->
+<!--                                <select id="is_async" name="is_async" data-placeholder=""-->
+<!--                                        class="chosen-select form-control m-b" tabindex="2">-->
+<!--                                    <option value="true" mytype="">是</option>-->
+<!--                                    <option value="false" mytype="" selected>否</option>-->
+<!--                                </select>-->
+<!--                            </div>-->
+<!--                        </div>-->
 
                         <div class="form-group">
                             <div class="text-center">
@@ -235,35 +235,7 @@
 
     });
 
-    $.ajax({
-        type: 'POST',
-        url: server_context+"/data_code_list",
-        async:false,
-        dataType: 'json',
-        data: "",
-        //成功返回
-        success: function (data) {
-            if(data.code != "200"){
-                layer.msg(data.msg);
-                return ;
-            }
-            var str = '<option value=\"\" mytype=\"\" hassubinfo=\"true\"></option>';
-            for (var i = 0; i < data.result.length; i++) {
-                str += '<option value=\"' + data.result[i].code + '\" hassubinfo=\"true\" mytype='+data.result[i].code_name+'>' + data.result[i].code_name+'('+data.result[i].code+')' + '</option>';
-            }
-            $('#data_node').html(str);
-            $("#data_node").trigger("chosen:updated");
-            $('#data_node').chosen().on("change", function (evt, params) {
-                //var project_id = $('#project_code').find("option:selected").attr("mytype");
-            });
-        },
-        //处理完成
-        complete: function () {
-        },
-        //报错
-        error: function (data) {
-        }
-    });
+
 
     (function(document, window, $) {
 
@@ -277,53 +249,50 @@
             for(var i = 0; i < pa.length; i ++){
                 s[pa[i].split("=")[0]] = unescape(pa[i].split("=")[1]);
             }
+            var product_code = s.product_code;
+            function init_data_code(product_code){
+                $.ajax({
+                    type: 'POST',
+                    url: server_context+"/data_code_list",
+                    async:false,
+                    dataType: 'json',
+                    data: {product_code: product_code},
+                    //成功返回
+                    success: function (data) {
+                        if(data.code != "200"){
+                            layer.msg(data.msg);
+                            return ;
+                        }
+                        var str = '<option value=\"\" mytype=\"\" hassubinfo=\"true\"></option>';
+                        for (var i = 0; i < data.result.length; i++) {
+                            str += '<option value=\"' + data.result[i].code + '\" hassubinfo=\"true\" mytype='+data.result[i].code_name+'>' + data.result[i].code_name+'('+data.result[i].code+')' + '</option>';
+                        }
+                        $('#data_node').html(str);
+                        $("#data_node").trigger("chosen:updated");
+                        $('#data_node').chosen().on("change", function (evt, params) {
+                            //var project_id = $('#project_code').find("option:selected").attr("mytype");
+                        });
+                    },
+                    //处理完成
+                    complete: function () {
+                    },
+                    //报错
+                    error: function (data) {
+                    }
+                });
+            }
 
+            init_data_code(product_code);
 
             $('#operate').chosen();
             $('#data_status').chosen();
-            //init_zdh_instance();
 
             if(s["rule_id"] != '-1'){
                 console.info("更新触发");
                 strategy_base_param(s);
 
-                // $("#operate").val(s.operate);
-                // $("#operate").trigger("chosen:updated");
-                //
-                // $("#data_status").val(s["data_status"]);
-                // $("#data_status").trigger("chosen:updated");
-                //
-                // $("#touch_type").val(s.touch_type);
-                // $("#touch_type").trigger("chosen:updated");
-                // $("#is_base").val(s.is_base);
-                // $("#is_base").trigger("chosen:updated");
-                //
-                // $("#rule_context").val(s.rule_context);
-
                 $("#data_node").val(s.data_node);
                 $("#data_node").trigger("chosen:updated");
-
-
-                // $("#depend_level").val(s["depend_level"]);
-                // $("#depend_level").trigger("chosen:updated");
-                //
-                // if (!s["time_out"] && typeof(s["time_out"])!="undefined"){
-                //     $("#time_out").val(s["time_out"]);
-                // }
-                // var is_disenable=s.is_disenable;
-                // if(is_disenable == "true"){
-                //     $('#is_disenable').iCheck('check');
-                // }
-                //
-                // $("#project_code").val(s["project_code"]);
-                // $("#project_code").trigger("chosen:updated");
-                // var project_id = $('#project_code').find("option:selected").attr("mytype");
-                // project_scene(project_id);
-                //
-                // $("#project_scene").val(s["project_scene"]);
-                // $("#project_scene").trigger("chosen:updated");
-                //
-                // $('#version_tag').val(s.version_tag);
             }
         })();
 
@@ -346,46 +315,15 @@
         if(is_empty(rule_id) || s['rule_id'] == "-1"){
             rule_id = guid3();
         }
-        //var more_task=$('#more_task').find("option:selected").val();
-        var operate=$('#operate').find("option:selected").val();
-        var touch_type=$('#touch_type').find("option:selected").val();
-        var is_base=$('#is_base').find("option:selected").val();
-        var data_status=$('#data_status').find("option:selected").val();
-        var project_code=$('#project_code').find("option:selected").val();
-        var project_scene=$('#project_scene').find("option:selected").val();
-        var version_tag=$('#version_tag').val();
+
 
         var rule_context=$('#rule_context').val();
         var data_node=$('#data_node').find("option:selected").val();
-        var depend_level=$('#depend_level').find("option:selected").val();
-        var time_out=$('#time_out').val();
-        var is_disenable = "false";
-        if($('#is_disenable').is(':checked')){
-            is_disenable="true"
-        }
-
         var more_task = 'data_node';
 
         const data = get_strategy_base_param(more_task, rule_id, rule_context);
         data.data_node = data_node;
 
-        // let data={
-        //     "more_task": more_task,
-        //     "operate": operate,
-        //     "touch_type": touch_type,
-        //     "is_disenable":is_disenable,
-        //     "depend_level":depend_level,
-        //     "time_out": time_out,
-        //     "is_base": is_base,
-        //     "data_status": data_status,
-        //     "project_code": project_code,
-        //     "project_scene": project_scene,
-        //     "version_tag": version_tag,
-        //
-        //     "rule_id": rule_id,
-        //     "rule_context":rule_context,
-        //     "data_node":data_node,
-        // };
         console.info("rule_detail:"+JSON.stringify(data));
         $("#etl_task_text",window.parent.document).val(JSON.stringify(data));
         var index = parent.layer.getFrameIndex(window.name); //先得到当前iframe层的索引

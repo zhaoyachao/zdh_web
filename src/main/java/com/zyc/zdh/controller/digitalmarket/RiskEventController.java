@@ -185,15 +185,15 @@ public class RiskEventController extends BaseController {
 
     /**
      * 根据code查询风控事件明细
-     * @param plugin_code
+     * @param event_code
      * @return
      */
     @SentinelResource(value = "risk_event_detail_by_code", blockHandler = "handleReturn")
     @RequestMapping(value = "/risk_event_detail_by_code", method = RequestMethod.POST, produces = "application/json;charset=UTF-8")
     @ResponseBody
-    public ReturnInfo<RiskEventInfo> risk_event_detail_by_code(String plugin_code) {
+    public ReturnInfo<RiskEventInfo> risk_event_detail_by_code(String event_code, String product_code) {
         try {
-            RiskEventInfo riskEventInfo = riskEventService.riskEventDetailByCode(plugin_code);
+            RiskEventInfo riskEventInfo = riskEventService.riskEventDetailByCode(userContext(), event_code, product_code);
             return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(), "查询成功", riskEventInfo);
         } catch (Exception e) {
             LogUtil.error(this.getClass(), e);

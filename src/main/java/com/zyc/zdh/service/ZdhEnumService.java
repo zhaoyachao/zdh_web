@@ -26,7 +26,7 @@ public interface ZdhEnumService {
      * @param enum_context 关键字
      * @return
      */
-    List<EnumInfo> selectByParams(UserContext ctx, String enum_context) throws Exception;
+    List<EnumInfo> selectByParams(UserContext ctx, String enum_context, String product_code) throws Exception;
 
     /**
      * 批量删除枚举信息(含数据权限校验, 逻辑删除)
@@ -59,7 +59,8 @@ public interface ZdhEnumService {
      * 根据枚举code查询枚举(限当前产品)
      * @param ctx 用户上下文
      * @param enum_code 枚举code
+     * @param product_code 产品code
      * @return
      */
-    EnumInfo selectByCode(UserContext ctx, String enum_code) throws Exception;
+    EnumInfo selectByCode(UserContext ctx, String enum_code, String product_code) throws Exception;
 }

@@ -40,13 +40,14 @@ public class CrowdRuleController extends BaseController {
      * 人群规则列表
      * 废弃
      * @param rule_context 关键字
+     * @param product_code 产品code
      * @return
      */
     @RequestMapping(value = "/crowd_rule_list", method = RequestMethod.POST, produces = "text/html;charset=UTF-8")
     @ResponseBody
-    public ReturnInfo crowd_rule_list(String rule_context) {
+    public ReturnInfo crowd_rule_list(String rule_context, String product_code) {
         try{
-            List<CrowdRuleInfo> crowdRuleInfos = crowdRuleService.selectByParams(userContext(), rule_context);
+            List<CrowdRuleInfo> crowdRuleInfos = crowdRuleService.selectByParams(userContext(), rule_context, product_code);
 
             return ReturnInfo.buildSuccess(crowdRuleInfos);
         }catch (Exception e){

@@ -73,6 +73,7 @@ public class LabelServiceImpl extends BaseService implements LabelService {
 
         LabelInfo labelInfo = new LabelInfo();
         labelInfo.setLabel_code(label_code);
+        labelInfo.setIs_delete(Const.NOT_DELETE);
         if(!StringUtils.isEmpty(label_use_type)){
             labelInfo.setLabel_use_type(label_use_type);
         }
@@ -150,6 +151,8 @@ public class LabelServiceImpl extends BaseService implements LabelService {
         if(!labelInfo.getLabel_code().startsWith("tag_")){
             throw new Exception("标签code 必须以tag_开头");
         }
+
+        //检查code是否已经存在
 
         List<Map<String, Object>> jsonArray= JsonUtil.createEmptyListMap();
         for (int i=0;i<param_code.length;i++){

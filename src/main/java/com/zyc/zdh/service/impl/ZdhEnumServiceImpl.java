@@ -41,11 +41,15 @@ public class ZdhEnumServiceImpl extends BaseService implements ZdhEnumService {
     }
 
     @Override
-    public List<EnumInfo> selectByParams(UserContext ctx, String enum_context) throws Exception {
+    public List<EnumInfo> selectByParams(UserContext ctx, String enum_context, String product_code) throws Exception {
         Example example = new Example(EnumInfo.class);
         Example.Criteria criteria = example.createCriteria();
 
         criteria.andEqualTo("is_delete", Const.NOT_DELETE);
+        if(!StringUtils.isEmpty(product_code)){
+            criteria.andEqualTo("product_code", product_code);
+        }
+
         //通过归属产品控制数据权限
         zdhPermissionService.dynamicPermissionByProduct(ctx, criteria);
 
@@ -126,13 +130,16 @@ public class ZdhEnumServiceImpl extends BaseService implements ZdhEnumService {
     }
 
     @Override
-    public EnumInfo selectByCode(UserContext ctx, String enum_code) throws Exception {
+    public EnumInfo selectByCode(UserContext ctx, String enum_code, String product_code) throws Exception {
         List<EnumInfo> list;
         Example example = new Example(EnumInfo.class);
         Example.Criteria criteria = example.createCriteria();
         criteria.andEqualTo("enum_code", enum_code);
         criteria.andEqualTo("is_delete", Const.NOT_DELETE);
-        criteria.andEqualTo("product_code", ctx.getProductCode());
+        if(!StringUtils.isEmpty(product_code)){
+            criteria.andEqualTo("product_code", product_code);
+        }
+        zdhPermissionService.dynamicPermissionByProduct(ctx, criteria);
 
         list = enumMapper.selectByExample(example);
 

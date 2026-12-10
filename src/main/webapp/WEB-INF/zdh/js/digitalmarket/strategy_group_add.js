@@ -191,7 +191,7 @@ function doubleclick_label(id) {
         var rule_id=div.attr("rule_id");
         var url=server_context+'/rule_detail.html';
         if( div.attr("rule_id") == "" || div.attr("rule_id") == undefined ){
-            url=url+"?rule_id=-1"
+            url = get_new_common_url(url);
         }else{
             var label_use_type = div.attr("label_use_type");
 
@@ -243,7 +243,7 @@ function doubleclick_crowd_file(id) {
         var rule_id=div.attr("rule_id");
         var url=server_context+'/crowd_file_detail.html';
         if( rule_id == "" || rule_id == undefined ){
-            url=url+"?rule_id=-1"
+            url = get_new_common_url(url);
         }else{
             var base_url = get_common_url(url, div);
             url=base_url;
@@ -296,7 +296,7 @@ function doubleclick_user_pool(id) {
 
         var url=server_context+'/user_pool_detail.html';
         if( rule_id == "" || rule_id == undefined ){
-            url=url+"?rule_id=-1";
+            url = get_new_common_url(url);
         }else{
             $('#user_pool_param').val(JSON.stringify(map));
             var base_url = get_common_url(url, div);
@@ -388,7 +388,7 @@ function doubleclick_crowd_operate(id) {
         var rule_id=div.attr("rule_id");
         var url=server_context+'/crowd_operate_detail.html';
         if( rule_id == "" || rule_id == undefined ){
-            url=url+"?rule_id=-1";
+            url = get_new_common_url(url);
         }else{
             var base_url = get_common_url(url, div);
             url=base_url;
@@ -430,7 +430,7 @@ function doubleclick_filter(id) {
         var rule_id=div.attr("rule_id");
         var url=server_context+'/filter_detail.html';
         if( rule_id == "" || rule_id == undefined ){
-            url=url+"?rule_id=-1"
+            url = get_new_common_url(url);
         }else{
             var base_url = get_common_url(url, div);
             url=base_url;
@@ -475,7 +475,7 @@ function doubleclick_shunt(id) {
 
         var url=server_context+'/shunt_detail.html';
         if( rule_id == "" || rule_id == undefined ){
-            url=url+"?rule_id=-1";
+            url = get_new_common_url(url);
         }else{
             $('#shunt_param').val(shunt_param);
             var base_url = get_common_url(url, div);
@@ -520,7 +520,7 @@ function doubleclick_rights(id) {
         var rights_param=div.attr("rights_param");
         var url=server_context+'/rights_detail.html';
         if( rule_id == "" || rule_id == undefined ){
-            url=url+"?rule_id=-1"
+            url = get_new_common_url(url);
         }else{
             $('#rights_param').val(rights_param);
             var base_url = get_common_url(url, div);
@@ -564,7 +564,7 @@ function doubleclick_touch(id) {
         var rule_id=div.attr("rule_id");
         var url=server_context+'/touch_detail.html';
         if( div.attr("rule_id") == "" || div.attr("rule_id") == undefined ){
-            url=url+"?rule_id=-1"
+            url = get_new_common_url(url);
         }else{
             var touch_task=div.attr("touch_task");
             var touch_template_id=div.attr("touch_template_id");
@@ -613,7 +613,7 @@ function doubleclick_plugin(id) {
 
         var url=server_context+'/plugin_detail2.html';
         if( rule_id == "" || rule_id == undefined ){
-            url=url+"?rule_id=-1"
+            url = get_new_common_url(url);
         }else{
             $("#rule_param").val(div.attr("rule_param"));
             var base_url = get_common_url(url, div);
@@ -662,7 +662,7 @@ function doubleclick_online(id) {
         var data_node=div.attr("data_node");
         var url=server_context+'/online_detail.html';
         if( div.attr("rule_id") == "" || div.attr("rule_id") == undefined ){
-            url=url+"?rule_id=-1"
+            url = get_new_common_url(url);
         }else{
             var data_node = div.attr("data_node");
 
@@ -710,7 +710,7 @@ function doubleclick_id_mapping(id) {
 
         var url=server_context+'/id_mapping_detail.html';
         if( div.attr("rule_id") == "" || div.attr("rule_id") == undefined ){
-            url=url+"?rule_id=-1"
+            url = get_new_common_url(url);
         }else{
             var data_engine = div.attr("data_engine");
             var base_url = get_common_url(url, div);
@@ -757,7 +757,7 @@ function doubleclick_risk(id) {
         var rule_id=div.attr("rule_id");
         var url=server_context+'/risk_event_detail2.html';
         if( rule_id == "" || rule_id == undefined ){
-            url=url+"?rule_id=-1"
+            url = get_new_common_url(url);
         }else{
             $("#rule_param").val(div.attr("rule_param"));
             var base_url = get_common_url(url, div);
@@ -806,7 +806,7 @@ function doubleclick_tn(id) {
         var div = $(this);
         var url=server_context+'/tn_detail.html';
         if( div.attr("rule_id") == "" || div.attr("rule_id") == undefined ){
-            url=url+"?rule_id=-1"
+            url = get_new_common_url(url);
         }else{
             var tn_unit=div.attr("tn_unit");
             var tn_type=div.attr("tn_type");
@@ -858,7 +858,7 @@ function doubleclick_manual_confirm(id) {
 
         var url=server_context+'/manual_confirm_detail.html';
         if( rule_id == "" || rule_id == undefined ){
-            url=url+"?rule_id=-1"
+            url = get_new_common_url(url);
         }else{
             var confirm_notice_type=div.attr("confirm_notice_type");
             var base_url = get_common_url(url, div);
@@ -905,7 +905,7 @@ function doubleclick_code_block(id) {
         var command=div.attr("command");
         var url=server_context+'/code_block_detail.html';
         if( rule_id == "" || rule_id == undefined ){
-            url=url+"?rule_id=-1"
+            url = get_new_common_url(url);
         }else{
             var code_type=div.attr("code_type");
             $("#code_text").val(command);
@@ -953,7 +953,7 @@ function doubleclick_custom_list(id) {
         var name_list=div.attr("name_list");
         var url=server_context+'/custom_list_detail.html';
         if( rule_id == "" || rule_id == undefined ){
-            url=url+"?rule_id=-1"
+            url = get_new_common_url(url);
         }else{
             $("#code_text").val(name_list);
             var base_url = get_common_url(url, div);
@@ -998,7 +998,7 @@ function doubleclick_function(id) {
         var rule_id=div.attr("rule_id");
         var url=server_context+'/function_detail2.html';
         if( rule_id == "" || rule_id == undefined ){
-            url=url+"?rule_id=-1"
+            url = get_new_common_url(url);
         }else{
             var return_diff_enable = div.attr("return_diff_enable");
             var return_value_type = div.attr("return_value_type");
@@ -1060,7 +1060,7 @@ function doubleclick_varpool(id) {
 
         var url=server_context+'/varpool_detail.html';
         if( rule_id == "" || rule_id == undefined ){
-            url=url+"?rule_id=-1";
+            url = get_new_common_url(url);
         }else{
             $('#varpool_param').val(varpool_param);
             var base_url = get_common_url(url, div);
@@ -1112,7 +1112,7 @@ function doubleclick_variable(id) {
 
         var url=server_context+'/variable_detail.html';
         if( rule_id == "" || rule_id == undefined ){
-            url=url+"?rule_id=-1";
+            url = get_new_common_url(url);
         }else{
             $('#varpool_param').val(JSON.stringify(map));
             var base_url = get_common_url(url, div);
@@ -1311,10 +1311,20 @@ function get_common_url(url, div){
     var version_tag = div.attr("version_tag");
     var is_async = div.attr("is_async");
     var plan_retry_count = div.attr("plan_retry_count");
+    var product_code = $('#product_code').val();
+    var dim_group = $('#dim_group').val();
 
     var base_url = url+"?rule_id="+rule_id+"&rule_context="+rule_context+"&more_task="+more_task+"&depend_level="+depend_level +"&time_out="+time_out+"&operate="+operate+"&touch_type="+
         touch_type+"&is_base="+is_base+"&is_disenable="+is_disenable+"&data_status="+data_status+ "&project_code="+project_code+ "&project_scene="+project_scene+ "&version_tag="+version_tag+
-        "&is_async="+is_async+ "&plan_retry_count="+plan_retry_count;
+        "&is_async="+is_async+ "&plan_retry_count="+plan_retry_count+ "&product_code="+product_code+ "&dim_group="+dim_group;
+    return base_url
+}
+
+function get_new_common_url(url){
+    var product_code = $('#product_code').val();
+    var dim_group = $('#dim_group').val();
+
+    var base_url = url+"?rule_id=-1"+ "&product_code="+product_code+ "&dim_group="+dim_group;
     return base_url
 }
 

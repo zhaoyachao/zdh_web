@@ -24,9 +24,10 @@ public interface CommonService {
     /**
      * 查询当前用户未删除的人群文件列表
      * @param ctx 用户上下文
+     * @param product_code 产品code
      * @return
      */
-    List<CrowdFileInfo> listCrowdFilesByOwner(UserContext ctx) throws Exception;
+    List<CrowdFileInfo> listCrowdFilesByOwner(UserContext ctx, String product_code) throws Exception;
 
     /**
      * 获取用户绑定的归属组维度信息

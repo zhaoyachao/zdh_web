@@ -68,10 +68,13 @@ public class PluginServiceImpl extends BaseService implements PluginService {
     }
 
     @Override
-    public PluginInfo selectByCode(UserContext ctx, String plugin_code) throws Exception {
+    public PluginInfo selectByCode(UserContext ctx, String plugin_code, String product_code) throws Exception {
 
         PluginInfo pluginInfo = new PluginInfo();
         pluginInfo.setPlugin_code(plugin_code);
+        if(!StringUtils.isEmpty(product_code)){
+            pluginInfo.setProduct_code(product_code);
+        }
         pluginInfo = pluginMapper.selectOne(pluginInfo);
         zdhPermissionService.checkAttrPermissionByProduct(ctx, pluginInfo.getProduct_code(), Const.ATTR_ACTIONS_SELECT);
         return pluginInfo;

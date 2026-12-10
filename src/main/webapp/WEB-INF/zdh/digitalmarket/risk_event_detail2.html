@@ -167,16 +167,16 @@
                             </div>
                         </div>
 
-                        <div class="form-group">
-                            <label class="col-sm-2 control-label">异步执行</label>
-                            <div class="col-sm-10">
-                                <select id="is_async" name="is_async" data-placeholder=""
-                                        class="chosen-select form-control m-b" tabindex="2">
-                                    <option value="true" mytype="">是</option>
-                                    <option value="false" mytype="" selected>否</option>
-                                </select>
-                            </div>
-                        </div>
+<!--                        <div class="form-group">-->
+<!--                            <label class="col-sm-2 control-label">异步执行</label>-->
+<!--                            <div class="col-sm-10">-->
+<!--                                <select id="is_async" name="is_async" data-placeholder=""-->
+<!--                                        class="chosen-select form-control m-b" tabindex="2">-->
+<!--                                    <option value="true" mytype="">是</option>-->
+<!--                                    <option value="false" mytype="" selected>否</option>-->
+<!--                                </select>-->
+<!--                            </div>-->
+<!--                        </div>-->
 
                         <div class="form-group">
                             <label class="col-sm-2 control-label">重试次数</label>
@@ -284,6 +284,8 @@
             for(var i = 0; i < pa.length; i ++){
                 s[pa[i].split("=")[0]] = unescape(pa[i].split("=")[1]);
             }
+            var product_code = s.product_code;
+
             $('#rule_id').chosen();
             //初始化数据源
             function init_plugin_sources(){
@@ -292,7 +294,7 @@
                     async: false,
                     url: server_context+"/risk_event_list",
                     dataType: 'json',
-                    data: '',
+                    data: {product_code: product_code},
                     //成功返回
                     success: function (data) {
 
@@ -322,42 +324,6 @@
                 });
             }
 
-            function init_zdh_instance(){
-                $.ajax({
-                    type: 'POST',
-                    url: server_context+"/zdh_instance_list",
-                    dataType: 'json',
-                    async: false,
-                    data: '',
-                    //成功返回
-                    success: function (data) {
-                        if(data.code != "200"){
-                            layer.msg(data.msg);
-                            return ;
-                        }
-                        var str = '<option value=\"\" mytype=\"\" hassubinfo=\"true\"></option>';
-                        for (var i = 0; i < data.result.length; i++) {
-                            str += '<option value=\"' + data.result[i]+ "\" mytype=\"" + data.result[i] + "\" hassubinfo=\"true\">" + data.result[i] + "</option>"
-                        }
-                        //ETL单任务下拉框
-                        $('#zdh_instance').html(str);
-                        $('#zdh_instance').chosen().on("change", function (evt, params) {
-                            $("#zdh_instance").trigger("chosen:updated");
-                        });
-
-                    },
-                    //处理完成
-                    complete: function () {
-                        console.info("complete")
-                    },
-                    //报错
-                    error: function (data) {
-                        console.info("error: " + data.responseText);
-                    }
-                });
-            }
-
-
             init_plugin_sources();
 
             function getEventParam(event_code){
@@ -366,7 +332,7 @@
                     async: false,
                     url: server_context+"/risk_event_detail_by_code",
                     dataType: 'json',
-                    data:{"event_code": event_code},
+                    data:{"event_code": event_code, "product_code": product_code},
                     //成功返回
                     success: function (data) {
                         var param = data.result.param_json_object;
@@ -400,34 +366,10 @@
 
             $('#operate').chosen();
             $('#data_status').chosen();
-            init_zdh_instance();
 
             if(s["rule_id"] != '-1'){
                 console.info("更新触发");
                 strategy_base_param(s);
-
-                // $("#rule_id").val(s["rule_id"]);
-                // $("#rule_id").trigger("chosen:updated");
-                // $("#operate").val(s.operate);
-                // $("#operate").trigger("chosen:updated");
-                //
-                // $("#data_status").val(s["data_status"]);
-                // $("#data_status").trigger("chosen:updated");
-                //
-                // $("#touch_type").val(s.touch_type);
-                // $("#touch_type").trigger("chosen:updated");
-                // $("#is_base").val(s.is_base);
-                // $("#is_base").trigger("chosen:updated");
-                //
-                // $("#depend_level").val(s["depend_level"]);
-                // $("#depend_level").trigger("chosen:updated");
-                // if (!s["time_out"] && typeof(s["time_out"])!="undefined"){
-                //     $("#time_out").val(s["time_out"]);
-                // }
-                // var is_disenable=s.is_disenable;
-                // if(is_disenable == "true"){
-                //     $('#is_disenable').iCheck('check');
-                // }
 
                 //参数
                 getEventParam($('#rule_id').val());
@@ -440,16 +382,6 @@
                     $('#zdh_param_operate_'+i).trigger("chosen:updated");
                     $('#zdh_param_value_'+i).val(JSON.parse(rule_param)[i].param_value);
                 }
-
-                // $("#project_code").val(s["project_code"]);
-                // $("#project_code").trigger("chosen:updated");
-                // var project_id = $('#project_code').find("option:selected").attr("mytype");
-                // project_scene(project_id);
-                //
-                // $("#project_scene").val(s["project_scene"]);
-                // $("#project_scene").trigger("chosen:updated");
-                //
-                // $('#version_tag').val(s.version_tag);
             }
         })();
 

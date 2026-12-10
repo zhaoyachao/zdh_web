@@ -196,16 +196,16 @@
                             </div>
                         </div>
 
-                        <div class="form-group">
-                            <label class="col-sm-2 control-label">异步执行</label>
-                            <div class="col-sm-10">
-                                <select id="is_async" name="is_async" data-placeholder=""
-                                        class="chosen-select form-control m-b" tabindex="2">
-                                    <option value="true" mytype="">是</option>
-                                    <option value="false" mytype="" selected>否</option>
-                                </select>
-                            </div>
-                        </div>
+<!--                        <div class="form-group">-->
+<!--                            <label class="col-sm-2 control-label">异步执行</label>-->
+<!--                            <div class="col-sm-10">-->
+<!--                                <select id="is_async" name="is_async" data-placeholder=""-->
+<!--                                        class="chosen-select form-control m-b" tabindex="2">-->
+<!--                                    <option value="true" mytype="">是</option>-->
+<!--                                    <option value="false" mytype="" selected>否</option>-->
+<!--                                </select>-->
+<!--                            </div>-->
+<!--                        </div>-->
 
                         <div class="form-group">
                             <label class="col-sm-2 control-label">重试次数</label>
@@ -279,49 +279,12 @@
                 s[pa[i].split("=")[0]] = unescape(pa[i].split("=")[1]);
             }
 
-            function init_zdh_instance(){
-                $.ajax({
-                    type: 'POST',
-                    url: server_context+"/zdh_instance_list",
-                    dataType: 'json',
-                    async: false,
-                    data: '',
-                    //成功返回
-                    success: function (data) {
-                        if(data.code != "200"){
-                            layer.msg(data.msg);
-                            return ;
-                        }
-                        var str = '<option value=\"\" mytype=\"\" hassubinfo=\"true\"></option>';
-                        for (var i = 0; i < data.result.length; i++) {
-                            str += '<option value=\"' + data.result[i]+ "\" mytype=\"" + data.result[i] + "\" hassubinfo=\"true\">" + data.result[i] + "</option>"
-                        }
-                        //ETL单任务下拉框
-                        $('#zdh_instance').html(str);
-                        $('#zdh_instance').chosen().on("change", function (evt, params) {
-                            $("#zdh_instance").trigger("chosen:updated");
-                        });
-
-                    },
-                    //处理完成
-                    complete: function () {
-                        console.info("complete")
-                    },
-                    //报错
-                    error: function (data) {
-                        console.info("error: " + data.responseText);
-                    }
-                });
-            }
-
-
             //启动数据源select 初始化函数
             $('#tn_unit').chosen();
             $('#tn_type').chosen();
 
             $('#operate').chosen();
             $('#data_status').chosen();
-            //init_zdh_instance();
 
             if(s["rule_id"] != '-1'){
                 console.info("更新触发");
@@ -329,46 +292,13 @@
 
                 strategy_base_param(s);
 
-                //$("#rule_context").val(is_empty(s["rule_context"])?"":s["rule_context"]);
-
                 $("#tn_unit").val(s["tn_unit"]);
                 $("#tn_unit").trigger("chosen:updated");
                 $("#tn_type").val(s["tn_type"]);
                 $("#tn_type").trigger("chosen:updated");
 
-                // $("#operate").val(s.operate);
-                // $("#operate").trigger("chosen:updated");
-                //
-                // $("#data_status").val(s["data_status"]);
-                // $("#data_status").trigger("chosen:updated");
-                //
-                // $("#touch_type").val(s.touch_type);
-                // $("#touch_type").trigger("chosen:updated");
-                // $("#is_base").val(s.is_base);
-                // $("#is_base").trigger("chosen:updated");
-                //
-                // $("#depend_level").val(s["depend_level"]);
-                // $("#depend_level").trigger("chosen:updated");
-                // if (!s["time_out"] && typeof(s["time_out"])!="undefined"){
-                //     $("#time_out").val(s["time_out"]);
-                // }
-                // var is_disenable=s.is_disenable;
-                // if(is_disenable == "true"){
-                //     $('#is_disenable').iCheck('check');
-                // }
-
                 //参数
                 $("#tn_value").val(s["tn_value"]);
-
-                // $("#project_code").val(s["project_code"]);
-                // $("#project_code").trigger("chosen:updated");
-                // var project_id = $('#project_code').find("option:selected").attr("mytype");
-                // project_scene(project_id);
-                //
-                // $("#project_scene").val(s["project_scene"]);
-                // $("#project_scene").trigger("chosen:updated");
-                //
-                // $('#version_tag').val(s.version_tag);
             }
         })();
 
@@ -393,23 +323,10 @@
         //自定义实现
         var more_task="tn";
 
-        var operate=$('#operate').find("option:selected").val();
-        var touch_type=$('#touch_type').find("option:selected").val();
-        var is_base=$('#is_base').find("option:selected").val();
-        var data_status=$('#data_status').find("option:selected").val();
-        var project_code=$('#project_code').find("option:selected").val();
-        var project_scene=$('#project_scene').find("option:selected").val();
-        var version_tag=$('#version_tag').val();
 
         var rule_context=$('#rule_context').val();
         var tn_unit=$('#tn_unit').find("option:selected").val();
         var tn_type=$('#tn_type').find("option:selected").val();
-        var depend_level=$('#depend_level').find("option:selected").val();
-        var time_out=$('#time_out').val();
-        var is_disenable = "false";
-        if($('#is_disenable').is(':checked')){
-            is_disenable="true"
-        }
         var tn_value=$('#tn_value').val();
 
         const data = get_strategy_base_param(more_task, rule_id, rule_context);
@@ -417,26 +334,6 @@
         data.tn_unit = tn_unit;
         data.tn_type = tn_type;
 
-        // let data={
-        //     "more_task": more_task,
-        //     "operate": operate,
-        //     "touch_type": touch_type,
-        //     "is_disenable":is_disenable,
-        //     "depend_level":depend_level,
-        //     "time_out": time_out,
-        //     "is_base": is_base,
-        //     "data_status": data_status,
-        //     "project_code": project_code,
-        //     "project_scene": project_scene,
-        //     "version_tag": version_tag,
-        //
-        //     "tn_value":tn_value,
-        //     "tn_unit":tn_unit,
-        //     "tn_type":tn_type,
-        //     "rule_id":rule_id,
-        //     "rule_context":rule_context,
-        //
-        // };
         console.info("rule_detail:"+JSON.stringify(data));
         $("#etl_task_text",window.parent.document).val(JSON.stringify(data));
         var index = parent.layer.getFrameIndex(window.name); //先得到当前iframe层的索引

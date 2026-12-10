@@ -199,15 +199,15 @@ public class CommonController extends BaseController {
 
     /**
      * 人群文件列表
-     * @param rule_context 关键字
+     * @param product_code 产品code
      * @return
      */
     @SentinelResource(value = "crowd_file_list_by_owner", blockHandler = "handleReturn")
     @RequestMapping(value = "/crowd_file_list_by_owner", method = RequestMethod.POST, produces = "application/json;charset=UTF-8")
     @ResponseBody
-    public ReturnInfo<List<CrowdFileInfo>> crowd_file_list_by_owner(String rule_context) {
+    public ReturnInfo<List<CrowdFileInfo>> crowd_file_list_by_owner(String product_code) {
         try{
-            List<CrowdFileInfo> crowdFileInfos = commonService.listCrowdFilesByOwner(userContext());
+            List<CrowdFileInfo> crowdFileInfos = commonService.listCrowdFilesByOwner(userContext(), product_code);
 
             return ReturnInfo.buildSuccess(crowdFileInfos);
         }catch (Exception e){

@@ -98,9 +98,9 @@ public class PluginController extends BaseController {
     @SentinelResource(value = "plugin_detail_by_code", blockHandler = "handleReturn")
     @RequestMapping(value = "/plugin_detail_by_code", method = RequestMethod.POST, produces = "application/json;charset=UTF-8")
     @ResponseBody
-    public ReturnInfo<PluginInfo> plugin_detail_by_code(String plugin_code) {
+    public ReturnInfo<PluginInfo> plugin_detail_by_code(String plugin_code, String product_code) {
         try {
-            PluginInfo pluginInfo = pluginService.selectByCode(userContext(), plugin_code);
+            PluginInfo pluginInfo = pluginService.selectByCode(userContext(), plugin_code, product_code);
             return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(), "查询成功", pluginInfo);
         } catch (Exception e) {
             return ReturnInfo.build(RETURN_CODE.FAIL.getCode(), "查询失败", e);

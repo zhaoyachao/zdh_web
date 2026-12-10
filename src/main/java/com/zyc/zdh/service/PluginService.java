@@ -34,9 +34,10 @@ public interface PluginService {
      * 根据插件code查询插件明细(含数据权限校验)
      * @param ctx 用户上下文
      * @param plugin_code 插件code
+     * @param product_code 产品code
      * @return
      */
-    PluginInfo selectByCode(UserContext ctx, String plugin_code) throws Exception;
+    PluginInfo selectByCode(UserContext ctx, String plugin_code, String product_code) throws Exception;
 
     /**
      * 更新插件(含参数json组装与数据权限校验)

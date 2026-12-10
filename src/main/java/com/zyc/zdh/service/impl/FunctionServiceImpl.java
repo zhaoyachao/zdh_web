@@ -39,10 +39,13 @@ public class FunctionServiceImpl extends BaseService implements FunctionService 
     private ZdhPermissionService zdhPermissionService;
 
     @Override
-    public List<FunctionInfo> selectByParams(UserContext ctx, String context) throws Exception {
+    public List<FunctionInfo> selectByParams(UserContext ctx, String context, String product_code) throws Exception {
         Example example=new Example(FunctionInfo.class);
         Example.Criteria criteria=example.createCriteria();
         criteria.andEqualTo("is_delete", Const.NOT_DELETE);
+        if(!StringUtils.isEmpty(product_code)){
+            criteria.andEqualTo("product_code", product_code);
+        }
 
         zdhPermissionService.dynamicPermissionByProduct(ctx, criteria);
 
@@ -171,11 +174,15 @@ public class FunctionServiceImpl extends BaseService implements FunctionService 
     }
 
     @Override
-    public FunctionInfo selectByCode(UserContext ctx, String function_name) throws Exception {
+    public FunctionInfo selectByCode(UserContext ctx, String function_name, String product_code) throws Exception {
 
         FunctionInfo functionInfo = new FunctionInfo();
         functionInfo.setFunction_name(function_name);
         functionInfo.setIs_delete(Const.NOT_DELETE);
+        if(!StringUtils.isEmpty(product_code)){
+            functionInfo.setProduct_code(product_code);
+        }
+
         functionInfo = functionMapper.selectOne(functionInfo);
         zdhPermissionService.checkAttrPermissionByProduct(ctx, functionInfo.getProduct_code(), Const.ATTR_ACTIONS_SELECT);
         return functionInfo;

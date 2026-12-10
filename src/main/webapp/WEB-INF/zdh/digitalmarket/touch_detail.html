@@ -204,16 +204,16 @@
                             </div>
                         </div>
 
-                        <div class="form-group">
-                            <label class="col-sm-2 control-label">异步执行</label>
-                            <div class="col-sm-10">
-                                <select id="is_async" name="is_async" data-placeholder=""
-                                        class="chosen-select form-control m-b" tabindex="2">
-                                    <option value="true" mytype="">是</option>
-                                    <option value="false" mytype="" selected>否</option>
-                                </select>
-                            </div>
-                        </div>
+<!--                        <div class="form-group">-->
+<!--                            <label class="col-sm-2 control-label">异步执行</label>-->
+<!--                            <div class="col-sm-10">-->
+<!--                                <select id="is_async" name="is_async" data-placeholder=""-->
+<!--                                        class="chosen-select form-control m-b" tabindex="2">-->
+<!--                                    <option value="true" mytype="">是</option>-->
+<!--                                    <option value="false" mytype="" selected>否</option>-->
+<!--                                </select>-->
+<!--                            </div>-->
+<!--                        </div>-->
 
                         <div class="form-group">
                             <label class="col-sm-2 control-label">重试次数</label>
@@ -287,68 +287,11 @@
                 s[pa[i].split("=")[0]] = unescape(pa[i].split("=")[1]);
             }
 
-            //初始化数据源
-            function init_touch_list(touch_task){
-                $.ajax({
-                    type: 'POST',
-                    async: false,
-                    url: server_context+"/touch_list_by_task",
-                    dataType: 'json',
-                    data: {"touch_task": touch_task},
-                    //成功返回
-                    success: function (data) {
-                        if(data.code != "200"){
-                            layer.msg("查询触达配置失败");
-                            return ;
-                        }
-                        var str = '<option value=\"\" mytype=\"\" hassubinfo=\"true\">空</option>';
-                        for (var i = 0; i < data.result.length; i++) {
-                            str += '<option value=\"' + data.result[i].id + "\" mytype=\"" + data.result[i].id + "\" hassubinfo=\"true\">" + data.result[i].touch_context + "</option>"
-                        }
-                        $('#rule_id').empty();
-                        $("#rule_id").chosen("destroy");
-                        $('#rule_id').html(str);
-                        $('#rule_id').chosen().on("change", function (evt, params) {
-                            //getLabelParam($('#rule_id').val())
-                        });
-
-                    },
-                    //处理完成
-                    complete: function () {
-                        console.info("email_template_complete")
-                    },
-                    //报错
-                    error: function (data) {
-                        console.info("email_template_error: " + data.responseText);
-                    }
-                });
-            }
-
-            $('#touch_task').chosen().on("change", function (evt, params) {
-                //choseMoreTask($("#touch_task").val())
-            });
-
-            function choseMoreTask(touch_task){
-                $(".zdh").each(function (index) {
-                    $(this).attr('hidden',"");
-                });
-                if(touch_task=="email" || touch_task == "sms"){
-                    console.info("选中"+touch_task);
-                    $(".zdh_touch").each(function (index) {
-                       $(this).removeAttr("hidden");
-                    });
-                    init_touch_list(touch_task);
-                } else{
-                    layer.msg("不支持的规则类别");
-                }
-            }
-
             //启动数据源select 初始化函数
             $('#touch_id').chosen();
 
             $('#operate').chosen();
             $('#data_status').chosen();
-            //init_zdh_instance();
 
             if(s["rule_id"] != '-1'){
                 console.info("更新触发");

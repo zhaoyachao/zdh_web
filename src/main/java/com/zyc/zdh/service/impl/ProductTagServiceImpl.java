@@ -58,6 +58,14 @@ public class ProductTagServiceImpl extends BaseService implements ProductTagServ
     private BpmNodeConfigMapper bpmNodeConfigMapper;
     @Autowired
     private ZdhPermissionService zdhPermissionService;
+    @Autowired
+    private EnumMapper enumMapper;
+    @Autowired
+    private FunctionMapper functionMapper;
+    @Autowired
+    private PluginMapper pluginMapper;
+    @Autowired
+    private DataCodeMapper dataCodeMapper;
 
     @Override
     public List<ProductTagInfo> selectAll(String tag_context) throws Exception {
@@ -318,8 +326,67 @@ public class ProductTagServiceImpl extends BaseService implements ProductTagServ
             bpmNodeConfigInfo1.setId(SnowflakeIdWorker.getInstance().nextIdStr());
             bpmNodeConfigMapper.insertSelective(bpmNodeConfigInfo1);
         }
+        //同步枚举信息
+        Example exampleEnum = new Example(EnumInfo.class);
+        Example.Criteria criteriaEnum = exampleEnum.createCriteria();
+        criteriaEnum.andEqualTo("product_code", ConfigUtil.getProductCode());
 
-        //创建产品资源
+        List<EnumInfo> enumInfos = enumMapper.selectByExample(exampleEnum);
+        for (EnumInfo enumInfo : enumInfos) {
+            enumInfo.setProduct_code(productTagInfo.getProduct_code());
+            enumInfo.setId(SnowflakeIdWorker.getInstance().nextIdStr());
+            enumInfo.setCreate_time(new Timestamp(System.currentTimeMillis()));
+            enumInfo.setUpdate_time(new Timestamp(System.currentTimeMillis()));
+            enumInfo.setOwner(ctx.getOwner());
+            enumMapper.insertSelective(enumInfo);
+        }
+
+        //同步函数信息
+        Example exampleFunction = new Example(FunctionInfo.class);
+        Example.Criteria criteriaFunction = exampleFunction.createCriteria();
+        criteriaFunction.andEqualTo("product_code", ConfigUtil.getProductCode());
+
+        List<FunctionInfo> functionInfos = functionMapper.selectByExample(exampleFunction);
+        for (FunctionInfo functionInfo : functionInfos) {
+            functionInfo.setProduct_code(productTagInfo.getProduct_code());
+            functionInfo.setId(SnowflakeIdWorker.getInstance().nextIdStr());
+            functionInfo.setCreate_time(new Timestamp(System.currentTimeMillis()));
+            functionInfo.setUpdate_time(new Timestamp(System.currentTimeMillis()));
+            functionInfo.setOwner(ctx.getOwner());
+            functionMapper.insertSelective(functionInfo);
+        }
+        //同步标签信息
+
+        //同步插件信息
+        Example examplePlugin = new Example(PluginInfo.class);
+        Example.Criteria criteriaPlugin = examplePlugin.createCriteria();
+        criteriaPlugin.andEqualTo("product_code", ConfigUtil.getProductCode());
+
+        List<PluginInfo> pluginInfos = pluginMapper.selectByExample(examplePlugin);
+        for (PluginInfo pluginInfo : pluginInfos) {
+            pluginInfo.setProduct_code(productTagInfo.getProduct_code());
+            pluginInfo.setId(SnowflakeIdWorker.getInstance().nextIdStr());
+            pluginInfo.setCreate_time(new Timestamp(System.currentTimeMillis()));
+            pluginInfo.setUpdate_time(new Timestamp(System.currentTimeMillis()));
+            pluginInfo.setOwner(ctx.getOwner());
+            pluginMapper.insertSelective(pluginInfo);
+        }
+
+        //同步风控节点信息
+        Example exampleDataCode = new Example(DataCodeInfo.class);
+        Example.Criteria criteriaDataCode = exampleDataCode.createCriteria();
+        criteriaDataCode.andEqualTo("product_code", ConfigUtil.getProductCode());
+
+        List<DataCodeInfo> dataCodeInfos = dataCodeMapper.selectByExample(exampleDataCode);
+        for (DataCodeInfo dataCodeInfo : dataCodeInfos) {
+            dataCodeInfo.setProduct_code(productTagInfo.getProduct_code());
+            dataCodeInfo.setId(SnowflakeIdWorker.getInstance().nextIdStr());
+            dataCodeInfo.setCreate_time(new Timestamp(System.currentTimeMillis()));
+            dataCodeInfo.setUpdate_time(new Timestamp(System.currentTimeMillis()));
+            dataCodeInfo.setOwner(ctx.getOwner());
+            dataCodeMapper.insertSelective(dataCodeInfo);
+        }
+
         return null;
     }
 

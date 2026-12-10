@@ -8,6 +8,7 @@ import com.zyc.zdh.entity.RETURN_CODE;
 import com.zyc.zdh.entity.ReturnInfo;
 import com.zyc.zdh.service.ProjectService;
 import com.zyc.zdh.util.LogUtil;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -101,6 +102,9 @@ public class ProjectController extends BaseController {
     @ResponseBody
     public ReturnInfo<ProjectInfo> project_detail(String id) {
         try {
+            if(StringUtils.isEmpty(id)){
+                return ReturnInfo.build(RETURN_CODE.FAIL.getCode(), "项目信息为空", null);
+            }
             ProjectInfo projectInfo = projectService.selectById(userContext(), id);
             return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(), "查询成功", projectInfo);
         } catch (Exception e) {

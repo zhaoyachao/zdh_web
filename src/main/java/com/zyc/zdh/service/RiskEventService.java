@@ -78,10 +78,11 @@ public interface RiskEventService {
 
     /**
      * 根据code查询风控事件明细
-     * @param plugin_code 事件code
+     * @param event_code 事件code
+     * @param product_code 产品code
      * @return
      */
-    RiskEventInfo riskEventDetailByCode(String plugin_code) throws Exception;
+    RiskEventInfo riskEventDetailByCode(UserContext ctx, String event_code, String product_code) throws Exception;
 
     /**
      * 根据请求id获取命中的策略组实例id

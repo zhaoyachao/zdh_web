@@ -30,10 +30,13 @@ public class CrowdRuleServiceImpl extends BaseService implements CrowdRuleServic
     private ZdhPermissionService zdhPermissionService;
 
     @Override
-    public List<CrowdRuleInfo> selectByParams(UserContext ctx, String rule_context) throws Exception {
+    public List<CrowdRuleInfo> selectByParams(UserContext ctx, String rule_context, String product_code) throws Exception {
         Example example=new Example(CrowdRuleInfo.class);
         Example.Criteria criteria=example.createCriteria();
         criteria.andEqualTo("is_delete", Const.NOT_DELETE);
+        if(!StringUtils.isEmpty(product_code)){
+            criteria.andEqualTo("product_code", product_code);
+        }
         Example.Criteria criteria2=example.createCriteria();
         if(!StringUtils.isEmpty(rule_context)){
             criteria2.orLike("rule_context", getLikeCondition(rule_context));

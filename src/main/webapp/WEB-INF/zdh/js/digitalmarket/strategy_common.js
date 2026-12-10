@@ -49,8 +49,8 @@ function strategy_base_param(s) {
 
     $('#version_tag').val(s.version_tag);
 
-    $("#is_async").val(s.is_async);
-    $("#is_async").trigger("chosen:updated");
+    // $("#is_async").val(s.is_async);
+    // $("#is_async").trigger("chosen:updated");
 
     $("#plan_retry_count").val(s.plan_retry_count);
 
@@ -66,7 +66,7 @@ function get_strategy_base_param(more_task, rule_id, rule_context){
     var project_code=$('#project_code').find("option:selected").val();
     var project_scene=$('#project_scene').find("option:selected").val();
     var version_tag=$('#version_tag').val();
-    var is_async=$('#is_async').find("option:selected").val();
+    var is_async= "false";//$('#is_async').find("option:selected").val();
     var plan_retry_count=$('#plan_retry_count').val();
 
     var is_disenable = "false";

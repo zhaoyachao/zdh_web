@@ -63,9 +63,9 @@ public class ZdhEnumController extends BaseController{
     @SentinelResource(value = "enum_list", blockHandler = "handleReturn")
     @RequestMapping(value = "/enum_list", method = RequestMethod.POST, produces = "application/json;charset=UTF-8")
     @ResponseBody
-    public ReturnInfo<List<EnumInfo>> enum_list(String enum_context) {
+    public ReturnInfo<List<EnumInfo>> enum_list(String enum_context, String product_code) {
         try{
-            List<EnumInfo> list = zdhEnumService.selectByParams(userContext(), enum_context);
+            List<EnumInfo> list = zdhEnumService.selectByParams(userContext(), enum_context, product_code);
             return ReturnInfo.buildSuccess(list);
         }catch (Exception e){
             LogUtil.error(this.getClass(), e);
@@ -157,13 +157,13 @@ public class ZdhEnumController extends BaseController{
     @SentinelResource(value = "enum_by_code", blockHandler = "handleReturn")
     @RequestMapping(value = "/enum_by_code", method = RequestMethod.POST, produces = "application/json;charset=UTF-8")
     @ResponseBody
-    public ReturnInfo<EnumInfo> enum_by_code(String enum_code) {
+    public ReturnInfo<EnumInfo> enum_by_code(String enum_code, String product_code) {
         try{
             if(StringUtils.isEmpty(enum_code)){
                 return ReturnInfo.build(RETURN_CODE.FAIL.getCode(),"枚举code不可为空", null);
             }
 
-            EnumInfo enumInfo = zdhEnumService.selectByCode(userContext(), enum_code);
+            EnumInfo enumInfo = zdhEnumService.selectByCode(userContext(), enum_code, product_code);
             return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(),"查询成功", enumInfo);
         }catch (Exception e){
             LogUtil.error(this.getClass(), e);

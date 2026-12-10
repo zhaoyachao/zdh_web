@@ -17,9 +17,10 @@ public interface CrowdRuleService {
      * 查询客群规则列表(含动态权限, 废弃)
      * @param ctx 用户上下文
      * @param rule_context 关键字
+     * @param product_code 产品code
      * @return
      */
-    List<CrowdRuleInfo> selectByParams(UserContext ctx, String rule_context) throws Exception;
+    List<CrowdRuleInfo> selectByParams(UserContext ctx, String rule_context, String product_code) throws Exception;
 
     /**
      * 更新客群规则

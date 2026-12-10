@@ -17,9 +17,10 @@ public interface FunctionService {
      * 根据条件模糊查询函数信息列表(含数据权限过滤与动态权限)
      * @param ctx 用户上下文
      * @param context 关键字
+     * @param product_code 产品code
      * @return
      */
-    List<FunctionInfo> selectByParams(UserContext ctx, String context) throws Exception;
+    List<FunctionInfo> selectByParams(UserContext ctx, String context, String product_code) throws Exception;
 
     /**
      * 根据条件模糊分页查询函数信息列表(含数据权限过滤与动态权限)
@@ -76,9 +77,10 @@ public interface FunctionService {
      * 根据函数名查询函数明细(含数据权限校验)
      * @param ctx 用户上下文
      * @param function_name 函数名
+     * @param product_code 产品code
      * @return
      */
-    FunctionInfo selectByCode(UserContext ctx, String function_name) throws Exception;
+    FunctionInfo selectByCode(UserContext ctx, String function_name, String product_code) throws Exception;
 
     /**
      * 函数测试执行(支持三方jar加载与脚本执行)

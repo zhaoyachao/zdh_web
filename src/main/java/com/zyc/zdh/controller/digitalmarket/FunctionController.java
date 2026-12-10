@@ -55,9 +55,9 @@ public class FunctionController extends BaseController {
     @SentinelResource(value = "function_list", blockHandler = "handleReturn")
     @RequestMapping(value = "/function_list", method = RequestMethod.POST, produces = "application/json;charset=UTF-8")
     @ResponseBody
-    public ReturnInfo<List<FunctionInfo>> function_list(String context) {
+    public ReturnInfo<List<FunctionInfo>> function_list(String context, String product_code) {
         try{
-            List<FunctionInfo> functionInfos = functionService.selectByParams(userContext(), context);
+            List<FunctionInfo> functionInfos = functionService.selectByParams(userContext(), context, product_code);
             return ReturnInfo.buildSuccess(functionInfos);
         }catch(Exception e){
             LogUtil.error(this.getClass(), e);
@@ -196,9 +196,9 @@ public class FunctionController extends BaseController {
     @SentinelResource(value = "function_detail_by_code", blockHandler = "handleReturn")
     @RequestMapping(value = "/function_detail_by_code", method = RequestMethod.POST, produces = "application/json;charset=UTF-8")
     @ResponseBody
-    public ReturnInfo<FunctionInfo> function_detail_by_code(String function_name) {
+    public ReturnInfo<FunctionInfo> function_detail_by_code(String function_name, String product_code) {
         try {
-            FunctionInfo functionInfo = functionService.selectByCode(userContext(), function_name);
+            FunctionInfo functionInfo = functionService.selectByCode(userContext(), function_name, product_code);
             return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(), "查询成功", functionInfo);
         } catch (Exception e) {
             return ReturnInfo.build(RETURN_CODE.FAIL.getCode(), "查询失败", e);
