@@ -759,6 +759,13 @@
   + v5.7.5 [zdh_web]优化页面展示
   + v5.7.5 [zdh_web]重构ai模块(支持知识库,历史对话记录等)
 
+  + v5.8.0 [zdh_web]优化服务统一增加service层
+  + v5.8.0 [zdh_web]重构营销风控测试页面
+  + v5.8.0 [zdh_web]优化调度启动自动修复逻辑
+  + v5.8.0 [zdh_web]推送模块-新增ntfy推送, 企业微信应用号推送, welink推送
+  + v5.8.0 [zdh_web]优化minio存储,统一接口上传下载
+
+
 # 版本迁移步骤  
 ## 4.7.15迁移4.7.16
     alter table data_sources_info add column update_time timestamp default null comment '更新时间';
@@ -5290,6 +5297,20 @@
     PRIMARY KEY (`id`),
     KEY `idx_owner` (`product_code`,`prompt_code`)
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='提示词模板';
+
+    CREATE TABLE `risk_log` (
+    `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    `request_id` varchar(100) DEFAULT '' comment '请求ID',
+    `msg` mediumtext COMMENT '日志',
+    `business_id` varchar(100) DEFAULT '' comment '业务id',
+    `product_code` varchar(64) NOT NULL DEFAULT '' COMMENT '产品code',
+    `dim_group` varchar(64) NOT NULL DEFAULT '' COMMENT '用户组',
+    `is_delete` varchar(2) DEFAULT '0' COMMENT '是否删除(0:否,1:是)',
+    `create_time` datetime DEFAULT CURRENT_TIMESTAMP COMMENT '日志生成时间',
+    `update_time` datetime DEFAULT CURRENT_TIMESTAMP COMMENT '日志生成时间',
+    PRIMARY KEY (`id`),
+    KEY `idx_request_id` (`request_id`)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='风控决策-日志表';
 
     INSERT INTO resource_tree_info
     (id, parent, `text`, `level`, owner, icon, resource_desc, `order`, is_enable, create_time, update_time, url, resource_type, notice_title, event_code, product_code, qps)

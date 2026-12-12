@@ -254,6 +254,20 @@ function sms_auth_document_download(){
     window.open(server_context+'/sms_auth_document_download');
 }
 
+/**
+ * 设置chosen下拉框值,当值不存在时，自动添加
+ * @param $sel
+ * @param value
+ */
+function setChosenValue($sel, value){
+    // 假设要回显：value=99，文本=“名称不存在于下拉列表”
+    // 先判断有没有
+    if ($sel.find('option[value="'+value+'"]').length === 0) {
+        $sel.append(new Option(value, value));
+    }
+    $sel.val(value).trigger('chosen:updated');
+}
+
 function product_callback(){
 
 }

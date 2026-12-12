@@ -226,8 +226,7 @@
                 console.info("更新触发");
                 $("#group_job").val(s["etl_task_id"]);
                 $("#group_job").trigger("chosen:updated");
-                $("#schedule_id").val(s["schedule_id"]);
-                $("#schedule_id").trigger("chosen:updated");
+                setChosenValue($("#schedule_id"), s["schedule_id"]);
                 $("#depend_level").val(s["depend_level"]);
                 $("#depend_level").trigger("chosen:updated");
                 if (!s["time_out"] && typeof(s["time_out"])!="undefined"){

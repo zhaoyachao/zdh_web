@@ -2,10 +2,7 @@ package com.zyc.zdh.controller.digitalmarket;
 
 import com.alibaba.csp.sentinel.annotation.SentinelResource;
 import com.zyc.zdh.controller.BaseController;
-import com.zyc.zdh.entity.RETURN_CODE;
-import com.zyc.zdh.entity.ReturnInfo;
-import com.zyc.zdh.entity.RiskEventInfo;
-import com.zyc.zdh.entity.StrategyGroupInstance;
+import com.zyc.zdh.entity.*;
 import com.zyc.zdh.service.RiskEventService;
 import com.zyc.zdh.util.LogUtil;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -209,10 +206,10 @@ public class RiskEventController extends BaseController {
     @SentinelResource(value = "risk_strategygroupinstance_by_request_id", blockHandler = "handleReturn")
     @RequestMapping(value = "/risk_strategygroupinstance_by_request_id", method = RequestMethod.POST, produces = "application/json;charset=UTF-8")
     @ResponseBody
-    public ReturnInfo<List<StrategyGroupInstance>> risk_strategygroupinstance_by_request_id(String request_id) {
+    public ReturnInfo<PageResult<List<RiskLog>>> risk_strategygroupinstance_by_request_id(String request_id, Integer limit, Integer offset) {
         try {
-            List<StrategyGroupInstance> strategyGroupInstances = riskEventService.riskStrategyGroupInstanceByRequestId(request_id);
-            return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(), "查询成功", strategyGroupInstances);
+            PageResult<List<RiskLog>> result = riskEventService.riskStrategyGroupInstanceByRequestId(userContext(),request_id, limit, offset);
+            return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(), "查询成功", result);
         } catch (Exception e) {
             LogUtil.error(this.getClass(), e);
             return ReturnInfo.build(RETURN_CODE.FAIL.getCode(), "查询失败", e);
@@ -227,9 +224,9 @@ public class RiskEventController extends BaseController {
     @SentinelResource(value = "risk_result_by_request_id_and_strategygroupinstance_id", blockHandler = "handleReturn")
     @RequestMapping(value = "/risk_result_by_request_id_and_strategygroupinstance_id", method = RequestMethod.POST, produces = "application/json;charset=UTF-8")
     @ResponseBody
-    public ReturnInfo<Map<String, Object>> risk_result_by_request_id_and_strategygroupinstance_id(String request_id, String strategy_group_instance_id) {
+    public ReturnInfo<Map<String, Object>> risk_result_by_request_id_and_strategygroupinstance_id(String log_id, String request_id, String strategy_group_instance_id) {
         try {
-            Map<String, Object> jsonObject = riskEventService.riskResultByRequestIdAndStrategyGroupInstanceId(request_id, strategy_group_instance_id);
+            Map<String, Object> jsonObject = riskEventService.riskResultByRequestIdAndStrategyGroupInstanceId(userContext(), log_id, request_id, strategy_group_instance_id);
             return ReturnInfo.build(RETURN_CODE.SUCCESS.getCode(), "查询成功", jsonObject);
         } catch (Exception e) {
             LogUtil.error(this.getClass(), e);

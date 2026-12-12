@@ -132,22 +132,31 @@
                     <div class="form-group">
                         <input id="search2" οnsubmit='return false' type="button" class="btn btn-primary form-control" style="margin-bottom:0px" value="查询命中策略树实例"/>
                     </div>
-
-                    <div class="form-group">
-                        <div class="input-group">
-                            <select id="strategy_group_instance_id" name="strategy_group_instance_id"
-                                    data-placeholder="策略树实例"
-                                    class="chosen-select form-control m-b" tabindex="2">
-                                <option value="uid" mytype="">策略树实例</option>
-                            </select>
-                        </div>
-                    </div>
-
-                    <br/>
-
                 </form>
 
+                <div class="row row-lg">
+
+                    <div class="col-sm-12">
+                        <!-- Example Events -->
+                        <div class="example-wrap">
+<!--                            <div class="btn-group" id="exampleTableEventsToolbar" role="group">-->
+<!--                                <button id="add" type="button" class="btn btn-outline btn-default">-->
+<!--                                    <i class="glyphicon glyphicon-plus" aria-hidden="true"></i>-->
+<!--                                </button>-->
+<!--                                <button id="remove" type="button" class="btn btn-outline btn-default">-->
+<!--                                    <i class="glyphicon glyphicon-trash" aria-hidden="true"></i>-->
+<!--                                </button>-->
+<!--                            </div>-->
+                            <table id="exampleTableEvents" data-height="500" data-mobile-responsive="true" data-content-type="application/x-www-form-urlencoded" data-query-params="queryParams">
+
+                            </table>
+                        </div>
+                    </div>
+                    <!-- End Example Events -->
+                </div>
+
                 <div class="form-group col-sm-12"></div>
+
                 <div class="row row-lg">
                     <div class="form-group col-sm-12">
                         <div class="form-group">
@@ -351,6 +360,88 @@
         }
 
         init_dim_product();
+
+        window.operateEvents = {
+            'click #view': function (e, value, row, index) {
+                var strategy_group_instance_id = row.business_id;
+                buildLog(row.id, row.request_id, strategy_group_instance_id);
+            }
+        };
+
+        function operateFormatter(value, row, index) {
+            var edit_class = "btn btn-primary btn-xs "+ get_edit_class(row);
+            var copy_class = "btn btn-info btn-xs "+ get_edit_class(row);
+            var del_class = "btn btn-danger btn-xs "+ get_del_class(row);
+            return [
+                '<div role="group">',
+                '<button id="view" name="view" type="button" class="" title="查看" style="margin-right:4px;"><i class="glyphicon glyphicon-edit" aria-hidden="true"></i>查看</button>',
+                '</div>'
+            ].join('');
+
+        }
+
+        //初始化表格
+
+        var columns = [{
+            checkbox: true,
+            field:'state',
+            sortable:false
+        }, {
+            field: 'id',
+            title: 'ID',
+            sortable:true
+        }, {
+            field: 'business_id',
+            title: '业务ID',
+            sortable:true,
+            formatter: function (value, row, index) {
+                var context = value;
+                var class_str = "btn-primary btn-xs";
+                if(value == "offline"){
+                    context = "离线策略组";
+                }
+                if(value == "online"){
+                    class_str = "btn-danger btn-xs";
+                    context = "实时策略组";
+                }
+
+                return [
+                    '<div style="text-align:center" >'+
+                    '<div class="btn-group">'+
+                    '<button type="button" class="btn '+class_str+'">'+context+'</button>'+
+                    '</div>'+
+                    '</div>'
+                ].join('');
+            }
+        },  {
+            field: 'request_id',
+            title: '请求ID',
+            sortable:false
+        }, {
+            field: 'msg',
+            title: '日志',
+            sortable:false,
+            visible:false
+        }, {
+            field: 'create_time',
+            title: '日 志 时 间',
+            sortable:true,
+            formatter: function (value, row, index) {
+                return getMyDate(value);
+            }
+        },{
+            field: 'operate',
+            title: '常用操作按钮事件',
+            events: operateEvents,//给按钮注册事件
+            width:250,
+            formatter: operateFormatter //表格中增加按钮
+        }];
+
+        var url = server_context+"/risk_strategygroupinstance_by_request_id?"+$("#risk_form2").serialize();
+        var bootstrapTableConf = getTablePageCommon(url);
+        bootstrapTableConf['columns'] = columns;
+        $('#exampleTableEvents').bootstrapTable('destroy').bootstrapTable(bootstrapTableConf);
+
         $('#search').click(function () {
 
             $.ajax({
@@ -370,35 +461,13 @@
 
         $('#search2').click(function () {
 
-            $.ajax({
-                url : server_context +"/risk_strategygroupinstance_by_request_id",
-                data : $('#risk_form2').serialize(),
-                type : "post",
-                dataType : "json",
-                success : function(data) {
-                    var request_id =  $('#request_id').val();
-                    var str = '<option value=\"\" mytype=\"\" hassubinfo=\"true\">选择策略树实例</option>';
-                    for (var i = 0; i < data.result.length; i++) {
-                        str += '<option value=\"' + data.result[i].id + "\" mytype=\"" + data.result[i].id + "\" hassubinfo=\"true\">" + data.result[i].group_context + "</option>"
-                    }
-                    $('#strategy_group_instance_id').html(str);
-                    $("#strategy_group_instance_id").trigger("chosen:updated");
-                    $('#strategy_group_instance_id').chosen().on("change", function (evt, params) {
-                        var strategy_group_instance_id=$('#strategy_group_instance_id').find("option:selected").val();
-                        buildLog(request_id, strategy_group_instance_id);
-                    });
-
-                },
-                error: function (data) {
-                    console.info("error: " + data.responseText);
-                }
-
+            $('#exampleTableEvents').bootstrapTable('refresh', {
+                url: server_context+"/risk_strategygroupinstance_by_request_id?"+$("#risk_form2").serialize()
             });
         });
 
 
-        function buildLog(request_id, strategy_group_instance_id) {
-
+        function buildLog(log_id, request_id, strategy_group_instance_id) {
             var runPath = new Map();
             var shipResultMap = new Map();
             $.ajax({
@@ -411,7 +480,7 @@
 
                     $.ajax({
                         url : server_context +"/risk_result_by_request_id_and_strategygroupinstance_id",
-                        data : {'request_id': request_id,'strategy_group_instance_id': strategy_group_instance_id},
+                        data : {'request_id': request_id,'strategy_group_instance_id': strategy_group_instance_id, 'log_id': log_id},
                         type : "post",
                         async:false,
                         dataType : "json",

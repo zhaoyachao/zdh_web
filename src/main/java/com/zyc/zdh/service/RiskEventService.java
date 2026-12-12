@@ -1,7 +1,9 @@
 package com.zyc.zdh.service;
 
 import com.zyc.zdh.context.UserContext;
+import com.zyc.zdh.entity.PageResult;
 import com.zyc.zdh.entity.RiskEventInfo;
+import com.zyc.zdh.entity.RiskLog;
 import com.zyc.zdh.entity.StrategyGroupInstance;
 
 import java.util.List;
@@ -89,7 +91,7 @@ public interface RiskEventService {
      * @param request_id 请求id
      * @return
      */
-    List<StrategyGroupInstance> riskStrategyGroupInstanceByRequestId(String request_id) throws Exception;
+    PageResult<List<RiskLog>> riskStrategyGroupInstanceByRequestId(UserContext ctx, String request_id, int limit, int offset) throws Exception;
 
     /**
      * 根据请求id与策略组实例id获取风控执行结果
@@ -97,5 +99,5 @@ public interface RiskEventService {
      * @param strategy_group_instance_id 策略组实例id
      * @return
      */
-    Map<String, Object> riskResultByRequestIdAndStrategyGroupInstanceId(String request_id, String strategy_group_instance_id) throws Exception;
+    Map<String, Object> riskResultByRequestIdAndStrategyGroupInstanceId(UserContext ctx, String log_id, String request_id, String strategy_group_instance_id) throws Exception;
 }

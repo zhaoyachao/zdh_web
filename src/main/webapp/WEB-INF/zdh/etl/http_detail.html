@@ -285,8 +285,7 @@
                 $('#url_type').val(s.url_type);
                 $("#url_type").trigger("chosen:updated");
                 $('#etl_context').val(s.etl_context);
-                $("#schedule_id").val(s["schedule_id"]);
-                $("#schedule_id").trigger("chosen:updated");
+                setChosenValue($("#schedule_id"), s["schedule_id"]);
                 $("#depend_level").val(s["depend_level"]);
                 $("#depend_level").trigger("chosen:updated");
                 window.editor_params.setValue($("#http_params",window.parent.document).val());

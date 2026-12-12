@@ -830,9 +830,8 @@
                 $("#more_task").trigger("chosen:updated");
                 $("#etl_task_id").val(s["etl_task_id"]);
                 $("#etl_task_id").trigger("chosen:updated");
+                setChosenValue($("#schedule_id"), s["schedule_id"]);
                 $("#depend_level").val(s["depend_level"]);
-                $("#schedule_id").val(s["schedule_id"]);
-                $("#schedule_id").trigger("chosen:updated");
                 $("#depend_level").trigger("chosen:updated");
                 $("#zdh_instance").val(s["zdh_instance"]);
                 $("#zdh_instance").trigger("chosen:updated");

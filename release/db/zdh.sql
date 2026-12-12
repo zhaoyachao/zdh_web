@@ -562,6 +562,7 @@ DROP TABLE IF EXISTS `zdh_logs`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
 CREATE TABLE `zdh_logs` (
+  `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   `job_id` varchar(100) DEFAULT NULL,
   `log_time` datetime DEFAULT CURRENT_TIMESTAMP COMMENT '日志生成时间',
   `msg` mediumtext COMMENT '日志',
@@ -4681,6 +4682,20 @@ CREATE TABLE `prompt_template_info` (
   PRIMARY KEY (`id`),
   KEY `idx_owner` (`product_code`,`prompt_code`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='提示词模板';
+
+CREATE TABLE `risk_log` (
+  `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `request_id` varchar(100) DEFAULT '' comment '请求ID',
+  `msg` mediumtext COMMENT '日志',
+  `business_id` varchar(100) DEFAULT '' comment '业务id',
+  `product_code` varchar(64) NOT NULL DEFAULT '' COMMENT '产品code',
+  `dim_group` varchar(64) NOT NULL DEFAULT '' COMMENT '用户组',
+  `is_delete` varchar(2) DEFAULT '0' COMMENT '是否删除(0:否,1:是)',
+  `create_time` datetime DEFAULT CURRENT_TIMESTAMP COMMENT '日志生成时间',
+  `update_time` datetime DEFAULT CURRENT_TIMESTAMP COMMENT '日志生成时间',
+  PRIMARY KEY (`id`),
+  KEY `idx_request_id` (`request_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='风控决策-日志表';
 
 DROP TABLE IF EXISTS QRTZ_FIRED_TRIGGERS;
 DROP TABLE IF EXISTS QRTZ_PAUSED_TRIGGER_GRPS;

@@ -223,8 +223,7 @@
                 //$("#command").val($("#shell_text",window.parent.document).val());
                 window.editor.setValue($("#shell_text",window.parent.document).val());
                 $("#etl_context").val(s.etl_context);
-                $("#schedule_id").val(s["schedule_id"]);
-                $("#schedule_id").trigger("chosen:updated");
+                setChosenValue($("#schedule_id"), s["schedule_id"]);
                 $("#depend_level").val(s["depend_level"]);
                 $("#depend_level").trigger("chosen:updated");
                 if (s["time_out"]!="" && typeof(s["time_out"])!="undefined"){

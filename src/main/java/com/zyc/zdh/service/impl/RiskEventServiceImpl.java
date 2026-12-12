@@ -2,17 +2,17 @@ package com.zyc.zdh.service.impl;
 
 import com.zyc.zdh.context.UserContext;
 import com.zyc.zdh.dao.primary.RiskEventMapper;
+import com.zyc.zdh.dao.primary.RiskLogMapper;
 import com.zyc.zdh.dao.primary.StrategyGroupInstanceMapper;
 import com.zyc.zdh.dao.primary.ZdhLogsMapper;
-import com.zyc.zdh.entity.RiskEventInfo;
-import com.zyc.zdh.entity.StrategyGroupInstance;
-import com.zyc.zdh.entity.ZdhLogs;
+import com.zyc.zdh.entity.*;
 import com.zyc.zdh.job.SnowflakeIdWorker;
 import com.zyc.zdh.service.BaseService;
 import com.zyc.zdh.service.RiskEventService;
 import com.zyc.zdh.service.ZdhPermissionService;
 import com.zyc.zdh.util.*;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.ibatis.session.RowBounds;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
@@ -39,6 +39,9 @@ public class RiskEventServiceImpl extends BaseService implements RiskEventServic
 
     @Autowired
     private ZdhLogsMapper zdhLogsMapper;
+
+    @Autowired
+    private RiskLogMapper riskLogMapper;
 
     @Autowired
     private StrategyGroupInstanceMapper strategyGroupInstanceMapper;
@@ -182,31 +185,35 @@ public class RiskEventServiceImpl extends BaseService implements RiskEventServic
     }
 
     @Override
-    public List<StrategyGroupInstance> riskStrategyGroupInstanceByRequestId(String request_id) throws Exception {
-        Example example = new Example(ZdhLogs.class);
+    public PageResult<List<RiskLog>> riskStrategyGroupInstanceByRequestId(UserContext ctx, String request_id, int limit, int offset) throws Exception {
+        Example example = new Example(RiskLog.class);
         Example.Criteria criteria = example.createCriteria();
-        criteria.andEqualTo("task_logs_id", request_id);
-        List<ZdhLogs> zdhLogs = zdhLogsMapper.selectByExample(example);
-        List<String> res = new ArrayList<>();
-        if(zdhLogs != null && zdhLogs.size() > 0){
-            res = zdhLogs.stream().map(s -> s.getJob_id()).collect(Collectors.toList());
-        }
-        List<StrategyGroupInstance> strategyGroupInstances = strategyGroupInstanceMapper.selectObjectByIds(strategyGroupInstanceMapper.getTable(), res.toArray(new String[]{}));
+        criteria.andEqualTo("request_id", request_id);
+        criteria.andEqualTo("is_delete", "0");
+        //动态增加数据权限控制
+        zdhPermissionService.dynamicPermissionByProductAndDimGroup(ctx, criteria);
 
-        return strategyGroupInstances;
+        RowBounds rowBounds=new RowBounds(offset,limit);
+        int total = riskLogMapper.selectCountByExample(example);
+
+        List<RiskLog> riskLogs = riskLogMapper.selectByExampleAndRowBounds(example, rowBounds);
+
+        zdhPermissionService.dynamicAuth(ctx, riskLogs);
+
+        PageResult<List<RiskLog>> pageResult=new PageResult<>();
+        pageResult.setTotal(total);
+        pageResult.setRows(riskLogs);
+
+        return pageResult;
     }
 
     @Override
-    public Map<String, Object> riskResultByRequestIdAndStrategyGroupInstanceId(String request_id, String strategy_group_instance_id) throws Exception {
-        Example example = new Example(ZdhLogs.class);
-        Example.Criteria criteria = example.createCriteria();
-        criteria.andEqualTo("task_logs_id", request_id);
-        criteria.andEqualTo("job_id", strategy_group_instance_id);
-        List<ZdhLogs> zdhLogs = zdhLogsMapper.selectByExample(example);
-        List<String> res = new ArrayList<>();
+    public Map<String, Object> riskResultByRequestIdAndStrategyGroupInstanceId(UserContext ctx, String log_id, String request_id, String strategy_group_instance_id) throws Exception {
+        RiskLog riskLog = riskLogMapper.selectByPrimaryKey(log_id);
+        zdhPermissionService.checkAttrPermissionByProduct(ctx, riskLog.getProduct_code(), Const.ATTR_ACTIONS_SELECT);
         Map<String, Object> jsonObject = JsonUtil.createEmptyMap();
-        if(zdhLogs != null && zdhLogs.size() > 0){
-            jsonObject = JsonUtil.toJavaMap(zdhLogs.get(0).getMsg());
+        if(riskLog != null){
+            jsonObject = JsonUtil.toJavaMap(riskLog.getMsg());
         }
         return jsonObject;
     }

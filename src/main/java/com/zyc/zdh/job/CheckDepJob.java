@@ -143,6 +143,7 @@ public class CheckDepJob implements CheckDepJobInterface{
                                 LogUtil.error(CheckDepJob.class, "run sub task: {}, not found schedule: {}", tli.getId(), tli.getSchedule_id());
                                 if((System.currentTimeMillis() - tli.getUpdate_time().getTime()) >= (10 * 60 *1000)){
                                     LogUtil.info(CheckDepJob.class, "run sub task: {}, not found schedule: {}, update status error", tli.getId(), tli.getSchedule_id());
+                                    JobCommon2.insertLog(tli,"INFO","run sub task: "+ tli.getId()+", not found schedule: "+ tli.getSchedule_id()+", update status error");
                                     taskLogInstanceMapper.updateStatusById(JobStatus.ERROR.getValue(),DateUtil.getCurrentTime(), tli.getId());
                                 }
                             }
