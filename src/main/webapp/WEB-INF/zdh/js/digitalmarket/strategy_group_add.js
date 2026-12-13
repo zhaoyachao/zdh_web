@@ -190,6 +190,9 @@ function doubleclick_label(id) {
         var div = $(this);
         var rule_id=div.attr("rule_id");
         var url=server_context+'/rule_detail.html';
+        if(!check_product_code()){
+            return ;
+        }
         if( div.attr("rule_id") == "" || div.attr("rule_id") == undefined ){
             url = get_new_common_url(url);
         }else{
@@ -242,6 +245,9 @@ function doubleclick_crowd_file(id) {
         var div = $(this);
         var rule_id=div.attr("rule_id");
         var url=server_context+'/crowd_file_detail.html';
+        if(!check_product_code()){
+            return ;
+        }
         if( rule_id == "" || rule_id == undefined ){
             url = get_new_common_url(url);
         }else{
@@ -293,7 +299,9 @@ function doubleclick_user_pool(id) {
         map["product_code"] =  div.attr("product_code");
         map["uid_type"] =  div.attr("uid_type");
         map["source"] =  div.attr("source");
-
+        if(!check_product_code()){
+            return ;
+        }
         var url=server_context+'/user_pool_detail.html';
         if( rule_id == "" || rule_id == undefined ){
             url = get_new_common_url(url);
@@ -345,7 +353,9 @@ function doubleclick_crowd_rule(id) {
         $("#etl_task_text").val("");
         var div = $(this);
         var rule_id=div.attr("rule_id");
-
+        if(!check_product_code()){
+            return ;
+        }
         var url=server_context+'/crowd_rule_detail.html';
         if( rule_id == "" || rule_id == undefined ){
             url=url+"?rule_id=-1"
@@ -387,6 +397,9 @@ function doubleclick_crowd_operate(id) {
         var div = $(this);
         var rule_id=div.attr("rule_id");
         var url=server_context+'/crowd_operate_detail.html';
+        if(!check_product_code()){
+            return ;
+        }
         if( rule_id == "" || rule_id == undefined ){
             url = get_new_common_url(url);
         }else{
@@ -429,6 +442,9 @@ function doubleclick_filter(id) {
         var div = $(this);
         var rule_id=div.attr("rule_id");
         var url=server_context+'/filter_detail.html';
+        if(!check_product_code()){
+            return ;
+        }
         if( rule_id == "" || rule_id == undefined ){
             url = get_new_common_url(url);
         }else{
@@ -474,6 +490,9 @@ function doubleclick_shunt(id) {
         var shunt_param=div.attr("shunt_param");
 
         var url=server_context+'/shunt_detail.html';
+        if(!check_product_code()){
+            return ;
+        }
         if( rule_id == "" || rule_id == undefined ){
             url = get_new_common_url(url);
         }else{
@@ -519,6 +538,9 @@ function doubleclick_rights(id) {
         var rule_id=div.attr("rule_id");
         var rights_param=div.attr("rights_param");
         var url=server_context+'/rights_detail.html';
+        if(!check_product_code()){
+            return ;
+        }
         if( rule_id == "" || rule_id == undefined ){
             url = get_new_common_url(url);
         }else{
@@ -563,6 +585,9 @@ function doubleclick_touch(id) {
         var div = $(this);
         var rule_id=div.attr("rule_id");
         var url=server_context+'/touch_detail.html';
+        if(!check_product_code()){
+            return ;
+        }
         if( div.attr("rule_id") == "" || div.attr("rule_id") == undefined ){
             url = get_new_common_url(url);
         }else{
@@ -612,6 +637,9 @@ function doubleclick_plugin(id) {
         var rule_id=div.attr("rule_id");
 
         var url=server_context+'/plugin_detail2.html';
+        if(!check_product_code()){
+            return ;
+        }
         if( rule_id == "" || rule_id == undefined ){
             url = get_new_common_url(url);
         }else{
@@ -661,6 +689,9 @@ function doubleclick_online(id) {
         var div = $(this);
         var data_node=div.attr("data_node");
         var url=server_context+'/online_detail.html';
+        if(!check_product_code()){
+            return ;
+        }
         if( div.attr("rule_id") == "" || div.attr("rule_id") == undefined ){
             url = get_new_common_url(url);
         }else{
@@ -709,6 +740,9 @@ function doubleclick_id_mapping(id) {
         var div = $(this);
 
         var url=server_context+'/id_mapping_detail.html';
+        if(!check_product_code()){
+            return ;
+        }
         if( div.attr("rule_id") == "" || div.attr("rule_id") == undefined ){
             url = get_new_common_url(url);
         }else{
@@ -756,6 +790,9 @@ function doubleclick_risk(id) {
         var div = $(this);
         var rule_id=div.attr("rule_id");
         var url=server_context+'/risk_event_detail2.html';
+        if(!check_product_code()){
+            return ;
+        }
         if( rule_id == "" || rule_id == undefined ){
             url = get_new_common_url(url);
         }else{
@@ -805,6 +842,9 @@ function doubleclick_tn(id) {
 
         var div = $(this);
         var url=server_context+'/tn_detail.html';
+        if(!check_product_code()){
+            return ;
+        }
         if( div.attr("rule_id") == "" || div.attr("rule_id") == undefined ){
             url = get_new_common_url(url);
         }else{
@@ -857,6 +897,9 @@ function doubleclick_manual_confirm(id) {
         var rule_id=div.attr("rule_id");
 
         var url=server_context+'/manual_confirm_detail.html';
+        if(!check_product_code()){
+            return ;
+        }
         if( rule_id == "" || rule_id == undefined ){
             url = get_new_common_url(url);
         }else{
@@ -904,6 +947,9 @@ function doubleclick_code_block(id) {
         var operate=div.attr("operate");
         var command=div.attr("command");
         var url=server_context+'/code_block_detail.html';
+        if(!check_product_code()){
+            return ;
+        }
         if( rule_id == "" || rule_id == undefined ){
             url = get_new_common_url(url);
         }else{
@@ -952,6 +998,9 @@ function doubleclick_custom_list(id) {
 
         var name_list=div.attr("name_list");
         var url=server_context+'/custom_list_detail.html';
+        if(!check_product_code()){
+            return ;
+        }
         if( rule_id == "" || rule_id == undefined ){
             url = get_new_common_url(url);
         }else{
@@ -997,6 +1046,9 @@ function doubleclick_function(id) {
         var div = $(this);
         var rule_id=div.attr("rule_id");
         var url=server_context+'/function_detail2.html';
+        if(!check_product_code()){
+            return ;
+        }
         if( rule_id == "" || rule_id == undefined ){
             url = get_new_common_url(url);
         }else{
@@ -1059,6 +1111,9 @@ function doubleclick_varpool(id) {
         var varpool_param=div.attr("varpool_param");
 
         var url=server_context+'/varpool_detail.html';
+        if(!check_product_code()){
+            return ;
+        }
         if( rule_id == "" || rule_id == undefined ){
             url = get_new_common_url(url);
         }else{
@@ -1111,6 +1166,9 @@ function doubleclick_variable(id) {
         map["varpool_value"] =  div.attr("varpool_value");
 
         var url=server_context+'/variable_detail.html';
+        if(!check_product_code()){
+            return ;
+        }
         if( rule_id == "" || rule_id == undefined ){
             url = get_new_common_url(url);
         }else{
@@ -1326,6 +1384,15 @@ function get_new_common_url(url){
 
     var base_url = url+"?rule_id=-1"+ "&product_code="+product_code+ "&dim_group="+dim_group;
     return base_url
+}
+
+function check_product_code(){
+    var product_code = $('#product_code').val();
+    if(is_empty(product_code)){
+        layer.msg("请选择产品");
+        return false;
+    }
+    return true;
 }
 
 
